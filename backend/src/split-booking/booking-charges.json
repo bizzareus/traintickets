@@ -1,0 +1,25 @@
+{
+  "irctcServiceChargeByClass": {
+    "SL": 17.7,
+    "2S": 17.7,
+    "1A": 35.4,
+    "2A": 35.4,
+    "3A": 35.4,
+    "3E": 35.4,
+    "CC": 35.4,
+    "EC": 35.4
+  },
+  "lastBerthServiceChargeByClass": {
+    "SL": 20,
+    "2S": 20,
+    "1A": 40,
+    "2A": 40,
+    "3A": 40,
+    "3E": 40,
+    "CC": 40,
+    "EC": 40
+  },
+  "lastBerthServiceChargePerLeg": 40,
+  "irctcPaymentGatewayPercent": 1.18,
+  "travelInsuranceCharge": 0.45
+}

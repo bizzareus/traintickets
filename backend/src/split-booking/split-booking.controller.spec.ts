@@ -89,9 +89,13 @@ describe('Split booking payment trigger', () => {
 describe('Split booking admin controller endpoints', () => {
   const adminListBookings = jest.fn();
   const adminUpdateBooking = jest.fn();
+  const adminBookWithoutPay = jest.fn();
   const adminUploadTicketPdf = jest.fn();
   const getTicketPdf = jest.fn();
+  const adminUploadInsurancePdf = jest.fn();
+  const getInsurancePdf = jest.fn();
   const adminNotifyCustomer = jest.fn();
+  const adminCancelAndRefundBooking = jest.fn();
   const lookupBookingForCancellation = jest.fn();
   const createCancellationRequest = jest.fn();
   const adminListCancellations = jest.fn();
@@ -100,9 +104,13 @@ describe('Split booking admin controller endpoints', () => {
   const service = {
     adminListBookings,
     adminUpdateBooking,
+    adminBookWithoutPay,
     adminUploadTicketPdf,
     getTicketPdf,
+    adminUploadInsurancePdf,
+    getInsurancePdf,
     adminNotifyCustomer,
+    adminCancelAndRefundBooking,
     lookupBookingForCancellation,
     createCancellationRequest,
     adminListCancellations,
@@ -151,6 +159,31 @@ describe('Split booking admin controller endpoints', () => {
       bookingStatus: 'CONFIRMED',
       pnrLeg1: '1234567890',
     });
+  });
+
+  it('rejects admin book-without-pay without valid auth', async () => {
+    await expect(
+      controller.adminBookWithoutPay(undefined, {} as Request, 'LB-TEST'),
+    ).rejects.toThrow();
+  });
+
+  it('books without pay when admin password is valid', async () => {
+    adminBookWithoutPay.mockResolvedValue({
+      bookingRef: 'LB-TEST',
+      bookingStatus: 'QUEUED',
+      paymentStatus: 'PAID',
+    });
+    const res = await controller.adminBookWithoutPay(
+      'admin-secret-password',
+      {} as Request,
+      'LB-TEST',
+    );
+    expect(res).toMatchObject({
+      bookingRef: 'LB-TEST',
+      bookingStatus: 'QUEUED',
+      paymentStatus: 'PAID',
+    });
+    expect(adminBookWithoutPay).toHaveBeenCalledWith('LB-TEST');
   });
 
   it('uploads ticket pdf via base64 or file', async () => {
@@ -235,13 +268,55 @@ describe('Split booking admin controller endpoints', () => {
       'admin-secret-password',
       {} as Request,
       'booking-123',
-      { channel: 'both', message: 'Coach B2' },
+      {
+        channel: 'both',
+        message: 'Coach B2',
+        insurancePdfs: [{ base64: 'JVBERi0xLjQK...', filename: 'ins.pdf' }],
+      },
     );
     expect(res).toEqual({ ok: true, emailSent: true, whatsappSent: true });
     expect(adminNotifyCustomer).toHaveBeenCalledWith('booking-123', {
       channel: 'both',
       message: 'Coach B2',
+      insurancePdfs: [{ base64: 'JVBERi0xLjQK...', filename: 'ins.pdf' }],
     });
+  });
+
+  it('uploads insurance pdf via base64 or file', async () => {
+    adminUploadInsurancePdf.mockResolvedValue({ ok: true });
+    const res = await controller.adminUploadInsurancePdf(
+      'admin-secret-password',
+      {} as Request,
+      'booking-123',
+      undefined,
+      { base64: 'JVBERi0xLjQK...', filename: 'insurance.pdf' },
+    );
+    expect(res).toEqual({ ok: true });
+    expect(adminUploadInsurancePdf).toHaveBeenCalledWith(
+      'booking-123',
+      undefined,
+      {
+        base64: 'JVBERi0xLjQK...',
+        filename: 'insurance.pdf',
+      },
+    );
+  });
+
+  it('redirects to signed S3 URL for insurance PDF', async () => {
+    getInsurancePdf.mockResolvedValue({
+      redirectUrl:
+        'https://lastberth-ticket-storage.s3.ap-south-1.amazonaws.com/insurance/LB-123/insurance.pdf?signed=1',
+      filename: 'insurance-LB-123.pdf',
+      s3Key: 'insurance/LB-123/insurance.pdf',
+    });
+    const redirect = jest.fn();
+    await controller.getInsurancePdf('LB-123', undefined, {
+      redirect,
+    } as unknown as Response);
+    expect(redirect).toHaveBeenCalledWith(
+      302,
+      'https://lastberth-ticket-storage.s3.ap-south-1.amazonaws.com/insurance/LB-123/insurance.pdf?signed=1',
+    );
   });
 
   it('delegates cancellation lookup to service', async () => {
@@ -316,5 +391,112 @@ describe('Split booking admin controller endpoints', () => {
       status: 'PROCESSED',
       refundArn: 'ARN123',
     });
+  });
+
+  it('delegates adminCancelAndRefund to service with refund: true by default', async () => {
+    adminCancelAndRefundBooking.mockResolvedValue({
+      success: true,
+      bookingRef: 'LB-123',
+      refundInitiated: true,
+      refundAmount: 1500,
+      refundId: 'rfnd_abc',
+    });
+    const res = await controller.adminCancelAndRefund(
+      'admin-secret-password',
+      {} as Request,
+      'LB-123',
+      { reason: 'Customer requested refund' },
+    );
+    expect(res).toEqual({
+      success: true,
+      bookingRef: 'LB-123',
+      refundInitiated: true,
+      refundAmount: 1500,
+      refundId: 'rfnd_abc',
+    });
+    expect(adminCancelAndRefundBooking).toHaveBeenCalledWith('LB-123', {
+      reason: 'Customer requested refund',
+    });
+  });
+
+  it('delegates adminCancel to service with refund: false', async () => {
+    adminCancelAndRefundBooking.mockResolvedValue({
+      success: true,
+      bookingRef: 'LB-456',
+      refundInitiated: false,
+      refundAmount: 0,
+      refundId: null,
+    });
+    const res = await controller.adminCancel(
+      'admin-secret-password',
+      {} as Request,
+      'LB-456',
+      { reason: 'Cancel only', refund: false },
+    );
+    expect(res).toEqual({
+      success: true,
+      bookingRef: 'LB-456',
+      refundInitiated: false,
+      refundAmount: 0,
+      refundId: null,
+    });
+    expect(adminCancelAndRefundBooking).toHaveBeenCalledWith('LB-456', {
+      reason: 'Cancel only',
+      refund: false,
+    });
+  });
+
+  it('rejects adminCancel without valid auth', async () => {
+    await expect(
+      controller.adminCancel(undefined, {} as Request, 'LB-123', {
+        refund: false,
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe('Split booking checkAvailability endpoint', () => {
+  const checkAvailability = jest.fn();
+  const controller = new SplitBookingController(
+    { checkAvailability } as unknown as SplitBookingService,
+    { webhookSecret: 'fixture-secret' } as RazorpayClient,
+  );
+
+  it('delegates valid request to splitBookingService.checkAvailability', async () => {
+    checkAvailability.mockResolvedValueOnce({
+      available: true,
+      legs: [
+        {
+          from: 'NDLS',
+          to: 'AGC',
+          travelClass: 'CC',
+          boardingDate: '2026-09-20',
+          status: 'AVAILABLE 42',
+          isConfirmed: true,
+        },
+      ],
+    });
+
+    const body = {
+      trainNumber: '12002',
+      legs: [
+        {
+          from: 'NDLS',
+          to: 'AGC',
+          travelClass: 'CC',
+          boardingDate: '2026-09-20',
+        },
+      ],
+    };
+
+    const res = await controller.checkAvailability(body as any);
+    expect(res.available).toBe(true);
+    expect(checkAvailability).toHaveBeenCalledWith(body);
+  });
+
+  it('throws BadRequestException if body is null or undefined', async () => {
+    await expect(controller.checkAvailability(null as any)).rejects.toThrow(
+      'Request body is required',
+    );
   });
 });

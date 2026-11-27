@@ -32,17 +32,33 @@ function mockPrisma() {
       update: jest.fn(),
       updateMany: jest.fn(),
     },
-    searchIpQuota: { findUnique: jest.fn(), upsert: jest.fn() },
+    searchIpQuota: {
+      findUnique: jest.fn(),
+      upsert: jest.fn(),
+      update: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
     searchCreditWallet: {
       findUnique: jest.fn(),
       updateMany: jest.fn(),
       upsert: jest.fn(),
+      aggregate: jest.fn().mockResolvedValue({
+        _sum: { balance: 0, totalPurchased: 0 },
+        _count: { id: 0 },
+      }),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
+    searchCreditPurchase: {
+      count: jest.fn().mockResolvedValue(0),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     searchUsageLog: {
       findUnique: jest.fn(),
       create: jest.fn(),
-      updateMany: jest.fn(),
-      findMany: jest.fn(),
+      updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+      findMany: jest.fn().mockResolvedValue([]),
+      count: jest.fn().mockResolvedValue(0),
+      groupBy: jest.fn().mockResolvedValue([]),
     },
   };
 }
@@ -290,6 +306,87 @@ describe('SearchCreditsService', () => {
         }),
       );
       expect(result.settled).toBe(1);
+    });
+  });
+
+  describe('in-flight reservations, kill switch, and P2002 collision', () => {
+    it('subtracts active PENDING rows when computing remaining free quota', async () => {
+      prisma.searchIpQuota.findUnique.mockResolvedValue({ freeUsed: 1 });
+      // 2 in-flight FREE PENDING logs -> 1 + 2 = 3 used -> 0 remaining
+      prisma.searchUsageLog.count
+        .mockResolvedValueOnce(2)
+        .mockResolvedValueOnce(0);
+
+      const err = await service
+        .admitSearch({ req: anonReq('9.9.9.9'), ...searchInput() })
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(HttpException);
+      expect((err as HttpException).getStatus()).toBe(402);
+    });
+
+    it('admits immediately with bypassed=true when SEARCH_CREDITS_ENABLED=false', async () => {
+      const configMock = {
+        get: jest.fn((key: string) =>
+          key === 'SEARCH_CREDITS_ENABLED' ? 'false' : undefined,
+        ),
+      };
+      const disabledService = new SearchCreditsService(
+        prisma as never,
+        auth0 as never,
+        configMock as never,
+      );
+
+      const adm = await disabledService.admitSearch({
+        req: anonReq(),
+        ...searchInput(),
+      });
+      expect(adm.bypassed).toBe(true);
+      expect(prisma.searchUsageLog.create).not.toHaveBeenCalled();
+    });
+
+    it('recovers from P2002 email unique violation by creating user with null email', async () => {
+      const profile = {
+        sub: 'sms|user-2',
+        email: 'taken@example.com',
+        phoneNumber: '+919876543210',
+      };
+      auth0.verifyAccessToken.mockResolvedValue(profile);
+      auth0.fetchUserProfile.mockResolvedValue(profile);
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.findMany.mockResolvedValue([]);
+      prisma.user.create
+        .mockRejectedValueOnce({ code: 'P2002' })
+        .mockResolvedValueOnce({
+          id: 'u-created',
+          auth0Sub: 'sms|user-2',
+          phone: '+919876543210',
+          email: null,
+          name: 'User Two',
+        });
+
+      const balance = await service.getBalance(authedReq('sms|user-2'));
+      expect(balance.userId).toBe('u-created');
+      expect(prisma.user.create).toHaveBeenCalledTimes(2);
+    });
+
+    it('grants credits and resets IP quota via admin helpers', async () => {
+      prisma.user.findUnique.mockResolvedValue({ id: 'u1' });
+      prisma.searchCreditWallet.upsert.mockResolvedValue({
+        userId: 'u1',
+        balance: 150,
+        totalPurchased: 150,
+      });
+      const granted = await service.adminGrantCredits('u1', 50);
+      expect(granted.balance).toBe(150);
+
+      prisma.searchIpQuota.findUnique.mockResolvedValue({ id: 'q1' });
+      prisma.searchIpQuota.update.mockResolvedValue({
+        ipHash: 'hash-1',
+        freeUsed: 0,
+      });
+      const reset = await service.adminResetIpQuota('hash-1');
+      expect(reset.freeUsed).toBe(0);
     });
   });
 

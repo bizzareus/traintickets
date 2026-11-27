@@ -15,13 +15,13 @@ function getRegexAndMap() {
   cachedTermMap = new Map(terms.map((t) => [t.id.toLowerCase(), t.id]));
 
   const escapedTermIds = terms.map((t) =>
-    t.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    t.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
   );
 
   // Match code blocks (`...`), existing markdown links (`[...]`), or standalone terms (\bTERM\b)
   cachedRegex = new RegExp(
     `\`[^\`]*\`|\\[[^\\]]*\\]\\([^\\)]*\\)|\\b(${escapedTermIds.join("|")})\\b`,
-    "gi"
+    "gi",
   );
 
   return { regex: cachedRegex, termMap: cachedTermMap };
@@ -39,12 +39,18 @@ export function autoLinkGlossaryTerms(markdown: string): string {
   if (!markdown) return markdown;
 
   const { regex, termMap } = getRegexAndMap();
+  const linkedTerms = new Set<string>();
 
   return markdown.replace(regex, (match, termMatch) => {
     // If termMatch is undefined, the match was a code block or existing markdown link -> skip
     if (!termMatch) return match;
 
     const matchedId = termMap.get(termMatch.toLowerCase());
-    return matchedId ? `[${match}](/glossary/${matchedId})` : match;
+    if (!matchedId || linkedTerms.has(matchedId)) {
+      return match;
+    }
+
+    linkedTerms.add(matchedId);
+    return `[${match}](/glossary/${matchedId})`;
   });
 }

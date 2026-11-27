@@ -16,10 +16,10 @@ import {
 import { TrainCompositionService } from '../train-composition/train-composition.service';
 import {
   Service2Service,
-  isFilledOpenAiPlanItem,
+  isFilledPlanItem,
   type Service2CheckResult,
-  type OpenAiBookingPlanItem,
-  type OpenAIStructuredSeat,
+  type BookingPlanItem,
+  type StructuredSeat,
 } from '../service2/service2.service';
 import {
   NotificationService,
@@ -151,20 +151,86 @@ function isTaskChartTimePassed(task: ChartTimeAvailabilityTask): boolean {
   return journeyDateStr < todayIstStr;
 }
 
+function buildFallbackTrainScheduleFromAlt(
+  alt: FindAlternatePathsResult,
+  trainName?: string | null,
+): TrainScheduleResponse | undefined {
+  const stationMap = new Map<
+    string,
+    {
+      stationCode: string;
+      stationName: string;
+      departureTime?: string;
+      arrivalTime?: string;
+      dayCount?: number;
+    }
+  >();
+
+  const ensureStation = (rawCode: string) => {
+    const code = String(rawCode ?? '')
+      .trim()
+      .toUpperCase();
+    if (!code) return undefined;
+    let entry = stationMap.get(code);
+    if (!entry) {
+      entry = {
+        stationCode: code,
+        stationName: alt.stationNameMap?.[code] || code,
+      };
+      stationMap.set(code, entry);
+    }
+    return entry;
+  };
+
+  for (const code of alt.stationCodesOnRoute ?? []) {
+    ensureStation(code);
+  }
+  for (const leg of alt.legs ?? []) {
+    const fromEntry = ensureStation(leg.from);
+    if (fromEntry) {
+      if (leg.departureTime && !fromEntry.departureTime) {
+        fromEntry.departureTime = leg.departureTime;
+      }
+      if (leg.dayOffset != null && fromEntry.dayCount == null) {
+        fromEntry.dayCount = leg.dayOffset + 1;
+      }
+    }
+    const toEntry = ensureStation(leg.to);
+    if (toEntry && leg.arrivalTime && !toEntry.arrivalTime) {
+      toEntry.arrivalTime = leg.arrivalTime;
+    }
+  }
+
+  const stationList = Array.from(stationMap.values());
+  if (stationList.length === 0) return undefined;
+  return {
+    trainNumber: alt.trainNumber ?? '',
+    trainName: trainName ?? '',
+    stationFrom: stationList[0].stationCode,
+    stationTo: stationList[stationList.length - 1].stationCode,
+    stationList,
+  };
+}
+
 /**
  * Map a Search-Route alternate-paths result onto the Service2CheckResult shape the
  * alert task and notification already consume, so the seat alert can run on the
- * same engine the homepage uses (ConfirmTkt availability + IRCTC schedule) instead
- * of an OpenAI call. Confirmed legs become the booking plan (one filled slot per
- * route leg, `{}` for a non-bookable hop).
+ * same engine the homepage uses (ConfirmTkt availability + IRCTC schedule).
+ * Confirmed legs become the booking plan (one filled slot per route leg, `{}` for
+ * a non-bookable hop).
  */
 function alternatePathsToCheckResult(
   alt: FindAlternatePathsResult,
   options?: {
     isChartTimePassed?: boolean;
+    trainSchedule?: TrainScheduleResponse | null;
+    trainName?: string | null;
   },
 ): Service2CheckResult {
   const confirmedLegs = alt.legs.filter((l) => l.segmentKind === 'confirmed');
+  const resolvedSchedule =
+    options?.trainSchedule ??
+    buildFallbackTrainScheduleFromAlt(alt, options?.trainName);
 
   if (confirmedLegs.length === 0) {
     const hasProbeFailures = alt.debugLog?.some((line) =>
@@ -191,6 +257,7 @@ function alternatePathsToCheckResult(
           kind: 'chart_prepared_no_vacant_berths',
           message: 'Chart is prepared, but no confirmed seats are available.',
         },
+        ...(resolvedSchedule ? { trainSchedule: resolvedSchedule } : {}),
         debugLog: alt.debugLog,
       };
     }
@@ -199,8 +266,7 @@ function alternatePathsToCheckResult(
       status: 'failed',
       vacantBerth: { vbd: [], error: null },
       chartStatus: ((alt as Record<string, unknown>).chartStatus as
-        | Service2CheckResult['chartStatus']
-        | undefined) ?? {
+        Service2CheckResult['chartStatus'] | undefined) ?? {
         kind: 'not_prepared_yet' as const,
         message: 'Confirmed seats not available yet',
       },
@@ -208,7 +274,7 @@ function alternatePathsToCheckResult(
     };
   }
 
-  const plan: OpenAiBookingPlanItem[] = alt.legs.map((l) =>
+  const plan: BookingPlanItem[] = alt.legs.map((l) =>
     l.segmentKind === 'confirmed'
       ? {
           instruction: `${l.from} - ${l.to} - ${l.travelClass ?? ''}`.trim(),
@@ -218,11 +284,13 @@ function alternatePathsToCheckResult(
             l.railDataStatus ||
             l.availablityStatus ||
             undefined,
+          ...(l.departureTime ? { departureTime: l.departureTime } : {}),
+          ...(l.arrivalTime ? { arrivalTime: l.arrivalTime } : {}),
         }
-      : ({} as OpenAiBookingPlanItem),
+      : ({} as BookingPlanItem),
   );
 
-  const seats: OpenAIStructuredSeat[] = confirmedLegs.map((l) => ({
+  const seats: StructuredSeat[] = confirmedLegs.map((l) => ({
     coach: '',
     berth: '',
     class: l.travelClass ?? '',
@@ -240,10 +308,11 @@ function alternatePathsToCheckResult(
   return {
     status: 'success',
     vacantBerth: { vbd: [], error: null },
-    openAiSummary: summary,
-    openAiStructuredSeats: seats,
-    openAiBookingPlan: plan,
-    openAiTotalPrice: alt.totalFare ?? undefined,
+    summary,
+    structuredSeats: seats,
+    bookingPlan: plan,
+    totalPrice: alt.totalFare ?? undefined,
+    ...(resolvedSchedule ? { trainSchedule: resolvedSchedule } : {}),
     debugLog: alt.debugLog,
   };
 }
@@ -790,32 +859,34 @@ export class JourneyTaskService {
         journeyRequestId,
       });
 
-      const payment = await this.findAdminPaymentDetails(
-        params.paymentRef,
-        result.journeyRequestId,
-      );
-
-      void this.notificationService
-        .sendAdminMonitoringRequestEmail({
-          journeyRequestId: result.journeyRequestId,
-          taskCount: result.tasks.length,
-          trainNumber: params.trainNumber,
-          trainName: params.trainName,
-          fromStationCode: params.fromStationCode,
-          toStationCode: params.toStationCode,
-          journeyDate: params.journeyDate,
-          classCode: params.classCode,
-          stationCodesToMonitor: [validation.context.fromCode],
-          userEmail: params.email,
-          userMobile: params.mobile,
-          payment,
-        })
-        .catch((err) =>
-          this.logger.error(
-            'Admin monitoring request notification failed',
-            err instanceof Error ? err.stack || err.message : String(err),
-          ),
-        );
+      // PAUSED: admin "Monitoring requested" email disabled for now.
+      // Re-enable by uncommenting (findAdminPaymentDetails feeds only this email).
+      // const payment = await this.findAdminPaymentDetails(
+      //   params.paymentRef,
+      //   result.journeyRequestId,
+      // );
+      //
+      // void this.notificationService
+      //   .sendAdminMonitoringRequestEmail({
+      //     journeyRequestId: result.journeyRequestId,
+      //     taskCount: result.tasks.length,
+      //     trainNumber: params.trainNumber,
+      //     trainName: params.trainName,
+      //     fromStationCode: params.fromStationCode,
+      //     toStationCode: params.toStationCode,
+      //     journeyDate: params.journeyDate,
+      //     classCode: params.classCode,
+      //     stationCodesToMonitor: [validation.context.fromCode],
+      //     userEmail: params.email,
+      //     userMobile: params.mobile,
+      //     payment,
+      //   })
+      //   .catch((err) =>
+      //     this.logger.error(
+      //       'Admin monitoring request notification failed',
+      //       err instanceof Error ? err.stack || err.message : String(err),
+      //     ),
+      //   );
       return true;
     } catch (err) {
       this.logger.error(
@@ -1026,27 +1097,28 @@ export class JourneyTaskService {
       }),
     ]);
 
-    void this.notificationService
-      .sendAdminMonitoringRequestEmail({
-        journeyRequestId: jid,
-        taskCount: createdTasks.length,
-        trainNumber,
-        trainName,
-        fromStationCode: fromCode,
-        toStationCode: '',
-        journeyDate: resolvedBoardingDate,
-        classCode,
-        stationCodesToMonitor: [fromCode],
-        userEmail: email,
-        userMobile: mobile,
-        payment: await this.findAdminPaymentDetails(params.paymentRef, jid),
-      })
-      .catch((err) =>
-        this.logger.error(
-          'Admin chart-prepared monitoring request notification failed',
-          err instanceof Error ? err.stack || err.message : String(err),
-        ),
-      );
+    // PAUSED: admin "Monitoring requested" email disabled for now.
+    // void this.notificationService
+    //   .sendAdminMonitoringRequestEmail({
+    //     journeyRequestId: jid,
+    //     taskCount: createdTasks.length,
+    //     trainNumber,
+    //     trainName,
+    //     fromStationCode: fromCode,
+    //     toStationCode: '',
+    //     journeyDate: resolvedBoardingDate,
+    //     classCode,
+    //     stationCodesToMonitor: [fromCode],
+    //     userEmail: email,
+    //     userMobile: mobile,
+    //     payment: await this.findAdminPaymentDetails(params.paymentRef, jid),
+    //   })
+    //   .catch((err) =>
+    //     this.logger.error(
+    //       'Admin chart-prepared monitoring request notification failed',
+    //       err instanceof Error ? err.stack || err.message : String(err),
+    //     ),
+    //   );
     return true;
   }
 
@@ -1306,7 +1378,7 @@ export class JourneyTaskService {
       // Check for vacant berths with the same engine the Search Route uses
       // (alternate paths over ConfirmTkt availability + IRCTC schedule). It
       // already retries across ±station offsets internally, so there's no
-      // manual offset loop here, and no OpenAI call. If the user selected 'ANY',
+      // manual offset loop here. If the user selected 'ANY',
       // passing undefined avlClasses triggers the multi-class best seats algorithm.
       const alt = await this.bookingV2Service.findAlternatePaths({
         trainNumber: task.trainNumber,
@@ -1321,8 +1393,15 @@ export class JourneyTaskService {
         signal,
       });
       signal?.throwIfAborted();
+      const scheduleRes = await Promise.resolve(
+        this.irctc?.getTrainSchedule?.(task.trainNumber),
+      ).catch(() => undefined);
       const isChartTimePassed = isTaskChartTimePassed(task);
-      const result = alternatePathsToCheckResult(alt, { isChartTimePassed });
+      const result = alternatePathsToCheckResult(alt, {
+        isChartTimePassed,
+        trainSchedule: scheduleRes?.ok ? scheduleRes.schedule : undefined,
+        trainName: task.trainName,
+      });
 
       console.log('result', result);
 
@@ -1366,15 +1445,13 @@ export class JourneyTaskService {
         return;
       }
 
-      if (result.status === 'success' && result.openAiStructuredSeats) {
+      if (result.status === 'success' && result.structuredSeats) {
         // Find it from the origin and remove the fare option temporarily per requirements
-        result.openAiStructuredSeats = result.openAiStructuredSeats.map(
-          (seat) => {
-            const copy = { ...seat } as Record<string, unknown>;
-            delete copy.fare;
-            return copy as OpenAIStructuredSeat;
-          },
-        );
+        result.structuredSeats = result.structuredSeats.map((seat) => {
+          const copy = { ...seat } as Record<string, unknown>;
+          delete copy.fare;
+          return copy as StructuredSeat;
+        });
       }
 
       const resultPersisted = await this.updateTaskForAttempt(
@@ -1421,9 +1498,7 @@ export class JourneyTaskService {
           const monitoredClassCode = subscribedClass || '3A';
 
           try {
-            const plan = (result.openAiBookingPlan ?? []).filter(
-              isFilledOpenAiPlanItem,
-            );
+            const plan = (result.bookingPlan ?? []).filter(isFilledPlanItem);
             const isEndToEnd = isEndToEndJourneyConfirmed({
               fromStationCode: task.fromStationCode || task.stationCode,
               toStationCode: task.toStationCode,
@@ -1461,6 +1536,7 @@ export class JourneyTaskService {
                 trainNumber: task.trainNumber,
                 trainName: task.trainName,
                 fromStationCode: task.fromStationCode || task.stationCode,
+                stationCode: task.stationCode,
                 toStationCode: task.toStationCode,
                 journeyDate: task.journeyDate,
                 chartAt: task.chartAt,
@@ -1634,11 +1710,9 @@ export class JourneyTaskService {
           completedCount: entry.completedCount ?? 0,
           failedCount: entry.failedCount ?? 0,
           input: (entry.input ?? undefined) as
-            | Prisma.InputJsonValue
-            | undefined,
+            Prisma.InputJsonValue | undefined,
           output: (entry.output ?? undefined) as
-            | Prisma.InputJsonValue
-            | undefined,
+            Prisma.InputJsonValue | undefined,
           error: entry.error ?? null,
         },
       });
@@ -1901,6 +1975,7 @@ export class JourneyTaskService {
     let runningDelivered = 0;
     let runningWhatsapp = 0;
     let runningEmail = 0;
+    let runningCollected = 0;
     let peakCount = 0;
     let peakDate = '';
 
@@ -1909,6 +1984,7 @@ export class JourneyTaskService {
       const delivered = Number(row.total_delivered);
       const whatsapp = Number(row.whatsapp_delivered);
       const email = Number(row.email_delivered);
+      const collected = Number(row.chart_subscription_amount_collected ?? 0);
 
       const deliveryRate =
         created > 0 ? Number(((delivered / created) * 100).toFixed(2)) : 0;
@@ -1925,6 +2001,7 @@ export class JourneyTaskService {
       runningDelivered += delivered;
       runningWhatsapp += whatsapp;
       runningEmail += email;
+      runningCollected += collected;
 
       if (created > peakCount) {
         peakCount = created;
@@ -1934,9 +2011,7 @@ export class JourneyTaskService {
       return {
         date: row.date,
         totalNotificationsCreated: created,
-        chartSubscriptionAmountCollected: Number(
-          row.chart_subscription_amount_collected,
-        ),
+        chartSubscriptionAmountCollected: collected,
         totalDelivered: delivered,
         whatsappDelivered: whatsapp,
         emailDelivered: email,
@@ -2039,6 +2114,7 @@ export class JourneyTaskService {
         totalWhatsappDelivered: runningWhatsapp,
         totalEmailDelivered: runningEmail,
         overallDeliveryRate,
+        totalChartSubscriptionAmountCollected: runningCollected,
         totalDays: totalPeriods,
         totalPeriods,
         avgPerDay: avgPerPeriod,
@@ -2483,7 +2559,7 @@ export class JourneyTaskService {
       return { createdTaskIds: [] };
     }
 
-    const plan = result.openAiBookingPlan ?? [];
+    const plan = result.bookingPlan ?? [];
     const stationScheduleList = result.trainSchedule?.stationList;
 
     const coverage = this.notificationService.extractJourneyLegCoverage({

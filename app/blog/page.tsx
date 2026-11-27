@@ -17,7 +17,16 @@ export async function generateMetadata(): Promise<Metadata> {
   languages["x-default"] = "/blog";
 
   return {
-    title: "Read & Find Confirmed Train Tickets | IRCTC Booking Guides",
+    title: "Train Travel Guides & IRCTC Tips",
+    description:
+      "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
+    openGraph: {
+      title: "Train Travel Guides & IRCTC Tips | LastBerth",
+      description:
+        "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
+      url: "/blog",
+      images: ["/opengraph-image"],
+    },
     alternates: {
       canonical: "/blog",
       languages,
@@ -25,12 +34,48 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps) {
+export default async function BlogIndexPage({
+  searchParams,
+}: BlogIndexPageProps) {
   const { lang = "en" } = (await searchParams) || {};
-  
+
   if (lang !== "en") {
     redirect(`/blog/${lang}`);
   }
 
-  return <BlogIndexContent lang="en" />;
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${siteUrl}/blog#blog`,
+    name: "LastBerth Train Travel & Ticket Booking Guides",
+    description:
+      "Read practical guides, tips, and insights on finding confirmed train tickets, understanding railway charting preparation, and planning smarter journeys with LastBerth.",
+    url: `${siteUrl}/blog`,
+    publisher: {
+      "@id": `${siteUrl}/#organization`,
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Blog",
+          item: `${siteUrl}/blog`,
+        },
+      ],
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <BlogIndexContent lang="en" />
+    </>
+  );
 }

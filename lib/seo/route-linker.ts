@@ -5,6 +5,7 @@
  * Implements a single-pass regex scanner to avoid nested replacements and guarantee
  * zero link corruption or performance degradation.
  */
+import { isPublishedRoute } from "./routes-db";
 
 const ROUTE_PHRASE_MAP: Record<string, string> = {
   "delhi to mumbai": "delhi-to-mumbai",
@@ -47,6 +48,44 @@ const ROUTE_PHRASE_MAP: Record<string, string> = {
   "mumbai–goa": "mumbai-to-goa",
   "kolkata to puri": "kolkata-to-puri",
   "kolkata–puri": "kolkata-to-puri",
+  "mumbai to pune": "mumbai-to-pune",
+  "mumbai–pune": "mumbai-to-pune",
+  "pune to mumbai": "pune-to-mumbai",
+  "pune–mumbai": "pune-to-mumbai",
+  "ahmedabad to mumbai": "ahmedabad-to-mumbai",
+  "ahmedabad–mumbai": "ahmedabad-to-mumbai",
+  "mumbai to surat": "mumbai-to-surat",
+  "mumbai–surat": "mumbai-to-surat",
+  "surat to mumbai": "surat-to-mumbai",
+  "surat–mumbai": "surat-to-mumbai",
+  "delhi to chandigarh": "delhi-to-chandigarh",
+  "delhi–chandigarh": "delhi-to-chandigarh",
+  "chandigarh to delhi": "chandigarh-to-delhi",
+  "chandigarh–delhi": "chandigarh-to-delhi",
+  "delhi to amritsar": "delhi-to-amritsar",
+  "delhi–amritsar": "delhi-to-amritsar",
+  "amritsar to delhi": "amritsar-to-delhi",
+  "amritsar–delhi": "amritsar-to-delhi",
+  "delhi to kanpur": "delhi-to-kanpur",
+  "delhi–kanpur": "delhi-to-kanpur",
+  "kanpur to delhi": "kanpur-to-delhi",
+  "kanpur–delhi": "kanpur-to-delhi",
+  "varanasi to delhi": "varanasi-to-delhi",
+  "varanasi–delhi": "varanasi-to-delhi",
+  "lucknow to delhi": "lucknow-to-delhi",
+  "lucknow–delhi": "lucknow-to-delhi",
+  "bengaluru to hyderabad": "bengaluru-to-hyderabad",
+  "bengaluru–hyderabad": "bengaluru-to-hyderabad",
+  "hyderabad to bengaluru": "hyderabad-to-bengaluru",
+  "hyderabad–bengaluru": "hyderabad-to-bengaluru",
+  "delhi to jaipur": "delhi-to-jaipur",
+  "delhi–jaipur": "delhi-to-jaipur",
+  "jaipur to delhi": "jaipur-to-delhi",
+  "jaipur–delhi": "jaipur-to-delhi",
+  "kolkata to patna": "kolkata-to-patna",
+  "kolkata–patna": "kolkata-to-patna",
+  "patna to kolkata": "patna-to-kolkata",
+  "patna–kolkata": "patna-to-kolkata",
 };
 
 let cachedRouteRegex: RegExp | null = null;
@@ -55,13 +94,15 @@ function getRouteRegex(): RegExp {
   if (cachedRouteRegex) return cachedRouteRegex;
 
   // Sort by length descending to match longer specific phrases first
-  const phrases = Object.keys(ROUTE_PHRASE_MAP).sort((a, b) => b.length - a.length);
+  const phrases = Object.keys(ROUTE_PHRASE_MAP).sort(
+    (a, b) => b.length - a.length,
+  );
   const escaped = phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
   // Match: code blocks (`...`), markdown links (`[...]`), headers (`#...`), or standalone route phrase
   cachedRouteRegex = new RegExp(
     `\`[^\`]*\`|\\[[^\\]]*\\]\\([^\\)]*\\)|^#{1,6}\\s+.*$|\\b(${escaped.join("|")})\\b`,
-    "gim"
+    "gim",
   );
   return cachedRouteRegex;
 }
@@ -81,7 +122,7 @@ export function autoLinkRoutes(markdown: string): string {
 
     const lower = routeMatch.toLowerCase();
     const slug = ROUTE_PHRASE_MAP[lower];
-    if (!slug || linkedRoutes.has(slug)) {
+    if (!slug || !isPublishedRoute(slug) || linkedRoutes.has(slug)) {
       return match;
     }
 

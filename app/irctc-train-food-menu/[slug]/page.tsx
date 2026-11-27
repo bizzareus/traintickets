@@ -7,6 +7,7 @@ import {
   type TrainFoodMenu,
 } from "@/lib/trainFoodMenu";
 import { FoodOrderingMenu } from "@/components/foodmenu/FoodOrderingMenu";
+import { buildOpenGraph, truncateMetaDescription } from "@/lib/seo/metadata";
 
 export const dynamicParams = true;
 
@@ -43,21 +44,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const menu = getTrainFoodMenu(slug);
   if (!menu) {
+    const fallbackTitle = "Train Food Menu & Prices | IRCTC Catering";
+    const fallbackDesc =
+      "IRCTC train catering menu and prices, organised by class and meal.";
     return {
-      title: "Train Food Menu & Prices | IRCTC Catering",
-      description:
-        "IRCTC train catering menu and prices, organised by class and meal.",
+      title: fallbackTitle,
+      description: fallbackDesc,
       alternates: { canonical: `/irctc-train-food-menu/${slug}` },
+      openGraph: buildOpenGraph({
+        title: fallbackTitle,
+        description: fallbackDesc,
+        url: `/irctc-train-food-menu/${slug}`,
+      }),
     };
   }
   const prices = allPrices(menu);
   const min = prices.length ? Math.min(...prices) : null;
-  const routePart = menu.route ? ` on the ${menu.route} route` : "";
-  const description = `Official IRCTC food menu and prices for ${menu.trainName} (${menu.trainNumberPair})${routePart}. See every meal — breakfast, lunch/dinner, snacks and tea — by class (${menu.classes
-    .map((c) => c.classCode)
-    .join(", ")})${min != null ? `, starting at ₹${min}` : ""}. Catering charges inclusive of taxes.`;
+  const routePart = menu.route ? ` on ${menu.route}` : "";
+  const description = truncateMetaDescription(
+    `Official IRCTC food menu and prices for ${menu.trainName} (${menu.trainNumberPair})${routePart}. Meals by class (${menu.classes
+      .map((c) => c.classCode)
+      .join(", ")})${min != null ? `, from ₹${min}` : ""}.`,
+  );
+  const pageTitle = title(menu);
+  const canonical = `/irctc-train-food-menu/${menu.slug}`;
   return {
-    title: title(menu),
+    title: pageTitle,
     description,
     keywords: [
       `${menu.trainNumber} food menu`,
@@ -69,8 +81,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `irctc ${menu.trainNumber} catering`,
       `${menu.trainNumber} food price`,
     ],
-    alternates: { canonical: `/irctc-train-food-menu/${menu.slug}` },
-    openGraph: { title: title(menu), description, type: "article" },
+    alternates: { canonical },
+    openGraph: buildOpenGraph({
+      title: pageTitle,
+      description,
+      url: canonical,
+      type: "article",
+    }),
   };
 }
 
@@ -161,11 +178,11 @@ export default async function TrainFoodMenuPage({ params }: Props) {
               ? ` range from ₹${min} to ₹${max} per item/meal (inclusive of taxes)`
               : " are listed per meal (inclusive of taxes)"
           }${
-            breakfast?.price != null
-              ? `. Breakfast is ₹${breakfast.price}`
-              : ""
+            breakfast?.price != null ? `. Breakfast is ₹${breakfast.price}` : ""
           }${
-            lunch?.price != null ? ` and standard meals start from ₹${lunch.price}` : ""
+            lunch?.price != null
+              ? ` and standard meals start from ₹${lunch.price}`
+              : ""
           } in ${menu.classes[0]?.className} (${menu.classes[0]?.classCode}).`,
         },
       },
@@ -225,6 +242,20 @@ export default async function TrainFoodMenuPage({ params }: Props) {
         <span className="text-slate-700">{menu.trainNumber}</span>
       </nav>
 
+      <p className="mb-6 text-sm text-slate-600">
+        Compare these prices with the{" "}
+        <a
+          href="https://menurates.irctc.co.in/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-blue-700 hover:underline"
+        >
+          official IRCTC menu and tariff directory
+        </a>
+        . Published tariffs do not guarantee that every item is served on this
+        train.
+      </p>
+
       {/* Food-ordering-style menu: hero (H1 + SEO summary), class toggle,
           dish search, and category sections with dish cards + food tiles. */}
       <FoodOrderingMenu menu={menu} />
@@ -243,16 +274,17 @@ export default async function TrainFoodMenuPage({ params }: Props) {
       )}
 
       <p className="text-sm text-slate-500">
-        Source:{" "}
+        Tariff reference:{" "}
         <a
           href={menu.sourcePdfUrl}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className="font-medium text-blue-700 hover:underline"
         >
-          official IRCTC catering tariff
+          IRCTC menu or rate card
         </a>
-        . Menus are served on a cyclic basis and tariffs are set by Indian Railways. See also{" "}
+        . Menus are served on a cyclic basis and tariffs are set by Indian
+        Railways. See also{" "}
         <Link
           href="/irctc-train-food-menu"
           className="font-medium text-blue-700 hover:underline"

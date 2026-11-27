@@ -1,38 +1,42 @@
 ---
-title: "IRCTC Booking Timings: Maintenance Time, Tatkal & 2026 Rules"
-description: "IRCTC booking runs 12:20 AM to 11:45 PM with night maintenance (11:45 PM–12:20 AM). Check 8 AM ARP, Tatkal 10/11 AM slots, and failed payment refund rules."
+title: "IRCTC Maintenance Time & Downtime Today: Hours & Fixes (2026)"
+description: "IRCTC maintenance time runs daily from 11:45 PM to 12:20 AM IST. Check live server downtime status, Tatkal crash fixes, and debited payment refund rules."
 date: "2026-06-18"
-updated: "2026-10-11"
+updated: "2026-11-13"
 tags:
   - train booking
   - irctc
-  - irctc timings
   - irctc maintenance time
+  - irctc downtime
+  - irctc server down time
+  - irctc timings
   - irctc booking timings
-  - irctc opening time
-  - railway booking timings
+  - railway maintenance time
 ---
-
-> **Traveling by train this festive season?** Don't get caught without a confirmed seat. Check live availability, intermediate vacancies, and guaranteed split-berth options on LastBerth:
-> - [Search Delhi ➔ Mumbai Confirmed Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central)
-> - [Search Delhi ➔ Patna Special Trains](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn)
-> - [Search Mumbai ➔ Danapur Express Seats](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur)
-> - [Search Bengaluru ➔ Chennai Trains](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central)
-> - [Search Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri)
 
 ## TL;DR
 
-IRCTC ticketing operates daily from **12:20 AM to 11:45 PM IST**, shutting down for a mandatory 35-minute nightly server maintenance window between **11:45 PM and 12:20 AM IST (23:45 to 00:20)**. Morning 60-day Advance Reservation Period (ARP) bookings open at **8:00 AM IST** (restricted to Aadhaar-authenticated profiles on Day 1), while Tatkal opens at **10:00 AM IST for AC** and **11:00 AM IST for Non-AC** classes. If money is deducted during midnight maintenance without generating a PNR, IRCTC automatically processes a 100% refund within 3 to 5 business days. When trains show REGRET or heavy waitlists, [Finding Smart Seats](/) discovers confirmed contiguous split tickets on the same train without paying Tatkal markups.
+IRCTC ticketing operates daily from **12:20 AM to 11:45 PM IST**, pausing for a mandatory 35-minute nightly maintenance window between **11:45 PM and 12:20 AM IST (23:45 to 00:20)**. Morning 60-day Advance Reservation Period (ARP) bookings open at **8:00 AM IST** (Aadhaar-authenticated only on Day 1), while Tatkal opens at **10:00 AM IST for AC** and **11:00 AM IST for Non-AC**. If IRCTC servers crash during morning Tatkal or money is debited during midnight maintenance without generating a PNR, IRCTC initiates a 100% automatic refund within 3 to 5 business days. When direct booking shows REGRET or downtime blocks the portal, [Finding Smart Seats](/) discovers confirmed contiguous split tickets on the same train without paying Tatkal surcharges.
+
+> **Traveling on Indian Railways?** When IRCTC maintenance shuts down booking or direct trains show REGRET, find guaranteed confirmed seats and post-charting vacancies on LastBerth:
+>
+> - [Search Delhi ➔ Patna Special Trains](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_maintenance)
+> - [Search Delhi ➔ Mumbai Confirmed Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_maintenance)
+> - [Search Mumbai ➔ Danapur Express Seats](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_maintenance)
+> - [Search Bengaluru ➔ Chennai Trains](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_maintenance)
+> - [Search Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_maintenance)
+> - Track live released berths on the [Chart Vacancy Map](/chart-vacancy) or check train chart release times on [Chart Times](/chart-times).
 
 ---
 
 ## What Is the IRCTC Night Maintenance Time Tonight?
 
-**The daily IRCTC night maintenance time runs from 11:45 PM to 12:20 AM IST (23:45 to 00:20). During this 35-minute maintenance blackout, all online ticket bookings, cancellations, PNR status lookups, and payment gateway checkouts are completely suspended across the IRCTC website and Rail Connect mobile application.**
+**The daily IRCTC night maintenance time runs strictly from 11:45 PM to 12:20 AM IST (23:45 to 00:20). During this 35-minute downtime window, all online ticket bookings, cancellations, PNR status inquiries, and payment checkouts are completely suspended across the IRCTC website and Rail Connect app.**
 
 This mandatory midnight pause is an architectural requirement for Indian Railways IT infrastructure managed by the Centre for Railway Information Systems (CRIS). Handling millions of passenger queries, seat searches, and banking settlements each day, the central database pauses user-facing connections to execute critical batch reconciliations and maintain data integrity.
 
 During the nightly maintenance window:
+
 - **No Logins or Availability Checks:** Users cannot sign into IRCTC user accounts, search live seat availability, or view active train berth charts.
 - **Booking and Cancellation Disabled:** Neither reserved e-tickets nor cancellations can be processed online.
 - **Cached Timetables Only:** Static train timetables and station lists remain readable, but any dynamic query requiring real-time PRS server connectivity fails.
@@ -42,24 +46,48 @@ If you attempt to finalize a booking at 11:44 PM and your payment gateway transa
 
 ---
 
-## Master IRCTC Daily Operating Schedule (2026)
+## Is IRCTC Server Down Today? How to Check Live Downtime and Outages
 
-To avoid getting caught by daily server maintenance cutoffs, keep this official 24-hour operational timetable handy:
+**To check if the IRCTC server is down today, test the official IRCTC Rail Connect mobile app on cellular data, verify CRIS database connectivity, or check RailMadad helpline 139. If downtime strikes during 10:00 AM or 11:00 AM Tatkal rush, servers typically recover within 15 minutes as peak concurrency drops.**
 
-| Service / Booking Window | Daily Operating Hours (IST) | Advance Window | Key Rules & System Restrictions |
-| :--- | :--- | :--- | :--- |
-| **Night Server Maintenance** | 11:45 PM – 12:20 AM | Daily (35 mins) | All booking, cancellations, PNR lookups and logins completely offline |
-| **General Booking Window** | 12:20 AM – 11:45 PM | Daily (23h 25m) | Normal reservations across active quotas, classes, and express trains |
-| **Opening Day ARP Booking** | 8:00 AM IST | 60 Days prior | **Aadhaar-authenticated profiles only** on opening day |
-| **Subsequent ARP Days** | 12:20 AM – 11:45 PM | Days 59 to 1 | Open to both verified and unverified user accounts |
-| **AC Tatkal Booking** | 10:00 AM IST | 1 Day prior | 2A, 3A, 3E, CC, EC (No 1A; agents blocked 10:00–10:30 AM) |
-| **Non-AC Tatkal Booking** | 11:00 AM IST | 1 Day prior | Sleeper (SL) and 2S (Agents blocked 11:00–11:30 AM) |
-| **Premium Tatkal (PT)** | 10:00 AM / 11:00 AM | 1 Day prior | Dynamic pricing; opens concurrently with regular Tatkal |
-| **Authorized Agent Tatkal** | 10:30 AM / 11:30 AM | 1 Day prior | 30-minute anti-tout embargo applies to all registered ticketing agents |
-| **First Chart Preparation** | ~8 Hours prior (or 9 PM) | Departure day | Primary waitlists finalized; Current Availability opens |
-| **Current Availability Booking** | Post 1st Chart to -30 mins | Departure day | Vacant berths sold online and at counters at up to 10% base fare discount |
-| **Second / Final Chart** | 30–45 mins prior | Departure day | Online bookings close; final passenger lists transfer to TTE Handheld Terminals (HHT) |
-| **Boarding Station Change** | Up to 2nd Charting | Departure day | Permitted online until second chart preparation (~30 mins before train departure) |
+Millions of rail travelers encounter connectivity issues outside the scheduled 11:45 PM maintenance slot. Differentiating between a nationwide server crash, a localized network glitch, and an anti-bot IP block ensures you take the right corrective action immediately:
+
+| Outage Type                             | Peak Occurrence Window                                  | Root Cause                                                                | Best Working Solution                                            |
+| :-------------------------------------- | :------------------------------------------------------ | :------------------------------------------------------------------------ | :--------------------------------------------------------------- |
+| **Scheduled Night Maintenance**         | 11:45 PM – 12:20 AM IST                                 | Mandatory CRIS database reconciliation batch                              | Wait until 12:20 AM; use UTS app for unreserved tickets          |
+| **Tatkal Server Concurrency Surge**     | 09:58 AM – 10:15 AM (AC) & 10:58 AM – 11:15 AM (Non-AC) | Millions of simultaneous login attempts overwhelm authentication gateways | Switch to Rail Connect mobile app; retry at 10:05 AM or 11:05 AM |
+| **Akamai WAF IP Block (Access Denied)** | Any time (especially overseas or on VPN)                | Commercial VPN, browser autofill extension, or flagged Wi-Fi IP           | Disable VPN; switch to mobile phone cellular hotspot             |
+| **Payment Gateway Timeout**             | During peak Tatkal or near 11:44 PM                     | Bank switch disconnects before PNR confirmation                           | Check Ticket Refund History; use UPI QR or IRCTC e-Wallet        |
+
+If the IRCTC website (`irctc.co.in`) throws a "503 Service Unavailable", "Transaction Timed Out", or infinite loading spinner, execute this 4-step diagnostic checklist:
+
+1. **Launch the IRCTC Rail Connect App:** The mobile application routes requests through dedicated API microservices separate from the desktop web portal. When the desktop site crashes under web traffic, mobile app logins frequently succeed.
+2. **Disconnect Commercial VPNs and Proxies:** IRCTC actively blocks data center IP subnets utilized by NordVPN, ExpressVPN, Surfshark, and Cloudflare WARP. Turn off all VPN relays to avoid instant 403 Forbidden errors.
+3. **Switch from Broadband Wi-Fi to Mobile Hotspot:** Shared residential Wi-Fi IP addresses occasionally get rate-limited by Akamai firewalls during high-demand hours. Connecting your laptop to cellular data (Jio, Airtel, or Vi) assigns a fresh carrier-grade NAT IP.
+4. **Inspect RailMadad Twitter / Helpline 139:** For major nationwide data center outages, Indian Railways issues prompt alerts via their official social channels and the 139 customer helpline.
+
+---
+
+## What Is the Master IRCTC Daily Operating Schedule for 2026?
+
+**The master IRCTC schedule operates 23 hours and 25 minutes daily, from 12:20 AM to 11:45 PM IST. General 60-day advance reservations open at 8:00 AM IST, AC Tatkal opens at 10:00 AM IST, Non-AC Tatkal opens at 11:00 AM IST, and servers pause nightly between 11:45 PM and 12:20 AM IST.**
+
+To avoid getting caught by daily server maintenance cutoffs or missing high-demand opening windows, keep this official 24-hour operational timetable handy:
+
+| Service / Booking Window         | Daily Operating Hours (IST) | Advance Window  | Key Rules & System Restrictions                                                       |
+| :------------------------------- | :-------------------------- | :-------------- | :------------------------------------------------------------------------------------ |
+| **Night Server Maintenance**     | 11:45 PM – 12:20 AM         | Daily (35 mins) | All booking, cancellations, PNR lookups and logins completely offline                 |
+| **General Booking Window**       | 12:20 AM – 11:45 PM         | Daily (23h 25m) | Normal reservations across active quotas, classes, and express trains                 |
+| **Opening Day ARP Booking**      | 8:00 AM IST                 | 60 Days prior   | **Aadhaar-authenticated profiles only** on opening day                                |
+| **Subsequent ARP Days**          | 12:20 AM – 11:45 PM         | Days 59 to 1    | Open to both verified and unverified user accounts                                    |
+| **AC Tatkal Booking**            | 10:00 AM IST                | 1 Day prior     | 2A, 3A, 3E, CC, EC (No 1A; agents blocked 10:00–10:30 AM)                             |
+| **Non-AC Tatkal Booking**        | 11:00 AM IST                | 1 Day prior     | Sleeper (SL) and 2S (Agents blocked 11:00–11:30 AM)                                   |
+| **Premium Tatkal (PT)**          | 10:00 AM / 11:00 AM         | 1 Day prior     | Dynamic pricing; opens concurrently with regular Tatkal                               |
+| **Authorized Agent Tatkal**      | 10:30 AM / 11:30 AM         | 1 Day prior     | 30-minute anti-tout embargo applies to all registered ticketing agents                |
+| **First Chart Preparation**      | ~8 Hours prior (or 9 PM)    | Departure day   | Primary waitlists finalized; Current Availability opens                               |
+| **Current Availability Booking** | Post 1st Chart to -30 mins  | Departure day   | Vacant berths sold online and at counters at up to 10% base fare discount             |
+| **Second / Final Chart**         | 30–45 mins prior            | Departure day   | Online bookings close; final passenger lists transfer to TTE Handheld Terminals (HHT) |
+| **Boarding Station Change**      | Up to 2nd Charting          | Departure day   | Permitted online until second chart preparation (~30 mins before train departure)     |
 
 For route schedules and coach formations on major trunk routes, check our dedicated [Delhi to Mumbai Train Route](/routes/delhi-to-mumbai) and [Delhi to Patna Train Schedule](/routes/delhi-to-patna).
 
@@ -67,7 +95,7 @@ For route schedules and coach formations on major trunk routes, check our dedica
 
 ## Why Does IRCTC Shut Down Servers Every Night at 11:45 PM?
 
-**IRCTC shuts down its ticketing servers every night at 11:45 PM to allow the Centre for Railway Information Systems (CRIS) to flush database transaction logs, synchronize Passenger Reservation System (PRS) records across all 17 railway zones, reconcile interbank payment gateway settlements, and execute anti-bot security sweeps.**
+**IRCTC shuts down servers every night at 11:45 PM to allow the Centre for Railway Information Systems (CRIS) to flush database transaction logs, synchronize Passenger Reservation System (PRS) records across all 17 railway zones, reconcile interbank payment gateway settlements, purge unauthorized bot sessions, and recalculate waitlists.**
 
 Without this synchronized 35-minute downtime window, the national ticketing grid would face severe transactional risks:
 
@@ -103,12 +131,12 @@ For a comprehensive walkthrough of account verification, read our guide on [IRCT
 
 Tatkal reservation provides last-minute travel access for passengers who need urgent journey tickets. Because popular train quotas exhaust within 60 to 120 seconds, understanding the exact schedule and booking mechanics is essential:
 
-| Quota / Class | Opening Time (IST) | Advance Booking Window | Refund Policy on Cancellation |
-| :--- | :--- | :--- | :--- |
-| **AC Tatkal (2A, 3A, 3E, CC, EC)** | 10:00 AM IST | 1 Day Prior to Train Origin | Zero refund on confirmed tickets |
-| **Non-AC Tatkal (SL, 2S)** | 11:00 AM IST | 1 Day Prior to Train Origin | Zero refund on confirmed tickets |
-| **Premium Tatkal (AC & Non-AC)** | 10:00 AM / 11:00 AM | 1 Day Prior to Train Origin | Dynamic fare pricing; zero refund |
-| **Waitlisted Tatkal (TQWL)** | Same as Tatkal | 1 Day Prior to Train Origin | Auto-refund if not confirmed at charting |
+| Quota / Class                      | Opening Time (IST)  | Advance Booking Window      | Refund Policy on Cancellation            |
+| :--------------------------------- | :------------------ | :-------------------------- | :--------------------------------------- |
+| **AC Tatkal (2A, 3A, 3E, CC, EC)** | 10:00 AM IST        | 1 Day Prior to Train Origin | Zero refund on confirmed tickets         |
+| **Non-AC Tatkal (SL, 2S)**         | 11:00 AM IST        | 1 Day Prior to Train Origin | Zero refund on confirmed tickets         |
+| **Premium Tatkal (AC & Non-AC)**   | 10:00 AM / 11:00 AM | 1 Day Prior to Train Origin | Dynamic fare pricing; zero refund        |
+| **Waitlisted Tatkal (TQWL)**       | Same as Tatkal      | 1 Day Prior to Train Origin | Auto-refund if not confirmed at charting |
 
 To ensure fair public access and curb ticket touts:
 
@@ -121,18 +149,48 @@ For speed tactics and booking workflows, review our in-depth guides on [Tatkal v
 
 ---
 
-## What Happens If Money Is Deducted During IRCTC Maintenance?
+## What Happens If Money Is Deducted During IRCTC Maintenance or Outage?
 
-**If money is debited from your bank account near 11:45 PM without generating a PNR, your funds are completely safe. The payment is flagged as an unassigned settlement and IRCTC automatically initiates a 100% full refund to your original payment method within 3 to 5 business days.**
+**If money is debited from your bank account near 11:45 PM or during a server outage without generating a PNR, your funds are completely safe. The payment is flagged as an unassigned settlement and IRCTC automatically initiates a 100% full refund to your original payment method within 3 to 5 business days.**
 
 When this occurs, you are protected by statutory payment clearing rules:
 
 - **Zero Cancellation Fee Deducted:** Because no ticket or PNR was generated, Indian Railways does not deduct clerkage charges, GST, or convenience fees.
-- **Automatic Reconciliation:** Once servers resume operations at 12:20 AM IST, the CRIS financial engine reconciles pending payment gateway logs against generated PNR databases. Unmatched debits trigger instant reversal commands.
-- **Checking Refund Status:** Log into your IRCTC account dashboard and navigate to *My Transactions ➔ Ticket Refund History*. The transaction appears with an official Refund Reference Number and payment gateway trace ID.
-- **Banking Turnaround:** UPI transactions typically credit within 24 to 48 hours, while net banking and debit/credit card refunds take 3 to 5 business days depending on your bank's clearing cycle.
+- **Automatic Reconciliation:** Once servers resume operations at 12:20 AM IST or peak traffic subsides, the CRIS financial engine reconciles pending payment gateway logs against generated PNR databases. Unmatched debits trigger instant reversal commands.
+- **Checking Refund Status:** Log into your IRCTC account dashboard and navigate to _My Transactions ➔ Ticket Refund History_ or _Failed Transaction History_. The transaction appears with an official Refund Reference Number and payment gateway trace ID.
+- **Banking Turnaround by Channel:**
+  - **UPI (GPay, PhonePe, Paytm):** Typically credited within 24 to 48 hours.
+  - **Net Banking & Debit/Credit Cards:** 3 to 5 business days depending on your bank's clearing cycle.
+  - **IRCTC e-Wallet:** Restored instantly or within 24 hours.
 
 If your funds are not restored within 7 business days, lodge an automated grievance on the [RailMadad portal](https://railmadad.indianrailways.gov.in) or call the unified railway helpline at **139** with your bank Transaction ID. For complete refund tracking instructions, see our master guide on [IRCTC Refund Status Tracking](/blog/irctc-refund-status-check-track-ticket-refund).
+
+---
+
+## Why Is IRCTC Login Access Denied or Not Working at Night?
+
+**IRCTC login access is denied or displays connection errors between 11:45 PM and 12:20 AM IST because user authentication services are deliberately disconnected during nightly server maintenance. If you receive an access denied error outside this window, clear your browser cache or disable third-party VPNs.**
+
+Thousands of commuters encounter cryptic error banners such as "Access Denied," "Session Expired," or "Service Unavailable" when attempting to log in near midnight. Understanding the underlying causes prevents panic:
+
+1. **Scheduled Maintenance Blackout:** Every night at 11:45 PM IST, the central authentication gateway severs active sessions. Even if you entered the correct username, password, and captcha, the server refuses verification until 12:20 AM IST.
+2. **VPN and Proxy Blocks:** IRCTC actively blocks traffic originating from known commercial VPNs and international proxy IP addresses to safeguard against automated scalpers. Ensure your VPN is disabled.
+3. **Geo-Location and Overseas Access:** If you are accessing IRCTC from abroad (such as the USA, Canada, or the UK), keep in mind that 11:45 PM to 12:20 AM IST corresponds to daytime in North America (for example, 2:15 PM to 2:50 PM EDT). Always verify Indian Standard Time before attempting a login.
+4. **Stale Session Cookies:** If the error persists after 12:20 AM IST, hard-refresh your browser (`Ctrl + F5` or `Cmd + Shift + R`) or use an incognito window to clear cached session cookies. For a dedicated technical walkthrough on Akamai Reference # blocks, read our [IRCTC Login Access Denied Guide](/blog/irctc-login-from-usa-nri-booking-guide).
+
+---
+
+## What Can You Do While IRCTC Is Down for Maintenance or Outage?
+
+**While IRCTC servers are down for maintenance between 11:45 PM and 12:20 AM IST, you can book unreserved tickets on the independent UTS mobile app, check real-time train running status via the 139 railway helpline, view offline station timetables, or explore post-charting seat maps on LastBerth.**
+
+The 35-minute midnight blackout does not mean your travel preparations must come to a halt. You can leverage several active tools and alternative channels during this window:
+
+- **Unreserved Ticket Booking via UTS:** The official UTS mobile application operates on a separate, dedicated server cluster. You can purchase general second-class tickets and suburban platform tickets even while IRCTC is down.
+- **Track Train Running Status:** Live GPS train tracking continues uninterrupted through the unified railway helpline **139**, SMS services, and railway tracking applications.
+- **Explore Chart Vacancies on LastBerth:** While PRS booking is paused, you can use the [Chart Vacancy Map](/chart-vacancy) to study coach layout diagrams and evaluate physical vacant berth trends on popular routes.
+- **Verify Chart Times:** Look up historical chart finalization schedules on [Chart Times](/chart-times) to know exactly when morning charts will be released for your upcoming departure.
+- **Plan Contiguous Split Journeys:** When direct tickets on long-distance trains are completely sold out, prepare your booking strategy with [Smart Seats](/) so you can book immediately once servers reopen at 12:20 AM IST.
 
 ---
 
@@ -170,7 +228,7 @@ You can check live vacant berths released after chart preparation on [Chart Vaca
 
 ## How to Find Confirmed Seats When Online Booking Closes or Shows REGRET?
 
-**When a direct train shows REGRET or deep waitlist, you can secure confirmed accommodation through LastBerth Smart Seats by booking contiguous confirmed segments on the same train, tracking vacant berths on live chart maps, or reserving unallocated current availability seats up to 30 minutes before departure.**
+**When a direct train shows REGRET or deep waitlist, you can secure confirmed accommodation through LastBerth Smart Seats by finding contiguous confirmed segments on the same train, tracking vacant berths on live chart maps, or reserving unallocated current availability seats up to 30 minutes before departure.**
 
 Indian Railways standby bookings follow a strict queue progression:
 
@@ -190,33 +248,43 @@ When faced with no direct availability, use these four proven rescue strategies:
 ## Common Booking Questions (FAQ)
 
 ### What time does IRCTC night maintenance start and end tonight?
+
 IRCTC night maintenance starts every night at 11:45 PM IST (23:45) and concludes at 12:20 AM IST (00:20), lasting for exactly 35 minutes across all 365 days of the year.
 
 ### Why is the IRCTC website down every night from 11:45 PM to 12:20 AM?
+
 The nightly 35-minute maintenance allows CRIS to synchronize passenger reservation databases across all 17 railway zones, reconcile daily payment gateway settlements, purge unauthorized bot sessions, and prepare fresh inventory for the morning 8:00 AM booking opening.
 
-### Can I check PNR status or cancel a ticket during night maintenance?
-No, online ticket cancellations, PNR status lookups, and account logins are completely offline from 11:45 PM to 12:20 AM IST because central PRS database connections are temporarily suspended.
+### How do I know if IRCTC server is down right now or just slow?
 
-### What should I do if money was debited from my account during IRCTC maintenance?
-Do not worry. The failed transaction is automatically logged by CRIS reconciliation systems, and IRCTC initiates a 100% full refund to your original payment account within 3 to 5 business days without deducting any clerkage or cancellation charges.
+If the desktop portal fails to load or throws 503 errors, test the IRCTC Rail Connect mobile app on 4G/5G mobile data. If both platforms fail and payment gateways disconnect, CRIS is experiencing an unscheduled outage that typically resolves within 15 to 30 minutes.
+
+### What should I do if money was debited from my account during IRCTC downtime?
+
+Do not panic. Failed transactions are automatically flagged by CRIS reconciliation engines, and IRCTC initiates a 100% full refund to your original payment account within 3 to 5 business days without deducting any clerkage or cancellation charges.
 
 ### What time does normal 60-day train ticket booking open every morning?
+
 General 60-day Advance Reservation Period (ARP) ticket booking opens daily at 8:00 AM IST. Under 2026 guidelines, only Aadhaar-authenticated accounts can book general tickets on the opening day of the 60-day window.
 
 ### What time does Tatkal booking open for AC and Non-AC classes?
+
 AC Tatkal (2A, 3A, 3E, CC, EC) opens at 10:00 AM IST, and Non-AC Tatkal (Sleeper and 2S) opens at 11:00 AM IST, exactly one day prior to the train's scheduled departure from its originating station.
 
+### Why does IRCTC crash or slow down during 10 AM and 11 AM Tatkal booking?
+
+Millions of concurrent users attempt to log in and lock seats simultaneously during the first 10 minutes of Tatkal opening. This massive traffic surge saturates authentication gateways and triggers temporary request queues until quota allocations settle.
+
 ### Can I book unreserved train tickets on the UTS app during IRCTC maintenance?
+
 Yes, the UTS mobile application functions on an independent server cluster and allows unreserved ticket and suburban platform ticket booking during the midnight maintenance window.
 
-### Can I change my boarding station online during night maintenance?
-No, boarding point modifications require active PRS connectivity and cannot be executed during maintenance. However, outside maintenance hours, you can change your boarding station online up until second chart preparation (~30 minutes before departure).
-
 ### What time does Current Availability booking open on IRCTC?
+
 Current availability booking opens immediately following first chart preparation, roughly 8 hours before train departure (or 9:00 PM the previous evening for morning departures before 14:00), and stays open until 30 minutes before train departure.
 
-### What is the penalty for boarding a reserved train coach during maintenance blackout?
+### What is the penalty for boarding a reserved train coach without a confirmed ticket?
+
 Boarding a reserved coach with an unconfirmed waiting list e-ticket or general ticket incurs a flat ₹500 fine under Section 138 of the Railways Act (as amended by the Jan Vishwas Act 2026), plus the fare difference to the boarded class.
 
 ---

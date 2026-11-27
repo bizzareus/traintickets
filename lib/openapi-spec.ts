@@ -28,7 +28,8 @@ export function buildOpenApiSpec(origin?: string) {
       "/api/health": {
         get: {
           summary: "API Health Check",
-          description: "Returns the health and operational status of the service.",
+          description:
+            "Returns the health and operational status of the service.",
           operationId: "getHealth",
           responses: {
             "200": {
@@ -53,14 +54,16 @@ export function buildOpenApiSpec(origin?: string) {
       "/api/booking-v2/stations/suggest": {
         get: {
           summary: "Station Autocomplete",
-          description: "Search Indian Railways stations by name or code for autocomplete.",
+          description:
+            "Search Indian Railways stations by name or code for autocomplete.",
           operationId: "suggestStations",
           parameters: [
             {
               name: "q",
               in: "query",
               required: true,
-              description: "Search query (min 2 characters, e.g., 'NDLS' or 'DELHI')",
+              description:
+                "Search query (min 2 characters, e.g., 'NDLS' or 'DELHI')",
               schema: { type: "string" },
             },
           ],
@@ -92,7 +95,8 @@ export function buildOpenApiSpec(origin?: string) {
       "/api/booking-v2/trains/search": {
         get: {
           summary: "Search Trains",
-          description: "Find all trains running between origin and destination on a given date.",
+          description:
+            "Find all trains running between origin and destination on a given date.",
           operationId: "searchTrains",
           parameters: [
             {
@@ -128,7 +132,10 @@ export function buildOpenApiSpec(origin?: string) {
                       type: "object",
                       properties: {
                         trainNumber: { type: "string", example: "12952" },
-                        trainName: { type: "string", example: "MUMBAI TEJAS RAJ" },
+                        trainName: {
+                          type: "string",
+                          example: "MUMBAI TEJAS RAJ",
+                        },
                         fromStation: { type: "string", example: "NDLS" },
                         toStation: { type: "string", example: "MMCT" },
                         departureTime: { type: "string", example: "16:55" },
@@ -153,7 +160,8 @@ export function buildOpenApiSpec(origin?: string) {
       "/api/booking-v2/alternate-paths": {
         post: {
           summary: "Find Alternate Seat Options",
-          description: "Calculates alternate seat options and split journey booking opportunities.",
+          description:
+            "Calculates alternate seat options and split journey booking opportunities.",
           operationId: "findAlternatePaths",
           requestBody: {
             required: true,
@@ -186,8 +194,14 @@ export function buildOpenApiSpec(origin?: string) {
                   schema: {
                     type: "object",
                     properties: {
-                      directAvailability: { type: "array", items: { type: "object" } },
-                      alternatePaths: { type: "array", items: { type: "object" } },
+                      directAvailability: {
+                        type: "array",
+                        items: { type: "object" },
+                      },
+                      alternatePaths: {
+                        type: "array",
+                        items: { type: "object" },
+                      },
                     },
                   },
                 },
@@ -196,13 +210,85 @@ export function buildOpenApiSpec(origin?: string) {
             "400": {
               description: "Invalid request payload",
             },
+            "402": {
+              description:
+                "Free lifetime IP quota exhausted and paid credit balance is 0",
+            },
+          },
+        },
+      },
+      "/api/booking-v2/alternate-paths/stream": {
+        post: {
+          summary: "Stream Alternate Seat Options",
+          description:
+            "Streams live alternate-berth scan progress and final results. Charges 1 free IP search or 1 paid credit on successful completion unless bypassed or admin.",
+          operationId: "streamAlternatePaths",
+          security: [{ BearerAuth: [] }, {}],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    trainNumber: { type: "string", example: "12952" },
+                    from: { type: "string", example: "NDLS" },
+                    to: { type: "string", example: "MMCT" },
+                    date: { type: "string", example: "2026-09-01" },
+                    quota: { type: "string", default: "GN", example: "GN" },
+                    searchRequestId: { type: "string" },
+                  },
+                  required: ["trainNumber", "from", "to", "date"],
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "NDJSON stream of progress and result events",
+            },
+            "402": {
+              description:
+                "Search credits exhausted (`code: SEARCH_CREDITS_EXHAUSTED`)",
+            },
+          },
+        },
+      },
+      "/api/booking-v2/best-trains/stream": {
+        post: {
+          summary: "Stream Best Available Trains",
+          description:
+            "Streams multi-train availability and alternate-berth scoring for top candidate trains. Gated by Search Credits.",
+          operationId: "streamBestTrains",
+          security: [{ BearerAuth: [] }, {}],
+          responses: {
+            "200": {
+              description: "NDJSON stream of progress and scored trains",
+            },
+            "402": {
+              description:
+                "Search credits exhausted (`code: SEARCH_CREDITS_EXHAUSTED`)",
+            },
+          },
+        },
+      },
+      "/api/search-credits/balance": {
+        get: {
+          summary: "Get Search Credit Balance",
+          description:
+            "Returns the caller's remaining lifetime free IP quota and authenticated wallet balance.",
+          operationId: "getSearchCreditBalance",
+          security: [{ BearerAuth: [] }, {}],
+          responses: {
+            "200": { description: "Current credit and free quota status" },
           },
         },
       },
       "/api/booking-v2/pnr/{pnr}": {
         get: {
           summary: "Live PNR Status",
-          description: "Get real-time PNR booking status, current berth allocation, and confirmation chances.",
+          description:
+            "Get real-time PNR booking status, current berth allocation, and confirmation chances.",
           operationId: "getPnrStatus",
           parameters: [
             {
@@ -210,7 +296,11 @@ export function buildOpenApiSpec(origin?: string) {
               in: "path",
               required: true,
               description: "10-digit Indian Railways PNR number",
-              schema: { type: "string", pattern: "^\\d{10}$", example: "2456789012" },
+              schema: {
+                type: "string",
+                pattern: "^\\d{10}$",
+                example: "2456789012",
+              },
             },
           ],
           responses: {
@@ -251,20 +341,23 @@ export function buildOpenApiSpec(origin?: string) {
       "/api/chart-times-data/{id}": {
         get: {
           summary: "Train Chart Preparation Times",
-          description: "Get station-wise reservation chart preparation schedules and historic timings.",
+          description:
+            "Get station-wise reservation chart preparation schedules and historic timings.",
           operationId: "getChartTimes",
           parameters: [
             {
               name: "id",
               in: "path",
               required: true,
-              description: "Train number or slug (e.g., '12952' or '12952-mumbai-rajdhani')",
+              description:
+                "Train number or slug (e.g., '12952' or '12952-mumbai-rajdhani')",
               schema: { type: "string", example: "12952" },
             },
           ],
           responses: {
             "200": {
-              description: "Chart preparation time metadata and station schedule",
+              description:
+                "Chart preparation time metadata and station schedule",
               content: {
                 "application/json": {
                   schema: {
@@ -292,6 +385,17 @@ export function buildOpenApiSpec(origin?: string) {
               description: "Train chart data not found",
             },
           },
+        },
+      },
+    },
+    components: {
+      securitySchemes: {
+        BearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description:
+            "Auth0 RS256 access token targeting the backend API audience.",
         },
       },
     },

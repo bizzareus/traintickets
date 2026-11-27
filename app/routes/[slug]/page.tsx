@@ -2,8 +2,13 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getRouteData, getTopRoutes } from "@/lib/seo/routes-db";
+import { getRouteTrains } from "@/lib/seo/route-content";
+import { buildTrainSlug } from "@/lib/trainSlug";
+import { getBaseUrl } from "@/lib/site-url";
+import { buildOpenGraph, truncateMetaDescription } from "@/lib/seo/metadata";
 
-export const dynamicParams = true;
+export const dynamicParams = false;
+export const dynamic = "force-static";
 
 export async function generateStaticParams() {
   const routes = await getTopRoutes();
@@ -25,8 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getRouteData(origin, dest);
   if (!data) return {};
 
-  const title = `Trains from ${data.origin.name} to ${data.destination.name} | Seat Availability & Waiting List Chances`;
-  const description = `Find train availability, waiting list chances, and travel insights for trains running from ${data.origin.name} to ${data.destination.name}. Average ${data.averageTrainsPerDay} trains daily.`;
+  const title = `Trains from ${data.originCity} to ${data.destinationCity} | Route & Timetables`;
+  const description = truncateMetaDescription(
+    `Compare train schedules and boarding stations from ${data.originCity} to ${data.destinationCity}, then search live seat availability for your travel date.`,
+  );
 
   return {
     title,
@@ -34,6 +41,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `/routes/${slug}`,
     },
+    openGraph: buildOpenGraph({
+      title: `${title} | LastBerth`,
+      description,
+      url: `/routes/${slug}`,
+    }),
   };
 }
 
@@ -45,104 +57,217 @@ export default async function RoutePage({ params }: Props) {
   const [, originSlug, destSlug] = match;
   const data = await getRouteData(originSlug, destSlug);
   if (!data) notFound();
+  const trains = await getRouteTrains(data);
+  if (trains.length === 0) notFound();
+  const firstTrain = trains[0];
+
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/routes/${slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `Trains from ${data.origin.name} to ${data.destination.name}`,
-    description: `Train ticket availability and booking stats between ${data.origin.name} and ${data.destination.name}.`,
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        name: `Trains from ${data.originCity} to ${data.destinationCity}`,
+        description: `Train schedules and boarding stations between ${data.originCity} and ${data.destinationCity}.`,
+        url: canonicalUrl,
+        breadcrumb: {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: baseUrl,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: `${data.originCity} to ${data.destinationCity}`,
+              item: canonicalUrl,
+            },
+          ],
+        },
+      },
+      {
+        "@type": "ItemList",
+        name: `Trains between ${data.originCity} and ${data.destinationCity}`,
+        numberOfItems: trains.length,
+        itemListElement: trains.map((t, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "TrainTrip",
+            name: t.name,
+            trainNumber: t.number,
+            departureStation: {
+              "@type": "TrainStation",
+              name: t.from.stationName,
+              identifier: t.from.stationCode,
+            },
+            arrivalStation: {
+              "@type": "TrainStation",
+              name: t.to.stationName,
+              identifier: t.to.stationCode,
+            },
+            departureTime: t.from.departureTime,
+            arrivalTime: t.to.arrivalTime,
+            provider: {
+              "@type": "Organization",
+              name: "Indian Railways",
+            },
+          },
+        })),
+      },
+    ],
   };
 
   return (
     <>
-      <nav className="mb-6 flex text-xs sm:text-sm text-slate-500 font-medium">
+      <nav className="mb-6 flex text-xs font-medium text-slate-500 sm:text-sm">
         <Link href="/" className="hover:text-blue-600 hover:underline">
           Home
         </Link>
         <span className="mx-2 text-slate-400">/</span>
-        <span className="text-slate-900 font-semibold truncate max-w-[250px]">
-          {data.origin.name} to {data.destination.name}
+        <span className="max-w-[250px] truncate font-semibold text-slate-900">
+          {data.originCity} to {data.destinationCity}
         </span>
       </nav>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-100 mb-3 tracking-wider uppercase">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <span className="mb-3 inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-blue-800">
           ROUTE GUIDE
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
-          Trains from {data.origin.name} to {data.destination.name}
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          Trains from {data.originCity} to {data.destinationCity}
         </h1>
-        <p className="text-slate-600 mt-2 text-sm sm:text-base mb-8">
-          Detailed route analysis, waiting list confirmation chances, and Tatkal booking insights.
+        <p className="mb-8 mt-2 text-sm text-slate-600 sm:text-base">
+          Compare selected train schedules, their actual boarding stations, and
+          intermediate stops. Check availability for your travel date before
+          booking.
         </p>
 
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-10">
-          <div className="rounded-xl bg-slate-50/50 p-4 border border-slate-200/60">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Distance</span>
-            <div className="mt-1 text-2xl font-extrabold text-slate-900">{data.distanceKm} km</div>
-          </div>
-          <div className="rounded-xl bg-slate-50/50 p-4 border border-slate-200/60">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Daily Trains</span>
-            <div className="mt-1 text-2xl font-extrabold text-slate-900">~{data.averageTrainsPerDay}</div>
-          </div>
-          <div className="rounded-xl bg-slate-50/50 p-4 border border-slate-200/60">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">WL Chance</span>
-            <div className="mt-1 text-2xl font-extrabold text-slate-900">{data.waitingListChance}</div>
-          </div>
-          <div className="rounded-xl bg-slate-50/50 p-4 border border-slate-200/60">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Ideal Booking</span>
-            <div className="mt-1 text-2xl font-extrabold text-slate-900">{data.popularBookingWindowDays}d before</div>
-          </div>
-        </div>
-
-        <h2 className="text-xl font-bold text-slate-955 mb-4">Popular Trains on this Route</h2>
-        <div className="grid gap-4 sm:grid-cols-2 mb-10">
-          {data.topTrains.map((train, idx) => (
-            <Link 
-              key={idx} 
-              href={`/trains/${train.number}`}
-              className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition duration-200 group"
+        <h2 className="mb-4 text-xl font-bold text-slate-900">
+          Selected trains on this route
+        </h2>
+        <ul className="mb-10 grid gap-4 sm:grid-cols-2">
+          {trains.map((train) => (
+            <li
+              key={train.number}
+              className="rounded-xl border border-slate-200 bg-white p-5"
             >
-              <div>
-                <span className="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 uppercase tracking-wider">
-                  #{train.number}
-                </span>
-                <h3 className="font-bold text-slate-900 mt-2 group-hover:text-blue-600 transition-colors">
-                  {train.name}
-                </h3>
-              </div>
-              <span className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition duration-200">
-                →
-              </span>
-            </Link>
+              <h3 className="font-bold text-slate-900">
+                {train.name} ({train.number})
+              </h3>
+              <p className="mt-3 text-sm text-slate-700">
+                {train.from.stationName} ({train.from.stationCode})
+                {train.from.departureTime &&
+                  ` · Departs ${train.from.departureTime}`}
+                {" → "}
+                {train.to.stationName} ({train.to.stationCode})
+                {train.to.arrivalTime && ` · Arrives ${train.to.arrivalTime}`}
+                {(train.to.day ?? 1) > (train.from.day ?? 1) &&
+                  ` (Day ${train.to.day})`}
+              </p>
+              <p className="mt-2 text-sm text-slate-600">
+                {train.distanceKm != null && `${train.distanceKm} km · `}
+                {train.listedStops} listed intermediate{" "}
+                {train.listedStops === 1 ? "station" : "stations"}
+              </p>
+              {train.via.length > 0 && (
+                <p className="mt-2 text-sm text-slate-600">
+                  Via {train.via.join(", ")}
+                </p>
+              )}
+              <Link
+                href={`/trains/${buildTrainSlug(train.number, train.name)}`}
+                className="mt-3 inline-block text-sm font-semibold text-blue-700 hover:underline"
+              >
+                View train timetable →
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/50 p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/50 p-6 shadow-sm sm:p-7 md:flex-row md:items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800 mb-2">
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
               ⚡ LIVE SEAT SCANNER
             </span>
-            <h3 className="text-xl font-extrabold text-slate-950">Need a Confirmed Ticket from {data.origin.name} to {data.destination.name}?</h3>
-            <p className="text-sm text-slate-600 mt-1">
-              Search real-time availability, split-journey contiguous bookings on the same train, and vacant berths after charting.
+            <h3 className="text-xl font-extrabold text-slate-950">
+              Need a Confirmed Ticket from {data.originCity} to{" "}
+              {data.destinationCity}?
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Start with {firstTrain.from.stationName} (
+              {firstTrain.from.stationCode}) to {firstTrain.to.stationName} (
+              {firstTrain.to.stationCode}), or change stations in the search
+              form. Availability depends on your journey date and class.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full md:w-auto">
+          <div className="flex w-full shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center md:w-auto">
             <Link
-              href={`/?from=${data.origin.code}&to=${data.destination.code}&fromName=${encodeURIComponent(data.origin.name)}&toName=${encodeURIComponent(data.destination.name)}&utm_source=route_page&utm_medium=primary_cta&utm_campaign=${slug}`}
-              className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition duration-200 text-center"
+              href={`/?from=${firstTrain.from.stationCode}&to=${firstTrain.to.stationCode}&fromName=${encodeURIComponent(firstTrain.from.stationName)}&toName=${encodeURIComponent(firstTrain.to.stationName)}&utm_source=route_page&utm_medium=primary_cta&utm_campaign=${slug}`}
+              rel="nofollow"
+              className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg active:scale-[0.98]"
             >
               Search Confirmed Seats Now →
             </Link>
             <Link
               href={`/chart-vacancy`}
-              className="inline-flex items-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm px-4 py-3 rounded-xl transition duration-200 text-center shadow-2xs"
+              className="shadow-2xs inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50"
             >
               📊 Check Vacancies
             </Link>
           </div>
         </div>
+        <section className="mt-8 space-y-3 border-t border-slate-100 pt-6 text-sm leading-relaxed text-slate-600">
+          <h2 className="text-lg font-bold text-slate-900">
+            Finding Confirmed Seats from {data.originCity} to{" "}
+            {data.destinationCity}
+          </h2>
+          <p>
+            When direct {data.originCity} to {data.destinationCity} tickets show
+            Waitlist (WL) or Regret, LastBerth checks intermediate commercial
+            stops on the same train to uncover contiguous confirmed berth
+            segments. You stay on the same train and complete booking directly
+            on IRCTC.
+          </p>
+          <p>
+            For last-minute travel, check{" "}
+            <Link
+              href="/chart-times"
+              className="font-medium text-blue-700 hover:underline"
+            >
+              train chart preparation times
+            </Link>{" "}
+            (typically 4 hours before origin departure) to book Current
+            Availability (CURR_AVBL) berths, or monitor your{" "}
+            <Link
+              href="/pnr-status"
+              className="font-medium text-blue-700 hover:underline"
+            >
+              live PNR confirmation chances
+            </Link>
+            .
+          </p>
+        </section>
+
+        <p className="mt-6 text-sm text-slate-600">
+          Train schedules can change. Confirm departure times and complete
+          ticket details with{" "}
+          <a
+            href="https://www.irctc.co.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-700 hover:underline"
+          >
+            IRCTC
+          </a>{" "}
+          before travel.
+        </p>
       </div>
 
       <script

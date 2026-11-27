@@ -3,6 +3,7 @@ import {
   Get,
   HttpException,
   HttpStatus,
+  Logger,
   Req,
   Res,
 } from '@nestjs/common';
@@ -18,12 +19,30 @@ import {
   readResponseText,
 } from '../common/fetch-with-timeout';
 
+const ALLOWED_QUERY_PARAMS = new Set([
+  'trainNo',
+  'trainNumber',
+  'dateOfJourney',
+  'sourceStation',
+  'destinationStation',
+  'srcStn',
+  'destStn',
+  'fromStationCode',
+  'toStationCode',
+  'quota',
+  'class',
+  'enquiryType',
+  'concession',
+]);
+
 /**
  * GET proxy: forwards query params to upstream availability POST (empty body).
  */
 @Controller('api/rail-feed')
 @Throttle({ global: { limit: 20, ttl: 60_000 } })
 export class RailFeedProxyController {
+  private readonly logger = new Logger(RailFeedProxyController.name);
+
   @Get('availability')
   async proxyAvailability(
     @Req() req: Request,
@@ -32,8 +51,11 @@ export class RailFeedProxyController {
     const qs = new URLSearchParams();
     const src = req.query as Record<string, string | string[] | undefined>;
     for (const [key, value] of Object.entries(src)) {
-      if (value === undefined) continue;
-      qs.set(key, Array.isArray(value) ? value[0] : value);
+      if (value === undefined || !ALLOWED_QUERY_PARAMS.has(key)) continue;
+      const strVal = Array.isArray(value) ? value[0] : value;
+      if (typeof strVal === 'string') {
+        qs.set(key, strVal.trim());
+      }
     }
 
     const dateOfJourney = qs.get('dateOfJourney');
@@ -67,8 +89,12 @@ export class RailFeedProxyController {
     } catch (err) {
       if (abortController.signal.aborted) return;
       const msg = err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        `Rail availability proxy request failed: ${msg}`,
+        err instanceof Error ? err.stack : undefined,
+      );
       throw new HttpException(
-        { message: 'Rail availability proxy request failed', detail: msg },
+        { message: 'Rail availability proxy request failed' },
         HttpStatus.BAD_GATEWAY,
       );
     } finally {

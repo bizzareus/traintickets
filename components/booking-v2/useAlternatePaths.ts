@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
   authHeaders,
+  creditsFetchCredentials,
   newSearchRequestId,
+  notifySearchCreditsUpdated,
   throwIfExhaustedResponse,
   ExhaustedError,
   type ExhaustionInfo,
@@ -50,6 +52,8 @@ export interface UseAlternatePathsResult {
   }) => void;
   /** Force-refresh current train tickets (bypasses cache and updates cache). */
   refresh: () => Promise<void>;
+  /** Retry the last train search with default caching after credit unlock. */
+  retryLast: () => Promise<void>;
   /** Set when the server paywalls a scan (HTTP 402); render the paywall. */
   needsPayment: ExhaustionInfo | null;
   /** Dismiss the paywall signal (e.g. after credits are added). */
@@ -188,6 +192,7 @@ export function useAlternatePaths(
               "X-Search-Request-Id": searchRequestId,
               ...(await authHeaders()),
             },
+            credentials: creditsFetchCredentials(),
             body,
             signal: controller.signal,
           },
@@ -198,7 +203,9 @@ export function useAlternatePaths(
         } catch (err) {
           if (err instanceof ExhaustedError) {
             setNeedsPayment(err.info);
-            setAltError(err.message);
+            setAltForTrain(null);
+            setAltTrainName(null);
+            setAltError(null);
             return;
           }
           throw err;
@@ -260,6 +267,7 @@ export function useAlternatePaths(
                   `[alt-paths] ${msg.cached ? "cache HIT" : "computed"} ${t.trainNumber} ${fromCode}→${toCode} ${targetDate} classes=${avlClassesForRequest?.join(",") ?? "ALL"}`,
                 );
                 setAltResult(msg.data);
+                notifySearchCreditsUpdated();
                 // Attach the available tickets/segments shown in the popup.
                 const tickets = (msg.data.legs ?? []).map((leg) => ({
                   from: leg.from,
@@ -350,7 +358,9 @@ export function useAlternatePaths(
       const toCode =
         args.to?.trim().toUpperCase() ||
         args.result.legs?.[args.result.legs.length - 1]?.to ||
-        args.result.stationCodesOnRoute?.[args.result.stationCodesOnRoute.length - 1];
+        args.result.stationCodesOnRoute?.[
+          args.result.stationCodesOnRoute.length - 1
+        ];
       const targetDate = args.date || args.result.trainStartDate;
       if (fromCode && toCode && targetDate) {
         activeParamsRef.current = {
@@ -374,24 +384,27 @@ export function useAlternatePaths(
     [],
   );
 
-  const refresh = useCallback(async () => {
-    const current = activeParamsRef.current;
-    if (!current) return;
-    const mockTrain: TrainListItem = {
-      trainNumber: current.trainNumber,
-      trainName: current.trainName ?? "",
-      fromStnCode: current.from,
-      toStnCode: current.to,
-      trainStartDate: current.trainStartDate,
-      avlClasses: current.avlClasses,
-    };
-    await findAlternates(
-      mockTrain,
-      current.focusTravelClass,
-      current.date,
-      { forceRefresh: true },
-    );
-  }, [findAlternates]);
+  const rerunLast = useCallback(
+    async (forceRefresh: boolean) => {
+      const current = activeParamsRef.current;
+      if (!current) return;
+      const mockTrain: TrainListItem = {
+        trainNumber: current.trainNumber,
+        trainName: current.trainName ?? "",
+        fromStnCode: current.from,
+        toStnCode: current.to,
+        trainStartDate: current.trainStartDate,
+        avlClasses: current.avlClasses,
+      };
+      await findAlternates(mockTrain, current.focusTravelClass, current.date, {
+        forceRefresh,
+      });
+    },
+    [findAlternates],
+  );
+
+  const refresh = useCallback(() => rerunLast(true), [rerunLast]);
+  const retryLast = useCallback(() => rerunLast(false), [rerunLast]);
 
   return {
     altForTrain,
@@ -405,6 +418,7 @@ export function useAlternatePaths(
     reset,
     showResult,
     refresh,
+    retryLast,
     setAltResult,
     setAltForTrain,
     setAltTrainName,

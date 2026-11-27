@@ -27,6 +27,13 @@ import {
 } from '../common/fetch-with-timeout';
 import { createRetryingAxiosClient } from '../common/retrying-axios';
 import { SharedWork } from '../common/shared-work';
+import type { RouteCacheLookupResult } from './dynamodb-seat-cache.service';
+
+export interface TrainSearchCacheOptions {
+  source?: 'user' | 'warmer' | 'internal';
+  /** Only authenticated admin callers may request an upstream refresh. */
+  forceRefresh?: boolean;
+}
 
 const availabilityClient = createRetryingAxiosClient({
   retries: 3,
@@ -60,8 +67,8 @@ import {
   BOOKING_V2_MAX_STATIONS_OFFSET,
 } from './booking-v2.constants';
 import {
-  avlDayMatchesJourneyDate,
   collapsibleRealtimeRemainderEndpoints,
+  extractAvlDayRow,
   filterDepartedTrainsFromSearchResponse,
   isLegConfirmed,
   isPastRailDate,
@@ -292,6 +299,11 @@ type MultiClassProbeResult = {
   bestConfirmedClassIndex: number | null;
   /** First class with an availability row (for regret / realtime messaging). */
   displayRow: AvlDayRow | null;
+  newlyFetched?: Array<{
+    key: string;
+    value: SegmentProbeRow;
+    ttlMs?: number;
+  }>;
 };
 
 /**
@@ -635,6 +647,7 @@ export class BookingV2Service {
     dateInput: string,
     classes?: string[],
     signal?: AbortSignal,
+    options: TrainSearchCacheOptions = {},
   ): Promise<unknown> {
     const startTime = Date.now();
     const dateDdMmYyyy = this.normalizeToRailApiDate(dateInput);
@@ -648,98 +661,100 @@ export class BookingV2Service {
     const f = from.trim().toUpperCase();
     const t = to.trim().toUpperCase();
 
-    // 1. Check DynamoDB seat cache first
-    let rawSearch: Record<string, unknown>;
-    const cacheLookup = await this.dynamoDbSeatCache.getRouteCachedSearch(
-      f,
-      t,
-      dateYmd,
-    );
-    if (cacheLookup.value) {
-      const durationMs = Date.now() - startTime;
-      this.logger.log(
-        `[booking-v2/trains/search] DynamoDB cache HIT for ${f}-${t} on ${dateYmd} (${durationMs}ms)`,
-      );
-      this.posthogAnalytics.capture('seat_cache_search', {
-        hit: true,
-        status: 'hit',
-        from: f,
-        to: t,
-        route: `${f}-${t}`,
-        journey_date: dateYmd,
-        duration_ms: durationMs,
-        classes: classes ?? [],
-      });
-      rawSearch = cacheLookup.value;
-    } else {
-      // 2. Check if identical upstream request is already in-flight to prevent cache stampedes
-      const flightKey = `${f}#${t}#${dateDdMmYyyy}`;
-      let flightPromise = this.searchInflight.get(flightKey);
-
-      if (flightPromise && !signal) {
-        this.logger.log(
-          `[booking-v2/trains/search] Coalescing duplicate search request for ${flightKey}`,
-        );
-        rawSearch = await flightPromise;
+    const cacheLookup: RouteCacheLookupResult = options.forceRefresh
+      ? { status: 'miss', value: null, layer: 'none' }
+      : await this.dynamoDbSeatCache.getRouteCachedSearch(f, t, dateYmd);
+    let coalesced = false;
+    let succeeded = false;
+    try {
+      let rawSearch: Record<string, unknown>;
+      if (cacheLookup.value) {
+        rawSearch = cacheLookup.value;
       } else {
-        flightPromise = (async () => {
+        // 2. Check if identical upstream request is already in-flight to prevent cache stampedes
+        const flightKey = `${f}#${t}#${dateDdMmYyyy}`;
+        let flightPromise = this.searchInflight.get(flightKey);
+
+        if (flightPromise && !signal) {
+          coalesced = true;
           this.logger.log(
-            `[booking-v2/trains/search] DynamoDB cache ${cacheLookup.status.toUpperCase()} for ${f}-${t} on ${dateYmd}, fetching live upstream`,
+            `[booking-v2/trains/search] Coalescing duplicate search request for ${flightKey}`,
           );
-          const liveResult = (await this.fetchTrainsFromUpstream(
-            f,
-            t,
-            dateDdMmYyyy,
-            signal,
-          )) as Record<string, unknown>;
-
-          // 3. Save to DynamoDB in background
-          void this.dynamoDbSeatCache
-            .saveRouteCachedSearch(f, t, dateYmd, liveResult)
-            .catch((err) => {
-              this.logger.warn(
-                `[booking-v2/trains/search] Failed to cache live search to DynamoDB: ${err instanceof Error ? err.message : String(err)}`,
-              );
-            });
-
-          return liveResult;
-        })();
-
-        if (!signal) {
-          this.searchInflight.set(flightKey, flightPromise);
-        }
-
-        try {
           rawSearch = await flightPromise;
-        } finally {
+        } else {
+          flightPromise = (async () => {
+            this.logger.log(
+              `[booking-v2/trains/search] DynamoDB cache ${cacheLookup.status.toUpperCase()} for ${f}-${t} on ${dateYmd}, fetching live upstream`,
+            );
+            const liveResult = (await this.fetchTrainsFromUpstream(
+              f,
+              t,
+              dateDdMmYyyy,
+              signal,
+            )) as Record<string, unknown>;
+
+            // 3. Save to DynamoDB in background
+            void this.dynamoDbSeatCache
+              .saveRouteCachedSearch(f, t, dateYmd, liveResult)
+              .catch((err) => {
+                this.logger.warn(
+                  `[booking-v2/trains/search] Failed to cache live search to DynamoDB: ${err instanceof Error ? err.message : String(err)}`,
+                );
+              });
+
+            return liveResult;
+          })();
+
           if (!signal) {
-            this.searchInflight.delete(flightKey);
+            this.searchInflight.set(flightKey, flightPromise);
+          }
+
+          try {
+            rawSearch = await flightPromise;
+          } finally {
+            if (!signal) {
+              this.searchInflight.delete(flightKey);
+            }
           }
         }
       }
 
-      const durationMs = Date.now() - startTime;
+      // Enrichment is request-specific; never mutate the stored cache snapshot.
+      const filtered = this.filterTrainSearchByClasses(
+        structuredClone(rawSearch),
+        classes,
+      );
+      if (options.source !== 'warmer') {
+        await this.attachCachedAlternatePaths(
+          filtered,
+          f,
+          t,
+          dateDdMmYyyy,
+          classes,
+        );
+      }
+      succeeded = true;
+      return filtered;
+    } finally {
       this.posthogAnalytics.capture('seat_cache_search', {
-        hit: false,
+        hit: Boolean(cacheLookup.value),
         status: cacheLookup.status,
+        request_source: options.source ?? 'internal',
+        cache_layer: cacheLookup.layer ?? 'none',
+        cache_age_ms: cacheLookup.ageMs ?? null,
+        miss_reason: options.forceRefresh
+          ? 'forced_refresh'
+          : (cacheLookup.missReason ?? null),
+        coalesced,
+        success: succeeded,
         from: f,
         to: t,
         route: `${f}-${t}`,
         journey_date: dateYmd,
-        duration_ms: durationMs,
+        duration_ms: Date.now() - startTime,
         classes: classes ?? [],
       });
     }
-
-    const filtered = this.filterTrainSearchByClasses(rawSearch, classes);
-    await this.attachCachedAlternatePaths(
-      filtered,
-      f,
-      t,
-      dateDdMmYyyy,
-      classes,
-    );
-    return filtered;
   }
 
   /**
@@ -755,8 +770,7 @@ export class BookingV2Service {
   ): Promise<void> {
     if (!filtered || typeof filtered !== 'object') return;
     const data = (filtered as Record<string, unknown>).data as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     if (
       !data ||
       !Array.isArray(data.trainList) ||
@@ -768,23 +782,42 @@ export class BookingV2Service {
     const trainList = data.trainList as Record<string, unknown>[];
 
     try {
-      // 1. Query all cached alternate paths for this route and date in single DB query
-      const cachedEntries = await this.altPathsCache.findByRouteAndDate(
-        from,
-        to,
-        dateDdMmYyyy,
-        'GN',
+      // 1. Query all cached alternate paths for this route and date across all distinct route pairs
+      const routePairs = new Set<string>();
+      const normFrom = from.trim().toUpperCase();
+      const normTo = to.trim().toUpperCase();
+      routePairs.add(`${normFrom}#${normTo}`);
+      for (const train of trainList) {
+        if (!train || typeof train !== 'object') continue;
+        const tFrom = String(train.fromStnCode ?? '')
+          .trim()
+          .toUpperCase();
+        const tTo = String(train.toStnCode ?? '')
+          .trim()
+          .toUpperCase();
+        if (tFrom && tTo && (tFrom !== normFrom || tTo !== normTo)) {
+          routePairs.add(`${tFrom}#${tTo}`);
+        }
+      }
+
+      const cachedBatch = await Promise.all(
+        Array.from(routePairs).map((pair) => {
+          const [pFrom, pTo] = pair.split('#');
+          return this.altPathsCache.findByRouteAndDate(
+            pFrom,
+            pTo,
+            dateDdMmYyyy,
+            'GN',
+          );
+        }),
       );
+      const cachedEntries = cachedBatch.flat();
 
       const cachedByTrain = new Map<string, FindAlternatePathsResult>();
 
       for (const entry of cachedEntries) {
         const { trainNumber, classKey, result } = entry;
-        if (
-          !result ||
-          !Array.isArray(result.legs) ||
-          result.legs.length === 0
-        ) {
+        if (!result || !Array.isArray(result.legs)) {
           continue;
         }
 
@@ -796,7 +829,6 @@ export class BookingV2Service {
         if (hasStale) continue;
 
         const confirmedCount = countConfirmedLegs(result.legs);
-        if (confirmedCount === 0) continue;
 
         const normalizedResult =
           result.legCount !== confirmedCount
@@ -2115,32 +2147,56 @@ export class BookingV2Service {
             .getMany<SegmentProbeRow>(keys)
             .catch(() => new Map<string, SegmentProbeRow>());
       input.signal?.throwIfAborted();
-      await this.mapWithConcurrency(
-        destOrder,
-        ALT_PATH_PROBE_CONCURRENCY,
-        async (destIdx, w) => {
-          input.signal?.throwIfAborted();
-          const toStn = stations[destIdx];
-          const key = cacheKey(fromStn, toStn, currentHopDate);
-          let probe = probeCache.get(key);
-          if (!probe) {
-            probe = await this.probeSegmentAllClasses(
-              trainNumber,
-              fromStn,
-              toStn,
-              currentHopDate,
-              classes,
-              quota,
-              segmentCache,
-              input.signal,
-              cachedSegments,
-              ...(input.forceRefresh ? [true] : []),
+      const newlyFetchedWave: Array<{
+        key: string;
+        value: SegmentProbeRow;
+        ttlMs?: number;
+      }> = [];
+      try {
+        await this.mapWithConcurrency(
+          destOrder,
+          ALT_PATH_PROBE_CONCURRENCY,
+          async (destIdx, w) => {
+            input.signal?.throwIfAborted();
+            const toStn = stations[destIdx];
+            const key = cacheKey(fromStn, toStn, currentHopDate);
+            let probe = probeCache.get(key);
+            if (!probe) {
+              probe = await this.probeSegmentAllClasses(
+                trainNumber,
+                fromStn,
+                toStn,
+                currentHopDate,
+                classes,
+                quota,
+                segmentCache,
+                input.signal,
+                cachedSegments,
+                ...(input.forceRefresh ? [true] : []),
+              );
+              if (probe.newlyFetched?.length) {
+                newlyFetchedWave.push(...probe.newlyFetched);
+              }
+              probeCache.set(key, probe);
+            }
+            probes[w] = probe;
+          },
+        );
+      } finally {
+        // One DB write for the entire OD × class wave, eliminating N+1 queries.
+        if (newlyFetchedWave.length > 0) {
+          const c = segmentCache ?? this.cache;
+          if (typeof c.setMany === 'function') {
+            await c.setMany(newlyFetchedWave).catch(() => undefined);
+          } else {
+            await Promise.all(
+              newlyFetchedWave.map((it) =>
+                c.set(it.key, it.value, it.ttlMs).catch(() => undefined),
+              ),
             );
-            probeCache.set(key, probe);
           }
-          probes[w] = probe;
-        },
-      );
+        }
+      }
 
       // If the direct journey (from → to) was already departed or cancelled,
       // exploring intermediate stops or offset fallbacks on this train is futile.
@@ -2303,6 +2359,18 @@ export class BookingV2Service {
           undefined,
           input.forceRefresh ?? false,
         );
+        if (bridge.newlyFetched?.length) {
+          const c = segmentCache ?? this.cache;
+          if (typeof c.setMany === 'function') {
+            await c.setMany(bridge.newlyFetched).catch(() => undefined);
+          } else {
+            await Promise.all(
+              bridge.newlyFetched.map((it) =>
+                c.set(it.key, it.value, it.ttlMs).catch(() => undefined),
+              ),
+            );
+          }
+        }
         probeCache.set(key, bridge);
       }
       logStep(
@@ -2663,22 +2731,10 @@ export class BookingV2Service {
         newlyFetched.push({ key: k, value: row, ttlMs: AVL_SEGMENT_TTL_MS });
       }
     }
-    if (newlyFetched.length > 0) {
-      const c = segmentCache ?? this.cache;
-      if (typeof c.setMany === 'function') {
-        await c.setMany(newlyFetched).catch(() => undefined);
-      } else {
-        await Promise.all(
-          newlyFetched.map((it) =>
-            c.set(it.key, it.value, it.ttlMs).catch(() => undefined),
-          ),
-        );
-      }
-    }
 
     const bestConfirmedClassIndex = this.pickBestConfirmedClassIndex(perClass);
     const displayRow = perClass.find((p) => p.day)?.day ?? null;
-    return { perClass, bestConfirmedClassIndex, displayRow };
+    return { perClass, bestConfirmedClassIndex, displayRow, newlyFetched };
   }
 
   private isProbeTrainDepartedOrCancelled(
@@ -2785,26 +2841,8 @@ export class BookingV2Service {
   }
 
   private extractAvlDay(raw: unknown, dateDdMmYyyy: string): AvlDayRow | null {
-    if (!raw || typeof raw !== 'object') return null;
-    const data = (raw as Record<string, unknown>).data;
-    if (!data || typeof data !== 'object') return null;
-    const list = (data as Record<string, unknown>).avlDayList;
-    if (!Array.isArray(list)) return null;
-    for (const row of list) {
-      if (!row || typeof row !== 'object') continue;
-      const r = row as Record<string, unknown>;
-      const ad = r.availablityDate;
-      if (
-        typeof ad === 'string' &&
-        avlDayMatchesJourneyDate(ad, dateDdMmYyyy)
-      ) {
-        return this.normalizeAvlDayRow(r);
-      }
-    }
-    const first = list[0] as unknown;
-    if (first && typeof first === 'object')
-      return this.normalizeAvlDayRow(first as Record<string, unknown>);
-    return null;
+    const row = extractAvlDayRow(raw, dateDdMmYyyy);
+    return row ? this.normalizeAvlDayRow(row as Record<string, unknown>) : null;
   }
 
   private extractFare(raw: unknown): number | null {

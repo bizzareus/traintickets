@@ -1,285 +1,241 @@
 ---
-title: "Vande Bharat Sleeper Train: Routes, Fares & List (2026)"
-description: "Complete Vande Bharat Sleeper guide: 2026 routes list, 1AC/2AC/3AC fares vs Rajdhani, 160 km/h BEML specs, coach layouts, food refund rules & booking hacks."
+title: "Vande Bharat Sleeper Trains List: Running Routes & Fares 2026"
+description: "Complete Vande Bharat Sleeper trains list: Delhi–Varanasi, Mumbai–Bengaluru & Howrah–Kamakhya. Check operating train numbers, upcoming routes, fares & timings."
 date: "2026-07-31"
-updated: "2026-09-22"
+updated: "2026-11-16"
 tags:
   - train booking
   - irctc
   - vande bharat sleeper
   - vande bharat
+  - vande bharat sleeper trains list
+  - vande bharat sleeper route list
   - train classes
   - railway news
 ---
 
-> **🔔 Looking for Confirmed Train Berths?** When direct high-speed trains show `REGRET` or heavy waitlists, use [Smart Seats](/) to find confirmed split-ticket combinations on the same train. You can also check station charting countdowns on [Chart Times](/chart-times) and discover vacant berths 4 hours before departure on [Get Confirmed Tickets](/).
-
-The Vande Bharat Sleeper represents Indian Railways' most significant passenger transit upgrade since the introduction of the Rajdhani Express in 1969. Engineered as a self-propelled, semi-high-speed Electric Multiple Unit (EMU) trainset, the Vande Bharat Sleeper eliminates the traditional locomotive engine, enabling rapid acceleration, regenerative braking, and commercial speeds up to 160 km/h. Designed specifically for long-distance overnight journeys between 800 km and 2,000 km, these trains cut transit times by 2 to 3 hours across India's busiest trunk corridors.
-
-Manufactured jointly by Bharat Earth Movers Limited (BEML) in Bengaluru and Kinet Railway Solutions (an RVNL consortium), the Vande Bharat Sleeper introduces world-class passenger amenities. These include soundproofed passenger cabins, automated sensor-driven plug doors, bio-vacuum toilets with touchless fittings, hot-water shower cubicles in First AC (1A), and an integrated Kavach 4.0 Automatic Train Protection (ATP) system.
-
----
-
 ## TL;DR
 
-- **160 km/h EMU Architecture:** Self-propelled distributed traction cuts overnight journey times by 2 to 3 hours compared to conventional locomotive-hauled Rajdhani Express trains.
-- **16-Coach Luxury Composition:** Each trainset features 823 total passenger berths across 11 AC 3-Tier (611 berths), 4 AC 2-Tier (188 berths), and 1 AC First Class (24 berths) coaches.
-- **Top 2026 Corridors:** Flagship routes include Delhi to Mumbai (12h 30m), Delhi to Howrah (11h 45m), Bengaluru to Mumbai (13h 15m), and the high-altitude Delhi to Srinagar USBRL corridor.
-- **Strict Zero-WL / Zero-RAC Policy:** To eliminate unreserved overcrowding, Vande Bharat Sleeper trains issue only 100% confirmed berths; once capacity is reached, IRCTC immediately displays `REGRET`.
-- **Catering Flexibility:** Premium multi-course meals are included by default, but passengers can opt out during booking to receive an instant fare deduction of ₹210 to ₹850.
-- **Booking Rules:** Tickets open 60 days in advance at 08:00 AM IST on IRCTC; Tatkal booking opens at 10:00 AM IST for 2A and 3A classes with mandatory Aadhaar authentication.
+Indian Railways operates three commercial **Vande Bharat Sleeper train routes**: **Howrah–Kamakhya** (27575/27576), **Varanasi–New Delhi** (27421/27422), and **Mumbai CSMT–SMVT Bengaluru** (27651/27652). Additional high-density corridors including **Delhi–Srinagar (via USBRL)**, **Delhi–Patna**, and **Delhi–Mumbai** are undergoing trial production with BEML. Each 16-coach semi-high-speed trainset features 823 berths across AC 3-Tier (3A), AC 2-Tier (2A), and First AC (1A) with integral catering. Boarding is strictly restricted to passengers holding confirmed tickets; unconfirmed waiting list tickets cannot board reserved coaches. When direct sleeper berths are waitlisted, [Finding Smart Seats](/) discovers confirmed contiguous split tickets on the same route.
+
+> **Plan Your Vande Bharat Sleeper Journey:** Check live seat availability and route details across India's premier overnight express trains:
+>
+> - [Search Delhi ➔ Varanasi Vande Bharat Sleeper](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_sleeper)
+> - [Search Mumbai CSMT ➔ SMVT Bengaluru Sleeper](/?from=CSMT&to=SMVB&fromName=Mumbai%20CSMT&toName=SMVT%20Bengaluru&src=blog_vande_sleeper)
+> - [Search Howrah ➔ Kamakhya Vande Bharat Sleeper](/?from=HWH&to=KYQ&fromName=Howrah%20Jn&toName=Kamakhya%20Jn&src=blog_vande_sleeper)
+> - [Search Delhi ➔ Patna Overnight Express Trains](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_vande_sleeper)
+> - [Search Delhi ➔ Mumbai Rajdhani & Express Routes](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_vande_sleeper)
+> - Check live vacant berths on the [Chart Vacancy Map](/chart-vacancy) or track chart preparation schedules on [Chart Times](/chart-times).
 
 ---
 
-## What Is the Vande Bharat Sleeper Train and How Does It Operate?
+## Which Vande Bharat Sleeper Trains Are Running in 2026?
 
-**The Vande Bharat Sleeper is Indian Railways' next-generation electric multiple-unit (EMU) train designed for long-distance overnight travel at commercial speeds up to 160 km/h. Built with distributed traction motors underneath passenger coaches rather than a separate front locomotive, it delivers rapid acceleration, smoother braking, and superior acoustic noise insulation.**
+**Three Vande Bharat Sleeper route pairs are in active commercial passenger service across Indian Railways: Howrah–Kamakhya (27575/27576), Varanasi–New Delhi (27421/27422), and Mumbai CSMT–SMVT Bengaluru (27651/27652). Built by BEML and ICF, these 16-coach semi-high-speed trainsets replace conventional overnight rakes on premier long-distance trunk corridors.**
 
-Unlike traditional locomotive-hauled LHB (Linke Hofmann Busch) rakes where a single engine pulls the entire rake, the Vande Bharat Sleeper distributes power across 50% of its bogies. This configuration provides several operational advantages:
+Each operational service connects major industrial, cultural, or administrative metropolises separated by 800 to 1,500 kilometers. Unlike daytime Vande Bharat chair cars, these overnight services provide flat sleeping bunks across three air-conditioned classes.
 
-1. **Elimination of Locomotive Shunting:** At terminal stations like Mumbai Central (MMCT), New Delhi (NDLS), or Howrah (HWH), the train does not require locomotive reversal or shunting, enabling 30-minute turnarounds.
-2. **Superior Acceleration:** The trainset accelerates from 0 to 100 km/h in 54 seconds—faster than standard Rajdhani or Tejas Express rakes (which take 80 to 90 seconds).
-3. **Regenerative Braking:** Energy recovered during electric braking is fed back into the overhead 25 kV AC traction grid, reducing energy consumption by up to 30%.
-4. **Enhanced Safety Shell:** Built with crash-resistant austenitic stainless steel car bodies conforming to European crashworthiness standards (EN 15227), with anti-climbing features that prevent coach telescoping during collisions.
-5. **Kavach 4.0 Integration:** Built-in onboard collision avoidance system that continuously monitors signals, enforces speed limits, and automatically applies emergency brakes if another train or obstruction is detected on the track.
+| Corridor                 | Train Numbers | Origin & Destination                       | Journey Time      | Operating Days           | IRCTC Food Menu                                                                              |
+| :----------------------- | :------------ | :----------------------------------------- | :---------------- | :----------------------- | :------------------------------------------------------------------------------------------- |
+| **Howrah ↔ Kamakhya**    | 27575 / 27576 | Howrah Jn (HWH) ↔ Kamakhya Jn (KYQ)        | 14h 00m           | 6 days/week (No Thu)     | [Howrah–Kamakhya Menu](/irctc-train-food-menu/hwh-kyq-vande-bharat-express-27575)            |
+| **Varanasi ↔ New Delhi** | 27421 / 27422 | Varanasi Jn (BSB) ↔ New Delhi (NDLS)       | 9h 20m – 9h 30m   | 6 days/week (No Fri/Sat) | [Varanasi–Delhi Menu](/irctc-train-food-menu/bsb-ndls-vande-bharat-sleeper-express-27421)    |
+| **Mumbai ↔ Bengaluru**   | 27651 / 27652 | Mumbai CSMT (CSMT) ↔ SMVT Bengaluru (SMVB) | 15h 50m – 16h 10m | 6 days/week (No Tue/Mon) | [Mumbai–Bengaluru Menu](/irctc-train-food-menu/csmt-smvb-vande-bharat-sleeper-express-27651) |
 
-```
-+---------------------------------------------------------------------------------------+
-|                       VANDE BHARAT SLEEPER 16-COACH ARCHITECTURE                      |
-|                                                                                       |
-|  [Driving Cab]  [ 11x AC 3-Tier (3A) ]  [ 4x AC 2-Tier (2A) ]  [ 1x First AC (1A) ]   |
-|   Aerodynamic        611 Berths               188 Berths             24 Berths        |
-|    Nose Cone     (55 berths / coach)      (47 berths / coach)    (Coupes & Cabins)    |
-|                                                                                       |
-|  Total Capacity: 823 Confirmed Passenger Berths | Distributed Traction (No Engine)   |
-+---------------------------------------------------------------------------------------+
-```
+The Howrah–Kamakhya route pioneered the sleeper rollout in January 2026, while regular commercial runs for Varanasi–New Delhi and Mumbai–Bengaluru commenced in early November 2026 following successful track certifications.
 
 ---
 
-## Vande Bharat Sleeper Trains List: Confirmed Routes & Schedules (2026)
+## What Are the Upcoming and Proposed Vande Bharat Sleeper Routes?
 
-**In 2026, Indian Railways is rolling out Vande Bharat Sleeper trainsets across high-density overnight trunk routes connecting national economic hubs. Flagship corridors include New Delhi to Mumbai Central, New Delhi to Howrah, Bengaluru to Mumbai, and the strategic Udhampur-Srinagar-Baramulla Rail Link (USBRL) connecting New Delhi to Srinagar.**
+**Indian Railways has approved several high-density overnight trunk routes for upcoming Vande Bharat Sleeper deployment, led by the New Delhi–Srinagar corridor via the Udhampur-Srinagar-Baramulla Rail Link (USBRL). Other prioritized corridors currently in manufacturing and route-clearance pipelines include New Delhi–Patna, New Delhi–Mumbai Central, and Bengaluru–Chennai.**
 
-The table below provides the operational blueprint, distance, expected travel time, and time saved compared to existing Rajdhani / Express services for the 2026 Vande Bharat Sleeper rollout:
+As Bharat Earth Movers Limited (BEML) and the Integral Coach Factory (ICF) deliver additional 16-coach rakes from their Bengaluru and Chennai facilities, the Railway Board is allocating trainsets to replace aging Rajdhani and Duronto express rakes:
 
-| Corridor / Route | Origin & Destination Stations | Distance (km) | Vande Bharat Sleeper Duration | Conventional Rajdhani Duration | Journey Time Saved |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Delhi ➔ Mumbai** | New Delhi (NDLS) ➔ Mumbai Central (MMCT) | 1,386 km | **12 hrs 30 mins** | 15 hrs 35 mins | **3 hrs 05 mins** |
-| **Delhi ➔ Howrah** | New Delhi (NDLS) ➔ Howrah Jn (HWH) | 1,450 km | **11 hrs 45 mins** | 17 hrs 05 mins | **5 hrs 20 mins** |
-| **Bengaluru ➔ Mumbai** | KSR Bengaluru (SBC) ➔ Mumbai Central (MMCT) | 1,130 km | **13 hrs 15 mins** | 21 hrs 10 mins | **7 hrs 55 mins** |
-| **Delhi ➔ Srinagar** | New Delhi (NDLS) ➔ Srinagar (SINA via USBRL) | 820 km | **13 hrs 00 mins** | 18+ hrs (Train+Road) | **5 hrs 00 mins** |
-| **Delhi ➔ Patna** | Anand Vihar (ANVT) ➔ Patna Jn (PNBE) | 998 km | **09 hrs 45 mins** | 12 hrs 30 mins | **2 hrs 45 mins** |
-| **Mumbai ➔ Ahmedabad** | Mumbai Central (MMCT) ➔ Ahmedabad (ADI) | 491 km | **05 hrs 15 mins** | 06 hrs 45 mins | **1 hr 30 mins** |
-| **Howrah ➔ Guwahati** | Howrah (HWH) ➔ Guwahati (GHY via NJP) | 992 km | **12 hrs 15 mins** | 18 hrs 00 mins | **5 hrs 45 mins** |
-| **Chennai ➔ Bengaluru** | Chennai Central (MAS) ➔ KSR Bengaluru (SBC) | 359 km | **04 hrs 15 mins** | 05 hrs 30 mins | **1 hr 15 mins** |
+| Planned / Upcoming Corridor          | Terminals & Route Stations                         | Distance    | Status & Production Pipeline                         | Expected Travel Impact                                 |
+| :----------------------------------- | :------------------------------------------------- | :---------- | :--------------------------------------------------- | :----------------------------------------------------- |
+| **New Delhi ↔ Srinagar**             | NDLS ➔ Jammu Tawi ➔ Udhampur ➔ Srinagar (USBRL)    | ~800 km     | Specially engineered cold-weather rake; final trials | Year-round all-weather rail transit in ~13 hours       |
+| **New Delhi ↔ Patna**                | NDLS ➔ Kanpur Central ➔ Prayagraj ➔ Patna Jn       | ~1,000 km   | Route allocation approved; high festival demand      | Overnight journey in under 11 hours                    |
+| **New Delhi ↔ Mumbai Central**       | NDLS ➔ Kota ➔ Vadodara ➔ Mumbai Central            | ~1,384 km   | Speed-up track fencing underway at 160 km/h          | 12-hour transit rivaling Rajdhani Express              |
+| **New Delhi ↔ Howrah**               | NDLS ➔ Prayagraj ➔ Pt. DD Upadhyaya ➔ HWH          | ~1,450 km   | Route study completed along Grand Chord              | Sub-12 hour transit between national & eastern hubs    |
+| **SMVT Bengaluru ↔ Chennai Central** | SMVB ➔ Jolarpettai ➔ Katpadi ➔ MGR Chennai Central | ~360 km     | Feasibility evaluation for premium overnight service | 4.5 to 5-hour comfortable business transit             |
+| **Mumbai CSMT ↔ Ahmedabad**          | CSMT ➔ Surat ➔ Vadodara ➔ Ahmedabad Jn             | ~492 km     | Route survey underway along Western Railway          | Fast overnight link complementing daytime Vande Bharat |
+| **Secunderabad ↔ Tirupati / Pune**   | SC ➔ Kazipet / Guntakal ➔ TPTY / PUNE              | ~650–700 km | South Central Railway proposal in review             | Overnight pilgrimage and commercial transit            |
 
----
-
-## Coach Composition & Berth Layout: 1AC, 2AC & 3AC Specifications
-
-**The standard Vande Bharat Sleeper trainset consists of 16 coaches accommodating exactly 823 passengers. It includes 1 First AC (1A) coach, 4 AC 2-Tier (2A) coaches, and 11 AC 3-Tier (3A) coaches, featuring extra-wide berths, ergonomic cushioned ladders, soundproof gangways, and ambient reading lights.**
-
-```
-+---------------------------------------------------------------------------------------+
-|                     VANDE BHARAT SLEEPER VS LHB COACH BERTH MATRIX                    |
-+----------------------+-----------------------------+----------------------------------+
-| Feature              | Vande Bharat Sleeper (2026) | Conventional LHB Rajdhani        |
-+----------------------+-----------------------------+----------------------------------+
-| Total Berths / Rake  | 823 berths (16 coaches)     | 750–800 berths (loco hauled)     |
-| 3AC Berth Count      | 55 berths per coach         | 64–72 berths per coach           |
-| 2AC Berth Count      | 47 berths per coach         | 46–52 berths per coach           |
-| 1AC Berth Count      | 24 berths per coach         | 18–24 berths per coach           |
-| Berth Cushioning     | Multi-density bonded foam   | Standard PU foam padding         |
-| Upper Berth Ladder   | Angled ergonomic wide steps | Vertical narrow metal rungs      |
-| Washroom Features    | Bio-vacuum + 1A Hot Shower  | Gravity flush modular bio-toilets|
-| Door Operations      | Automatic centralized plug  | Manual hinged swing doors        |
-| Intermediate Doors   | Sensor-based touchless      | Manual push-pull doors           |
-| Power & Charging     | USB-A, USB-C & 230V socket  | Shared 230V 2-pin socket         |
-+----------------------+-----------------------------+----------------------------------+
-```
-
-### 1. AC First Class (1A) — 24 Berths
-- **Coupes and Cabins:** Configured with 2-berth private coupes and 4-berth shared cabins featuring electronic keypad locks and touchless sliding doors.
-- **Hot Water Shower Facility:** Includes an exclusive onboard hot water shower cubicle with temperature regulation and a personal grooming station.
-- **Berth Comfort:** Premium cushioned leatherette berths that convert smoothly into flat sleeping surfaces, accompanied by dedicated attendants and on-demand dining service.
-
-### 2. AC 2-Tier (2A) — 188 Berths (4 Coaches)
-- **Spacious 2x2 Bay Layout:** Features 4 berths per bay (Lower, Upper) and 2 side berths (Side Lower, Side Upper) with heavy acoustic fabric privacy curtains.
-- **Enhanced Headroom:** Generous vertical clearance allowing tall passengers to sit upright comfortably on both lower and upper bunks without hunching.
-- **Storage Amenities:** Concealed under-berth luggage clamps, integrated bottle holders, and magnetic coat hooks.
-
-### 3. AC 3-Tier (3A) — 611 Berths (11 Coaches)
-- **Spacious 3x2 Bay Layout:** 6 berths per bay (Lower, Middle, Upper) and 2 side berths (Side Lower, Side Upper).
-- **Middle Berth Mechanism:** Redesigned single-motion folding middle berth with hydraulic damping to prevent sudden drops or midnight rattling.
-- **Individual Air Vents:** Dedicated diffused AC louvers for each passenger berth, eliminating cold air blasts directly onto the face.
+**Important passenger advisory:** Only corridors with live booking numbers on IRCTC are operational. Announcements of route trials or manufacturing allocations do not represent bookable passenger services until the Railway Board publishes an official commercial launch circular.
 
 ---
 
-## Vande Bharat Sleeper Fares vs Rajdhani Express (Fare Comparison Matrix)
+## What Are the Delhi–Varanasi Vande Bharat Sleeper Timings and Stops?
 
-**Vande Bharat Sleeper ticket fares are priced at an approximate 15% to 20% premium over Rajdhani Express dynamic fares. The ticket price includes high-speed track access surcharges, advanced amenities, and full catering services (which can be opted out during booking).**
+**Train 27421 departs Varanasi Junction at 20:50 IST and arrives at New Delhi at 06:10 IST the following morning, covering the journey in 9 hours and 20 minutes. The reverse service, Train 27422, leaves New Delhi at 21:40 IST and reaches Varanasi at 07:10 IST.**
 
-The table below illustrates the base fare comparison across major distance slabs and sample routes:
+This overnight express runs six days a week in each direction, providing a premium travel option between Uttar Pradesh's spiritual center and the national capital. Train 27421 does not operate on Fridays from Varanasi, while Train 27422 does not operate on Saturdays from New Delhi.
 
-| Journey Distance / Sector | Travel Class | Vande Bharat Sleeper Fare (With Food) | Rajdhani Express Base Fare | Dynamic Tatkal Fare | Food Opt-Out Deduction |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Short Distance (~400 km)**<br>*e.g. Chennai ➔ Bengaluru* | **3A**<br>**2A**<br>**1A** | ₹1,080<br>₹1,620<br>₹2,550 | ₹890<br>₹1,380<br>₹2,180 | ₹1,430<br>₹2,120<br>N/A (No 1A Tatkal) | ₹210<br>₹270<br>₹320 |
-| **Medium Distance (~1,000 km)**<br>*e.g. Delhi ➔ Patna* | **3A**<br>**2A**<br>**1A** | ₹2,150<br>₹3,200<br>₹4,850 | ₹1,820<br>₹2,750<br>₹4,200 | ₹2,800<br>₹4,100<br>N/A (No 1A Tatkal) | ₹380<br>₹440<br>₹510 |
-| **Long Distance (~1,400 km)**<br>*e.g. Delhi ➔ Mumbai* | **3A**<br>**2A**<br>**1A** | ₹2,850<br>₹4,250<br>₹6,400 | ₹2,420<br>₹3,650<br>₹5,550 | ₹3,650<br>₹5,400<br>N/A (No 1A Tatkal) | ₹490<br>₹580<br>₹680 |
-| **Extended Distance (~2,000 km)**<br>*e.g. Delhi ➔ Bengaluru* | **3A**<br>**2A**<br>**1A** | ₹3,950<br>₹5,900<br>₹8,850 | ₹3,350<br>₹5,100<br>₹7,800 | ₹4,950<br>₹7,450<br>N/A (No 1A Tatkal) | ₹650<br>₹760<br>₹850 |
+| Train Number | Direction                         | Departure (IST) | Arrival (IST)  | Journey Duration | Non-Operating Day |
+| :----------- | :-------------------------------- | :-------------- | :------------- | :--------------- | :---------------- |
+| **27421**    | Varanasi (BSB) ➔ New Delhi (NDLS) | 20:50           | 06:10 (+1 day) | 9h 20m           | Friday            |
+| **27422**    | New Delhi (NDLS) ➔ Varanasi (BSB) | 21:40           | 07:10 (+1 day) | 9h 30m           | Saturday          |
 
-*Note: Fares include GST (5% on AC classes) and reservation fees. Superfast and dynamic surge pricing may apply on peak festival dates.*
+Intermediate commercial halts are strictly limited to major rail junctions: **Prayagraj Junction (PRYJ), Kanpur Central (CNB), Aligarh Junction (ALJN), and Ghaziabad Junction (GZB)**. The train bypasses smaller wayside stations, maintaining high average speeds across the Northern and North Central Railway networks.
 
 ---
 
-## Onboard Catering Charges & Food Opt-Out Refund Rules
+## What Are the Mumbai–Bengaluru Vande Bharat Sleeper Timings and Stops?
 
-**Onboard catering on Vande Bharat Sleeper trains is managed directly by IRCTC with a standardized regional gourmet menu. Catering is selected by default during reservation, but passengers can choose 'Opt-out of Food' on the IRCTC booking screen to save between ₹210 and ₹850 per ticket.**
+**Train 27651 departs Mumbai CSMT at 20:10 IST and arrives at SMVT Bengaluru at 12:00 IST the next day, taking 15 hours and 50 minutes. In the reverse direction, Train 27652 leaves SMVT Bengaluru at 19:45 IST and reaches Mumbai CSMT at 11:55 IST.**
 
-```
-+---------------------------------------------------------------------------------------+
-|                    VANDE BHARAT SLEEPER ONBOARD MEAL TIMINGS & MENU                   |
-+--------------------+---------------------+--------------------------------------------+
-| Meal Service       | Service Timing      | Typical Menu Offerings                     |
-+--------------------+---------------------+--------------------------------------------+
-| **Welcome Drink**  | Departure + 15 min  | Packaged branded juice / coconut water     |
-| **Evening Tea**    | 16:30 – 17:30 IST   | Roasted nut mix, cookies, tea/coffee kit   |
-| **Dinner**         | 19:45 – 21:00 IST   | Paneer / Chicken curry, Dal, Jeera Rice,   |
-|                    |                     | Parathas, curd, salad, and regional sweet  |
-| **Morning Tea**    | 06:00 – 06:45 IST   | Digestive biscuits, green/masala tea kit   |
-| **Breakfast**      | 07:00 – 08:15 IST   | Idli-Vada / Upma / Omelette, fruit cutlet, |
-|                    |                     | juice, bread-butter-jam, tea/coffee        |
-+--------------------+---------------------+--------------------------------------------+
-```
+Connecting India's financial capital to its premier technology hub, this service operates six days weekly. Train 27651 does not operate on Tuesdays from Mumbai CSMT, and Train 27652 skips Mondays from SMVT Bengaluru.
 
-### How the Food Opt-Out Works
-1. When booking your ticket on the IRCTC Rail Connect app or website, locate the **Catering Preference** dropdown for each passenger.
-2. Select **No Food / Opt-Out**.
-3. The booking system automatically deducts the full catering fee from the total payable amount in real time.
-4. If you opt out online, you cannot purchase the standard meal onboard from the pantry manager, though packaged water and packaged snacks remain available for direct retail purchase.
+| Train Number | Direction                                  | Departure (IST) | Arrival (IST)  | Journey Duration | Non-Operating Day |
+| :----------- | :----------------------------------------- | :-------------- | :------------- | :--------------- | :---------------- |
+| **27651**    | Mumbai CSMT (CSMT) ➔ SMVT Bengaluru (SMVB) | 20:10           | 12:00 (+1 day) | 15h 50m          | Tuesday           |
+| **27652**    | SMVT Bengaluru (SMVB) ➔ Mumbai CSMT (CSMT) | 19:45           | 11:55 (+1 day) | 16h 10m          | Monday            |
+
+Intermediate halts include **Kalyan Junction, Pune Junction, Solapur, Kalaburagi, Yadgir, Raichur, Guntakal Junction, and Anantapur**.
+
+**Terminal Station Gotcha:** Ensure you select station code **SMVB** (Sir M. Visvesvaraya Terminal Bengaluru) rather than SBC (KSR Bengaluru) or YPR (Yesvantpur). For Mumbai, search under **CSMT** (Chhatrapati Shivaji Maharaj Terminus), not MMCT (Mumbai Central). Entering the wrong terminal code will prevent the train from appearing in search results.
 
 ---
 
-## Zero-WL & Zero-RAC Policy: How Seat Allocation Works on Vande Bharat Sleeper
+## What Are the Howrah–Kamakhya Vande Bharat Sleeper Timings and Stops?
 
-**Unlike conventional Mail/Express trains that issue hundreds of Waiting List (GNWL/RLWL/PQWL) and RAC (Reservation Against Cancellation) tickets, Vande Bharat Sleeper trains operate on a strict Zero-WL / Zero-RAC model. Once all physical berths are booked, the booking engine immediately displays `REGRET`.**
+**Train 27575 departs Howrah Junction at 18:20 IST and arrives at Kamakhya Junction at 08:20 IST the following morning, completing the 980-kilometer run in exactly 14 hours. The return service, Train 27576, departs Kamakhya at 18:15 IST and reaches Howrah at 08:15 IST.**
 
-This policy was instituted by the Railway Board to ensure:
-- **No Overcrowding:** Eliminates unauthorized passenger movement, standing passengers, or RAC passengers sharing side-lower berths in air-conditioned coaches.
-- **Acoustic and Climate Integrity:** Automatic plug doors and vestibules remain closed, maintaining cabin air pressure and acoustic insulation throughout the night.
-- **Guaranteed Berths:** Every passenger who holds an issued ticket is guaranteed a dedicated flat berth with complete linen and pillow sets.
+As India's inaugural Vande Bharat Sleeper service, this train operates six days a week, omitting departures on Thursdays from both Howrah and Kamakhya. It significantly reduces transit time between Kolkata and Guwahati compared to legacy express trains:
 
-```
-+---------------------------------------------------------------------------------------+
-|                 WHAT HAPPENS WHEN VANDE BHARAT SLEEPER SEATS FILL UP?                 |
-|                                                                                       |
-|   [ Available Seats ]  --->  Bookings Reach Capacity  --->  [ IRCTC Displays REGRET ] |
-|      (823 Berths)            (Zero WL / Zero RAC)             (No Tickets Issued)     |
-|                                                                                       |
-|   Alternative 1: Search contiguous legs on LastBerth Smart Seats (/)                  |
-|   Alternative 2: Search Get Confirmed Tickets (/) 4 hours before departure        |
-|   Alternative 3: Book parallel Rajdhani / Superfast Express with GNWL / RAC           |
-+---------------------------------------------------------------------------------------+
-```
+| Train Number | Direction                     | Departure (IST) | Arrival (IST)  | Journey Duration | Non-Operating Day |
+| :----------- | :---------------------------- | :-------------- | :------------- | :--------------- | :---------------- |
+| **27575**    | Howrah (HWH) ➔ Kamakhya (KYQ) | 18:20           | 08:20 (+1 day) | 14h 00m          | Thursday          |
+| **27576**    | Kamakhya (KYQ) ➔ Howrah (HWH) | 18:15           | 08:15 (+1 day) | 14h 00m          | Thursday          |
+
+The train serves 13 intermediate halts across West Bengal, Bihar, and Assam: **Bandel Junction, Nabadwip Dham, Katwa Junction, Azimganj Junction, New Farakka Junction, Malda Town, Aluabari Road, New Jalpaiguri (NJP), Jalpaiguri Road, New Cooch Behar, New Alipurduar, New Bongaigaon, and Rangiya Junction**.
 
 ---
 
-## How to Book Vande Bharat Sleeper Tickets on IRCTC (Step-by-Step)
+## How Much Do Tickets Cost Across All Vande Bharat Sleeper Routes?
 
-**Vande Bharat Sleeper tickets are bookable up to 60 days in advance starting at 08:00 AM IST daily on the IRCTC website (`irctc.co.in`), IRCTC Rail Connect mobile app, and physical station PRS counters. Due to extreme demand, using pre-saved Master List profiles is essential for securing confirmed berths.**
+**Launch fares on Vande Bharat Sleeper routes range from ₹1,915 in AC 3-Tier to ₹4,450 in First AC depending on travel distance: Varanasi–Delhi costs ₹1,915 (3A), ₹2,470 (2A), and ₹3,030 (1A); Howrah–Kamakhya costs ₹2,435 (3A), ₹3,145 (2A), and ₹3,855 (1A); and Mumbai–Bengaluru costs ₹2,810 (3A), ₹3,630 (2A), and ₹4,450 (1A).**
 
-Follow this step-by-step procedure to book within the opening minutes:
+These published figures include base fare, reservation fees, superfast surcharges, and comprehensive onboard dinner and breakfast catering. GST of 5% applies to all air-conditioned passenger fares.
 
-1. **Complete Aadhaar Authentication:** Ensure your IRCTC user profile is Aadhaar-verified under `My Account > Authenticate User` to avoid security verification timeouts during high-traffic morning windows.
-2. **Add Passengers to Master List:** Pre-add passenger names, ages, gender, berth preferences (Lower, Upper, Side Lower), and food preferences under `My Profile > Master List` at least 24 hours prior to booking.
-3. **Log in at 07:58 AM IST:** Open the IRCTC website or app two minutes before the 08:00 AM opening window.
-4. **Search Your Corridor:** Enter origin and destination station codes (e.g., `NDLS` to `MMCT` or `SBC` to `MMCT`) and select date of journey (exactly 60 days in advance).
-5. **Quick-Select Master List:** When the train appears, click your desired class (**1A**, **2A**, or **3A**), select your pre-saved passengers from the Master List with one click, and enter the Captcha.
-6. **Pay via IRCTC iPay UPI / Net Banking:** Complete payment instantly using UPI Single-Block or Net Banking to secure confirmed PNR generation before seats switch to `REGRET`.
+| Corridor & Route Pair                       | Distance (km) | AC 3-Tier (3A) | AC 2-Tier (2A) | First AC (1A) | Catering Status         |
+| :------------------------------------------ | :------------ | :------------- | :------------- | :------------ | :---------------------- |
+| **Varanasi Jn ↔ New Delhi (27421/22)**      | ~790 km       | ₹1,915         | ₹2,470         | ₹3,030        | Dinner included         |
+| **Howrah Jn ↔ Kamakhya (27575/76)**         | ~980 km       | ₹2,435         | ₹3,145         | ₹3,855        | Dinner & Morning Tea    |
+| **Mumbai CSMT ↔ SMVT Bengaluru (27651/52)** | ~1,200 km     | ₹2,810         | ₹3,630         | ₹4,450        | Dinner, Breakfast & Tea |
+
+Fares for intermediate journeys (such as New Delhi to Kanpur or Mumbai CSMT to Pune) are dynamically calculated based on distance slabs. Concessionary tickets are not applicable on Vande Bharat services, except for eligible defense personnel and authorized railway duty passes.
 
 ---
 
-## What to Do When Vande Bharat Sleeper Shows REGRET or Sold Out
+## What Are the Coach Classes and Berths in Vande Bharat Sleeper Rake?
 
-When your direct Vande Bharat Sleeper search displays `REGRET`, conventional booking methods will fail. Use these proven passenger tactics to secure your journey:
+**Every Vande Bharat Sleeper train operates with an aerodynamic 16-coach self-propelled rake accommodating up to 823 passengers: 11 AC 3-Tier coaches (611 berths), 4 AC 2-Tier coaches (188 berths), and 1 First AC coach (24 berths). The train eliminates conventional non-AC Sleeper (SL) coaches entirely.**
 
-### 1. Discover Split-Leg Contiguous Berths on Smart Seats
-If the direct route from Delhi to Mumbai is sold out, vacant berths often exist across consecutive segments on the same train (e.g., Delhi to Kota, and Kota to Mumbai). Use [Smart Seats](/) to search your entire route. Smart Seats automatically analyzes intermediate station quotas and identifies contiguous berths, allowing you to travel on the same train with two confirmed segment tickets.
+Engineered specifically for semi-high-speed operations up to 160 km/h, the rake incorporates aircraft-style interior appointments and advanced crashworthiness standards:
 
-### 2. Check Vacant Berths on Chart Vacancy (4 Hours Before Departure)
-When Indian Railways prepares the first reservation chart 4 hours before departure, unutilized VIP/Emergency Quotas (EQ), foreign tourist berths, and railway operational quotas are released to the public as **Current Availability (CURR_AVBL)**. Visit [Get Confirmed Tickets](/) 4 hours before departure to see coach-by-coach vacant berths bookable at a 10% discount on base fare.
+| Coach Category      | Coaches per Rake | Berths per Coach | Total Berths   | Key Cabin Features & Passenger Amenities                                              |
+| :------------------ | :--------------- | :--------------- | :------------- | :------------------------------------------------------------------------------------ |
+| **AC 3-Tier (3A)**  | 11 coaches       | 55–56 berths     | 611 berths     | Ergonomic cushion padding, modular ladders, night lights, individual USB ports        |
+| **AC 2-Tier (2A)**  | 4 coaches        | 46–48 berths     | 188 berths     | Wider berths, privacy curtains, reading lamps, spacious luggage storage               |
+| **First AC (1A)**   | 1 coach          | 24 berths        | 24 berths      | Private 2-berth coupes & 4-berth cabins, hot shower facility, personalized call bells |
+| **Total Formation** | **16 coaches**   | —                | **823 berths** | Full air-conditioning, sensor doors, vacuum bio-toilets, Kavach safety                |
 
-### 3. Track Charting Countdown on Chart Times
-Different originating stations prepare charts at different milestones. Use [Chart Times](/chart-times) to look up the exact chart preparation schedule for your train number and set automated alerts so you are logged in the moment remaining berths go live.
+All coaches feature **bio-vacuum toilets with touchless sensor fittings**, sealed gangways that isolate exterior track noise, intelligent HVAC units that continuously monitor indoor air quality, and the **Kavach Automatic Train Protection (ATP)** collision avoidance system.
 
-### Search Popular Vande Bharat Express Corridors
-Planning your trip? Use these direct search links with pre-filled parameters to check live seat availability and split-ticket options:
+---
 
-- 🚄 [Search Delhi to Varanasi (`NDLS ➔ BSB`)](https://lastberth.com/?from=NDLS&to=BSB)
-- 🚄 [Search Delhi to Katra / Jammu (`NDLS ➔ SVDK`)](https://lastberth.com/?from=NDLS&to=SVDK)
-- 🚄 [Search Mumbai to Goa (`MMCT ➔ MAO`)](https://lastberth.com/?from=MMCT&to=MAO)
-- 🚄 [Search Chennai to Bengaluru (`MAS ➔ SBC`)](https://lastberth.com/?from=MAS&to=SBC)
-- 🚄 [Search Howrah to Puri (`HWH ➔ PURI`)](https://lastberth.com/?from=HWH&to=PURI)
+## Does Vande Bharat Sleeper Have Tatkal Booking and What Are the Rules?
+
+**Yes, Tatkal quota is available on Vande Bharat Sleeper trains for AC 3-Tier (3A) and AC 2-Tier (2A) classes, opening daily at 10:00 AM IST one day prior to origin train departure. However, First AC (1A) does not offer a Tatkal quota, in accordance with standard Indian Railways commercial rules.**
+
+Because Vande Bharat Sleeper rakes operate under premium classification, specific ticketing restrictions apply:
+
+1. **Opening Time:** AC Tatkal opens strictly at **10:00 AM IST** on the day prior to departure from the train's originating terminal.
+2. **Dynamic Premium Tatkal Pricing:** On routes with high seasonal demand, select berths are sold under the Premium Tatkal (PT) quota, where fares escalate dynamically in 10% slabs.
+3. **Confirmed-Only Boarding Requirement:** Indian Railways enforces a strict confirmed-boarding mandate on Vande Bharat Sleeper trains. Passengers holding **Waitlisted (WL)**, **RAC**, or **partially confirmed e-tickets cannot board** reserved coaches under any circumstances.
+4. **Auto-Cancellation of Waitlists:** Waitlisted online e-tickets that fail to confirm after final chart preparation (~30 minutes before departure) auto-cancel with a 100% refund credited back to the source bank account.
+5. **Penalties for Unauthorized Travel:** Boarding a Vande Bharat Sleeper with an unconfirmed waiting ticket attracts a flat **₹500 penalty under Section 138 of the Railways Act** (amended by the Jan Vishwas Act 2026), plus the single fare difference to the boarded class.
+
+If your direct booking is waitlisted, monitor released berths on the [Chart Vacancy Map](/chart-vacancy) or explore contiguous confirmed segments via [Smart Seats](/).
+
+---
+
+## What Food Is Served on Vande Bharat Sleeper Trains?
+
+**Onboard catering is bundled directly into Vande Bharat Sleeper ticket fares, featuring regional dinner and breakfast options prepared in IRCTC base kitchens. The Howrah–Kamakhya service offers Bengali and Assamese dinners, the Mumbai–Bengaluru service includes South Indian breakfasts, and the Varanasi–Delhi service provides North Indian vegetarian and non-vegetarian menus.**
+
+Each passenger receives a complimentary 1-liter bottle of Rail Neer packaged drinking water upon boarding. Unlike daytime Vande Bharat chair cars, there is no universal ₹210 to ₹850 "No Food" opt-out deduction on overnight sleeper services:
+
+- **Varanasi–New Delhi (27421/27422):** Dinner service comprising jeera or plain rice, chapatis or parathas, dal tadka, paneer or chicken curry, fresh curd, pickle, and packaged Indian sweets.
+- **Mumbai–Bengaluru (27651/27652):** Multi-course dinner followed by breakfast options: idli-vada with sambhar, masala upma with kesari bhath, vegetable cutlets, or two-egg omelettes with bread, accompanied by morning tea or coffee.
+- **Howrah–Kamakhya (27575/27576):** Direction-specific dining: Train 27575 serves Bengali-style dishes (basanti pulao, paratha, cholar dal, chanar dalna, or Bengali chicken curry with sandesh), while Train 27576 serves Assamese-style cuisine (jeera rice, mixed dal, Assamese chicken curry, and narikal burfi).
+
+Review official dish lists in our [IRCTC Train Food Menu Directory](/irctc-train-food-menu) or consult the [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules).
+
+---
+
+## What Cancellation Rules and Refund Slabs Apply to Sleeper Trains?
+
+**Vande Bharat Sleeper tickets follow standard Indian Railways confirmed ticket cancellation rules: cancelling more than 48 hours prior incurs a flat fee (₹240 for 1A, ₹200 for 2A, ₹180 for 3A + GST), cancelling between 48 and 12 hours incurs a 25% deduction, between 12 and 4 hours incurs a 50% deduction, and no refund is granted within 4 hours of departure or after chart preparation.**
+
+The official IRCTC cancellation and refund slabs for confirmed tickets are:
+
+| Time Frame Before Scheduled Train Departure     | Cancellation Fee Deducted                       | Refund Allowed        |
+| :---------------------------------------------- | :---------------------------------------------- | :-------------------- |
+| **More than 48 hours prior**                    | Flat fee: ₹240 (1A), ₹200 (2A), ₹180 (3A) + GST | Balance fare          |
+| **Between 48 hours and 12 hours prior**         | 25% of fare (subject to minimum flat fee) + GST | 75% of fare (approx.) |
+| **Between 12 hours and 4 hours prior**          | 50% of fare (subject to minimum flat fee) + GST | 50% of fare (approx.) |
+| **Less than 4 hours / after chart preparation** | 100% of fare (Zero refund)                      | 0% refund             |
+
+**Exceptions and TDR Filing:** If a Vande Bharat Sleeper train is delayed by more than three hours, cancelled by Indian Railways, or experiences an AC system failure during transit, passengers are entitled to a 100% full refund by filing an online Ticket Deposit Receipt (TDR) through IRCTC prior to train departure.
 
 ---
 
 ## Common Booking Questions (FAQ)
 
-### What is the difference between Vande Bharat Sleeper and Vande Bharat Chair Car?
+### How many Vande Bharat Sleeper trains are running in India?
 
-Vande Bharat Chair Car (CC/EC) is designed for short-to-medium day journeys up to 8 hours featuring reclining seating, whereas Vande Bharat Sleeper is an overnight semi-high-speed train equipped with 1AC, 2AC, and 3AC flat berths, bio-vacuum washrooms, and shower facilities for journeys spanning 800 to 2,000 km.
+Three Vande Bharat Sleeper route pairs are currently in commercial passenger service: Howrah–Kamakhya (27575/27576), Varanasi–New Delhi (27421/27422), and Mumbai CSMT–SMVT Bengaluru (27651/27652).
 
-### How many coaches and berths are on the Vande Bharat Sleeper train?
+### Which upcoming Vande Bharat Sleeper routes are expected next?
 
-Each 16-coach Vande Bharat Sleeper trainset contains exactly 823 passenger berths, divided into 11 AC 3-Tier coaches (611 berths), 4 AC 2-Tier coaches (188 berths), and 1 AC First Class coach (24 berths).
+The New Delhi to Srinagar route via the USBRL railway link in Jammu and Kashmir is scheduled as the next premier corridor, followed by New Delhi–Patna and New Delhi–Mumbai Central overnight routes.
 
-### What is the Advance Reservation Period (ARP) for Vande Bharat Sleeper trains?
+### Is Vande Bharat Sleeper an ordinary non-AC sleeper train?
 
-The Advance Reservation Period for Vande Bharat Sleeper trains follows the standard Indian Railways 60-day rule opening at 08:00 AM IST daily across IRCTC online portals and station PRS counters.
+No, Vande Bharat Sleeper is a fully air-conditioned semi-high-speed trainset consisting exclusively of AC 3-Tier (3A), AC 2-Tier (2A), and First AC (1A) coaches. It contains no non-AC Sleeper (SL) coaches.
 
-### Can you book Tatkal tickets on Vande Bharat Sleeper trains?
+### What are the train numbers for the Delhi–Varanasi Vande Bharat Sleeper?
 
-Yes, Tatkal booking opens at 10:00 AM IST for 2A and 3A classes one day prior to train departure from the originating station. Standard Tatkal premium surge pricing applies, while First AC (1A) remains excluded from the Tatkal quota.
+Train 27421 runs from Varanasi to New Delhi (departs 20:50, arrives 06:10), and Train 27422 runs from New Delhi to Varanasi (departs 21:40, arrives 07:10).
 
-### Why does Vande Bharat Sleeper show REGRET instead of Waiting List (WL)?
+### Does the Mumbai–Bengaluru Vande Bharat Sleeper depart from KSR Bengaluru?
 
-Vande Bharat Sleeper operates under a strict Zero-WL and Zero-RAC policy to maintain cabin air pressure, security, and quiet sleeping conditions. Once all 823 confirmed berths are booked, the system automatically displays `REGRET` and stops issuing tickets.
+No, the Bengaluru terminal is Sir M. Visvesvaraya Terminal (SMVT Bengaluru, code SMVB), not KSR Bengaluru (SBC) or Yesvantpur (YPR). In Mumbai, it departs from Mumbai CSMT.
 
-### How much money do you save by opting out of food on Vande Bharat Sleeper?
+### Can a passenger board Vande Bharat Sleeper with a waiting list ticket?
 
-Depending on your travel class and journey distance, opting out of catering on the IRCTC booking screen reduces your ticket price by ₹210 to ₹320 on short routes (~400 km) and ₹490 to ₹850 on long trunk routes (~1,400 to 2,000 km).
+No, Indian Railways strictly prohibits passengers with waitlisted (WL), RAC, or partially confirmed e-tickets from boarding Vande Bharat Sleeper coaches. Only passengers with confirmed berths may board.
 
-### Is there a hot water shower facility on Vande Bharat Sleeper trains?
+### Is Tatkal booking available for Vande Bharat Sleeper?
 
-Yes, AC First Class (1A) on the Vande Bharat Sleeper features an exclusive, temperature-controlled hot water shower cubicle and personal dressing area available for passenger use during overnight journeys.
+Yes, AC Tatkal booking opens at 10:00 AM IST one day prior to train origin departure for AC 3-Tier and AC 2-Tier berths. First AC (1A) has no Tatkal quota.
 
-### What is the top operating speed of Vande Bharat Sleeper trains?
+### How many berths are there in a 16-coach Vande Bharat Sleeper rake?
 
-The Vande Bharat Sleeper is tested for speeds up to 180 km/h and operates commercially at up to 160 km/h on upgraded, fenced trunk routes including the Delhi-Mumbai and Delhi-Howrah mainlines.
+A 16-coach Vande Bharat Sleeper trainset has a total capacity of 823 passenger berths: 611 in AC 3-Tier (11 coaches), 188 in AC 2-Tier (4 coaches), and 24 in First AC (1 coach).
 
-### Can senior citizens get lower berth quota on Vande Bharat Sleeper trains?
+### What is the cancellation charge for Vande Bharat Sleeper within 4 hours?
 
-Yes, the automated Lower Berth Quota (SS Quota) is available for male senior citizens aged 60 and above and female passengers aged 45 and above travelling alone or in pairs, subject to berth availability at the time of booking.
+Cancelling a confirmed Vande Bharat Sleeper ticket less than four hours before scheduled train departure (or after reservation chart preparation) results in zero refund (100% cancellation charge), unless the train is cancelled or delayed by over three hours.
 
-### What happens if you miss your Vande Bharat Sleeper train?
+### Is catering food compulsory on Vande Bharat Sleeper?
 
-If you miss your train, your ticket cannot be transferred to another service or refunded after chart preparation. However, if the train is delayed by more than 3 hours at your boarding station, you can file an online TDR before actual train departure for a 100% refund.
+Catering is integrated into the ticket fare, providing dinner and morning tea or breakfast depending on the route. There is currently no standard fare deduction for opting out of meals on overnight sleeper services.
 
 ---
 
 ## Bottom line
 
-The Vande Bharat Sleeper sets a new benchmark for Indian rail travel by combining 160 km/h distributed-traction speed with 1AC/2AC/3AC luxury sleeping comfort. Because trains operate under a strict Zero-WL policy, confirmed berths sell out rapidly within the 60-day opening window. 
-
-If direct searches show `REGRET`, use [Smart Seats](/) to find confirmed split-leg bookings on the same train, track final charting schedules on [Chart Times](/chart-times), and check available berths 4 hours before departure on [Get Confirmed Tickets](/).
-
----
-
-## Related Guides
-
-- [Train Classes Explained: 1A, 2A, 3A, 3E, Sleeper & Chair Car](/blog/train-classes-explained-1a-2a-3a-3e-sleeper-chair-car)
-- [3E vs 3A in Indian Railways: Berth Layout, Extra Seats & Fare Differences](/blog/3e-vs-3a-in-train-difference-berth-layout-fares)
-- [IRCTC 60-Day Advance Reservation Period: Rules & Booking Calculator](/blog/irctc-advance-reservation-period-rules-booking-calculator)
-- [IRCTC Current Availability (CURR_AVBL) Explained: 100% Confirmed Berths](/blog/irctc-current-availability-explained)
-- [IRCTC Ticket Booking Limits: Per Month, Day & Tatkal (2026)](/blog/irctc-ticket-booking-limits-aadhaar-verification)
+The Vande Bharat Sleeper network represents Indian Railways' transition to world-class semi-high-speed overnight transit, currently operating on **Howrah–Kamakhya**, **Varanasi–New Delhi**, and **Mumbai CSMT–SMVT Bengaluru** corridors with **Delhi–Srinagar** and **Delhi–Patna** arriving next. To avoid booking disappointment, ensure you select the correct terminal codes (**SMVB**, **CSMT**, **HWH**, **KYQ**, **BSB**, **NDLS**) and confirm all passenger berths before departure. If direct berths are unavailable, use [Finding Smart Seats](/) to discover split-route availability and track released berths on the [Chart Vacancy Map](/chart-vacancy).

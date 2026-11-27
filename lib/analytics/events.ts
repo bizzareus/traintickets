@@ -65,7 +65,12 @@ export type AnalyticsEvent =
       name: "blog_route_cta_clicked";
       properties: {
         slug: string;
-        cta_type: "inline_card" | "sticky_bar" | "route_chip" | "related_route" | "tool_button";
+        cta_type:
+          | "inline_card"
+          | "sticky_bar"
+          | "route_chip"
+          | "related_route"
+          | "tool_button";
         from?: string;
         to?: string;
         destination_url: string;
@@ -123,7 +128,7 @@ export type AnalyticsEvent =
   | {
       name: "irctc_book_clicked";
       properties: {
-        source: "booking_plan" | "openai_plan" | "helpful_feedback";
+        source: "booking_plan" | "helpful_feedback";
       };
     }
   | { name: "irctc_open_login_clicked"; properties: Record<string, never> }
@@ -168,7 +173,7 @@ export type AnalyticsEvent =
       name: "popup_opened";
       properties: {
         popup: PopupId;
-        plan_source?: "booking_plan" | "openai_plan" | "helpful_feedback";
+        plan_source?: "booking_plan" | "helpful_feedback";
         from_code?: string;
         to_code?: string;
       };
@@ -184,7 +189,7 @@ export type AnalyticsEvent =
       name: "button_clicked";
       properties: {
         button_id: HomeButtonId;
-        plan_source?: "booking_plan" | "openai_plan" | "helpful_feedback";
+        plan_source?: "booking_plan" | "helpful_feedback";
         train_number?: string;
         from_code?: string;
         to_code?: string;
@@ -323,7 +328,23 @@ export type AnalyticsEvent =
         has_mobile: boolean;
       };
     }
-  | { name: "chart_alert_payment_complete"; properties: Record<string, never> }
+  | {
+      name: "chart_alert_payment_complete";
+      properties: {
+        revenue: number;
+        amount?: number;
+        currency?: string;
+        product?: string;
+        train_number?: string;
+        train_name?: string;
+        from_code?: string;
+        to_code?: string;
+        journey_date?: string;
+        class_code?: string;
+        source?: "page" | "row" | "search_panel";
+        payment_ref?: string;
+      };
+    }
   | {
       name: "chart_alert_payment_modal_opened";
       properties: {
@@ -454,6 +475,12 @@ export type AnalyticsEvent =
         has_alternate_result: boolean;
       };
     }
+  | {
+      name: "train_search_v2_scan_cancel_confirmed";
+      properties: {
+        cancelled_scans: number;
+      };
+    }
   // Tatkal Planner & Alert events
   | {
       name: "tatkal_planner_viewed";
@@ -515,9 +542,15 @@ export type AnalyticsEvent =
         journey_date: string;
         has_txn_id: boolean;
         duplicate: boolean;
+        auto_refunded: boolean;
+        amount: number;
       };
     }
   // Public unsubscribe page events
+  | {
+      name: "notification_unsubscribe_link_requested";
+      properties: Record<string, never>;
+    }
   | {
       name: "notification_unsubscribe_completed";
       properties: { channel: "email" | "whatsapp" };
@@ -527,6 +560,27 @@ export type AnalyticsEvent =
       properties: { channel: "email" | "whatsapp" };
     }
   // Split ticket assisted booking events
+  | {
+      name: "connecting_train_search_tickets_clicked";
+      properties: {
+        journey_id: string;
+        train1: string;
+        train2: string;
+        hub: string;
+        selected_class: string;
+      };
+    }
+  | {
+      name: "connecting_train_book_now_clicked";
+      properties: {
+        journey_id: string;
+        train1: string;
+        train2: string;
+        total_fare: number;
+        selected_class: string;
+        is_both_confirmed: boolean;
+      };
+    }
   | {
       name: "split_booking_book_now_clicked";
       properties: {
@@ -636,6 +690,13 @@ export type AnalyticsEvent =
       };
     }
   | {
+      name: "split_booking_admin_bypass_triggered";
+      properties: {
+        bookingRef: string;
+        train_number: string;
+      };
+    }
+  | {
       name: "split_booking_cancellation_looked_up";
       properties: {
         booking_ref: string;
@@ -657,6 +718,60 @@ export type AnalyticsEvent =
         leg_index: number;
         from_code: string;
         to_code: string;
+      };
+    }
+  | {
+      name: "split_booking_support_chat_opened";
+      properties: {
+        bookingRef?: string;
+        train_number: string;
+      };
+    }
+  // Search credits & paywall funnel (prefix: search_credits_*)
+  | {
+      name: "search_credits_paywall_viewed";
+      properties: {
+        source?: string;
+        train_number?: string;
+        free_used: number;
+        free_remaining: number;
+        paid_balance: number;
+        authenticated: boolean;
+      };
+    }
+  | {
+      name: "search_credits_login_clicked";
+      properties: {
+        source?: string;
+        return_to: string;
+      };
+    }
+  | {
+      name: "search_credits_checkout_started";
+      properties: {
+        amount: number;
+        credits: number;
+        has_email: boolean;
+        has_mobile: boolean;
+        authenticated: boolean;
+      };
+    }
+  | {
+      name: "search_credits_checkout_completed";
+      properties: {
+        revenue: number;
+        purchase_ref: string;
+        credits: number;
+        verification_source: string;
+      };
+    }
+  | {
+      name: "search_credits_quota_exhausted";
+      properties: {
+        source?: string;
+        authenticated: boolean;
+        free_remaining: number;
+        paid_balance: number;
       };
     };
 

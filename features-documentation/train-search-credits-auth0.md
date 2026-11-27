@@ -23,13 +23,13 @@
 
 ## 3. Data model (Prisma, PostgreSQL)
 
-| Model | Key fields |
-|---|---|
-| `User` (extended) | `auth0Sub String? @unique`, `phone String?`, `phoneVerifiedAt DateTime?`, `passwordHash String?` (nullable for phone-only), `email String? @unique` (nullable for phone-only) |
-| `SearchIpQuota` | `ipHash String @unique` (sha256 of canonical IP + salt), `ipDisplay String?`, `freeUsed Int @default(0)`, timestamps |
-| `SearchCreditWallet` | `userId String @unique`, `totalPurchased Int @default(0)`, `balance Int @default(0)`, timestamps |
+| Model                  | Key fields                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `User` (extended)      | `auth0Sub String? @unique`, `phone String?`, `phoneVerifiedAt DateTime?`, `passwordHash String?` (nullable for phone-only), `email String? @unique` (nullable for phone-only)                                                                                                                                        |
+| `SearchIpQuota`        | `ipHash String @unique` (sha256 of canonical IP + salt), `ipDisplay String?`, `freeUsed Int @default(0)`, timestamps                                                                                                                                                                                                 |
+| `SearchCreditWallet`   | `userId String @unique`, `totalPurchased Int @default(0)`, `balance Int @default(0)`, timestamps                                                                                                                                                                                                                     |
 | `SearchCreditPurchase` | `purchaseRef String @unique` (`SC-…`), `userId`, `originIpHash String?`, `amount Int` (100 = ₹100), `creditQuantity Int` (100), `currency`, `status PENDING/PAID/FAILED`, `muzoboxPaymentId @unique?`, `payUrl?`, `razorpayOrderId?`, `razorpayPaymentId?`, `contactEmail?`, `contactMobile?`, `paidAt?`, timestamps |
-| `SearchUsageLog` | `requestId String @unique`, `userId?`, `ipHash`, `trainNumber`, `fromStation`, `toStation`, `journeyDate?`, `classes String[]`, `quota`, `source FREE/PAID`, `outcome PENDING/SUCCESS/FAILED`, `debitStatus PENDING_DEBIT/SETTLED/SKIPPED/OVER_LIMIT_UNCHARGED`, `error?`, timestamps |
+| `SearchUsageLog`       | `requestId String @unique`, `userId?`, `ipHash`, `trainNumber`, `fromStation`, `toStation`, `journeyDate?`, `classes String[]`, `quota`, `source FREE/PAID`, `outcome PENDING/SUCCESS/FAILED`, `debitStatus PENDING_DEBIT/SETTLED/SKIPPED/OVER_LIMIT_UNCHARGED`, `error?`, timestamps                                |
 
 Invariants: one wallet per user; unique request/payment IDs; `balance >= 0`, `freeUsed >= 0`; duplicate request IDs idempotent; same request ID + different fingerprint → 409.
 
@@ -57,23 +57,22 @@ Click Find Tickets
 
 ## 5. Frontend
 
-- `lib/auth0.ts` + `proxy.ts` composition (redirects first, then `auth0.middleware`).
-- `lib/search-credits.ts`: balance/admit/complete/purchase helpers, `X-Search-Request-Id`, Bearer from `/auth/access-token` (best-effort anonymous), 402 parsing.
-- `components/search-credits/SearchCreditsPaywall.tsx`: sign-in → buy ₹100 (Muzobox frame) → polling verify → resume search. Copy: “You've used your 3 free searches. Get 100 search credits for ₹100. Credits never expire.”
-- `TrainSearchV2Card.executeScan`: inject requestId + auth headers; 402 → paywall; cached instant-open path admits via `/admit` before `showResult`.
-- `useAlternatePaths.findAlternates`: same headers; surfaces `SEARCH_CREDITS_EXHAUSTED` for the modal paywall.
-- Tailwind only; reuse `apiClient`, `MuzoboxPaymentFrame`.
+- `lib/auth0.ts` (`routes: { callback: "/callback" }`, `noContentProfileResponseWhenUnauthenticated: true`) + `proxy.ts` composition (redirects first, `204` + `X-Auth0-Configured: false` on `/auth/profile` when Auth0 env vars are absent, then `auth0.middleware`).
+- `lib/search-credits.ts`: Auth0 profile state probe, balance/history/admit/purchase helpers, `X-Search-Request-Id`, Bearer token, `402` parsing, `sessionStorage` resume intents, and admin client helpers.
+- `lib/hooks/useSearchCreditsFeatureFlag.ts`: PostHog `search-credits-paywall` kill switch (`flagEnabled !== false && !isAdminUser()`).
+- `components/search-credits/SearchCreditsPaywall.tsx`: native `<dialog showModal()>` + Safari `closedby` fallback, Auth0 login preserving full route URL + resume intent, pre-filled receipt contact info, Muzobox payment + polling + manual verify, PostHog funnel telemetry.
+- `components/search-credits/HeaderCreditsBadge.tsx` + `/search-credits` dashboard (`purchases` + `searches` history) + `/admin/search-credits` (wallets, grants, IP resets).
+- Wired surfaces: `TrainSearchV2Card` (live streams + gated cached previews via `/admit`), `useAlternatePaths` / `HomeClient` (train details modal + `runBestTrainSearch`), `SearchPnrPanel`, and `AutoSearchTrainCard`.
+- Tailwind CSS only; reuse `apiClient`, `axios-retry`, Prisma.
 
 ## 6. Env (no secrets in repo)
 
-Backend: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `SEARCH_CREDITS_IP_SALT` (optional), existing `MUZOBOX_*`.
-Frontend: `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL`.
-Auth0 dashboard: allow `http://localhost:3010/auth/callback`, `https://lastberth.com/auth/callback`, `https://v2.lastberth.com/auth/callback` (+ logout URLs); enable SMS connection for the app.
+Backend: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `SEARCH_CREDITS_ENABLED` (optional, default enabled), `SEARCH_CREDITS_IP_SALT` (optional), existing `MUZOBOX_*`.
+Frontend: `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL` (loaded via `infra/docker-compose.frontend.yml` `env_file: ../.env.frontend`).
+Auth0 dashboard: allow `http://localhost:3010/callback`, `https://lastberth.com/callback`, `https://v2.lastberth.com/callback` (+ logout URLs).
 
 ## 7. Tests
 
-- 3 free admitted → 4th 402; ₹100 grants exactly 100, never expires.
-- No-result/cached charge; failures don't; same requestId retries don't double-charge.
-- Duplicate callbacks/polling grant once; forged return params grant nothing.
-- Worker restart recovers PENDING_DEBIT; balances never negative; over-limit logged uncharged.
-- Shared IP can't spend another user's wallet; cross-device sign-in restores wallet.
+- Backend Jest suites: `search-credits.service.spec.ts`, `search-credit-purchases.service.spec.ts`, `search-credits.controller.spec.ts`, `auth0.service.spec.ts`, `ip.util.spec.ts`, and `worker.module.spec.ts` (9 worker crons).
+- Frontend unit tests (`npm run test:unit`): `lib/search-credits.test.ts`.
+- Playwright E2E (`npm run test:booking:e2e`): `e2e/search-credits.spec.ts` + regression check on `e2e/booking-v2.spec.ts`.

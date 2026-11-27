@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Access your LastBerth train monitoring dashboard to track confirmed train tickets and seat availability.",
-  alternates: {
-    canonical: "/login",
-  },
+  description:
+    "Access your LastBerth train monitoring dashboard to track confirmed train tickets and seat availability.",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginLayout({ children }: { children: ReactNode }) {

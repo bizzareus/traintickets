@@ -4,7 +4,11 @@ import {
   HttpException,
   Injectable,
   Logger,
+  NotFoundException,
+  Optional,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import type {
   SearchUsageDebitStatus,
@@ -13,10 +17,12 @@ import type {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
+import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
 import { Auth0Service } from './auth0.service';
 import { hashIp, ipDisplay, resolveClientIp } from './ip.util';
 import {
   FREE_SEARCHES_PER_IP,
+  INFLIGHT_RESERVATION_TTL_MS,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   SETTLE_BATCH_LIMIT,
 } from './search-credits.constants';
@@ -27,16 +33,26 @@ export type SearchIdentity = {
   ipHash: string;
 };
 
+export type CreditUserProfile = {
+  phone: string | null;
+  email: string | null;
+};
+
 export type CreditBalance = SearchIdentity & {
   freeUsed: number;
   freeRemaining: number;
   paidBalance: number;
+  totalPurchased: number;
+  enforced: boolean;
+  adminBypass: boolean;
+  user: CreditUserProfile | null;
 };
 
 export type Admission = CreditBalance & {
   requestId: string;
   source: SearchUsageSource;
   replayed: boolean;
+  bypassed: boolean;
 };
 
 export type AdmitSearchInput = {
@@ -85,9 +101,9 @@ export function normalizePhone(raw: unknown): string | null {
 }
 
 /**
- * Credit admission + durable usage ledger. The request path only validates
- * the balance and persists a PENDING log; balance mutation happens in
- * settlePendingLogs (async worker + best-effort immediate settle).
+ * Credit admission + durable usage ledger. The request path validates
+ * settled balances minus active in-flight reservations and persists a PENDING
+ * log; balance mutation happens in settlePendingLogs (async worker + immediate settle).
  */
 @Injectable()
 export class SearchCreditsService {
@@ -96,7 +112,30 @@ export class SearchCreditsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auth0: Auth0Service,
+    @Optional() private readonly config?: ConfigService,
   ) {}
+
+  isEnforcementEnabled(): boolean {
+    const raw = (
+      this.config?.get<string>('SEARCH_CREDITS_ENABLED') ??
+      process.env.SEARCH_CREDITS_ENABLED
+    )
+      ?.trim()
+      .toLowerCase();
+    return raw !== 'false' && raw !== '0' && raw !== 'off' && raw !== 'no';
+  }
+
+  isAdminBypass(req?: Request): boolean {
+    if (!req) return false;
+    const raw = req.headers?.[ADMIN_PASSWORD_HEADER];
+    const headerPw = Array.isArray(raw) ? raw[0] : raw;
+    try {
+      assertAdminAuth({ headerPw, req });
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   extractBearer(req: Request): string | null {
     const header = req.headers.authorization;
@@ -107,9 +146,9 @@ export class SearchCreditsService {
 
   /**
    * Resolve (and lazily provision) the DB user for a verified Auth0 token.
-   * Null = anonymous visitor. Never merges into an unrelated account: lookup
-   * is by auth0Sub first, then by verified phone only when that row has no
-   * other owner.
+   * Null = anonymous visitor. Never merges into an unrelated or password-owned
+   * account: lookup is by auth0Sub first, then by verified phone only when that
+   * row has no other owner, and email collisions fall back to email=null.
    */
   async resolveUser(req: Request): Promise<{ userId: string } | null> {
     const token = this.extractBearer(req);
@@ -131,37 +170,94 @@ export class SearchCreditsService {
     const profile = await this.auth0.fetchUserProfile(token);
     if (!profile || profile.sub !== identity.sub) return null;
     const phone = normalizePhone(profile.phoneNumber);
+    const email = profile.email?.trim() || null;
+
     if (phone) {
       const candidates = await this.prisma.user.findMany({
         where: { phone, auth0Sub: null },
-        select: { id: true, passwordHash: true },
+        select: { id: true, passwordHash: true, email: true },
         take: 2,
       });
       const unclaimed = candidates.filter((c) => c.passwordHash == null);
       if (unclaimed.length === 1) {
+        const safeEmail = await this.assignableEmail(email, unclaimed[0].id);
         await this.prisma.user.update({
           where: { id: unclaimed[0].id },
           data: {
             auth0Sub: identity.sub,
             phoneVerifiedAt: new Date(),
-            email: profile.email ?? undefined,
+            ...(safeEmail ? { email: safeEmail } : {}),
           },
         });
         return { userId: unclaimed[0].id };
       }
     }
-    const created = await this.prisma.user.create({
+
+    const safeEmail = await this.assignableEmail(email);
+    try {
+      const created = await this.createAuth0User(
+        identity.sub,
+        phone,
+        safeEmail,
+      );
+      return { userId: created.id };
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err)) throw err;
+      const raced = await this.prisma.user.findUnique({
+        where: { auth0Sub: identity.sub },
+        select: { id: true },
+      });
+      if (raced) return { userId: raced.id };
+      if (!safeEmail) throw err;
+      try {
+        const retried = await this.createAuth0User(identity.sub, phone, null);
+        return { userId: retried.id };
+      } catch (retryErr) {
+        if (!isPrismaUniqueViolation(retryErr)) throw retryErr;
+        const racedAfterRetry = await this.prisma.user.findUnique({
+          where: { auth0Sub: identity.sub },
+          select: { id: true },
+        });
+        if (racedAfterRetry) return { userId: racedAfterRetry.id };
+        throw retryErr;
+      }
+    }
+  }
+
+  private async createAuth0User(
+    auth0Sub: string,
+    phone: string | null,
+    email: string | null,
+  ) {
+    return this.prisma.user.create({
       data: {
-        name: phone ?? 'Wallet User',
-        email: profile.email ?? null,
+        name: phone ?? email ?? 'Wallet User',
+        email,
         phone,
         phoneVerifiedAt: phone ? new Date() : null,
-        auth0Sub: identity.sub,
+        auth0Sub,
         passwordHash: null,
       },
       select: { id: true },
     });
-    return { userId: created.id };
+  }
+
+  private async assignableEmail(
+    email: string | null,
+    excludeUserId?: string,
+  ): Promise<string | null> {
+    if (!email) return null;
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existing && existing.id !== excludeUserId) {
+      this.logger.warn(
+        `Auth0 email already belongs to another User row (${existing.id}); keeping Auth0 wallet user email null`,
+      );
+      return null;
+    }
+    return email;
   }
 
   private async fillProfile(token: string, userId: string): Promise<void> {
@@ -189,35 +285,82 @@ export class SearchCreditsService {
 
   async getBalance(req: Request): Promise<CreditBalance> {
     const identity = await this.identityFor(req);
-    return this.balanceFor(identity);
+    return this.balanceFor(identity, req);
   }
 
-  private async balanceFor(identity: SearchIdentity): Promise<CreditBalance> {
-    const [quota, wallet] = await Promise.all([
-      this.prisma.searchIpQuota.findUnique({
-        where: { ipHash: identity.ipHash },
-        select: { freeUsed: true },
-      }),
-      identity.userId
-        ? this.prisma.searchCreditWallet.findUnique({
-            where: { userId: identity.userId },
-            select: { balance: true },
-          })
-        : null,
-    ]);
-    const freeUsed = quota?.freeUsed ?? 0;
+  private async balanceFor(
+    identity: SearchIdentity,
+    req?: Request,
+  ): Promise<CreditBalance> {
+    const staleCutoff = new Date(Date.now() - INFLIGHT_RESERVATION_TTL_MS);
+    const activeReservationWhere = {
+      createdAt: { gte: staleCutoff },
+      OR: [
+        { outcome: 'PENDING' as const },
+        {
+          outcome: 'SUCCESS' as const,
+          debitStatus: 'PENDING_DEBIT' as const,
+        },
+      ],
+    };
+
+    const [quota, wallet, userRow, inflightFree, inflightPaid] =
+      await Promise.all([
+        this.prisma.searchIpQuota.findUnique({
+          where: { ipHash: identity.ipHash },
+          select: { freeUsed: true },
+        }),
+        identity.userId
+          ? this.prisma.searchCreditWallet.findUnique({
+              where: { userId: identity.userId },
+              select: { balance: true, totalPurchased: true },
+            })
+          : null,
+        identity.userId
+          ? this.prisma.user.findUnique({
+              where: { id: identity.userId },
+              select: { phone: true, email: true },
+            })
+          : null,
+        this.prisma.searchUsageLog.count({
+          where: {
+            ipHash: identity.ipHash,
+            source: 'FREE',
+            ...activeReservationWhere,
+          },
+        }),
+        identity.userId
+          ? this.prisma.searchUsageLog.count({
+              where: {
+                userId: identity.userId,
+                source: 'PAID',
+                ...activeReservationWhere,
+              },
+            })
+          : 0,
+      ]);
+
+    const effectiveFreeUsed = (quota?.freeUsed ?? 0) + inflightFree;
+    const paidBalance = Math.max(0, (wallet?.balance ?? 0) - inflightPaid);
     return {
       ...identity,
-      freeUsed,
-      freeRemaining: Math.max(0, FREE_SEARCHES_PER_IP - freeUsed),
-      paidBalance: wallet?.balance ?? 0,
+      freeUsed: Math.min(FREE_SEARCHES_PER_IP, effectiveFreeUsed),
+      freeRemaining: Math.max(0, FREE_SEARCHES_PER_IP - effectiveFreeUsed),
+      paidBalance,
+      totalPurchased: wallet?.totalPurchased ?? 0,
+      enforced: this.isEnforcementEnabled(),
+      adminBypass: this.isAdminBypass(req),
+      user: userRow
+        ? { phone: userRow.phone ?? null, email: userRow.email ?? null }
+        : null,
     };
   }
 
   /**
-   * Validate credits and durably log the admitted search. Throws 402 when
-   * exhausted. Idempotent on requestId: transport retries replay the same
-   * admission; a reused id with different search params is rejected (409).
+   * Validate credits (including active in-flight reservations) and durably log
+   * the admitted search. Throws 402 when exhausted. Idempotent on requestId:
+   * transport retries replay the same admission; a reused id with different
+   * search params is rejected (409).
    */
   async admitSearch(input: AdmitSearchInput): Promise<Admission> {
     const trainNumber = input.trainNumber.trim().toUpperCase();
@@ -229,6 +372,27 @@ export class SearchCreditsService {
       .filter(Boolean);
     const quota = (input.quota?.trim() || 'GN').toUpperCase();
     const requestId = input.requestId?.trim() || randomUUID();
+
+    if (!this.isEnforcementEnabled() || this.isAdminBypass(input.req)) {
+      const ip = resolveClientIp(input.req);
+      return {
+        userId: null,
+        ip,
+        ipHash: hashIp(ip),
+        freeUsed: 0,
+        freeRemaining: FREE_SEARCHES_PER_IP,
+        paidBalance: 0,
+        totalPurchased: 0,
+        enforced: this.isEnforcementEnabled(),
+        adminBypass: this.isAdminBypass(input.req),
+        user: null,
+        requestId,
+        source: 'FREE',
+        replayed: false,
+        bypassed: true,
+      };
+    }
+
     const fingerprint = fingerprintOf({
       trainNumber,
       from,
@@ -244,7 +408,7 @@ export class SearchCreditsService {
 
     const source: SearchUsageSource =
       balance.userId && balance.paidBalance > 0 ? 'PAID' : 'FREE';
-    if (source === 'FREE' && balance.freeUsed >= FREE_SEARCHES_PER_IP) {
+    if (source === 'FREE' && balance.freeRemaining <= 0) {
       throw new HttpException(
         {
           statusCode: 402,
@@ -290,7 +454,13 @@ export class SearchCreditsService {
       },
       update: {},
     });
-    return { ...balance, requestId, source, replayed: false };
+    return {
+      ...balance,
+      requestId,
+      source,
+      replayed: false,
+      bypassed: false,
+    };
   }
 
   /** Mark a search finished. SUCCESS settles async; FAILED is never charged. */
@@ -350,6 +520,193 @@ export class SearchCreditsService {
     return { settled, skipped, overLimit };
   }
 
+  /** Worker cleanup: expire crashed/orphaned PENDING searches so reservations release. */
+  async expireStalePendingLogs(
+    maxAgeMs = INFLIGHT_RESERVATION_TTL_MS,
+  ): Promise<number> {
+    const cutoff = new Date(Date.now() - maxAgeMs);
+    const res = await this.prisma.searchUsageLog.updateMany({
+      where: { outcome: 'PENDING', createdAt: { lt: cutoff } },
+      data: {
+        outcome: 'FAILED',
+        debitStatus: 'SKIPPED',
+        error: 'Expired stale pending search',
+        completedAt: new Date(),
+      },
+    });
+    return res.count;
+  }
+
+  async getUserHistory(req: Request) {
+    const user = await this.resolveUser(req);
+    if (!user) throw new UnauthorizedException('Sign in is required');
+    const [wallet, userRow, purchases, searches] = await Promise.all([
+      this.prisma.searchCreditWallet.findUnique({
+        where: { userId: user.userId },
+        select: { balance: true, totalPurchased: true, updatedAt: true },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: user.userId },
+        select: { phone: true, email: true },
+      }),
+      this.prisma.searchCreditPurchase.findMany({
+        where: { userId: user.userId },
+        orderBy: { createdAt: 'desc' },
+        take: 25,
+        select: {
+          purchaseRef: true,
+          amount: true,
+          creditQuantity: true,
+          currency: true,
+          status: true,
+          paidAt: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.searchUsageLog.findMany({
+        where: { userId: user.userId },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+        select: {
+          requestId: true,
+          trainNumber: true,
+          fromStation: true,
+          toStation: true,
+          journeyDate: true,
+          source: true,
+          outcome: true,
+          debitStatus: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      balance: wallet?.balance ?? 0,
+      totalPurchased: wallet?.totalPurchased ?? 0,
+      user: userRow
+        ? { phone: userRow.phone ?? null, email: userRow.email ?? null }
+        : null,
+      purchases,
+      searches,
+    };
+  }
+
+  async adminOverview() {
+    const [
+      walletAgg,
+      paidCount,
+      pendingCount,
+      usageCounts,
+      wallets,
+      purchases,
+      ipQuotas,
+      recentSearches,
+    ] = await Promise.all([
+      this.prisma.searchCreditWallet.aggregate({
+        _sum: { balance: true, totalPurchased: true },
+        _count: { id: true },
+      }),
+      this.prisma.searchCreditPurchase.count({ where: { status: 'PAID' } }),
+      this.prisma.searchCreditPurchase.count({ where: { status: 'PENDING' } }),
+      this.prisma.searchUsageLog.groupBy({
+        by: ['source', 'outcome'],
+        _count: { id: true },
+      }),
+      this.prisma.searchCreditWallet.findMany({
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+        include: {
+          user: { select: { id: true, phone: true, email: true, name: true } },
+        },
+      }),
+      this.prisma.searchCreditPurchase.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        include: {
+          user: { select: { phone: true, email: true } },
+        },
+      }),
+      this.prisma.searchIpQuota.findMany({
+        where: { freeUsed: { gt: 0 } },
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+      }),
+      this.prisma.searchUsageLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          requestId: true,
+          userId: true,
+          ipHash: true,
+          trainNumber: true,
+          fromStation: true,
+          toStation: true,
+          journeyDate: true,
+          source: true,
+          outcome: true,
+          debitStatus: true,
+          error: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      enforced: this.isEnforcementEnabled(),
+      summary: {
+        walletsCount: walletAgg._count.id,
+        totalCreditsRemaining: walletAgg._sum.balance ?? 0,
+        totalCreditsPurchased: walletAgg._sum.totalPurchased ?? 0,
+        paidPurchases: paidCount,
+        pendingPurchases: pendingCount,
+        usageBreakdown: usageCounts.map((u) => ({
+          source: u.source,
+          outcome: u.outcome,
+          count: u._count.id,
+        })),
+      },
+      wallets,
+      purchases,
+      ipQuotas,
+      recentSearches,
+    };
+  }
+
+  async adminGrantCredits(userId: string, credits: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!user) throw new NotFoundException('User not found');
+
+    return this.prisma.searchCreditWallet.upsert({
+      where: { userId },
+      create: {
+        userId,
+        totalPurchased: credits,
+        balance: credits,
+      },
+      update: {
+        totalPurchased: { increment: credits },
+        balance: { increment: credits },
+      },
+    });
+  }
+
+  async adminResetIpQuota(ipHash: string) {
+    const quota = await this.prisma.searchIpQuota.findUnique({
+      where: { ipHash },
+      select: { id: true },
+    });
+    if (!quota) throw new NotFoundException('IP quota record not found');
+    return this.prisma.searchIpQuota.update({
+      where: { ipHash },
+      data: { freeUsed: 0 },
+    });
+  }
+
   private async replayIfExists(
     requestId: string,
     fingerprint: string,
@@ -369,6 +726,7 @@ export class SearchCreditsService {
       requestId,
       source: existing.source,
       replayed: true,
+      bypassed: false,
     };
   }
 

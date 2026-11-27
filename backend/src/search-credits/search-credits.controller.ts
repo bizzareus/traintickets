@@ -3,17 +3,19 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   Post,
   Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
 import { SearchCreditsService } from './search-credits.service';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
 import {
+  AdminGrantCreditsDto,
   AdmitSearchDto,
-  CompleteSearchDto,
   CreatePurchaseDto,
   MuzoboxCallbackDto,
 } from './search-credits.dto';
@@ -34,12 +36,22 @@ export class SearchCreditsController {
       freeUsed: balance.freeUsed,
       freeRemaining: balance.freeRemaining,
       paidBalance: balance.paidBalance,
+      totalPurchased: balance.totalPurchased,
+      enforced: balance.enforced,
+      adminBypass: balance.adminBypass,
+      user: balance.user,
     };
+  }
+
+  @Get('history')
+  @Throttle({ global: { limit: 30, ttl: 60_000 } })
+  async history(@Req() req: Request) {
+    return this.credits.getUserHistory(req);
   }
 
   /**
    * Lightweight admission for cached previews (no search computation).
-   * Live scans admit inside BookingV2Controller instead.
+   * Live scans admit and settle inside BookingV2Controller.
    */
   @Post('admit')
   @Throttle({ global: { limit: 30, ttl: 60_000 } })
@@ -61,7 +73,7 @@ export class SearchCreditsController {
       classes: body.classes,
       quota: body.quota,
     });
-    if (body.markCompleted === true) {
+    if (body.markCompleted === true && !admission.bypassed) {
       await this.credits.completeSearch(admission.requestId, 'SUCCESS');
     }
     return {
@@ -70,21 +82,8 @@ export class SearchCreditsController {
       source: admission.source,
       freeRemaining: admission.freeRemaining,
       paidBalance: admission.paidBalance,
+      bypassed: admission.bypassed,
     };
-  }
-
-  @Post('complete')
-  @Throttle({ global: { limit: 60, ttl: 60_000 } })
-  async complete(@Body() body: CompleteSearchDto) {
-    if (!body?.requestId?.trim()) {
-      throw new BadRequestException('requestId is required');
-    }
-    await this.credits.completeSearch(
-      body.requestId.trim(),
-      body.outcome,
-      body.error,
-    );
-    return { ok: true as const };
   }
 
   @Post('purchases')
@@ -117,5 +116,37 @@ export class SearchCreditsController {
       body.paymentId.trim(),
       body.referenceId.trim(),
     );
+  }
+
+  @Get('admin/overview')
+  async adminOverview(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    return this.credits.adminOverview();
+  }
+
+  @Post('admin/wallets/:userId/grant')
+  async adminGrantCredits(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('userId') userId: string,
+    @Body() body: AdminGrantCreditsDto,
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    if (!userId?.trim()) throw new BadRequestException('userId is required');
+    return this.credits.adminGrantCredits(userId.trim(), body.credits);
+  }
+
+  @Post('admin/ip-quotas/:ipHash/reset')
+  async adminResetIpQuota(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('ipHash') ipHash: string,
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    if (!ipHash?.trim()) throw new BadRequestException('ipHash is required');
+    return this.credits.adminResetIpQuota(ipHash.trim());
   }
 }

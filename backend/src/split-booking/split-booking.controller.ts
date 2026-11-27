@@ -22,9 +22,11 @@ import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
 import { SplitBookingService } from './split-booking.service';
 import {
   AdminUpdateCancellationDto,
+  CheckSplitBookingAvailabilityDto,
   CreateCancellationRequestDto,
   CreateSplitBookingDto,
   LookupCancellationDto,
+  SplitBookingQuoteDto,
 } from './split-booking.dto';
 import type { CancellationRequestStatus } from '@prisma/client';
 import { verifyRazorpayWebhookSignature } from '../chart-alert-payments/razorpay.client';
@@ -38,6 +40,21 @@ export class SplitBookingController {
     private readonly splitBookingService: SplitBookingService,
     private readonly razorpay: RazorpayClient,
   ) {}
+
+  @Post('quote')
+  @Throttle({ global: { limit: 20, ttl: 60_000 } })
+  quote(@Body() body: SplitBookingQuoteDto) {
+    return this.splitBookingService.quoteBooking(body);
+  }
+
+  @Post('check-availability')
+  @Throttle({ global: { limit: 30, ttl: 60_000 } })
+  async checkAvailability(@Body() body: CheckSplitBookingAvailabilityDto) {
+    if (!body) {
+      throw new BadRequestException('Request body is required');
+    }
+    return this.splitBookingService.checkAvailability(body);
+  }
 
   @Post('create')
   @Throttle({ global: { limit: 10, ttl: 60_000 } })
@@ -54,6 +71,14 @@ export class SplitBookingController {
       throw new BadRequestException('bookingRef is required');
     }
     return this.splitBookingService.getStatus(bookingRef.trim());
+  }
+
+  @Get('resume/:bookingRef')
+  async getBookingForResume(@Param('bookingRef') bookingRef: string) {
+    if (!bookingRef?.trim()) {
+      throw new BadRequestException('bookingRef is required');
+    }
+    return this.splitBookingService.getBookingForResume(bookingRef.trim());
   }
 
   @Post('muzobox-callback')
@@ -109,11 +134,9 @@ export class SplitBookingController {
     if (body.event !== 'payment.captured') return { received: true };
     const payload = body?.payload as Record<string, unknown> | undefined;
     const paymentEntity = payload?.payment as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     const payment = paymentEntity?.entity as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     const notes = (payment?.notes as Record<string, unknown>) || {};
     const bookingRef =
       (notes.bookingRef as string) || (notes.booking_ref as string);
@@ -171,6 +194,22 @@ export class SplitBookingController {
     return this.splitBookingService.adminUpdateBooking(id, body);
   }
 
+  @Post([
+    'admin/:bookingRef/book-without-pay',
+    'admin/book-without-pay/:bookingRef',
+  ])
+  async adminBookWithoutPay(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('bookingRef') bookingRef: string,
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    if (!bookingRef?.trim()) {
+      throw new BadRequestException('bookingRef is required');
+    }
+    return this.splitBookingService.adminBookWithoutPay(bookingRef.trim());
+  }
+
   @Post('admin/:id/ticket-pdf')
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: 30 * 1024 * 1024 } }),
@@ -185,7 +224,17 @@ export class SplitBookingController {
       originalname?: string;
       mimetype?: string;
     },
-    @Body() body?: { base64?: string; filename?: string; contentType?: string },
+    @Body()
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
   ) {
     assertAdminAuth({ headerPw: pw, req });
     return this.splitBookingService.adminUploadTicketPdf(id, file, body);
@@ -198,6 +247,68 @@ export class SplitBookingController {
     @Res() res: Response,
   ) {
     const result = await this.splitBookingService.getTicketPdf(bookingRef);
+    if ('redirectUrl' in result && result.redirectUrl) {
+      if (json === 'true' || json === '1') {
+        return res.json({
+          ok: true,
+          signedUrl: result.redirectUrl,
+          filename: result.filename,
+        });
+      }
+      return res.redirect(302, result.redirectUrl);
+    }
+    if ('buffer' in result) {
+      res.setHeader('Content-Type', result.contentType);
+      res.setHeader(
+        'Content-Disposition',
+        `inline; filename="${encodeURIComponent(result.filename)}"`,
+      );
+      return res.send(Buffer.from(result.buffer));
+    }
+  }
+
+  @Post('admin/:id/insurance-pdf')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 30 * 1024 * 1024 } }),
+  )
+  async adminUploadInsurancePdf(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @UploadedFile()
+    file?: {
+      buffer: Buffer;
+      originalname?: string;
+      mimetype?: string;
+    },
+    @Body()
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      insurancePdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    return this.splitBookingService.adminUploadInsurancePdf(id, file, body);
+  }
+
+  @Get('insurance-pdf/:bookingRef')
+  async getInsurancePdf(
+    @Param('bookingRef') bookingRef: string,
+    @Query('json') json: string | undefined,
+    @Res() res: Response,
+  ) {
+    const result = await this.splitBookingService.getInsurancePdf(bookingRef);
     if ('redirectUrl' in result && result.redirectUrl) {
       if (json === 'true' || json === '1') {
         return res.json({
@@ -235,6 +346,21 @@ export class SplitBookingController {
         filename?: string;
         contentType?: string;
       };
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      insurancePdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      insurancePdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
     },
   ) {
     assertAdminAuth({ headerPw: pw, req });
@@ -246,10 +372,116 @@ export class SplitBookingController {
     @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
     @Req() req: Request,
     @Param('id') id: string,
-    @Body() body?: { reason?: string },
+    @Body()
+    body?: {
+      reason?: string;
+      refund?: boolean;
+      refundAmount?: number;
+      manualRefundId?: string;
+      cancellationPdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
   ) {
     assertAdminAuth({ headerPw: pw, req });
     return this.splitBookingService.adminCancelAndRefundBooking(id, body);
+  }
+
+  @Post('admin/:id/cancel')
+  async adminCancel(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body()
+    body?: {
+      reason?: string;
+      refund?: boolean;
+      refundAmount?: number;
+      manualRefundId?: string;
+      cancellationPdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    return this.splitBookingService.adminCancelAndRefundBooking(id, body);
+  }
+
+  @Post('admin/:id/cancellation-pdf')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 30 * 1024 * 1024 } }),
+  )
+  async adminUploadCancellationPdf(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @UploadedFile()
+    file?: {
+      buffer: Buffer;
+      originalname?: string;
+      mimetype?: string;
+    },
+    @Body()
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    return this.splitBookingService.adminUploadCancellationPdf(id, file, body);
+  }
+
+  @Get('cancellation-pdf/:bookingRef')
+  async getCancellationPdf(
+    @Param('bookingRef') bookingRef: string,
+    @Query('json') json: string | undefined,
+    @Res() res: Response,
+  ) {
+    const result =
+      await this.splitBookingService.getCancellationPdf(bookingRef);
+    if ('redirectUrl' in result && result.redirectUrl) {
+      if (json === 'true' || json === '1') {
+        return res.json({
+          ok: true,
+          signedUrl: result.redirectUrl,
+          filename: result.filename,
+        });
+      }
+      return res.redirect(302, result.redirectUrl);
+    }
+    if ('buffer' in result) {
+      res.setHeader('Content-Type', result.contentType);
+      res.setHeader(
+        'Content-Disposition',
+        `inline; filename="${encodeURIComponent(result.filename)}"`,
+      );
+      return res.send(Buffer.from(result.buffer));
+    }
   }
 
   // --- Cancellation flow endpoints -------------------------------------------

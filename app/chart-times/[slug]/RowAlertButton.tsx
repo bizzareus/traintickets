@@ -15,20 +15,18 @@ import {
   trainStartYmdForBoarding,
 } from "@/lib/chartTimeDisplay";
 import {
-  chartAlertClassPriceLabel,
-  chartAlertPriceForClass,
   createFreeChartAlert,
   getChartAlertErrorMessage,
   startChartAlertPayment,
   type ChartAlertPaymentLink,
 } from "@/lib/chart-alert-payments";
+import { useChartAlertPrice } from "@/lib/hooks/useChartAlertPrice";
 import {
   ChartAlertPaymentModal,
   type ChartAlertPaymentModalJourney,
 } from "@/components/payments/ChartAlertPaymentModal";
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
-import { ChartAlertDiscountPrice } from "@/components/payments/ChartAlertDiscountPrice";
 
 const FALLBACK_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
 
@@ -57,7 +55,7 @@ function ymdPlusDays(days: number): string {
 }
 
 /**
- * Per-station "Get Alert" button. Opens a dialog that asks for the destination
+ * Per-station "Set Alert" button. Opens a dialog that asks for the destination
  * station, travel class, journey date, and contact details — with the boarding
  * station pre-selected from the table row. Subscribes via the journey
  * monitoring engine so the user is notified at this station's chart-preparation time.
@@ -164,7 +162,7 @@ export default function RowAlertButton({
   }, [classesList]);
 
   const [classCode, setClassCode] = useState<string>("ANY");
-  const alertPrice = chartAlertPriceForClass(classCode);
+  const alertPrice = useChartAlertPrice(classCode);
 
   useEffect(() => {
     if (activeClasses.length > 0 && !activeClasses.includes(classCode)) {
@@ -304,6 +302,7 @@ export default function RowAlertButton({
               : chartTwoDayOffset,
         },
         "row",
+        alertPrice,
       );
       setOpen(false);
       setPayment({ link, ref: link.ref, journey });
@@ -342,7 +341,7 @@ export default function RowAlertButton({
   return (
     <>
       {subscribedJourney ? (
-        <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
           <CheckCircle2 className="h-3.5 w-3.5" />
           Alert set
         </span>
@@ -362,10 +361,10 @@ export default function RowAlertButton({
               },
             });
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 whitespace-nowrap touch-manipulation"
+          className="inline-flex touch-manipulation items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
         >
           <BellRing className="h-3.5 w-3.5" />
-          Get Alert
+          Set Alert
         </button>
       )}
 
@@ -386,10 +385,10 @@ export default function RowAlertButton({
                   <BellRing className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 leading-tight">
-                    Chart Alert — {stationName} ({stationCode})
+                  <h3 className="text-base font-bold leading-tight text-slate-900">
+                    Seat Alert from {stationName} ({stationCode})
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs font-medium text-slate-500">
                     {trainNumber} · {trainName}
                   </p>
                 </div>
@@ -409,9 +408,8 @@ export default function RowAlertButton({
               <span className="font-semibold text-slate-800">
                 {stationName}
               </span>
-              , we scan your full {stationCode} &lt;&gt;{" "}
-              {toStationCode || "…"} route for any ticket that opens up and
-              notify you instantly.
+              , we find vacant seats from {stationCode} &lt;&gt;{" "}
+              {toStationCode || "…"} and notify you instantly.
             </p>
             {subscribedJourney ? (
               <ChartAlertSuccessBox journey={subscribedJourney} compact />
@@ -423,75 +421,71 @@ export default function RowAlertButton({
                 }}
                 className="flex flex-col gap-3"
               >
-              {destinationOptions.length > 0 && (
-                <label className="text-xs font-semibold text-slate-700">
-                  <span className="mb-1 block">Destination station *</span>
-                  <select
-                    value={toStationCode}
-                    onChange={(e) => setToStationCode(e.target.value)}
-                    required
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
-                  >
-                    <option value="" disabled>
-                      Select destination
-                    </option>
-                    {destinationOptions.map((s) => (
-                      <option key={s.stationCode} value={s.stationCode}>
-                        {s.stationName} ({s.stationCode})
+                {destinationOptions.length > 0 && (
+                  <label className="text-xs font-semibold text-slate-700">
+                    <span className="mb-1 block">Destination station *</span>
+                    <select
+                      value={toStationCode}
+                      onChange={(e) => setToStationCode(e.target.value)}
+                      required
+                      className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                    >
+                      <option value="" disabled>
+                        Select destination
                       </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+                      {destinationOptions.map((s) => (
+                        <option key={s.stationCode} value={s.stationCode}>
+                          {s.stationName} ({s.stationCode})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-xs font-semibold text-slate-700">
-                  <span className="mb-1 flex items-center justify-between gap-2">
-                    Class
-                    <ChartAlertDiscountPrice price={alertPrice} />
-                  </span>
-                  <select
-                    value={classCode}
-                    onChange={(e) => setClassCode(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
-                  >
-                    {activeClasses.map((c) => (
-                      <option key={c} value={c}>
-                        {chartAlertClassPriceLabel(
-                          CLASS_LABELS[c] || `${c} Class`,
-                          c,
-                        )}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-semibold text-slate-700">
+                    <span className="mb-1 flex items-center justify-between gap-2">
+                      Class
+                    </span>
+                    <select
+                      value={classCode}
+                      onChange={(e) => setClassCode(e.target.value)}
+                      className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                    >
+                      {activeClasses.map((c) => (
+                        <option key={c} value={c}>
+                          {CLASS_LABELS[c] || `${c} Class`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="text-xs font-semibold text-slate-700">
+                    <span className="mb-1 block">Journey date</span>
+                    <input
+                      type="date"
+                      value={journeyDate.slice(0, 10)}
+                      min={ymdPlusDays(0)}
+                      onChange={(e) => setJourneyDate(e.target.value)}
+                      className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
+                    />
+                  </label>
+                </div>
 
                 <label className="text-xs font-semibold text-slate-700">
-                  <span className="mb-1 block">Journey date</span>
+                  <span className="mb-1 block">Email address *</span>
                   <input
-                    type="date"
-                    value={journeyDate.slice(0, 10)}
-                    min={ymdPlusDays(0)}
-                    onChange={(e) => setJourneyDate(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    autoComplete="email"
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
                   />
                 </label>
-              </div>
 
-              <label className="text-xs font-semibold text-slate-700">
-                <span className="mb-1 block">Email address *</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  autoComplete="email"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
-                />
-              </label>
-
-              {/* Mobile input commented out - email is mandatory
+                {/* Mobile input commented out - email is mandatory
               <label className="text-xs font-semibold text-slate-700">
                 <span className="mb-1 block">
                   Mobile number (WhatsApp / SMS)
@@ -507,30 +501,31 @@ export default function RowAlertButton({
               </label>
               */}
 
-              {error && (
-                <p className="rounded-md bg-red-50 p-2 text-xs font-medium text-red-700">
-                  {error}
-                </p>
-              )}
+                {error && (
+                  <p className="rounded-md bg-red-50 p-2 text-xs font-medium text-red-700">
+                    {error}
+                  </p>
+                )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {getButtonLabel({
-                  loading,
-                  price: alertPrice,
-                  verb: "set",
-                })}
-              </button>
-              {isAdmin && (
-                <p className="text-[11px] leading-relaxed text-slate-500">
-                  Admin mode — no charge, the alert is created directly.
-                </p>
-              )}
-              <ChartAlertTrustFooter />
-            </form>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {getButtonLabel({
+                    loading,
+                    price: alertPrice,
+                    verb: "set",
+                    showPrice: false,
+                  })}
+                </button>
+                {isAdmin && (
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    Admin mode — no charge, the alert is created directly.
+                  </p>
+                )}
+                <ChartAlertTrustFooter />
+              </form>
             )}
           </div>
         </div>

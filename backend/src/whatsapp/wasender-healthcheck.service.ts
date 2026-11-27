@@ -8,7 +8,9 @@ import { escapeHtml } from '../notification/notification.helpers';
 import { renderWasenderQrEmailHtml } from './templates/wasender-qr-email.template';
 
 const WASENDER_BASE = 'https://www.wasenderapi.com';
-const RESEND_FROM = 'LastBerth Notifications <notification@lastberth.com>';
+const RESEND_FROM =
+  process.env.RESEND_FROM ||
+  'LastBerth Notifications <notification@lastberth.com>';
 const DEFAULT_MONITORING_ADMIN_EMAIL = 'me@kartikarora.in';
 const ALERT_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
 
@@ -234,9 +236,7 @@ export class WasenderHealthcheckService {
         if (axios.isAxiosError(err)) {
           const statusCode = err.response?.status;
           const resData = err.response?.data as
-            | WasenderStatusPayload
-            | string
-            | undefined;
+            WasenderStatusPayload | string | undefined;
           const resMsg: string =
             typeof resData === 'object' && typeof resData?.message === 'string'
               ? resData.message

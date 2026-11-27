@@ -7,10 +7,10 @@ import {
   parseTrainNumberFromSlug,
 } from "@/lib/chartTimes";
 import { formatJourneyDateUtcLabel } from "@/lib/stationChartMetaSummary";
+import { buildOpenGraph, truncateMetaDescription } from "@/lib/seo/metadata";
 import { buildTrainSlug } from "@/lib/trainSlug";
 import ChartTimesTable from "./ChartTimesTable";
 import ChartTimeAlertCTA from "./ChartTimeAlertCTA";
-import DiwaliSaleArtwork from "./DiwaliSaleArtwork";
 import FindTicketsBar from "./FindTicketsBar";
 
 function normalizeJourneyDate(
@@ -38,22 +38,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = trainNumber ? await getChartTimesPageData(trainNumber) : null;
 
   if (!data) {
+    const title = "IRCTC Vacancy Chart Preparation Times";
+    const description =
+      "Station-by-station IRCTC vacancy chart preparation times for Indian Railways trains.";
     return {
-      title: "IRCTC Vacancy Chart Preparation Times | LastBerth",
-      description:
-        "Station-by-station IRCTC vacancy chart preparation times for Indian Railways trains.",
+      title,
+      description,
       alternates: { canonical: `/chart-times/${slug}` },
+      openGraph: buildOpenGraph({
+        title,
+        description,
+        url: `/chart-times/${slug}`,
+      }),
     };
   }
 
-  const title = `${data.trainName} (${data.trainNumber}) IRCTC Vacancy Chart Preparation Times — All Stations | LastBerth`;
-  const description = `Station-by-station IRCTC vacancy chart preparation times for ${data.trainName} (${data.trainNumber}) from ${data.originStation} to ${data.destinationStation}. See when the first and second charts are prepared at each halt.`;
+  const title = `${data.trainName} (${data.trainNumber}) Chart Preparation Time`;
+  const description = truncateMetaDescription(
+    `1st & 2nd IRCTC reservation chart preparation times for ${data.trainName} (${data.trainNumber}) from ${data.originStation} to ${data.destinationStation}.`,
+  );
   return {
     title,
     description,
     keywords: buildChartTimesKeywords(data),
+    robots: {
+      index: data.knownChartCount > 0,
+      follow: true,
+    },
     alternates: { canonical: `/chart-times/${data.slug}` },
-    openGraph: { title, description, type: "article" },
+    openGraph: buildOpenGraph({
+      title,
+      description,
+      url: `/chart-times/${data.slug}`,
+      type: "article",
+    }),
   };
 }
 
@@ -224,7 +242,9 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
         </p>
         {journeyDateLabel && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-800">
-            Train starts from {data.stations[0]?.stationCode ?? data.originStation} on {journeyDateLabel}
+            Train starts from{" "}
+            {data.stations[0]?.stationCode ?? data.originStation} on{" "}
+            {journeyDateLabel}
             {data.stations.some((s) => (s.day ?? 1) > 1)
               ? " — Day 2+ stations board on later calendar dates, same run"
               : ""}
@@ -255,7 +275,6 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
           availableClasses={data.availableClasses}
           initialJourneyDate={journeyDate}
         />
-        <DiwaliSaleArtwork />
       </div>
       <FindTicketsBar
         trainNumber={data.trainNumber}

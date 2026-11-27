@@ -1,11 +1,8 @@
 import { validateEnvironment } from './environment';
 
 describe('validateEnvironment', () => {
-  it('defaults to AI and accepts manual fulfillment', () => {
-    expect(validateEnvironment({}).SPLIT_BOOKING_MODE).toBe('ai');
-    expect(
-      validateEnvironment({ SPLIT_BOOKING_MODE: 'manual' }).SPLIT_BOOKING_MODE,
-    ).toBe('manual');
+  it('defaults to manual fulfillment and accepts disabled', () => {
+    expect(validateEnvironment({}).SPLIT_BOOKING_MODE).toBe('manual');
     expect(
       validateEnvironment({ SPLIT_BOOKING_MODE: 'disabled' })
         .SPLIT_BOOKING_MODE,
@@ -13,20 +10,9 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment({ SPLIT_BOOKING_MODE: 'manul' })).toThrow(
       'SPLIT_BOOKING_MODE',
     );
-  });
-
-  it('defaults service fee rate to 0.04 and accepts valid decimal values', () => {
-    expect(validateEnvironment({}).SPLIT_BOOKING_SERVICE_FEE_RATE).toBe('0.04');
-    expect(
-      validateEnvironment({ SPLIT_BOOKING_SERVICE_FEE_RATE: '0.05' })
-        .SPLIT_BOOKING_SERVICE_FEE_RATE,
-    ).toBe('0.05');
-    expect(() =>
-      validateEnvironment({ SPLIT_BOOKING_SERVICE_FEE_RATE: '1.5' }),
-    ).toThrow('SPLIT_BOOKING_SERVICE_FEE_RATE');
-    expect(() =>
-      validateEnvironment({ SPLIT_BOOKING_SERVICE_FEE_RATE: 'invalid' }),
-    ).toThrow('SPLIT_BOOKING_SERVICE_FEE_RATE');
+    expect(() => validateEnvironment({ SPLIT_BOOKING_MODE: 'ai' })).toThrow(
+      'SPLIT_BOOKING_MODE',
+    );
   });
 
   it('rejects missing production database and JWT configuration', () => {
@@ -59,6 +45,33 @@ describe('validateEnvironment', () => {
       BROWSER_USE_API_KEY: 'configured',
       WHATSAPP_PROVIDER: 'wasender',
     });
+  });
+
+  it.each(['msg91', 'wasender', 'none'])(
+    'allows WHATSAPP_PROVIDER=%s in production',
+    (provider) => {
+      expect(
+        validateEnvironment({
+          NODE_ENV: 'production',
+          DATABASE_URL:
+            'postgresql://postgres:postgres@localhost:5432/railchart',
+          JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
+          WHATSAPP_PROVIDER: provider,
+        }),
+      ).toMatchObject({ WHATSAPP_PROVIDER: provider });
+    },
+  );
+
+  it('rejects unknown WHATSAPP_PROVIDER values in production', () => {
+    const validate = () =>
+      validateEnvironment({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/railchart',
+        JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
+        WHATSAPP_PROVIDER: 'twilio',
+      });
+
+    expect(validate).toThrow(/WHATSAPP_PROVIDER/);
   });
 
   it('rejects partial Razorpay credentials and whitespace-only secrets', () => {

@@ -9,15 +9,6 @@ const integerString = (min: number, max: number) =>
       return parsed >= min && parsed <= max;
     });
 
-const decimalString = (min: number, max: number) =>
-  z
-    .string()
-    .regex(/^\d*(\.\d+)?$/)
-    .refine((value) => {
-      const parsed = Number(value);
-      return !Number.isNaN(parsed) && parsed >= min && parsed <= max;
-    });
-
 const booleanString = z.enum(['true', 'false']);
 const optionalTrimmedString = z.preprocess(
   (value) => (typeof value === 'string' ? value.trim() || undefined : value),
@@ -49,10 +40,7 @@ const environmentSchema = z
     ENABLE_AUTO_REFUND: booleanString.optional(),
     REQUIRE_JOURNEY_PAYMENT: booleanString.optional(),
     SPLIT_BOOKING_ENABLED: booleanString.optional().default('true'),
-    SPLIT_BOOKING_MODE: z.enum(['ai', 'manual', 'disabled']).default('ai'),
-    SPLIT_BOOKING_SERVICE_FEE_RATE: decimalString(0, 1)
-      .optional()
-      .default('0.04'),
+    SPLIT_BOOKING_MODE: z.enum(['manual', 'disabled']).default('manual'),
     SPLIT_BOOKING_ADMIN_EMAIL: z.string().trim().email().optional(),
     SPLIT_BOOKING_ADMIN_WHATSAPP: z
       .string()
@@ -72,6 +60,7 @@ const environmentSchema = z
     RAZORPAY_WEBHOOK_SECRET: optionalSecret,
     AUTH0_DOMAIN: optionalTrimmedString,
     AUTH0_AUDIENCE: optionalTrimmedString,
+    SEARCH_CREDITS_ENABLED: booleanString.optional(),
     SEARCH_CREDITS_IP_SALT: optionalSecret,
     TICKET_PDF_S3_BUCKET: optionalTrimmedString.default(
       'lastberth-ticket-storage',
@@ -99,12 +88,13 @@ const environmentSchema = z
     }
     if (
       env.WHATSAPP_PROVIDER &&
-      !['msg91', 'wasender'].includes(env.WHATSAPP_PROVIDER)
+      !['msg91', 'wasender', 'none'].includes(env.WHATSAPP_PROVIDER)
     ) {
       context.addIssue({
         code: 'custom',
         path: ['WHATSAPP_PROVIDER'],
-        message: 'WHATSAPP_PROVIDER must be msg91 or wasender in production',
+        message:
+          'WHATSAPP_PROVIDER must be msg91, wasender, or none in production',
       });
     }
     if (Boolean(env.RAZORPAY_KEY_ID) !== Boolean(env.RAZORPAY_KEY_SECRET)) {
@@ -124,6 +114,13 @@ const environmentSchema = z
         path: ['RAZORPAY_WEBHOOK_SECRET'],
         message:
           'RAZORPAY_WEBHOOK_SECRET is required when Razorpay is configured',
+      });
+    }
+    if (Boolean(env.AUTH0_DOMAIN) !== Boolean(env.AUTH0_AUDIENCE)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['AUTH0_DOMAIN', 'AUTH0_AUDIENCE'],
+        message: 'AUTH0_DOMAIN and AUTH0_AUDIENCE must be configured together',
       });
     }
   });

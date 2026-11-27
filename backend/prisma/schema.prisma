@@ -545,17 +545,22 @@ enum RefundRequestStatus {
 /// journey date + optional txn id). An email goes to the monitoring admin on
 /// every submission; fulfilment is manual via the admin dashboard.
 model RefundRequest {
-  id          String              @id @default(cuid())
-  mobile      String              @map("mobile")
-  trainNumber String              @map("train_number")
-  journeyDate DateTime            @map("journey_date") @db.Date
-  txnId       String?             @map("txn_id")
-  status      RefundRequestStatus @default(PENDING)
-  createdAt   DateTime            @default(now()) @map("created_at")
-  updatedAt   DateTime            @updatedAt @map("updated_at")
+  id                String              @id @default(cuid())
+  email             String              @map("email")
+  trainNumber       String              @map("train_number")
+  journeyDate       DateTime            @map("journey_date") @db.Date
+  txnId             String?             @map("txn_id")
+  status            RefundRequestStatus @default(PENDING)
+  refundId          String?             @map("refund_id")
+  razorpayPaymentId String?             @map("razorpay_payment_id")
+  refundAmount      Int?                @map("refund_amount")
+  refundedAt        DateTime?           @map("refunded_at")
+  refundError       String?             @map("refund_error")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
-  @@index([mobile])
+  @@index([email])
   @@map("refund_request")
 }
 
@@ -594,6 +599,8 @@ model SplitTicketBooking {
 
   totalFare         Int                           @map("total_fare") // in rupees
   serviceFee        Int                           @default(0) @map("service_fee") // in rupees; existing bookings remain unchanged
+  irctcServiceFeePaise Int                        @default(0) @map("irctc_service_fee_paise")
+  paymentGatewayFeePaise Int                      @default(0) @map("payment_gateway_fee_paise")
   legsPayload       Json                          @map("legs_payload")
   passengers        Json                          @map("passengers")
   contactMobile     String                        @map("contact_mobile")
@@ -613,6 +620,8 @@ model SplitTicketBooking {
   bookingStatus     SplitBookingFulfillmentStatus @default(IDLE) @map("booking_status")
   manualEmailSentAt DateTime?                     @map("manual_email_sent_at")
   manualWhatsappSentAt DateTime?                  @map("manual_whatsapp_sent_at")
+  ntfyNotifiedAt DateTime?                        @map("ntfy_notified_at")
+  ntfyLockedAt DateTime?                          @map("ntfy_locked_at")
   automationLogs    Json?                         @map("automation_logs")
   pnrs              String[]                      @default([]) // ordered by leg; includes issued PNRs pending verification
   pnrLeg1           String?                       @map("pnr_leg1")
@@ -624,10 +633,21 @@ model SplitTicketBooking {
   ticketPdfFilename    String?                       @map("ticket_pdf_filename")
   ticketPdfContentType String?                       @default("application/pdf") @map("ticket_pdf_content_type")
   ticketPdfUploadedAt  DateTime?                     @map("ticket_pdf_uploaded_at")
+  insurancePdf            Bytes?                        @map("insurance_pdf")
+  insurancePdfS3Key       String?                       @map("insurance_pdf_s3_key")
+  insurancePdfFilename    String?                       @map("insurance_pdf_filename")
+  insurancePdfContentType String?                       @default("application/pdf") @map("insurance_pdf_content_type")
+  insurancePdfUploadedAt  DateTime?                     @map("insurance_pdf_uploaded_at")
+  cancellationPdf            Bytes?                        @map("cancellation_pdf")
+  cancellationPdfS3Key       String?                       @map("cancellation_pdf_s3_key")
+  cancellationPdfFilename    String?                       @map("cancellation_pdf_filename")
+  cancellationPdfContentType String?                       @default("application/pdf") @map("cancellation_pdf_content_type")
+  cancellationPdfUploadedAt  DateTime?                     @map("cancellation_pdf_uploaded_at")
   customerPaymentEmailSentAt  DateTime?                     @map("customer_payment_email_sent_at")
   customerPaymentWhatsappSentAt DateTime?                   @map("customer_payment_whatsapp_sent_at")
   customerEmailSentAt  DateTime?                     @map("customer_email_sent_at")
   customerWhatsappSentAt DateTime?                   @map("customer_whatsapp_sent_at")
+  abandonedReminderSentAt DateTime?                  @map("abandoned_reminder_sent_at")
 
   createdAt         DateTime                      @default(now()) @map("created_at")
   updatedAt         DateTime                      @updatedAt @map("updated_at")
@@ -636,13 +656,27 @@ model SplitTicketBooking {
 
   @@index([bookingRef])
   @@index([paymentStatus, bookingStatus])
+  @@index([paymentStatus, abandonedReminderSentAt, createdAt])
   @@map("split_ticket_booking")
+}
+
+/// Configuration for the abandoned booking recovery marketing engine.
+model MarketingEngineConfig {
+  id                  String   @id @default("default")
+  enabled             Boolean  @default(true)
+  minAbandonedMinutes Int      @default(15) @map("min_abandoned_minutes")
+  maxLookbackHours    Int      @default(48) @map("max_lookback_hours")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@map("marketing_engine_config")
 }
 
 enum CancellationRequestStatus {
   PENDING
   PROCESSED
   REJECTED
+  CANCELLED
 }
 
 enum SearchCreditPurchaseStatus {
@@ -764,6 +798,13 @@ model BookingCancellationRequest {
   adminEmailSentAt    DateTime?                 @map("admin_email_sent_at")
   adminWhatsappSentAt DateTime?                 @map("admin_whatsapp_sent_at")
   processedAt         DateTime?                 @map("processed_at")
+  refundAmount        Int?                      @map("refund_amount")
+  refundId            String?                   @map("refund_id")
+  cancellationPdf            Bytes?             @map("cancellation_pdf")
+  cancellationPdfS3Key       String?            @map("cancellation_pdf_s3_key")
+  cancellationPdfFilename    String?            @map("cancellation_pdf_filename")
+  cancellationPdfContentType String?            @default("application/pdf") @map("cancellation_pdf_content_type")
+  cancellationPdfUploadedAt  DateTime?          @map("cancellation_pdf_uploaded_at")
 
   createdAt           DateTime                  @default(now()) @map("created_at")
   updatedAt           DateTime                  @updatedAt @map("updated_at")

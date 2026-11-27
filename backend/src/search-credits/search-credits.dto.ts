@@ -3,10 +3,12 @@ import {
   IsArray,
   IsBoolean,
   IsEmail,
-  IsIn,
+  IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 export class AdmitSearchDto {
@@ -48,20 +50,6 @@ export class AdmitSearchDto {
   markCompleted?: boolean;
 }
 
-export class CompleteSearchDto {
-  @IsString()
-  @MaxLength(64)
-  requestId!: string;
-
-  @IsIn(['SUCCESS', 'FAILED'])
-  outcome!: 'SUCCESS' | 'FAILED';
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  error?: string;
-}
-
 export class CreatePurchaseDto {
   @IsOptional()
   @IsEmail()
@@ -82,4 +70,11 @@ export class MuzoboxCallbackDto {
   @IsString()
   @MaxLength(64)
   referenceId!: string;
+}
+
+export class AdminGrantCreditsDto {
+  @IsInt()
+  @Min(1)
+  @Max(10_000)
+  credits!: number;
 }

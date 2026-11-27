@@ -25,12 +25,13 @@ import {
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
+import { buildCurl } from '../common/curl-log';
 import { RazorpayClient } from '../chart-alert-payments/razorpay.client';
-import { TripmgtBookingService } from './tripmgt-booking.service';
 import { validateBookingItinerary } from './split-booking.validation';
 import { bookingDetails, bookingPnrFields } from './split-booking.helpers';
+import { bookingPriceHtml } from './split-booking.price-summary';
 import { ManualBookingService } from './manual-booking.service';
-import { RetellCallService } from './retell-call.service';
+import { BookingNtfyService } from './booking-ntfy.service';
 import { NotificationService } from '../notification/notification.service';
 import { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
 import { WhatsAppProviderFactory } from '../notification/whatsapp-providers/whatsapp.provider-factory';
@@ -39,12 +40,25 @@ import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
 import { S3StorageService } from '../common/s3-storage.service';
 import {
   bookingPrice,
-  getSplitBookingServiceFeeRate,
+  calculateBookingCharges,
+  irctcServiceChargePaise,
 } from './split-booking.pricing';
 import type {
   CreateSplitBookingDto,
+  SplitBookingAvailabilityResponse,
+  SplitBookingLegAvailabilityResult,
   SplitBookingStatusResponse,
 } from './split-booking.types';
+import type {
+  CheckSplitBookingAvailabilityDto,
+  SplitBookingQuoteDto,
+} from './split-booking.dto';
+import { BookingV2Service } from '../booking-v2/booking-v2.service';
+import {
+  extractAvlDayRow,
+  isLegConfirmed,
+} from '../booking-v2/booking-v2.utils';
+import { mergePdfBuffers } from '../common/pdf-merge';
 
 @Injectable()
 export class SplitBookingService {
@@ -53,7 +67,6 @@ export class SplitBookingService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly tripmgt: TripmgtBookingService,
     private readonly config: ConfigService,
     private readonly manualBooking: ManualBookingService,
     @Optional() private readonly notifications?: NotificationService,
@@ -62,7 +75,8 @@ export class SplitBookingService {
     @Optional() private readonly posthog?: PostHogAnalyticsService,
     @Optional() private readonly s3Storage?: S3StorageService,
     @Optional() private readonly razorpay?: RazorpayClient,
-    @Optional() private readonly retellCall?: RetellCallService,
+    @Optional() private readonly bookingNtfy?: BookingNtfyService,
+    @Optional() private readonly bookingV2?: BookingV2Service,
   ) {
     this.muzoboxClient = createMuzoboxClient(config);
   }
@@ -78,6 +92,128 @@ export class SplitBookingService {
       code += chars[bytes[i] % chars.length];
     }
     return `LB-${code}`;
+  }
+
+  quoteBooking({ totalFare, legs, travelInsurance }: SplitBookingQuoteDto) {
+    try {
+      return bookingPrice(
+        calculateBookingCharges(totalFare, legs, { travelInsurance }),
+      );
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid booking quote',
+      );
+    }
+  }
+
+  /**
+   * Pre-checkout seat availability check for all split booking legs using ConfirmTkt API.
+   * Ensures that seats are confirmed before transitioning to payment.
+   */
+  async checkAvailability(
+    dto: CheckSplitBookingAvailabilityDto,
+  ): Promise<SplitBookingAvailabilityResponse> {
+    if (!dto?.trainNumber?.trim() || !dto?.legs?.length) {
+      throw new BadRequestException('trainNumber and legs are required');
+    }
+
+    if (!this.bookingV2) {
+      throw new ServiceUnavailableException(
+        'Availability check service is not available',
+      );
+    }
+
+    const trainNo = dto.trainNumber.trim();
+    const quota = dto.quota?.trim().toUpperCase() || 'GN';
+
+    const legResults: SplitBookingLegAvailabilityResult[] = await Promise.all(
+      dto.legs.map(async (leg) => {
+        const from = leg.from.trim().toUpperCase();
+        const to = leg.to.trim().toUpperCase();
+        const travelClass = leg.travelClass.trim().toUpperCase();
+        const boardingDate = leg.boardingDate.trim();
+        const legTrainNo = leg.trainNumber?.trim() || trainNo;
+
+        try {
+          const raw = await this.bookingV2!.checkAvailability(
+            legTrainNo,
+            from,
+            to,
+            boardingDate,
+            travelClass,
+            quota,
+          );
+
+          const dateDdMmYyyy =
+            this.bookingV2!.normalizeToRailApiDate(boardingDate) ||
+            boardingDate;
+          const avlRow = extractAvlDayRow(raw, dateDdMmYyyy);
+
+          if (!avlRow) {
+            return {
+              from,
+              to,
+              travelClass,
+              boardingDate,
+              trainNumber: legTrainNo,
+              status: 'NO_DATA',
+              isConfirmed: false,
+            };
+          }
+
+          const confirmed = isLegConfirmed(avlRow);
+          const rawStatus =
+            typeof avlRow.availablityStatus === 'string' &&
+            avlRow.availablityStatus.trim()
+              ? avlRow.availablityStatus.trim()
+              : confirmed
+                ? 'AVAILABLE'
+                : 'NOT_AVAILABLE';
+
+          return {
+            from,
+            to,
+            travelClass,
+            boardingDate,
+            trainNumber: legTrainNo,
+            status: rawStatus,
+            isConfirmed: confirmed,
+          };
+        } catch (err: unknown) {
+          const errMsg = err instanceof Error ? err.message : String(err);
+          this.logger.warn(
+            `[split-booking/availability] check failed for train ${legTrainNo} ${from}->${to} on ${boardingDate}: ${errMsg}`,
+          );
+          return {
+            from,
+            to,
+            travelClass,
+            boardingDate,
+            trainNumber: legTrainNo,
+            status: 'CHECK_FAILED',
+            isConfirmed: false,
+          };
+        }
+      }),
+    );
+
+    const allAvailable =
+      legResults.length > 0 && legResults.every((l) => l.isConfirmed);
+
+    let error: string | undefined;
+    if (!allAvailable) {
+      const unavailable = legResults.filter((l) => !l.isConfirmed);
+      const details = unavailable
+        .map((l) => `${l.from} → ${l.to} (${l.travelClass}): ${l.status}`)
+        .join(', ');
+      error = `Seats are no longer available for: ${details}. Please select another train or class.`;
+    }
+
+    return {
+      available: allAvailable,
+      legs: legResults,
+      error,
+    };
   }
 
   /**
@@ -112,19 +248,6 @@ export class SplitBookingService {
         .catch(() => false);
     }
     return false;
-  }
-
-  private getServiceFeeRate(): number {
-    const configured = this.config.get<string | number>(
-      'SPLIT_BOOKING_SERVICE_FEE_RATE',
-    );
-    if (configured !== undefined && configured !== '') {
-      const parsed = Number(configured);
-      if (!Number.isNaN(parsed) && parsed >= 0) {
-        return parsed;
-      }
-    }
-    return getSplitBookingServiceFeeRate();
   }
 
   /**
@@ -178,8 +301,12 @@ export class SplitBookingService {
       throw new BadRequestException('A valid email address is required');
     }
 
+    let savedPrice: ReturnType<typeof calculateBookingCharges>;
     try {
       validateBookingItinerary(dto);
+      savedPrice = calculateBookingCharges(dto.totalFare, dto.legs, {
+        travelInsurance: dto.travelInsurance,
+      });
     } catch (error: unknown) {
       throw new BadRequestException(
         error instanceof Error ? error.message : 'Invalid split itinerary',
@@ -188,12 +315,13 @@ export class SplitBookingService {
 
     const bookingRef = this.generateBookingRef();
     const cleanDate = dto.journeyDate.slice(0, 10);
-    const rate = this.getServiceFeeRate();
-    const price = bookingPrice(dto.totalFare, undefined, rate);
-    const bookingMode =
-      this.config.get<string>('SPLIT_BOOKING_MODE') === 'manual'
-        ? 'MANUAL'
-        : 'AI';
+    const price = bookingPrice(savedPrice);
+    if (!Number.isInteger(price.amount)) {
+      throw new Error(
+        `Refusing checkout for ${bookingRef}: Muzobox requires a whole-rupee amount`,
+      );
+    }
+    const bookingMode = 'MANUAL';
     const fromStationCode = dto.legs[0].from;
     const toStationCode = dto.legs[dto.legs.length - 1].to;
 
@@ -217,15 +345,21 @@ export class SplitBookingService {
         journeyDate: new Date(cleanDate),
         travelClass: dto.travelClass.trim().toUpperCase(),
         quota: dto.quota?.trim() || 'GN',
-        totalFare: price.totalFare,
-        serviceFee: price.serviceFee,
-        legsPayload: dto.legs as unknown as Prisma.InputJsonValue,
+        totalFare: savedPrice.totalFare,
+        serviceFee: savedPrice.serviceFee,
+        irctcServiceFeePaise: savedPrice.irctcServiceFeePaise,
+        paymentGatewayFeePaise: savedPrice.paymentGatewayFeePaise,
+        legsPayload: dto.legs.map((leg) => ({
+          ...leg,
+          irctcServiceFeePaise: irctcServiceChargePaise(leg.travelClass),
+        })) as unknown as Prisma.InputJsonValue,
         passengers: {
           adults: dto.passengers,
           children: dto.childPassengers ?? [],
           confirmBerthsOnly: dto.confirmBerthsOnly ?? false,
           preferredCoach: dto.preferredCoach?.trim() || null,
           travelInsurance: dto.travelInsurance ?? true,
+          travelInsurancePaise: savedPrice.travelInsurancePaise,
         } as unknown as Prisma.InputJsonValue,
         contactMobile: dto.contactMobile.trim(),
         contactEmail: dto.contactEmail.trim(),
@@ -251,7 +385,7 @@ export class SplitBookingService {
           callbackUrl: isURL(apiUrl ?? '', { require_protocol: true })
             ? `${apiUrl}/api/split-booking/muzobox-callback`
             : undefined,
-          description: `Train ${dto.trainNumber} ${fromStationCode}->${toStationCode} ${cleanDate} (tickets + payment service charge)`,
+          description: `Train ${dto.trainNumber} ${fromStationCode}->${toStationCode} ${cleanDate} (tickets + IRCTC + LastBerth charges)`,
           customerName: dto.passengers[0].name.trim(),
           customerEmail: dto.contactEmail.trim(),
           customerMobile: dto.contactMobile.trim(),
@@ -291,6 +425,8 @@ export class SplitBookingService {
           travel_class: dto.travelClass.trim().toUpperCase(),
           total_fare: price.totalFare,
           service_fee: price.serviceFee,
+          irctc_service_fee: price.irctcServiceFee,
+          payment_gateway_fee: price.paymentGatewayFee,
           amount: price.amount,
           passenger_count: dto.passengers.length,
           leg_count: dto.legs.length,
@@ -312,9 +448,23 @@ export class SplitBookingService {
         where: { id: booking.id },
         data: { paymentStatus: 'FAILED' },
       });
-      this.logger.error(
-        `Muzobox checkout failed for ${bookingRef}: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      const reason = error instanceof Error ? error.message : String(error);
+      if (isAxiosError(error)) {
+        const requestBody =
+          typeof error.config?.data === 'string'
+            ? error.config.data
+            : JSON.stringify(error.config?.data ?? null);
+        const requestUrl = error.config?.baseURL
+          ? `${error.config.baseURL.replace(/\/$/, '')}/${(error.config.url ?? '').replace(/^\//, '')}`
+          : (error.config?.url ?? 'unknown-url');
+        this.logger.error(
+          `Muzobox checkout failed for ${bookingRef}: ${reason} | request: ${buildCurl({ method: error.config?.method, url: requestUrl, headers: (error.config?.headers ?? {}) as Record<string, string | undefined>, body: requestBody })} | response: status=${error.response?.status ?? 'n/a'} body=${JSON.stringify(error.response?.data ?? null)}`,
+        );
+      } else {
+        this.logger.error(
+          `Muzobox checkout failed for ${bookingRef}: ${reason}`,
+        );
+      }
       throw new ServiceUnavailableException(
         'Payment system is currently unavailable. Please try again later.',
       );
@@ -326,6 +476,7 @@ export class SplitBookingService {
    */
   async getStatus(bookingRef: string): Promise<SplitBookingStatusResponse> {
     const booking = await this.findBooking(bookingRef);
+    this.publishBookingNotification(booking);
     if (booking.paymentStatus === 'PENDING' && booking.muzoboxPaymentId) {
       let remote: MuzoboxPaymentStatus;
       try {
@@ -340,7 +491,7 @@ export class SplitBookingService {
         );
         return this.toStatusResponse(booking);
       }
-      const price = bookingPrice(booking.totalFare, booking.serviceFee);
+      const price = bookingPrice(booking);
       if (
         remote?.referenceId !== bookingRef ||
         remote.amount !== price.amount ||
@@ -354,7 +505,7 @@ export class SplitBookingService {
       }
       if (remote.status === 'paid' && remote.razorpayPaymentId) {
         return this.confirmPayment(bookingRef, remote.razorpayPaymentId, {
-          amount: remote.amount * 100,
+          amount: Math.round(remote.amount * 100),
           currency: 'INR',
           orderId: booking.razorpayOrderId ?? undefined,
         });
@@ -392,14 +543,65 @@ export class SplitBookingService {
     return { received: true };
   }
 
-  private async findBooking(bookingRef: string): Promise<SplitTicketBooking> {
-    const booking = await this.prisma.splitTicketBooking.findUnique({
-      where: { bookingRef },
+  async getBookingForResume(bookingRef: string) {
+    const booking = await this.findBooking(bookingRef);
+    const rawLegs = Array.isArray(booking.legsPayload)
+      ? (booking.legsPayload as Array<Record<string, unknown>>)
+      : [];
+    const legs = rawLegs.map((leg) => ({
+      from: String(leg.from || ''),
+      to: String(leg.to || ''),
+      travelClass: String(leg.travelClass || ''),
+      boardingDate: String(leg.boardingDate || ''),
+      fare: Number(leg.fare || 0),
+    }));
+
+    return {
+      id: booking.id,
+      bookingRef: booking.bookingRef,
+      trainNumber: booking.trainNumber,
+      trainName: booking.trainName,
+      fromStationCode: booking.fromStationCode,
+      toStationCode: booking.toStationCode,
+      journeyDate: booking.journeyDate.toISOString().slice(0, 10),
+      travelClass: booking.travelClass,
+      quota: booking.quota,
+      totalFare: booking.totalFare,
+      serviceFee: booking.serviceFee,
+      irctcServiceFeePaise: booking.irctcServiceFeePaise,
+      paymentGatewayFeePaise: booking.paymentGatewayFeePaise,
+      legs,
+      passengers: booking.passengers,
+      contactMobile: booking.contactMobile,
+      contactEmail: booking.contactEmail,
+      autoUpgrade: booking.autoUpgrade,
+      paymentStatus: booking.paymentStatus,
+      bookingStatus: booking.bookingStatus,
+      payUrl: booking.payUrl,
+      pnrs: booking.pnrs,
+      pnrLeg1: booking.pnrLeg1,
+      pnrLeg2: booking.pnrLeg2,
+      createdAt: booking.createdAt.toISOString(),
+    };
+  }
+
+  private async findBooking(
+    bookingRefOrId: string,
+  ): Promise<SplitTicketBooking> {
+    let booking = await this.prisma.splitTicketBooking.findUnique({
+      where: { bookingRef: bookingRefOrId },
     });
+    if (!booking) {
+      booking = await this.prisma.splitTicketBooking
+        .findUnique({
+          where: { id: bookingRefOrId },
+        })
+        .catch(() => null);
+    }
 
     if (!booking) {
       throw new NotFoundException(
-        `Booking with reference "${bookingRef}" not found`,
+        `Booking with reference "${bookingRefOrId}" not found`,
       );
     }
 
@@ -425,11 +627,12 @@ export class SplitBookingService {
       toStationCode: booking.toStationCode,
       journeyDate: booking.journeyDate.toISOString().slice(0, 10),
       travelClass: booking.travelClass,
-      ...bookingPrice(booking.totalFare, booking.serviceFee),
+      ...bookingPrice(booking),
       contactMobile: booking.contactMobile,
       contactEmail: booking.contactEmail,
       bookingMode: booking.bookingMode,
       paymentStatus: booking.paymentStatus,
+      razorpayPaymentId: booking.razorpayPaymentId ?? null,
       payUrl: booking.payUrl,
       bookingStatus: booking.bookingStatus,
       pnrs: booking.pnrs,
@@ -452,10 +655,10 @@ export class SplitBookingService {
   ) {
     const booking = await this.findBooking(bookingRef);
 
-    const price = bookingPrice(booking.totalFare, booking.serviceFee);
+    const price = bookingPrice(booking);
     if (
       capturedPayment &&
-      (capturedPayment.amount !== price.amount * 100 ||
+      (capturedPayment.amount !== Math.round(price.amount * 100) ||
         capturedPayment.currency !== 'INR' ||
         (capturedPayment.orderId &&
           capturedPayment.orderId !== booking.razorpayOrderId))
@@ -466,6 +669,7 @@ export class SplitBookingService {
     }
 
     if (booking.paymentStatus === 'PAID') {
+      this.publishBookingNotification(booking);
       // A repeated callback can retry a failed manual delivery, but never an AI purchase.
       if (
         booking.bookingMode === 'MANUAL' &&
@@ -490,7 +694,7 @@ export class SplitBookingService {
       {
         timestamp: new Date().toISOString(),
         step: 'PAYMENT_RECEIVED',
-        message: `Payment of ₹${price.amount} confirmed (tickets ₹${price.totalFare} + payment service charge ₹${price.serviceFee}). Starting booking fulfillment.`,
+        message: `Payment of ₹${price.amount} confirmed (tickets ₹${price.totalFare} + IRCTC ₹${price.irctcServiceFee} + LastBerth ₹${price.serviceFee}${price.travelInsuranceFee ? ` + insurance ₹${price.travelInsuranceFee}` : ''}${price.paymentGatewayFee ? ` + gateway ₹${price.paymentGatewayFee}` : ''}). Starting booking fulfillment.`,
       },
     ];
 
@@ -522,6 +726,8 @@ export class SplitBookingService {
           amount: price.amount,
           total_fare: price.totalFare,
           service_fee: price.serviceFee,
+          irctc_service_fee: price.irctcServiceFee,
+          payment_gateway_fee: price.paymentGatewayFee,
         },
         bookingRef,
       );
@@ -532,18 +738,87 @@ export class SplitBookingService {
             `Failed to send customer payment notification for ${bookingRef}: ${err instanceof Error ? err.message : String(err)}`,
           ),
       );
-      if (this.retellCall) {
-        void this.retellCall
-          .triggerBookingReceivedCall(booking)
-          .catch((err) =>
-            this.logger.error(
-              `Failed to trigger Retell call for ${bookingRef}: ${err instanceof Error ? err.message : String(err)}`,
-            ),
-          );
-      }
     }
 
-    return this.toStatusResponse(await this.findBooking(bookingRef));
+    const current = await this.findBooking(bookingRef);
+    this.publishBookingNotification(current);
+    return this.toStatusResponse(current);
+  }
+
+  /**
+   * Admin override: marks the booking as paid without gateway interaction
+   * and dispatches backend booking fulfillment immediately.
+   */
+  async adminBookWithoutPay(bookingRefOrId: string) {
+    const booking = await this.findBooking(bookingRefOrId);
+    const bookingRef = booking.bookingRef;
+    const paymentId = `admin_bypass_${Date.now()}`;
+    const price = bookingPrice(booking);
+
+    const currentLogs = Array.isArray(booking.automationLogs)
+      ? (booking.automationLogs as unknown as Array<{
+          timestamp: string;
+          step: string;
+          message: string;
+        }>)
+      : [];
+
+    const updatedLogs = [
+      ...currentLogs,
+      {
+        timestamp: new Date().toISOString(),
+        step: 'ADMIN_BYPASS',
+        message: `Admin bypassed payment (amount ₹${price.amount} waived). Starting backend booking fulfillment.`,
+      },
+    ];
+
+    await this.prisma.splitTicketBooking.update({
+      where: { id: booking.id },
+      data: {
+        paymentStatus: 'PAID',
+        paidAt: new Date(),
+        razorpayPaymentId: paymentId,
+        bookingStatus: 'QUEUED',
+        bookingError: null,
+        pnrLeg1: null,
+        pnrLeg2: null,
+        pnrs: [],
+        automationLogs: updatedLogs as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    this.posthog?.capture(
+      'split_booking_admin_bypass',
+      {
+        booking_ref: bookingRef,
+        train_number: booking.trainNumber,
+        from_station: booking.fromStationCode,
+        to_station: booking.toStationCode,
+        amount: price.amount,
+        total_fare: price.totalFare,
+      },
+      bookingRef,
+    );
+
+    this.startFulfillment(bookingRef);
+
+    const updated = await this.findBooking(bookingRef);
+    this.publishBookingNotification(updated);
+    return this.toStatusResponse(updated);
+  }
+
+  private publishBookingNotification(booking: SplitTicketBooking): void {
+    if (
+      !this.bookingNtfy ||
+      booking.paymentStatus !== 'PAID' ||
+      booking.ntfyNotifiedAt
+    )
+      return;
+    void this.bookingNtfy.publish(booking).catch((error) => {
+      this.logger.warn(
+        `Could not publish booking notification for ${booking.bookingRef}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
   }
 
   /**
@@ -564,16 +839,12 @@ export class SplitBookingService {
     });
     if (!booking) return;
 
-    let ownsFulfillment = false;
     try {
       const claimed = await this.prisma.splitTicketBooking.updateMany({
         where: {
           id: booking.id,
           paymentStatus: 'PAID',
-          bookingStatus:
-            booking.bookingMode === 'MANUAL'
-              ? { in: ['QUEUED', 'MANUAL_PENDING'] }
-              : 'QUEUED',
+          bookingStatus: { in: ['QUEUED', 'MANUAL_PENDING'] },
           pnrLeg1: null,
           pnrLeg2: null,
           pnrs: { isEmpty: true },
@@ -581,15 +852,26 @@ export class SplitBookingService {
         data: { bookingStatus: 'IN_PROGRESS' },
       });
       if (claimed.count !== 1) return;
-      ownsFulfillment = true;
       // A previous manual handoff may have finished between reading and claiming.
       // Refresh delivery receipts under our claim before deciding what to resend.
       booking = await this.prisma.splitTicketBooking.findUnique({
         where: { bookingRef },
       });
       if (!booking) return;
-      const bookingId = booking.id;
-      const pnrs = [...booking.pnrs];
+
+      if (booking.bookingMode !== 'MANUAL') {
+        // Legacy AI-mode bookings: automation was retired; never leave them stuck.
+        await this.prisma.splitTicketBooking.update({
+          where: { id: booking.id },
+          data: {
+            bookingStatus: 'FAILED',
+            bookingError:
+              'AI booking automation has been retired. Contact support with your booking reference.',
+            completedAt: new Date(),
+          },
+        });
+        return;
+      }
 
       const logs = Array.isArray(booking.automationLogs)
         ? ([
@@ -597,80 +879,31 @@ export class SplitBookingService {
           ] as unknown as SplitBookingStatusResponse['logs'])
         : [];
 
-      const onLog = async (
-        logEntry: SplitBookingStatusResponse['logs'][number],
-      ) => {
-        logs.push(logEntry);
-        await this.prisma.splitTicketBooking.update({
-          where: { id: bookingId },
-          data: { automationLogs: logs as unknown as Prisma.InputJsonValue },
-        });
-      };
-
-      if (booking.bookingMode === 'MANUAL') {
-        const delivery = await this.manualBooking.notify(booking);
-        this.posthog?.capture(
-          'split_booking_manual_queued',
-          {
-            booking_ref: bookingRef,
-            train_number: booking.trainNumber,
-            email_sent: delivery.emailSent,
-            whatsapp_sent: delivery.whatsappSent,
-          },
-          bookingRef,
-        );
-        await onLog({
-          timestamp: new Date().toISOString(),
-          step: 'MANUAL_HANDOFF',
-          message: `Manual booking requested. Email: ${delivery.emailSent ? 'sent' : 'pending'}; WhatsApp: ${delivery.whatsappSent ? 'sent' : 'pending'}. Awaiting reservation by the booking team.`,
-        });
-        await this.prisma.splitTicketBooking.update({
-          where: { id: booking.id },
-          data: {
-            bookingStatus: 'MANUAL_PENDING',
-            bookingError:
-              delivery.emailSent && delivery.whatsappSent
-                ? null
-                : 'Your booking request is saved, but a notification could not be delivered. Contact support with your booking reference.',
-          },
-        });
-        return;
-      }
-
-      const result = await this.tripmgt.executeBooking(
-        bookingDetails(booking),
-        {
-          onLog,
-          onPnr: async (legIndex, pnr) => {
-            pnrs[legIndex] = pnr;
-            await this.prisma.splitTicketBooking.update({
-              where: { id: bookingId },
-              data: bookingPnrFields(pnrs),
-            });
-          },
-        },
-      );
-
+      const delivery = await this.manualBooking.notify(booking);
       this.posthog?.capture(
-        result.success ? 'split_booking_confirmed' : 'split_booking_failed',
+        'split_booking_manual_queued',
         {
           booking_ref: bookingRef,
           train_number: booking.trainNumber,
-          leg_count: pnrs.length,
-          pnr_count: result.pnrs.filter(Boolean).length,
-          error: result.error ?? null,
+          email_sent: delivery.emailSent,
+          whatsapp_sent: delivery.whatsappSent,
         },
         bookingRef,
       );
-
+      logs.push({
+        timestamp: new Date().toISOString(),
+        step: 'MANUAL_HANDOFF',
+        message: `Manual booking requested. Email: ${delivery.emailSent ? 'sent' : 'pending'}; WhatsApp: ${delivery.whatsappSent ? 'sent' : 'pending'}. Awaiting reservation by the booking team.`,
+      } as SplitBookingStatusResponse['logs'][number]);
       await this.prisma.splitTicketBooking.update({
         where: { id: booking.id },
         data: {
-          bookingStatus: result.success ? 'CONFIRMED' : 'FAILED',
-          ...bookingPnrFields(result.pnrs),
-          bookingError: result.error ?? null,
-          completedAt: new Date(),
+          bookingStatus: 'MANUAL_PENDING',
           automationLogs: logs as unknown as Prisma.InputJsonValue,
+          bookingError:
+            delivery.emailSent && delivery.whatsappSent
+              ? null
+              : 'Your booking request is saved, but a notification could not be delivered. Contact support with your booking reference.',
         },
       });
     } catch (err: unknown) {
@@ -688,7 +921,7 @@ export class SplitBookingService {
         },
         bookingRef,
       );
-      if (!ownsFulfillment || !booking) return;
+      if (!booking) return;
       await this.prisma.splitTicketBooking
         .update({
           where: { id: booking.id },
@@ -719,6 +952,8 @@ export class SplitBookingService {
         quota: true,
         totalFare: true,
         serviceFee: true,
+        irctcServiceFeePaise: true,
+        paymentGatewayFeePaise: true,
         legsPayload: true,
         passengers: true,
         contactMobile: true,
@@ -743,6 +978,14 @@ export class SplitBookingService {
         ticketPdfContentType: true,
         ticketPdfUploadedAt: true,
         ticketPdfS3Key: true,
+        insurancePdfFilename: true,
+        insurancePdfContentType: true,
+        insurancePdfUploadedAt: true,
+        insurancePdfS3Key: true,
+        cancellationPdfFilename: true,
+        cancellationPdfContentType: true,
+        cancellationPdfUploadedAt: true,
+        cancellationPdfS3Key: true,
         bookingError: true,
         completedAt: true,
         createdAt: true,
@@ -754,7 +997,14 @@ export class SplitBookingService {
     return {
       entries: bookings.map((b) => ({
         ...b,
+        ...bookingPrice(b),
         hasTicketPdf: Boolean(b.ticketPdfUploadedAt || b.ticketPdfS3Key),
+        hasInsurancePdf: Boolean(
+          b.insurancePdfUploadedAt || b.insurancePdfS3Key,
+        ),
+        hasCancellationPdf: Boolean(
+          b.cancellationPdfUploadedAt || b.cancellationPdfS3Key,
+        ),
         journeyDate: b.journeyDate.toISOString().slice(0, 10),
       })),
     };
@@ -830,6 +1080,7 @@ export class SplitBookingService {
       where: { id },
       data,
     });
+    this.publishBookingNotification(updated);
 
     this.posthog?.capture(
       'split_booking_admin_updated',
@@ -852,13 +1103,22 @@ export class SplitBookingService {
       );
     }
 
-    return { ok: true, booking: updated };
+    return { ok: true, booking: { ...updated, ...bookingPrice(updated) } };
   }
 
   async adminUploadTicketPdf(
     id: string,
     file?: { buffer: Buffer; originalname?: string; mimetype?: string },
-    body?: { base64?: string; filename?: string; contentType?: string },
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
   ) {
     const booking = await this.prisma.splitTicketBooking.findUnique({
       where: { id },
@@ -877,6 +1137,27 @@ export class SplitBookingService {
 
     if (file?.buffer) {
       buffer = file.buffer;
+    } else if (body?.pdfs && body.pdfs.length > 0) {
+      const valid = body.pdfs.filter(
+        (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+      );
+      if (valid.length === 0) {
+        throw new BadRequestException('At least one valid PDF is required');
+      }
+      if (valid.length === 1) {
+        const clean = valid[0].base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        buffer = Buffer.from(clean, 'base64');
+      } else {
+        const buffers = valid.map((p) => {
+          const clean = p.base64
+            .replace(/^data:application\/pdf;base64,/, '')
+            .trim();
+          return Buffer.from(clean, 'base64');
+        });
+        buffer = await mergePdfBuffers(buffers);
+      }
     } else if (body?.base64) {
       const cleanBase64 = body.base64
         .replace(/^data:application\/pdf;base64,/, '')
@@ -960,6 +1241,360 @@ export class SplitBookingService {
     throw new NotFoundException('Ticket PDF not found');
   }
 
+  async adminUploadInsurancePdf(
+    id: string,
+    file?: {
+      buffer: Buffer;
+      originalname?: string;
+      mimetype?: string;
+    },
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      insurancePdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
+  ) {
+    const booking = await this.prisma.splitTicketBooking.findUnique({
+      where: { id },
+    });
+    if (!booking) {
+      throw new NotFoundException(`Booking "${id}" not found`);
+    }
+
+    let buffer: Buffer;
+    const filename =
+      file?.originalname ||
+      body?.filename ||
+      `insurance-${booking.bookingRef}.pdf`;
+    const contentType =
+      file?.mimetype || body?.contentType || 'application/pdf';
+
+    const candidatePdfs = body?.insurancePdfs || body?.pdfs;
+    if (file?.buffer) {
+      buffer = file.buffer;
+    } else if (candidatePdfs && candidatePdfs.length > 0) {
+      const valid = candidatePdfs.filter(
+        (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+      );
+      if (valid.length === 0) {
+        throw new BadRequestException(
+          'At least one valid insurance PDF is required',
+        );
+      }
+      if (valid.length === 1) {
+        const clean = valid[0].base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        buffer = Buffer.from(clean, 'base64');
+      } else {
+        const buffers = valid.map((p) => {
+          const clean = p.base64
+            .replace(/^data:application\/pdf;base64,/, '')
+            .trim();
+          return Buffer.from(clean, 'base64');
+        });
+        buffer = await mergePdfBuffers(buffers);
+      }
+    } else if (body?.base64) {
+      const cleanBase64 = body.base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      buffer = Buffer.from(cleanBase64, 'base64');
+    } else {
+      throw new BadRequestException(
+        'An insurance PDF file or base64 data is required',
+      );
+    }
+
+    let s3Key: string | null = null;
+    if (this.s3Storage) {
+      s3Key = await this.s3Storage.uploadInsurancePdf(
+        booking.bookingRef,
+        buffer,
+        filename,
+        contentType,
+      );
+    }
+
+    await this.prisma.splitTicketBooking.update({
+      where: { id },
+      data: {
+        insurancePdfS3Key: s3Key,
+        insurancePdfFilename: filename,
+        insurancePdfContentType: contentType,
+        insurancePdfUploadedAt: new Date(),
+        insurancePdf: s3Key ? null : new Uint8Array(buffer),
+      },
+    });
+
+    return {
+      ok: true,
+      filename,
+      s3Key,
+      uploadedAt: new Date().toISOString(),
+    };
+  }
+
+  async getInsurancePdf(
+    bookingRefOrId: string,
+  ): Promise<
+    | { redirectUrl: string; filename?: string; s3Key?: string }
+    | { buffer: Uint8Array; filename: string; contentType: string }
+  > {
+    const booking = await this.prisma.splitTicketBooking.findFirst({
+      where: {
+        OR: [{ bookingRef: bookingRefOrId }, { id: bookingRefOrId }],
+      },
+      select: {
+        bookingRef: true,
+        insurancePdf: true,
+        insurancePdfS3Key: true,
+        insurancePdfFilename: true,
+        insurancePdfContentType: true,
+      },
+    });
+
+    if (!booking || (!booking.insurancePdfS3Key && !booking.insurancePdf)) {
+      throw new NotFoundException('Insurance PDF not found');
+    }
+
+    const filename =
+      booking.insurancePdfFilename || `insurance-${booking.bookingRef}.pdf`;
+
+    if (booking.insurancePdfS3Key && this.s3Storage) {
+      const redirectUrl = await this.s3Storage.getSignedTicketPdfUrl(
+        booking.insurancePdfS3Key,
+        filename,
+      );
+      return { redirectUrl, filename, s3Key: booking.insurancePdfS3Key };
+    }
+
+    if (booking.insurancePdf) {
+      return {
+        buffer: booking.insurancePdf,
+        filename,
+        contentType: booking.insurancePdfContentType || 'application/pdf',
+      };
+    }
+
+    throw new NotFoundException('Insurance PDF not found');
+  }
+
+  async adminUploadCancellationPdf(
+    id: string,
+    file?: { buffer: Buffer; originalname?: string; mimetype?: string },
+    body?: {
+      base64?: string;
+      filename?: string;
+      contentType?: string;
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
+  ) {
+    const booking = await this.prisma.splitTicketBooking.findFirst({
+      where: {
+        OR: [{ id }, { bookingRef: id.toUpperCase() }],
+      },
+    });
+    if (!booking) {
+      throw new NotFoundException(`Booking "${id}" not found`);
+    }
+
+    let buffer: Buffer;
+    const filename =
+      file?.originalname ||
+      body?.filename ||
+      `cancellation-${booking.bookingRef}.pdf`;
+    const contentType =
+      file?.mimetype || body?.contentType || 'application/pdf';
+
+    const candidatePdfs = body?.cancellationPdfs || body?.pdfs;
+    if (file?.buffer) {
+      buffer = file.buffer;
+    } else if (candidatePdfs && candidatePdfs.length > 0) {
+      const valid = candidatePdfs.filter(
+        (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+      );
+      if (valid.length === 0) {
+        throw new BadRequestException(
+          'At least one valid cancellation PDF is required',
+        );
+      }
+      if (valid.length === 1) {
+        const clean = valid[0].base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        buffer = Buffer.from(clean, 'base64');
+      } else {
+        const buffers = valid.map((p) => {
+          const clean = p.base64
+            .replace(/^data:application\/pdf;base64,/, '')
+            .trim();
+          return Buffer.from(clean, 'base64');
+        });
+        buffer = await mergePdfBuffers(buffers);
+      }
+    } else if (body?.base64) {
+      const cleanBase64 = body.base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      buffer = Buffer.from(cleanBase64, 'base64');
+    } else {
+      throw new BadRequestException(
+        'A cancellation PDF file or base64 data is required',
+      );
+    }
+
+    let s3Key: string | null = null;
+    if (this.s3Storage) {
+      s3Key = await this.s3Storage.uploadCancellationPdf(
+        booking.bookingRef,
+        buffer,
+        filename,
+        contentType,
+      );
+    }
+
+    const uploadedAt = new Date();
+    await this.prisma.splitTicketBooking.update({
+      where: { id: booking.id },
+      data: {
+        cancellationPdfS3Key: s3Key,
+        cancellationPdfFilename: filename,
+        cancellationPdfContentType: contentType,
+        cancellationPdfUploadedAt: uploadedAt,
+        cancellationPdf: s3Key ? null : new Uint8Array(buffer),
+      },
+    });
+
+    // Also update any associated bookingCancellationRequest
+    await this.prisma.bookingCancellationRequest.updateMany({
+      where: { bookingId: booking.id },
+      data: {
+        cancellationPdfS3Key: s3Key,
+        cancellationPdfFilename: filename,
+        cancellationPdfContentType: contentType,
+        cancellationPdfUploadedAt: uploadedAt,
+        cancellationPdf: s3Key ? null : new Uint8Array(buffer),
+      },
+    });
+
+    return {
+      success: true,
+      filename,
+      uploadedAt: uploadedAt.toISOString(),
+      s3Key,
+    };
+  }
+
+  async getCancellationPdf(
+    bookingRef: string,
+  ): Promise<
+    | { redirectUrl: string; filename: string; s3Key?: string }
+    | { buffer: Uint8Array; filename: string; contentType: string }
+  > {
+    const rawRef = bookingRef?.trim();
+    if (!rawRef) {
+      throw new BadRequestException('Booking reference is required');
+    }
+
+    const booking = await this.prisma.splitTicketBooking.findFirst({
+      where: {
+        OR: [{ id: rawRef }, { bookingRef: rawRef.toUpperCase() }],
+      },
+      select: {
+        bookingRef: true,
+        cancellationPdf: true,
+        cancellationPdfS3Key: true,
+        cancellationPdfFilename: true,
+        cancellationPdfContentType: true,
+      },
+    });
+
+    if (
+      !booking ||
+      (!booking.cancellationPdfS3Key && !booking.cancellationPdf)
+    ) {
+      const req = await this.prisma.bookingCancellationRequest.findFirst({
+        where: {
+          OR: [{ bookingRef: rawRef.toUpperCase() }, { id: rawRef }],
+        },
+        select: {
+          bookingRef: true,
+          cancellationPdf: true,
+          cancellationPdfS3Key: true,
+          cancellationPdfFilename: true,
+          cancellationPdfContentType: true,
+        },
+      });
+
+      if (!req || (!req.cancellationPdfS3Key && !req.cancellationPdf)) {
+        throw new NotFoundException('Cancellation PDF not found');
+      }
+
+      const filename =
+        req.cancellationPdfFilename || `cancellation-${req.bookingRef}.pdf`;
+
+      if (req.cancellationPdfS3Key && this.s3Storage) {
+        const redirectUrl = await this.s3Storage.getSignedCancellationPdfUrl(
+          req.cancellationPdfS3Key,
+          filename,
+        );
+        return { redirectUrl, filename, s3Key: req.cancellationPdfS3Key };
+      }
+
+      if (req.cancellationPdf) {
+        return {
+          buffer: req.cancellationPdf,
+          filename,
+          contentType: req.cancellationPdfContentType || 'application/pdf',
+        };
+      }
+
+      throw new NotFoundException('Cancellation PDF not found');
+    }
+
+    const filename =
+      booking.cancellationPdfFilename ||
+      `cancellation-${booking.bookingRef}.pdf`;
+
+    if (booking.cancellationPdfS3Key && this.s3Storage) {
+      const redirectUrl = await this.s3Storage.getSignedCancellationPdfUrl(
+        booking.cancellationPdfS3Key,
+        filename,
+      );
+      return { redirectUrl, filename, s3Key: booking.cancellationPdfS3Key };
+    }
+
+    if (booking.cancellationPdf) {
+      return {
+        buffer: booking.cancellationPdf,
+        filename,
+        contentType: booking.cancellationPdfContentType || 'application/pdf',
+      };
+    }
+
+    throw new NotFoundException('Cancellation PDF not found');
+  }
+
   async adminNotifyCustomer(
     id: string,
     options: {
@@ -973,31 +1608,27 @@ export class SplitBookingService {
         filename?: string;
         contentType?: string;
       };
+      pdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      insurancePdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      insurancePdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
     },
   ) {
-    if (
-      options.pnrLeg1 !== undefined ||
-      options.pnrLeg2 !== undefined ||
-      options.pnrs !== undefined
-    ) {
-      const existing = await this.prisma.splitTicketBooking.findUnique({
-        where: { id },
-        select: { bookingStatus: true },
-      });
-      const autoConfirm =
-        existing &&
-        (existing.bookingStatus === 'MANUAL_PENDING' ||
-          existing.bookingStatus === 'IDLE');
-      await this.adminUpdateBooking(id, {
-        pnrLeg1: options.pnrLeg1,
-        pnrLeg2: options.pnrLeg2,
-        pnrs: options.pnrs,
-        bookingStatus: autoConfirm ? 'CONFIRMED' : undefined,
-      });
-    }
-
-    if (options.pdf?.base64) {
-      await this.adminUploadTicketPdf(id, undefined, options.pdf);
+    if (options.channel === 'whatsapp') {
+      throw new BadRequestException(
+        'Customer booking WhatsApp notifications are disabled. Use email.',
+      );
     }
 
     const booking = await this.prisma.splitTicketBooking.findUnique({
@@ -1007,25 +1638,131 @@ export class SplitBookingService {
       throw new NotFoundException(`Booking "${id}" not found`);
     }
 
-    const channel = options.channel || 'both';
-    const details = bookingDetails(booking);
-    const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
+    if (
+      options.pnrLeg1 !== undefined ||
+      options.pnrLeg2 !== undefined ||
+      options.pnrs !== undefined
+    ) {
+      const autoConfirm =
+        booking.bookingStatus === 'MANUAL_PENDING' ||
+        booking.bookingStatus === 'IDLE';
+      await this.adminUpdateBooking(id, {
+        pnrLeg1: options.pnrLeg1,
+        pnrLeg2: options.pnrLeg2,
+        pnrs: options.pnrs,
+        bookingStatus: autoConfirm ? 'CONFIRMED' : undefined,
+      });
+    }
+
+    // Merge multiple leg PDFs if provided, or handle single PDF upload
+    let mergedPdfBuffer: Buffer | null = null;
+    const validCandidatePdfs = (options.pdfs || []).filter(
+      (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+    );
+
+    if (validCandidatePdfs.length > 1) {
+      const buffers = validCandidatePdfs.map((p) => {
+        const clean = p.base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        return Buffer.from(clean, 'base64');
+      });
+      mergedPdfBuffer = await mergePdfBuffers(buffers);
+      await this.adminUploadTicketPdf(id, {
+        buffer: mergedPdfBuffer,
+        originalname: `ticket-${booking.bookingRef}.pdf`,
+        mimetype: 'application/pdf',
+      });
+    } else if (validCandidatePdfs.length === 1) {
+      const clean = validCandidatePdfs[0].base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      mergedPdfBuffer = Buffer.from(clean, 'base64');
+      await this.adminUploadTicketPdf(id, undefined, validCandidatePdfs[0]);
+    } else if (options.pdf?.base64) {
+      const clean = options.pdf.base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      mergedPdfBuffer = Buffer.from(clean, 'base64');
+      await this.adminUploadTicketPdf(id, undefined, options.pdf);
+    }
+
+    // Merge multiple leg insurance PDFs if provided, or handle single insurance PDF upload
+    let mergedInsurancePdfBuffer: Buffer | null = null;
+    const validCandidateInsurancePdfs = (options.insurancePdfs || []).filter(
+      (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+    );
+
+    if (validCandidateInsurancePdfs.length > 1) {
+      const buffers = validCandidateInsurancePdfs.map((p) => {
+        const clean = p.base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        return Buffer.from(clean, 'base64');
+      });
+      mergedInsurancePdfBuffer = await mergePdfBuffers(buffers);
+      await this.adminUploadInsurancePdf(id, {
+        buffer: mergedInsurancePdfBuffer,
+        originalname: `insurance-${booking.bookingRef}.pdf`,
+        mimetype: 'application/pdf',
+      });
+    } else if (validCandidateInsurancePdfs.length === 1) {
+      const clean = validCandidateInsurancePdfs[0].base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      mergedInsurancePdfBuffer = Buffer.from(clean, 'base64');
+      await this.adminUploadInsurancePdf(
+        id,
+        undefined,
+        validCandidateInsurancePdfs[0],
+      );
+    } else if (options.insurancePdf?.base64) {
+      const clean = options.insurancePdf.base64
+        .replace(/^data:application\/pdf;base64,/, '')
+        .trim();
+      mergedInsurancePdfBuffer = Buffer.from(clean, 'base64');
+      await this.adminUploadInsurancePdf(id, undefined, options.insurancePdf);
+    }
+
+    const updatedBooking =
+      (await this.prisma.splitTicketBooking.findUnique({
+        where: { id },
+      })) || booking;
+
+    const channel = options.channel || 'email';
+    const details = bookingDetails(updatedBooking);
+    const journeyDateStr = updatedBooking.journeyDate
+      .toISOString()
+      .slice(0, 10);
     const apiUrl =
-      this.config.get<string>('API_URL') || 'https://api-v2.lastberth.com';
+      this.config.get<string>('API_URL') || 'https://api.lastberth.com';
 
     const hasPdf = Boolean(
-      booking.ticketPdfUploadedAt ||
-      booking.ticketPdfS3Key ||
-      booking.ticketPdf,
+      updatedBooking.ticketPdfUploadedAt ||
+      updatedBooking.ticketPdfS3Key ||
+      updatedBooking.ticketPdf,
     );
     const pdfUrl = hasPdf
-      ? `${apiUrl}/api/split-booking/ticket-pdf/${booking.bookingRef}`
+      ? `${apiUrl}/api/split-booking/ticket-pdf/${updatedBooking.bookingRef}`
+      : null;
+
+    const hasInsurancePdf = Boolean(
+      updatedBooking.insurancePdfUploadedAt ||
+      updatedBooking.insurancePdfS3Key ||
+      updatedBooking.insurancePdf,
+    );
+    const insurancePdfUrl = hasInsurancePdf
+      ? `${apiUrl}/api/split-booking/insurance-pdf/${updatedBooking.bookingRef}`
       : null;
 
     const legPnrs = details.legs.map((leg, i) => {
       const pnr =
-        booking.pnrs[i] ||
-        (i === 0 ? booking.pnrLeg1 : i === 1 ? booking.pnrLeg2 : null) ||
+        updatedBooking.pnrs[i] ||
+        (i === 0
+          ? updatedBooking.pnrLeg1
+          : i === 1
+            ? updatedBooking.pnrLeg2
+            : null) ||
         'Confirmed';
       return {
         step: `Leg ${i + 1}`,
@@ -1039,12 +1776,12 @@ export class SplitBookingService {
     });
 
     let emailSent = false;
-    let whatsappSent = false;
+    const whatsappSent = false;
 
     // Send customer email if requested
     if (channel === 'email' || channel === 'both') {
-      if (this.notifications && booking.contactEmail) {
-        const subject = `Confirmed: Tickets for Train ${booking.trainNumber} (${booking.bookingRef})`;
+      if (this.notifications && updatedBooking.contactEmail) {
+        const subject = `Confirmed: Tickets for Train ${updatedBooking.trainNumber} (${updatedBooking.bookingRef})`;
         const pnrListHtml = legPnrs
           .map(
             (l) => `
@@ -1071,6 +1808,14 @@ export class SplitBookingService {
             </div>`
           : '';
 
+        const insuranceDownloadHtml = insurancePdfUrl
+          ? `<div style="text-align: center; margin: 12px 0;">
+              <a href="${insurancePdfUrl}" target="_blank" style="background-color: #059669; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+                Download Travel Insurance Policy Certificate
+              </a>
+            </div>`
+          : '';
+
         const customNoteHtml = options.message
           ? `<div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px; margin: 16px 0; font-size: 13px; color: #334155;">
               <strong>Note from Booking Team:</strong><br/>
@@ -1082,12 +1827,12 @@ export class SplitBookingService {
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
             <div style="background: #2563eb; padding: 24px; text-align: center; border-radius: 12px 12px 0 0;">
               <h1 style="color: white; margin: 0; font-size: 22px;">Ticket Confirmation</h1>
-              <p style="color: #dbeafe; margin: 6px 0 0 0; font-size: 14px;">Booking Ref: ${escapeHtml(booking.bookingRef)}</p>
+              <p style="color: #dbeafe; margin: 6px 0 0 0; font-size: 14px;">Booking Ref: ${escapeHtml(updatedBooking.bookingRef)}</p>
             </div>
             <div style="padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; background: white;">
               <p style="font-size: 16px; margin-top: 0;">Dear Passenger,</p>
               <p style="color: #475569; font-size: 14px; line-height: 1.6;">
-                Great news! Your ticket reservation for <strong>Train ${escapeHtml(booking.trainNumber)} ${escapeHtml(booking.trainName || '')}</strong> from <strong>${escapeHtml(booking.fromStationCode)}</strong> to <strong>${escapeHtml(booking.toStationCode)}</strong> on <strong>${escapeHtml(journeyDateStr)}</strong> has been confirmed.
+                Great news! Your ticket reservation for <strong>Train ${escapeHtml(updatedBooking.trainNumber)} ${escapeHtml(updatedBooking.trainName || '')}</strong> from <strong>${escapeHtml(updatedBooking.fromStationCode)}</strong> to <strong>${escapeHtml(updatedBooking.toStationCode)}</strong> on <strong>${escapeHtml(journeyDateStr)}</strong> has been confirmed.
               </p>
 
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
@@ -1102,19 +1847,51 @@ export class SplitBookingService {
                 </ul>
               </div>
 
+              ${bookingPriceHtml(updatedBooking)}
               ${pdfDownloadHtml}
+              ${insuranceDownloadHtml}
               ${customNoteHtml}
 
               <p style="color: #94a3b8; font-size: 12px; margin-top: 24px; border-top: 1px solid #f1f5f9; padding-top: 16px; line-height: 1.5;">
-                Need assistance? Contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a> or WhatsApp +91 99992 24767.<br/>
+                Need assistance? Contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a>.<br/>
                 Have a safe and comfortable journey!
               </p>
             </div>
           </div>`;
 
+        const attachmentContent =
+          mergedPdfBuffer ||
+          (updatedBooking.ticketPdf
+            ? Buffer.from(updatedBooking.ticketPdf)
+            : null);
+        const insuranceAttachmentContent =
+          mergedInsurancePdfBuffer ||
+          (updatedBooking.insurancePdf
+            ? Buffer.from(updatedBooking.insurancePdf)
+            : null);
+
+        const attachments: Array<{ filename: string; content: Buffer }> = [];
+        if (attachmentContent) {
+          attachments.push({
+            filename:
+              updatedBooking.ticketPdfFilename ||
+              `ticket-${updatedBooking.bookingRef}.pdf`,
+            content: attachmentContent,
+          });
+        }
+        if (insuranceAttachmentContent) {
+          attachments.push({
+            filename:
+              updatedBooking.insurancePdfFilename ||
+              `insurance-${updatedBooking.bookingRef}.pdf`,
+            content: insuranceAttachmentContent,
+          });
+        }
+
         emailSent = await this.notifications
-          .sendEmail(booking.contactEmail, subject, html, {
+          .sendEmail(updatedBooking.contactEmail, subject, html, {
             skipFailureReport: true,
+            attachments: attachments.length > 0 ? attachments : undefined,
           })
           .catch(() => false);
 
@@ -1127,92 +1904,32 @@ export class SplitBookingService {
       }
     }
 
-    // Send customer WhatsApp if requested
-    if (channel === 'whatsapp' || channel === 'both') {
-      if (booking.contactMobile) {
-        const pnrListText = legPnrs
-          .map(
-            (l) => `• *${l.step}* (${l.route} - ${l.travelClass}): *${l.pnr}*`,
-          )
-          .join('\n');
-
-        const passengerListText = details.passengers
-          .map((p) => `• ${p.name} (${p.gender}, Age ${p.age})`)
-          .join('\n');
-
-        const pdfText = pdfUrl ? `\n*Download Ticket PDF:*\n${pdfUrl}\n` : '';
-        const noteText = options.message
-          ? `\n*Note from Booking Team:*\n${options.message}\n`
-          : '';
-
-        const whatsappText = `*Confirmed: Ticket Reservation for Train ${booking.trainNumber}*
-Booking Ref: ${booking.bookingRef}
-Train: ${booking.trainNumber} ${booking.trainName || ''}
-Route: ${booking.fromStationCode} → ${booking.toStationCode}
-Date: ${journeyDateStr}
-
-*Confirmed PNR Details:*
-${pnrListText}
-
-*Passengers:*
-${passengerListText}
-${pdfText}${noteText}
-Thank you for choosing LastBerth! Have a safe and pleasant journey.`;
-
-        // Matches MSG91 `split_booking_confirmed`: {{1}} train no,
-        // {{2}} route, {{3}} date, {{4}} ref, {{5}} PNR block,
-        // {{6}} passenger block, {{7}} PDF/note block.
-        whatsappSent = await this.sendBookingWhatsApp(
-          booking.contactMobile,
-          whatsappText,
-          'split_booking_confirmed',
-          [
-            { name: 'train_number', value: booking.trainNumber },
-            {
-              name: 'route',
-              value: `${booking.fromStationCode} → ${booking.toStationCode}`,
-            },
-            { name: 'journey_date', value: journeyDateStr },
-            { name: 'booking_ref', value: booking.bookingRef },
-            { name: 'pnr_details', value: pnrListText },
-            { name: 'passengers', value: passengerListText },
-            { name: 'ticket_pdf', value: `${pdfText}${noteText}`.trim() },
-          ],
-        );
-
-        if (whatsappSent) {
-          await this.prisma.splitTicketBooking.update({
-            where: { id },
-            data: { customerWhatsappSentAt: new Date() },
-          });
-        }
-      }
-    }
-
     this.posthog?.capture(
       'split_booking_customer_notified',
       {
-        booking_ref: booking.bookingRef,
+        booking_ref: updatedBooking.bookingRef,
         channel,
         email_sent: emailSent,
         whatsapp_sent: whatsappSent,
-        has_pdf: Boolean(hasPdf || options.pdf?.base64),
+        has_pdf: Boolean(
+          hasPdf || options.pdf?.base64 || validCandidatePdfs.length > 0,
+        ),
         pnr_count: legPnrs.filter((l) => l.pnr && l.pnr !== 'Confirmed').length,
       },
-      booking.bookingRef,
+      updatedBooking.bookingRef,
     );
 
     return {
       ok: true,
       emailSent,
       whatsappSent,
-      customerEmail: booking.contactEmail,
-      customerMobile: booking.contactMobile,
+      customerEmail: updatedBooking.contactEmail,
+      customerMobile: updatedBooking.contactMobile,
     };
   }
 
   /**
-   * Sends customer notification (Email & WhatsApp) when payment is confirmed.
+   * Emails the customer when payment is confirmed. Customer WhatsApp is paused.
    */
   async sendCustomerPaymentReceivedNotification(
     bookingId: string,
@@ -1226,17 +1943,14 @@ Thank you for choosing LastBerth! Have a safe and pleasant journey.`;
 
     const needsEmail =
       !booking.customerPaymentEmailSentAt && Boolean(booking.contactEmail);
-    const needsWhatsapp =
-      !booking.customerPaymentWhatsappSentAt && Boolean(booking.contactMobile);
-
-    if (!needsEmail && !needsWhatsapp) {
+    if (!needsEmail) {
       return { emailSent: false, whatsappSent: false };
     }
 
     const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
-    const price = bookingPrice(booking.totalFare, booking.serviceFee);
+    const price = bookingPrice(booking);
     let emailSent = false;
-    let whatsappSent = false;
+    const whatsappSent = false;
 
     if (needsEmail && this.notifications && booking.contactEmail) {
       const subject = `Payment Received — Booking Ref: ${booking.bookingRef} (Train ${booking.trainNumber})`;
@@ -1274,8 +1988,9 @@ Thank you for choosing LastBerth! Have a safe and pleasant journey.`;
               <p style="margin: 4px 0; font-size: 13px;"><strong>Train:</strong> ${escapeHtml(booking.trainNumber)} ${escapeHtml(booking.trainName || '')}</p>
               <p style="margin: 4px 0; font-size: 13px;"><strong>Route:</strong> ${escapeHtml(booking.fromStationCode)} → ${escapeHtml(booking.toStationCode)}</p>
               <p style="margin: 4px 0; font-size: 13px;"><strong>Journey Date:</strong> ${escapeHtml(journeyDateStr)}</p>
-              <p style="margin: 4px 0; font-size: 13px;"><strong>Amount Paid:</strong> ₹${price.amount} (tickets ₹${price.totalFare} + payment service charge ₹${price.serviceFee})</p>
+              <p style="margin: 4px 0; font-size: 13px;"><strong>Amount Paid:</strong> ₹${price.amount.toFixed(2)}</p>
             </div>
+            ${bookingPriceHtml(booking)}
             ${legsHtml}
             <p style="color: #475569; font-size: 14px; line-height: 1.6;">
               Your ticket reservation is in progress. Once confirmed, you will receive another update with your confirmed PNR details and ticket PDF.
@@ -1284,7 +1999,7 @@ Thank you for choosing LastBerth! Have a safe and pleasant journey.`;
               <strong>Need to cancel?</strong> For cancellations, please visit <a href="https://v2.lastberth.com/cancel-booking?ref=${encodeURIComponent(booking.bookingRef)}" style="color: #2563eb; text-decoration: underline; font-weight: 600;">Cancel Booking</a> anytime using your booking reference and mobile number.
             </div>
             <p style="color: #94a3b8; font-size: 12px; margin-top: 24px; border-top: 1px solid #f1f5f9; padding-top: 16px; line-height: 1.5;">
-              Need assistance? Contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a> or WhatsApp +91 99992 24767.
+              Need assistance? Contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a>.
             </p>
           </div>
         </div>`;
@@ -1296,45 +2011,8 @@ Thank you for choosing LastBerth! Have a safe and pleasant journey.`;
         .catch(() => false);
     }
 
-    if (needsWhatsapp && booking.contactMobile) {
-      const whatsappText = `*Payment Received — LastBerth*
-Booking Ref: *${booking.bookingRef}*
-Train: ${booking.trainNumber} ${booking.trainName || ''}
-Route: ${booking.fromStationCode} → ${booking.toStationCode}
-Date: ${journeyDateStr}
-Amount Paid: ₹${price.amount}
-
-We have received your payment! Your ticket reservation is currently in progress. We will send your confirmed PNR details and ticket PDF as soon as issued.
-
-*For cancellations, please click here:*
-https://v2.lastberth.com/cancel-booking?ref=${encodeURIComponent(booking.bookingRef)}
-
-Need help? Contact us on WhatsApp at +91 99992 24767 or email support@lastberth.com.`;
-
-      // Matches MSG91 `split_booking_payment_received`: {{1}} amount,
-      // {{2}} ref, {{3}} train no, {{4}} route, {{5}} date,
-      // {{6}} ref for the cancel link.
-      whatsappSent = await this.sendBookingWhatsApp(
-        booking.contactMobile,
-        whatsappText,
-        'split_booking_payment_received',
-        [
-          { name: 'amount', value: String(price.amount) },
-          { name: 'booking_ref', value: booking.bookingRef },
-          { name: 'train_number', value: booking.trainNumber },
-          {
-            name: 'route',
-            value: `${booking.fromStationCode} → ${booking.toStationCode}`,
-          },
-          { name: 'journey_date', value: journeyDateStr },
-          { name: 'cancel_ref', value: booking.bookingRef },
-        ],
-      );
-    }
-
     const updates: Prisma.SplitTicketBookingUpdateInput = {};
     if (emailSent) updates.customerPaymentEmailSentAt = new Date();
-    if (whatsappSent) updates.customerPaymentWhatsappSentAt = new Date();
 
     if (Object.keys(updates).length > 0) {
       await this.prisma.splitTicketBooking.update({
@@ -1393,12 +2071,12 @@ Need help? Contact us on WhatsApp at +91 99992 24767 or email support@lastberth.
       await this.prisma.bookingCancellationRequest.findFirst({
         where: {
           bookingId: booking.id,
-          status: { in: ['PENDING', 'PROCESSED'] },
+          status: { in: ['PENDING', 'PROCESSED', 'CANCELLED'] },
         },
         orderBy: { createdAt: 'desc' },
       });
 
-    const price = bookingPrice(booking.totalFare, booking.serviceFee);
+    const price = bookingPrice(booking);
 
     return {
       bookingRef: booking.bookingRef,
@@ -1422,6 +2100,14 @@ Need help? Contact us on WhatsApp at +91 99992 24767 or email support@lastberth.
         ? {
             id: existingCancellation.id,
             status: existingCancellation.status,
+            refundAmount: existingCancellation.refundAmount ?? null,
+            refundId: existingCancellation.refundId ?? null,
+            hasCancellationPdf: Boolean(
+              existingCancellation.cancellationPdfUploadedAt ||
+              existingCancellation.cancellationPdfS3Key ||
+              booking.cancellationPdfUploadedAt ||
+              booking.cancellationPdfS3Key,
+            ),
             createdAt: existingCancellation.createdAt.toISOString(),
           }
         : null,
@@ -1495,10 +2181,10 @@ Need help? Contact us on WhatsApp at +91 99992 24767 or email support@lastberth.
 
     const adminMobile =
       this.config.get<string>('SPLIT_BOOKING_ADMIN_WHATSAPP') ||
-      '+919999224767';
+      '+919205369633';
 
     const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
-    const price = bookingPrice(booking.totalFare, booking.serviceFee);
+    const price = bookingPrice(booking);
     const pnrList =
       [booking.pnrLeg1, booking.pnrLeg2, ...booking.pnrs]
         .filter((p): p is string => Boolean(p && p.trim()))
@@ -1527,6 +2213,7 @@ Need help? Contact us on WhatsApp at +91 99992 24767 or email support@lastberth.
               <tr><td style="padding: 6px 0; color: #64748b;">Booking Status:</td><td>${escapeHtml(booking.bookingStatus)}</td></tr>
               <tr><td style="padding: 6px 0; color: #64748b;">Reason for Cancellation:</td><td style="font-style: italic; color: #b91c1c;">${escapeHtml(reason || 'None provided')}</td></tr>
             </table>
+            ${bookingPriceHtml(booking)}
             <div style="margin-top: 20px; text-align: center;">
               <a href="https://v2.lastberth.com/admin/split-bookings?tab=cancellations" style="display: inline-block; background: #0f172a; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px;">Open Admin Cancellation Table</a>
             </div>
@@ -1634,6 +2321,8 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
             travelClass: true,
             totalFare: true,
             serviceFee: true,
+            irctcServiceFeePaise: true,
+            paymentGatewayFeePaise: true,
             contactMobile: true,
             contactEmail: true,
             bookingStatus: true,
@@ -1642,6 +2331,11 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
             pnrLeg1: true,
             pnrLeg2: true,
             passengers: true,
+            cancellationPdfFilename: true,
+            cancellationPdfUploadedAt: true,
+            cancellationPdfS3Key: true,
+            muzoboxPaymentId: true,
+            razorpayPaymentId: true,
           },
         },
       },
@@ -1655,6 +2349,23 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
       reason: item.reason,
       status: item.status,
       adminNotes: item.adminNotes,
+      refundAmount: item.refundAmount ?? null,
+      refundId: item.refundId ?? null,
+      hasCancellationPdf: Boolean(
+        item.cancellationPdfUploadedAt ||
+        item.cancellationPdfS3Key ||
+        item.booking?.cancellationPdfUploadedAt ||
+        item.booking?.cancellationPdfS3Key,
+      ),
+      cancellationPdfFilename:
+        item.cancellationPdfFilename ||
+        item.booking?.cancellationPdfFilename ||
+        null,
+      cancellationPdfUploadedAt:
+        (
+          item.cancellationPdfUploadedAt ||
+          item.booking?.cancellationPdfUploadedAt
+        )?.toISOString() ?? null,
       adminEmailSentAt: item.adminEmailSentAt?.toISOString() ?? null,
       adminWhatsappSentAt: item.adminWhatsappSentAt?.toISOString() ?? null,
       processedAt: item.processedAt?.toISOString() ?? null,
@@ -1664,7 +2375,11 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
         ? {
             ...item.booking,
             journeyDate: item.booking.journeyDate.toISOString().slice(0, 10),
-            amount: item.booking.totalFare + item.booking.serviceFee,
+            ...bookingPrice(item.booking),
+            hasCancellationPdf: Boolean(
+              item.booking.cancellationPdfUploadedAt ||
+              item.booking.cancellationPdfS3Key,
+            ),
           }
         : null,
     }));
@@ -1675,13 +2390,42 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
    */
   async adminUpdateCancellation(
     id: string,
-    dto: { status?: CancellationRequestStatus; adminNotes?: string },
+    dto: {
+      status?: CancellationRequestStatus;
+      adminNotes?: string;
+      refundAmount?: number;
+      manualRefundId?: string;
+      cancellationPdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+    },
   ) {
     const existing = await this.prisma.bookingCancellationRequest.findUnique({
       where: { id },
+      include: { booking: true },
     });
     if (!existing) {
       throw new NotFoundException(`Cancellation request "${id}" not found`);
+    }
+
+    if (dto.status === 'CANCELLED') {
+      return this.adminCancelAndRefundBooking(existing.bookingRef, {
+        refund:
+          dto.refundAmount === undefined ? true : Number(dto.refundAmount) > 0,
+        refundAmount: dto.refundAmount,
+        reason: dto.adminNotes?.trim() || existing.reason || undefined,
+        manualRefundId: dto.manualRefundId,
+        cancellationPdf: dto.cancellationPdf,
+        cancellationPdfs: dto.cancellationPdfs,
+        cancellationRequestId: existing.id,
+      });
     }
 
     const data: Prisma.BookingCancellationRequestUpdateInput = {};
@@ -1694,6 +2438,66 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
     if (dto.adminNotes !== undefined) {
       data.adminNotes = dto.adminNotes.trim() || null;
     }
+    if (dto.refundAmount !== undefined && dto.refundAmount !== null) {
+      data.refundAmount = Math.max(0, Math.round(Number(dto.refundAmount)));
+    }
+    if (dto.manualRefundId !== undefined) {
+      data.refundId = dto.manualRefundId.trim() || null;
+    }
+
+    const candidatePdfs =
+      dto.cancellationPdfs ||
+      (dto.cancellationPdf ? [dto.cancellationPdf] : []);
+    const valid = candidatePdfs.filter(
+      (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+    );
+    if (valid.length > 0) {
+      let buffer: Buffer;
+      const filename =
+        valid[0].filename || `cancellation-${existing.bookingRef}.pdf`;
+      const contentType = valid[0].contentType || 'application/pdf';
+      if (valid.length === 1) {
+        const clean = valid[0].base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        buffer = Buffer.from(clean, 'base64');
+      } else {
+        const buffers = valid.map((p) =>
+          Buffer.from(
+            p.base64.replace(/^data:application\/pdf;base64,/, '').trim(),
+            'base64',
+          ),
+        );
+        buffer = await mergePdfBuffers(buffers);
+      }
+      let s3Key: string | null = null;
+      if (this.s3Storage) {
+        s3Key = await this.s3Storage.uploadCancellationPdf(
+          existing.bookingRef,
+          buffer,
+          filename,
+          contentType,
+        );
+      }
+      const uploadedAt = new Date();
+      data.cancellationPdfS3Key = s3Key;
+      data.cancellationPdfFilename = filename;
+      data.cancellationPdfContentType = contentType;
+      data.cancellationPdfUploadedAt = uploadedAt;
+      data.cancellationPdf = s3Key ? null : new Uint8Array(buffer);
+
+      // Also sync to SplitTicketBooking
+      await this.prisma.splitTicketBooking.update({
+        where: { id: existing.bookingId },
+        data: {
+          cancellationPdfS3Key: s3Key,
+          cancellationPdfFilename: filename,
+          cancellationPdfContentType: contentType,
+          cancellationPdfUploadedAt: uploadedAt,
+          cancellationPdf: s3Key ? null : new Uint8Array(buffer),
+        },
+      });
+    }
 
     const updated = await this.prisma.bookingCancellationRequest.update({
       where: { id },
@@ -1704,13 +2508,30 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
   }
 
   /**
-   * Cancels a split-ticket booking, initiates a full refund to the user via
-   * Muzobox or Razorpay, updates request records, and sends an automated
-   * cancellation & refund confirmation email to the user with the refund ID.
+   * Cancels a split-ticket booking. Optionally initiates a refund to the user via
+   * Muzobox or Razorpay (if refund=true), stores optional cancellation PDF, updates records,
+   * and sends an automated cancellation confirmation email to the user (including refund ID if refunded).
    */
   async adminCancelAndRefundBooking(
     bookingIdOrRef: string,
-    opts?: { reason?: string },
+    opts?: {
+      reason?: string;
+      refund?: boolean;
+      refundAmount?: number;
+      manualRefundId?: string;
+      status?: CancellationRequestStatus;
+      cancellationPdf?: {
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      };
+      cancellationPdfs?: Array<{
+        base64: string;
+        filename?: string;
+        contentType?: string;
+      }>;
+      cancellationRequestId?: string;
+    },
   ) {
     const rawId = bookingIdOrRef?.trim();
     if (!rawId) {
@@ -1727,160 +2548,323 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
       throw new NotFoundException(`Booking "${rawId}" not found`);
     }
 
-    if (booking.bookingStatus === 'CANCELLED') {
-      throw new BadRequestException(
-        `Booking ${booking.bookingRef} is already cancelled`,
-      );
+    const shouldRefund = opts?.refund !== false;
+    const isAlreadyCancelled = booking.bookingStatus === 'CANCELLED';
+    const isAlreadyRefunded =
+      typeof booking.bookingError === 'string' &&
+      (booking.bookingError.toLowerCase().includes('refund initiated') ||
+        booking.bookingError.toLowerCase().includes('refund of') ||
+        booking.bookingError.toLowerCase().includes('full refund of'));
+
+    if (isAlreadyCancelled) {
+      if (!shouldRefund) {
+        throw new BadRequestException(
+          `Booking ${booking.bookingRef} is already cancelled`,
+        );
+      }
+      if (isAlreadyRefunded) {
+        throw new BadRequestException(
+          `Booking ${booking.bookingRef} is already cancelled and refunded`,
+        );
+      }
+      // If it was cancelled previously without refund, allowing the admin to issue/record refund now.
     }
 
-    if (booking.paymentStatus !== 'PAID') {
+    if (shouldRefund && booking.paymentStatus !== 'PAID') {
       throw new BadRequestException(
         `Cannot refund booking ${booking.bookingRef} because payment status is ${booking.paymentStatus}`,
       );
     }
 
-    const price = bookingPrice(booking.totalFare, booking.serviceFee);
-    const refundAmount = price.amount;
+    const price = bookingPrice(booking);
+    const totalBookingAmount = price.amount;
+    let refundAmount = totalBookingAmount;
+
+    if (opts?.refundAmount !== undefined && opts?.refundAmount !== null) {
+      const parsed = Number(opts.refundAmount);
+      if (isNaN(parsed) || parsed < 0) {
+        throw new BadRequestException(
+          'Refund amount must be a positive number',
+        );
+      }
+      if (parsed > totalBookingAmount) {
+        throw new BadRequestException(
+          `Refund amount (₹${parsed}) cannot exceed booking total of ₹${totalBookingAmount}`,
+        );
+      }
+      refundAmount = Math.round(parsed);
+    }
+
+    if (!shouldRefund) {
+      refundAmount = 0;
+    }
+
     const userReason =
       opts?.reason?.trim() ||
-      `Admin cancelled and initiated full refund for ${booking.bookingRef}`;
+      (shouldRefund
+        ? refundAmount === totalBookingAmount
+          ? `Admin cancelled and initiated full refund for ${booking.bookingRef}`
+          : `Admin cancelled and initiated refund of ₹${refundAmount} for ${booking.bookingRef}`
+        : `Admin cancelled booking ${booking.bookingRef} without refund`);
 
-    const muzoboxPaymentId = booking.muzoboxPaymentId?.trim();
-    const razorpayPaymentId = booking.razorpayPaymentId?.trim();
+    let finalRefundId: string | null = null;
+    let cancelNote: string;
 
-    if (!muzoboxPaymentId && !razorpayPaymentId) {
-      throw new BadRequestException(
-        `No payment ID (Muzobox or Razorpay) recorded for booking ${booking.bookingRef}`,
-      );
-    }
+    // Handle cancellation PDF upload if provided
+    const candidatePdfs =
+      opts?.cancellationPdfs ||
+      (opts?.cancellationPdf ? [opts.cancellationPdf] : []);
+    const validCandidatePdfs = candidatePdfs.filter(
+      (p) => typeof p?.base64 === 'string' && p.base64.trim().length > 0,
+    );
 
-    let refundId: string | undefined;
+    let cancellationPdfBuffer: Buffer | null = null;
+    let cancellationPdfS3Key: string | null = null;
+    let cancellationPdfFilename: string | null = null;
+    let cancellationPdfContentType: string | null = null;
 
-    // 1. Process refund through payment provider.
-    // Try the proxy payment refund endpoint (POST proxy-payments/:id/refund) using muzoboxPaymentId or razorpayPaymentId.
-    const proxyPaymentId = muzoboxPaymentId || razorpayPaymentId;
-    let proxyRefundSuccess = false;
+    if (validCandidatePdfs.length > 0) {
+      cancellationPdfFilename =
+        validCandidatePdfs[0].filename ||
+        `cancellation-${booking.bookingRef}.pdf`;
+      cancellationPdfContentType =
+        validCandidatePdfs[0].contentType || 'application/pdf';
 
-    if (proxyPaymentId) {
-      try {
-        const res = await this.muzoboxClient.post<{
-          status?: string;
-          amount?: number;
-          referenceId?: string | null;
-          razorpayPaymentId?: string | null;
-          razorpayRefundId?: string;
-        }>(
-          `proxy-payments/${encodeURIComponent(proxyPaymentId)}/refund`,
-          {
-            amount: refundAmount,
-            reason: userReason.slice(0, 500),
-            referenceId: booking.bookingRef,
-          },
-          { headers: muzoboxAuthHeaders(this.config) },
-        );
-        const data = res.data ?? {};
-        const status = String(data.status ?? '').toLowerCase();
-        if (status === 'refunded' || status === 'already_refunded') {
-          refundId = data.razorpayRefundId ?? `rfnd_mb_${booking.bookingRef}`;
-          proxyRefundSuccess = true;
-        } else {
-          throw new Error(
-            `Proxy payment refund returned unexpected status=${String(data.status ?? 'missing')}`,
-          );
-        }
-      } catch (err: unknown) {
-        let msg = 'Failed to process refund via payment proxy';
-        if (isAxiosError(err)) {
-          const payload = err.response?.data as
-            | { message?: unknown; error?: unknown }
-            | undefined;
-          const fromBody =
-            (Array.isArray(payload?.message)
-              ? payload?.message.join('; ')
-              : payload?.message) ?? payload?.error;
-          if (typeof fromBody === 'string' && fromBody.trim()) {
-            msg = `Payment proxy refund failed: ${fromBody.trim().slice(0, 500)}`;
-          } else if (err.response?.status) {
-            msg = `Payment proxy refund failed with HTTP ${err.response.status}`;
-          } else {
-            msg = `Payment proxy refund request failed: ${err.message}`;
-          }
-        } else if (err instanceof Error) {
-          msg = err.message;
-        }
-
-        // If direct Razorpay is configured on this server and we have a razorpayPaymentId,
-        // we can attempt a direct Razorpay fallback. Otherwise re-throw the proxy failure.
-        if (
-          !muzoboxPaymentId &&
-          razorpayPaymentId &&
-          this.razorpay &&
-          this.razorpay.isConfigured
-        ) {
-          this.logger.warn(
-            `Proxy refund failed for ${booking.bookingRef} (${msg}); attempting direct Razorpay refund.`,
-          );
-        } else {
-          this.logger.error(
-            `Refund failed for booking ${booking.bookingRef}: ${msg}`,
-          );
-          throw new BadRequestException(msg);
-        }
-      }
-    }
-
-    if (!proxyRefundSuccess && razorpayPaymentId) {
-      if (!this.razorpay || !this.razorpay.isConfigured) {
-        throw new BadRequestException(
-          'Direct Razorpay refund is not configured on this server and proxy refund was not successful.',
-        );
-      }
-      try {
-        const refundRes = await this.razorpay.createRefund({
-          paymentId: razorpayPaymentId,
-          amountPaise: refundAmount * 100,
-          notes: {
-            bookingRef: booking.bookingRef,
-            reason: userReason.slice(0, 200),
-          },
+      if (validCandidatePdfs.length === 1) {
+        const clean = validCandidatePdfs[0].base64
+          .replace(/^data:application\/pdf;base64,/, '')
+          .trim();
+        cancellationPdfBuffer = Buffer.from(clean, 'base64');
+      } else {
+        const buffers = validCandidatePdfs.map((p) => {
+          const clean = p.base64
+            .replace(/^data:application\/pdf;base64,/, '')
+            .trim();
+          return Buffer.from(clean, 'base64');
         });
-        refundId = refundRes.id;
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        this.logger.error(
-          `Razorpay direct refund failed for ${booking.bookingRef}: ${msg}`,
+        cancellationPdfBuffer = await mergePdfBuffers(buffers);
+      }
+
+      if (this.s3Storage) {
+        cancellationPdfS3Key = await this.s3Storage.uploadCancellationPdf(
+          booking.bookingRef,
+          cancellationPdfBuffer,
+          cancellationPdfFilename,
+          cancellationPdfContentType,
         );
-        throw new BadRequestException(`Razorpay refund failed: ${msg}`);
       }
     }
 
-    const finalRefundId = refundId || `rfnd_${Date.now()}`;
-    const refundNote = `Full refund of ₹${refundAmount} initiated on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} (Refund ID: ${finalRefundId}). Reason: ${userReason}`;
+    if (shouldRefund && refundAmount > 0) {
+      const muzoboxPaymentId = booking.muzoboxPaymentId?.trim();
+      const razorpayPaymentId = booking.razorpayPaymentId?.trim();
+      const manualRefundId = opts?.manualRefundId?.trim();
+
+      if (!muzoboxPaymentId && !razorpayPaymentId && !manualRefundId) {
+        throw new BadRequestException(
+          `No payment ID (Muzobox or Razorpay) recorded for booking ${booking.bookingRef}`,
+        );
+      }
+
+      let refundId: string | undefined;
+
+      if (manualRefundId) {
+        refundId = manualRefundId;
+      } else {
+        // 1. Process refund through payment provider.
+        // Try the proxy payment refund endpoint (POST proxy-payments/:id/refund) using muzoboxPaymentId or razorpayPaymentId.
+        const proxyPaymentId = muzoboxPaymentId || razorpayPaymentId;
+        let proxyRefundSuccess = false;
+
+        if (proxyPaymentId) {
+          try {
+            const res = await this.muzoboxClient.post<{
+              status?: string;
+              amount?: number;
+              referenceId?: string | null;
+              razorpayPaymentId?: string | null;
+              razorpayRefundId?: string;
+            }>(
+              `proxy-payments/${encodeURIComponent(proxyPaymentId)}/refund`,
+              {
+                amount: refundAmount,
+                reason: userReason.slice(0, 500),
+                referenceId: booking.bookingRef,
+              },
+              { headers: muzoboxAuthHeaders(this.config) },
+            );
+            const data = res.data ?? {};
+            const status = String(data.status ?? '').toLowerCase();
+            if (status === 'refunded' || status === 'already_refunded') {
+              refundId =
+                data.razorpayRefundId ?? `rfnd_mb_${booking.bookingRef}`;
+              proxyRefundSuccess = true;
+            } else {
+              throw new Error(
+                `Proxy payment refund returned unexpected status=${String(data.status ?? 'missing')}`,
+              );
+            }
+          } catch (err: unknown) {
+            let msg = 'Failed to process refund via payment proxy';
+            if (isAxiosError(err)) {
+              const payload = err.response?.data as
+                { message?: unknown; error?: unknown } | undefined;
+              const fromBody =
+                (Array.isArray(payload?.message)
+                  ? payload?.message.join('; ')
+                  : payload?.message) ?? payload?.error;
+              if (typeof fromBody === 'string' && fromBody.trim()) {
+                msg = `Payment proxy refund failed: ${fromBody.trim().slice(0, 500)}`;
+              } else if (err.response?.status) {
+                msg = `Payment proxy refund failed with HTTP ${err.response.status}`;
+              } else {
+                msg = `Payment proxy refund request failed: ${err.message}`;
+              }
+            } else if (err instanceof Error) {
+              msg = err.message;
+            }
+
+            const lowerMsg = msg.toLowerCase();
+            if (
+              lowerMsg.includes('already refunded') ||
+              lowerMsg.includes('fully refunded already') ||
+              lowerMsg.includes('already_refunded')
+            ) {
+              this.logger.warn(
+                `Payment already refunded on gateway for ${booking.bookingRef}: ${msg}`,
+              );
+              refundId = `rfnd_already_refunded_${booking.bookingRef}`;
+              proxyRefundSuccess = true;
+            } else if (
+              razorpayPaymentId &&
+              this.razorpay &&
+              this.razorpay.isConfigured
+            ) {
+              this.logger.warn(
+                `Proxy refund failed for ${booking.bookingRef} (${msg}); attempting direct Razorpay refund.`,
+              );
+            } else {
+              this.logger.error(
+                `Refund failed for booking ${booking.bookingRef}: ${msg}`,
+              );
+              if (lowerMsg.includes('only paid payments can be refunded')) {
+                throw new BadRequestException(
+                  'Payment proxy refund failed: Payment is not marked as PAID on the payment gateway (likely because the payment was confirmed manually). ' +
+                    'Please refund the customer directly via your Razorpay Dashboard (Payment ID: ' +
+                    (razorpayPaymentId || 'on record') +
+                    '), then enter the Refund ID under "Manual Refund ID" or choose "No Refund".',
+                );
+              }
+              throw new BadRequestException(msg);
+            }
+          }
+        }
+
+        if (!proxyRefundSuccess && razorpayPaymentId) {
+          if (!this.razorpay || !this.razorpay.isConfigured) {
+            throw new BadRequestException(
+              'Direct Razorpay refund is not configured on this server and proxy refund was not successful.',
+            );
+          }
+          try {
+            const refundRes = await this.razorpay.createRefund({
+              paymentId: razorpayPaymentId,
+              amountPaise: refundAmount * 100,
+              notes: {
+                bookingRef: booking.bookingRef,
+                reason: userReason.slice(0, 200),
+              },
+            });
+            refundId = refundRes.id;
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : String(err);
+            const lowerMsg = msg.toLowerCase();
+            if (
+              lowerMsg.includes('already refunded') ||
+              lowerMsg.includes('fully refunded already')
+            ) {
+              this.logger.warn(
+                `Razorpay reported payment already refunded for ${booking.bookingRef}: ${msg}`,
+              );
+              refundId = `rfnd_already_refunded_${booking.bookingRef}`;
+            } else {
+              this.logger.error(
+                `Razorpay direct refund failed for ${booking.bookingRef}: ${msg}`,
+              );
+              throw new BadRequestException(`Razorpay refund failed: ${msg}`);
+            }
+          }
+        }
+      }
+
+      finalRefundId = refundId || `rfnd_${Date.now()}`;
+      cancelNote = `Refund of ₹${refundAmount} initiated on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} (Refund ID: ${finalRefundId}). Reason: ${userReason}`;
+    } else if (shouldRefund && refundAmount === 0) {
+      cancelNote = `Cancelled with ₹0 refund by admin on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}. Reason: ${userReason}`;
+    } else {
+      cancelNote = `Cancelled without refund by admin on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}. Reason: ${userReason}`;
+    }
 
     // 2. Update SplitTicketBooking status to CANCELLED
+    const now = new Date();
     await this.prisma.splitTicketBooking.update({
       where: { id: booking.id },
       data: {
         bookingStatus: 'CANCELLED',
-        completedAt: new Date(),
-        bookingError: refundNote,
+        completedAt: now,
+        bookingError: cancelNote,
+        ...(cancellationPdfBuffer
+          ? {
+              cancellationPdfS3Key,
+              cancellationPdfFilename,
+              cancellationPdfContentType,
+              cancellationPdfUploadedAt: now,
+              cancellationPdf: cancellationPdfS3Key
+                ? null
+                : new Uint8Array(cancellationPdfBuffer),
+            }
+          : {}),
       },
     });
 
-    // 3. Mark any existing PENDING cancellation request as PROCESSED or create one
-    const existingReq = await this.prisma.bookingCancellationRequest.findFirst({
-      where: { bookingId: booking.id, status: 'PENDING' },
-    });
+    // 3. Mark existing cancellation request as CANCELLED or create one
+    const targetStatus: CancellationRequestStatus =
+      opts?.status || (shouldRefund ? 'CANCELLED' : 'PROCESSED');
+
+    const existingReq = opts?.cancellationRequestId
+      ? await this.prisma.bookingCancellationRequest.findUnique({
+          where: { id: opts.cancellationRequestId },
+        })
+      : await this.prisma.bookingCancellationRequest.findFirst({
+          where: {
+            bookingId: booking.id,
+            status: { in: ['PENDING', 'CANCELLED', 'PROCESSED'] },
+          },
+          orderBy: { createdAt: 'desc' },
+        });
 
     if (existingReq) {
       await this.prisma.bookingCancellationRequest.update({
         where: { id: existingReq.id },
         data: {
-          status: 'PROCESSED',
-          processedAt: new Date(),
+          status: targetStatus,
+          processedAt: now,
+          refundAmount: shouldRefund ? refundAmount : 0,
+          refundId: finalRefundId,
           adminNotes: existingReq.adminNotes
-            ? `${existingReq.adminNotes}\n${refundNote}`
-            : refundNote,
+            ? `${existingReq.adminNotes}\n${cancelNote}`
+            : cancelNote,
+          ...(cancellationPdfBuffer
+            ? {
+                cancellationPdfS3Key,
+                cancellationPdfFilename,
+                cancellationPdfContentType,
+                cancellationPdfUploadedAt: now,
+                cancellationPdf: cancellationPdfS3Key
+                  ? null
+                  : new Uint8Array(cancellationPdfBuffer),
+              }
+            : {}),
         },
       });
     } else {
@@ -1890,75 +2874,145 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
           bookingRef: booking.bookingRef,
           mobile: booking.contactMobile,
           reason: userReason,
-          status: 'PROCESSED',
-          processedAt: new Date(),
-          adminNotes: refundNote,
+          status: targetStatus,
+          processedAt: now,
+          refundAmount: shouldRefund ? refundAmount : 0,
+          refundId: finalRefundId,
+          adminNotes: cancelNote,
+          ...(cancellationPdfBuffer
+            ? {
+                cancellationPdfS3Key,
+                cancellationPdfFilename,
+                cancellationPdfContentType,
+                cancellationPdfUploadedAt: now,
+                cancellationPdf: cancellationPdfS3Key
+                  ? null
+                  : new Uint8Array(cancellationPdfBuffer),
+              }
+            : {}),
         },
       });
     }
 
-    // 4. Send automated Email to user with Refund ID
+    // 4. Send automated Email to user
     let emailSent = false;
     if (this.notifications && booking.contactEmail) {
       const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
-      const subject = `Booking Cancelled & Refund Initiated — ${booking.bookingRef} (₹${refundAmount})`;
+      const isFull = refundAmount === totalBookingAmount;
+      const subject =
+        shouldRefund && refundAmount > 0
+          ? `Booking Cancelled & Refund Initiated — ${booking.bookingRef} (₹${refundAmount})`
+          : `Booking Cancelled — ${booking.bookingRef}`;
+
+      const refundBoxHtml =
+        shouldRefund && refundAmount > 0 && finalRefundId
+          ? `
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 20px 0;">
+              <h3 style="margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; color: #166534; letter-spacing: 0.5px;">Refund Details</h3>
+              <p style="margin: 4px 0; font-size: 13px;"><strong>Refund Amount:</strong> <span style="font-size: 15px; font-weight: bold; color: #15803d;">₹${refundAmount} ${isFull ? '(Full Amount)' : '(Adjusted Refund)'}</span></p>
+              <p style="margin: 4px 0; font-size: 13px;"><strong>Refund ID / Reference:</strong> <span style="font-family: monospace; font-size: 13px; font-weight: bold; color: #0f172a;">${escapeHtml(finalRefundId)}</span></p>
+              <p style="margin: 4px 0; font-size: 13px;"><strong>Status:</strong> <span style="font-weight: 600; color: #15803d;">Initiated to original payment method</span></p>
+              ${
+                cancellationPdfFilename
+                  ? `<p style="margin: 4px 0; font-size: 13px;"><strong>Cancellation Receipt:</strong> <span style="color: #0f172a;">Attached (${escapeHtml(cancellationPdfFilename)})</span></p>`
+                  : ''
+              }
+              <p style="margin: 8px 0 0 0; font-size: 12px; color: #166534;">
+                The refund amount of ₹${refundAmount} has been refunded to your original payment source. Funds typically reflect in your bank account or UPI application within 3 to 7 working days depending on your bank.
+              </p>
+            </div>`
+          : `
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
+              <h3 style="margin: 0 0 6px 0; font-size: 13px; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Cancellation Notice</h3>
+              <p style="margin: 0; font-size: 13px; color: #64748b;">
+                This booking has been cancelled. No refund has been initiated for this request.
+              </p>
+              ${
+                cancellationPdfFilename
+                  ? `<p style="margin: 8px 0 0 0; font-size: 13px;"><strong>Cancellation Receipt:</strong> Attached (${escapeHtml(cancellationPdfFilename)})</p>`
+                  : ''
+              }
+            </div>`;
+
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
           <div style="background: #0f172a; padding: 24px; text-align: center; border-radius: 12px 12px 0 0;">
-            <h1 style="color: white; margin: 0; font-size: 20px;">Booking Cancelled & Refund Initiated</h1>
+            <h1 style="color: white; margin: 0; font-size: 20px;">${shouldRefund && refundAmount > 0 ? 'Booking Cancelled & Refund Initiated' : 'Booking Cancelled'}</h1>
             <p style="color: #94a3b8; margin: 6px 0 0 0; font-size: 14px;">Booking Ref: <strong style="color: #38bdf8;">${escapeHtml(booking.bookingRef)}</strong></p>
           </div>
           <div style="padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; background: white;">
             <p style="font-size: 15px; margin-top: 0; color: #334155;">Dear Passenger,</p>
             <p style="color: #475569; font-size: 14px; line-height: 1.6;">
-              Your split-ticket booking for <strong>Train ${escapeHtml(booking.trainNumber)} ${escapeHtml(booking.trainName || '')}</strong> (${escapeHtml(booking.fromStationCode)} → ${escapeHtml(booking.toStationCode)}) on <strong>${escapeHtml(journeyDateStr)}</strong> has been cancelled.
+              Your split-ticket booking for <strong>Train ${escapeHtml(booking.trainNumber || '')} ${escapeHtml(booking.trainName || '')}</strong> (${escapeHtml(booking.fromStationCode || '')} → ${escapeHtml(booking.toStationCode || '')}) on <strong>${escapeHtml(journeyDateStr)}</strong> has been cancelled.
             </p>
-            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-              <h3 style="margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; color: #166534; letter-spacing: 0.5px;">Refund Details</h3>
-              <p style="margin: 4px 0; font-size: 13px;"><strong>Refund Amount:</strong> <span style="font-size: 15px; font-weight: bold; color: #15803d;">₹${refundAmount} (Full Amount)</span></p>
-              <p style="margin: 4px 0; font-size: 13px;"><strong>Refund ID / Reference:</strong> <span style="font-family: monospace; font-size: 13px; font-weight: bold; color: #0f172a;">${escapeHtml(finalRefundId)}</span></p>
-              <p style="margin: 4px 0; font-size: 13px;"><strong>Status:</strong> <span style="font-weight: 600; color: #15803d;">Initiated to original payment method</span></p>
-              <p style="margin: 8px 0 0 0; font-size: 12px; color: #166534;">
-                The full amount of ₹${refundAmount} has been refunded to the original payment source. Funds typically reflect in your bank account or UPI application within 3 to 7 working days depending on your bank.
-              </p>
-            </div>
+            ${refundBoxHtml}
+            ${bookingPriceHtml(booking)}
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
               <h4 style="margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; color: #64748b;">Cancelled Journey</h4>
-              <p style="margin: 3px 0; font-size: 13px;"><strong>Train:</strong> ${escapeHtml(booking.trainNumber)} ${escapeHtml(booking.trainName || '')}</p>
-              <p style="margin: 3px 0; font-size: 13px;"><strong>Route:</strong> ${escapeHtml(booking.fromStationCode)} → ${escapeHtml(booking.toStationCode)}</p>
+              <p style="margin: 3px 0; font-size: 13px;"><strong>Train:</strong> ${escapeHtml(booking.trainNumber || '')} ${escapeHtml(booking.trainName || '')}</p>
+              <p style="margin: 3px 0; font-size: 13px;"><strong>Route:</strong> ${escapeHtml(booking.fromStationCode || '')} → ${escapeHtml(booking.toStationCode || '')}</p>
               <p style="margin: 3px 0; font-size: 13px;"><strong>Date:</strong> ${escapeHtml(journeyDateStr)}</p>
             </div>
             <p style="color: #94a3b8; font-size: 12px; margin-top: 24px; border-top: 1px solid #f1f5f9; padding-top: 16px; line-height: 1.5;">
-              If you have any questions or need further assistance, please contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a> or WhatsApp +91 99992 24767.
+              If you have any questions or need further assistance, please contact LastBerth support at <a href="mailto:support@lastberth.com" style="color: #2563eb;">support@lastberth.com</a>.
             </p>
           </div>
         </div>`;
 
+      const attachments: Array<{ filename: string; content: Buffer }> = [];
+      if (cancellationPdfBuffer && cancellationPdfFilename) {
+        attachments.push({
+          filename: cancellationPdfFilename,
+          content: cancellationPdfBuffer,
+        });
+      }
+
       emailSent = await this.notifications
         .sendEmail(booking.contactEmail, subject, html, {
           skipFailureReport: true,
+          attachments: attachments.length > 0 ? attachments : undefined,
         })
         .catch(() => false);
     }
 
-    this.posthog?.capture(
-      'split_booking_cancelled_and_refunded',
-      {
-        booking_ref: booking.bookingRef,
-        amount: refundAmount,
-        refund_id: finalRefundId,
-        email_sent: emailSent,
-      },
-      booking.bookingRef,
-    );
+    if (shouldRefund) {
+      this.posthog?.capture(
+        'split_booking_cancelled_and_refunded',
+        {
+          booking_ref: booking.bookingRef,
+          amount: refundAmount,
+          refund_id: finalRefundId,
+          email_sent: emailSent,
+        },
+        booking.bookingRef,
+      );
+    } else {
+      this.posthog?.capture(
+        'split_booking_cancelled_without_refund',
+        {
+          booking_ref: booking.bookingRef,
+          reason: userReason,
+          email_sent: emailSent,
+        },
+        booking.bookingRef,
+      );
+    }
 
     return {
       success: true,
       bookingRef: booking.bookingRef,
-      refundAmount,
+      refundInitiated: shouldRefund && refundAmount > 0,
+      refundAmount: shouldRefund ? refundAmount : 0,
       refundId: finalRefundId,
+      hasCancellationPdf: Boolean(
+        cancellationPdfS3Key || cancellationPdfBuffer,
+      ),
+      cancellationPdfFilename,
       emailSent,
-      message: `Booking ${booking.bookingRef} cancelled. Full refund of ₹${refundAmount} initiated (Refund ID: ${finalRefundId}).`,
+      message:
+        shouldRefund && refundAmount > 0
+          ? `Booking ${booking.bookingRef} cancelled. Refund of ₹${refundAmount} initiated (Refund ID: ${finalRefundId}).`
+          : `Booking ${booking.bookingRef} cancelled without refund.`,
     };
   }
 }

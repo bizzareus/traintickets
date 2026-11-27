@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { HomeStrings } from "@/lib/home/home-langs";
 import { MobileNav, type NavLink } from "@/components/MobileNav";
 import { HomeLanguageDropdown } from "@/components/home/HomeLanguageDropdown";
+import { HeaderCreditsBadge } from "@/components/search-credits/HeaderCreditsBadge";
 
 const DEFAULT_NAV: HomeStrings["nav"] = {
   confirmed: "Confirmed Tickets",
@@ -51,10 +52,15 @@ export function Header({
             >
               LastBerth
             </Link>
-            {showLanguage && <HomeLanguageDropdown currentLang={lang ?? "en"} />}
+            {showLanguage && (
+              <HomeLanguageDropdown currentLang={lang ?? "en"} />
+            )}
           </div>
           {/* Desktop inline nav (md+) */}
-          <nav className="hidden items-center justify-end gap-x-4 text-sm font-semibold text-slate-700 md:flex">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center justify-end gap-x-4 text-sm font-semibold text-slate-700 md:flex"
+          >
             {links.map((l) => (
               <Link
                 key={l.href + l.label}
@@ -64,6 +70,7 @@ export function Header({
                 {l.label}
               </Link>
             ))}
+            <HeaderCreditsBadge variant="desktop" />
           </nav>
           {/* Mobile hamburger menu (below md) */}
           <MobileNav links={links} />

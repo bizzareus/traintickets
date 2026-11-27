@@ -22,6 +22,8 @@ export interface SplitBookingLeg {
   travelClass: string;
   fare: number;
   boardingDate: string;
+  trainNumber?: string | null;
+  trainName?: string | null;
   departureTime?: string | null;
   arrivalTime?: string | null;
   durationMinutes?: number | null;
@@ -50,8 +52,61 @@ export interface CreateSplitBookingPayload {
 
 export interface SplitBookingPrice {
   totalFare: number;
+  irctcServiceFee: number;
   serviceFee: number;
+  paymentGatewayFee: number;
+  travelInsuranceFee?: number;
   amount: number;
+}
+
+/** Get the same server-side breakdown used to create the payment link. */
+export async function fetchSplitBookingQuote(payload: {
+  totalFare: number;
+  legs: Array<Pick<SplitBookingLeg, "travelClass">>;
+  travelInsurance?: boolean;
+}): Promise<SplitBookingPrice> {
+  const res = await apiClient.post<SplitBookingPrice>(
+    "/api/split-booking/quote",
+    payload,
+  );
+  return res.data;
+}
+
+export interface SplitBookingLegAvailabilityResult {
+  from: string;
+  to: string;
+  travelClass: string;
+  boardingDate: string;
+  trainNumber?: string;
+  status: string;
+  isConfirmed: boolean;
+}
+
+export interface SplitBookingAvailabilityResponse {
+  available: boolean;
+  legs: SplitBookingLegAvailabilityResult[];
+  error?: string;
+}
+
+/** Pre-checkout availability check using ConfirmTkt API before going to payment. */
+export async function checkSplitBookingAvailability(
+  payload: {
+    trainNumber: string;
+    quota?: string;
+    legs: Array<
+      Pick<SplitBookingLeg, "from" | "to" | "travelClass" | "boardingDate"> & {
+        trainNumber?: string | null;
+      }
+    >;
+  },
+  signal?: AbortSignal,
+): Promise<SplitBookingAvailabilityResponse> {
+  const res = await apiClient.post<SplitBookingAvailabilityResponse>(
+    "/api/split-booking/check-availability",
+    payload,
+    { signal },
+  );
+  return res.data;
 }
 
 export interface SplitBookingPaymentResponse extends SplitBookingPrice {
@@ -72,6 +127,7 @@ export interface SplitBookingStatus extends SplitBookingPrice {
   contactEmail: string;
   bookingMode: "AI" | "MANUAL";
   paymentStatus: "PENDING" | "PAID" | "FAILED";
+  razorpayPaymentId?: string | null;
   payUrl: string | null;
   bookingStatus:
     | "IDLE"
@@ -127,7 +183,30 @@ export async function simulateSplitBookingPayment(
   return res.data;
 }
 
-export interface CancellationBookingDetails {
+/**
+ * Triggers backend booking fulfillment without payment for admin users.
+ */
+export async function adminBookWithoutPayment(
+  bookingRef: string,
+  adminPassword?: string,
+): Promise<SplitBookingStatus> {
+  const pw =
+    adminPassword ||
+    (typeof window !== "undefined"
+      ? window.localStorage.getItem("irctc_keeper_admin_password") || undefined
+      : undefined);
+
+  const res = await apiClient.post<SplitBookingStatus>(
+    `/api/split-booking/admin/${encodeURIComponent(bookingRef)}/book-without-pay`,
+    {},
+    {
+      headers: pw ? { "x-admin-password": pw } : {},
+    },
+  );
+  return res.data;
+}
+
+export interface CancellationBookingDetails extends SplitBookingPrice {
   bookingRef: string;
   trainNumber: string;
   trainName?: string | null;
@@ -136,9 +215,6 @@ export interface CancellationBookingDetails {
   journeyDate: string;
   travelClass: string;
   quota: string;
-  totalFare: number;
-  serviceFee: number;
-  amount: number;
   passengers: {
     adults: Array<{
       name: string;
@@ -196,4 +272,3 @@ export async function submitBookingCancellation(payload: {
   }>("/api/split-booking/cancellation/request", payload);
   return res.data;
 }
-

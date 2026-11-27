@@ -21,8 +21,25 @@ import { cn } from "@/lib/utils";
 import { useAlternatePaths } from "@/components/booking-v2/useAlternatePaths";
 import { useSearchCredits } from "@/components/search-credits/useSearchCredits";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
+import { useSearchCreditsFeatureFlag } from "@/lib/hooks/useSearchCreditsFeatureFlag";
+import {
+  ExhaustedError,
+  authHeaders,
+  consumePendingCreditResume,
+  creditsFetchCredentials,
+  fetchCreditBalance,
+  newSearchRequestId,
+  notifySearchCreditsUpdated,
+  peekPendingCreditResume,
+  throwIfExhaustedResponse,
+} from "@/lib/search-credits";
 import { TrainSearchV2ProgressBar } from "@/components/home/TrainSearchV2ProgressBar";
 import { TrainSearchV2Card } from "@/components/home/TrainSearchV2Card";
+import { ConnectingTrainCard } from "@/components/booking-v2/ConnectingTrainCard";
+import {
+  fetchConnectingTrains,
+  type ConnectingJourneyDto,
+} from "@/lib/connectingTrains";
 import { TrainSearchSkeleton } from "@/components/home/TrainSearchSkeleton";
 import {
   sortTrainSearchV2,
@@ -30,8 +47,10 @@ import {
   type TrainScanMeta,
 } from "@/lib/trainSearchV2Sort";
 import { normalizeClassCodes } from "@/lib/trainClasses";
+import { getJourneyDateError } from "@/lib/advanceReservation";
 import { HomeBannerAd } from "@/components/home/HomeSideAd";
-import { SideAdvert, MobileAdvert } from "@/components/ads/SideAdvert";
+// Nari advert temporarily disabled
+// import { SideAdvert, MobileAdvert } from "@/components/ads/SideAdvert";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 const SearchPnrPanel = dynamic(
@@ -41,7 +60,7 @@ const SearchPnrPanel = dynamic(
     ),
   {
     loading: () => (
-      <div className="flex h-36 items-center justify-center rounded-xl bg-white p-6 shadow-xs border border-gray-200">
+      <div className="shadow-xs flex h-36 items-center justify-center rounded-xl border border-gray-200 bg-white p-6">
         <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
       </div>
     ),
@@ -172,8 +191,7 @@ type CachedBestTrain = {
 };
 
 type CachedBestTrainResponse =
-  | { cached: true; cachedAt: string; best: CachedBestTrain }
-  | { cached: false };
+  { cached: true; cachedAt: string; best: CachedBestTrain } | { cached: false };
 
 /**
  * Cap the best-train scan at the first N listed trains. Each candidate fans out
@@ -232,6 +250,8 @@ function UrlSearchParamsSync({
     toName: string | null,
     dateParam: string | null,
     classesParam: string | null,
+    tabParam: string | null,
+    pnrParam: string | null,
   ) => void;
 }) {
   const searchParams = useSearchParams();
@@ -243,6 +263,8 @@ function UrlSearchParamsSync({
       searchParams.get("toName"),
       searchParams.get("date"),
       searchParams.get("classes"),
+      searchParams.get("tab"),
+      searchParams.get("pnr"),
     );
   }, [searchParams, onParams]);
   return null;
@@ -294,7 +316,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     });
   }, []);
   const [journeyDate, setJourneyDate] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
+  const [stopFilters, setStopFilters] = useState({
+    direct: true,
+    oneStop: true,
+  });
   // Inputs are drafts; results and scans only consume the last submission.
   const [submittedSearch, setSubmittedSearch] = useState<{
     from: StationRow;
@@ -306,7 +333,13 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   const handleJourneyDateChange = useCallback((ymd: string) => {
+    const error = getJourneyDateError(ymd);
+    if (error) {
+      setSearchError(error);
+      return;
+    }
     setJourneyDate(ymd);
+    setSearchError(null);
     trackAnalyticsEvent({
       name: "search_date_selected",
       properties: { journey_date: ymd },
@@ -320,6 +353,11 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     setToQ(fromQ);
   }, [fromSt, toSt, fromQ, toQ]);
 
+  const [searchType, setSearchType] = useState<"route" | "pnr" | "seat">(
+    "route",
+  );
+  const [initialPnrParam, setInitialPnrParam] = useState<string | undefined>();
+
   const handleUrlParams = useCallback(
     (
       fromCode: string | null,
@@ -328,6 +366,8 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
       toName: string | null,
       dateParam: string | null,
       classesParam: string | null,
+      tabParam: string | null,
+      pnrParam: string | null,
     ) => {
       if (fromCode && toCode) {
         const fSt = {
@@ -353,6 +393,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
         setJourneyDate(dateParam);
       }
       setSelectedClasses(normalizeClassCodes(classesParam?.split(",")));
+      if (tabParam === "pnr" || pnrParam) {
+        setSearchType("pnr");
+        if (pnrParam) setInitialPnrParam(pnrParam);
+      } else if (tabParam === "seat") {
+        setSearchType("seat");
+      }
     },
     [],
   );
@@ -364,7 +410,6 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   const [hasSearched, setHasSearched] = useState(false);
   const [expandSearch, setExpandSearch] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
   const [bestTrainLoading, setBestTrainLoading] = useState(false);
   const [bestTrainError, setBestTrainError] = useState<string | null>(null);
   const [bestTrainResult, setBestTrainResult] =
@@ -379,9 +424,6 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     best: CachedBestTrain;
     cachedAt: string;
   } | null>(null);
-  const [searchType, setSearchType] = useState<"route" | "pnr" | "seat">(
-    "route",
-  );
   const altAlternatePathCaptureRef = useRef<HTMLDivElement>(null);
   const [altShareBusy, setAltShareBusy] = useState(false);
 
@@ -397,11 +439,21 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   // (Chart Vacancy + Live Seat Tracker), which do hit the online-charts API.
   const alt = useAlternatePaths({ acOnly, selectedClasses: resultClasses });
   const creditsPaywall = useSearchCredits();
+  const paywallEnabled = useSearchCreditsFeatureFlag();
+  const [resumeCardAction, setResumeCardAction] = useState<{
+    trainNumber: string;
+    kind: "train_scan" | "cached_preview";
+    seq: number;
+  } | null>(null);
+  const didResumeAutoSearchRef = useRef(false);
+  const didResumeActionRef = useRef(false);
 
   // Open the credit paywall when a ticket scan is rejected (HTTP 402).
   const { openPaywall: openCreditsPaywall } = creditsPaywall;
   useEffect(() => {
-    if (alt.needsPayment) openCreditsPaywall(alt.needsPayment);
+    if (alt.needsPayment) {
+      openCreditsPaywall(alt.needsPayment, { source: "alternate_paths" });
+    }
   }, [alt.needsPayment, openCreditsPaywall]);
   const {
     altForTrain,
@@ -427,9 +479,20 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   const [v2CompletedScans, setV2CompletedScans] = useState<Set<string>>(
     new Set(),
   );
+  const [v2InFlightScans, setV2InFlightScans] = useState<Set<string>>(
+    new Set(),
+  );
+  const [showCancelScanConfirm, setShowCancelScanConfirm] = useState(false);
   const [v2ScanMetaMap, setV2ScanMetaMap] = useState<
     Map<string, TrainScanMeta>
   >(new Map());
+
+  const [connectingJourneys, setConnectingJourneys] = useState<
+    ConnectingJourneyDto[]
+  >([]);
+  const [connectingLoading, setConnectingLoading] = useState(false);
+  const [connectingCorridorSupported, setConnectingCorridorSupported] =
+    useState(false);
 
   // Keep search result card's cached alternate path and sorting in sync when refreshed
   useEffect(() => {
@@ -565,6 +628,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     [],
   );
 
+  const handleV2ScanStart = useCallback((trainNumber: string) => {
+    setV2InFlightScans((prev) =>
+      prev.has(trainNumber) ? prev : new Set(prev).add(trainNumber),
+    );
+  }, []);
+
   const handleV2ScanComplete = useCallback(
     (
       trainNumber: string,
@@ -572,6 +641,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
       isComplete?: boolean,
       confirmedDurationMinutes?: number,
     ) => {
+      setV2InFlightScans((prev) => {
+        if (!prev.has(trainNumber)) return prev;
+        const next = new Set(prev);
+        next.delete(trainNumber);
+        return next;
+      });
       setV2CompletedScans((prev) => new Set(prev).add(trainNumber));
       if (hasTickets) {
         setV2ScanMetaMap((prev) => {
@@ -790,13 +865,18 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     };
   }, [toDeb]);
 
-  const runSearch = useCallback(async () => {
+  const executeSearch = useCallback(async () => {
     if (!fromSt || !toSt) {
       setSearchError("Select both stations.");
       return;
     }
     if (!journeyDate) {
       setSearchError("Pick a journey date.");
+      return;
+    }
+    const dateError = getJourneyDateError(journeyDate);
+    if (dateError) {
+      setSearchError(dateError);
       return;
     }
     setSubmittedSearch({
@@ -838,11 +918,39 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     setV2DiscoveredEndToEndTrains(new Set());
     setV2DiscoveredPartialTrains(new Set());
     setV2CompletedScans(new Set());
+    setV2InFlightScans(new Set());
     setV2ScanMetaMap(new Map());
     v2TrackedViewKeyRef.current = "";
     v2TrackedAutoScanKeyRef.current = "";
     setTrains([]);
     resetAlternates();
+    setConnectingJourneys([]);
+    setConnectingCorridorSupported(false);
+    setConnectingLoading(true);
+
+    void fetchConnectingTrains({
+      from: fromSt.stationCode,
+      to: toSt.stationCode,
+      date: journeyDate,
+      classes: selectedClasses.length > 0 ? selectedClasses : undefined,
+    })
+      .then((cRes) => {
+        if (cRes?.isSupportedCorridor) {
+          setConnectingCorridorSupported(true);
+          setConnectingJourneys(cRes.journeys || []);
+        } else {
+          setConnectingCorridorSupported(false);
+          setConnectingJourneys([]);
+        }
+      })
+      .catch(() => {
+        setConnectingCorridorSupported(false);
+        setConnectingJourneys([]);
+      })
+      .finally(() => {
+        setConnectingLoading(false);
+      });
+
     bestTrainRequestRef.current?.abort();
     setBestTrainLoading(false);
     setBestTrainResult(null);
@@ -870,20 +978,28 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
       const newScanMetaMap = new Map<string, TrainScanMeta>();
       const newEndToEnd = new Set<string>();
       const newPartial = new Set<string>();
+      const cachedTrainNumbers = new Set<string>();
       for (const t of trainList) {
-        if (
-          t.cachedAlternatePath &&
-          t.cachedAlternatePath.legs &&
-          t.cachedAlternatePath.legs.length > 0
-        ) {
-          const meta = extractScanMetaFromResult(t.cachedAlternatePath);
-          newScanMetaMap.set(t.trainNumber, meta);
-          if (meta.isComplete) {
-            newEndToEnd.add(t.trainNumber);
-          } else {
-            newPartial.add(t.trainNumber);
+        if (t.cachedAlternatePath) {
+          cachedTrainNumbers.add(t.trainNumber);
+          if (
+            t.cachedAlternatePath.legs &&
+            t.cachedAlternatePath.legs.length > 0
+          ) {
+            const meta = extractScanMetaFromResult(t.cachedAlternatePath);
+            newScanMetaMap.set(t.trainNumber, meta);
+            if (meta.isComplete) {
+              newEndToEnd.add(t.trainNumber);
+            } else {
+              newPartial.add(t.trainNumber);
+            }
           }
         }
+      }
+      if (cachedTrainNumbers.size > 0) {
+        setV2CompletedScans(
+          (prev) => new Set([...prev, ...cachedTrainNumbers]),
+        );
       }
       if (newScanMetaMap.size > 0) {
         setV2ScanMetaMap((prev) => new Map([...prev, ...newScanMetaMap]));
@@ -957,6 +1073,28 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     pathname,
   ]);
 
+  const runSearch = useCallback(async () => {
+    if (!fromSt || !toSt) {
+      setSearchError("Select both stations.");
+      return;
+    }
+    if (!journeyDate) {
+      setSearchError("Pick a journey date.");
+      return;
+    }
+    const dateError = getJourneyDateError(journeyDate);
+    if (dateError) {
+      setSearchError(dateError);
+      return;
+    }
+    if (v2InFlightScans.size > 0) {
+      // Ticket scans stream per train; a new filter search discards them.
+      setShowCancelScanConfirm(true);
+      return;
+    }
+    await executeSearch();
+  }, [fromSt, toSt, journeyDate, v2InFlightScans.size, executeSearch]);
+
   const runBestTrainSearch = useCallback(async () => {
     if (!submittedSearch || trains.length === 0) {
       setBestTrainError("Search trains first, then scan the listed trains.");
@@ -996,13 +1134,20 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
     });
 
     try {
+      const searchRequestId = newSearchRequestId();
       const resp = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/booking-v2/best-trains/stream`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Search-Request-Id": searchRequestId,
+            ...(await authHeaders()),
+          },
+          credentials: creditsFetchCredentials(),
           signal: controller.signal,
           body: JSON.stringify({
+            searchRequestId,
             from: fromSt.stationCode,
             to: toSt.stationCode,
             date: journeyDate,
@@ -1014,6 +1159,27 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
           }),
         },
       );
+
+      try {
+        await throwIfExhaustedResponse(resp);
+      } catch (err) {
+        if (err instanceof ExhaustedError) {
+          openCreditsPaywall(err.info, {
+            source: "best_trains",
+            resume: {
+              kind: "best_trains",
+              from: fromSt.stationCode,
+              to: toSt.stationCode,
+              date: journeyDate,
+              fromName: fromSt.stationName,
+              toName: toSt.stationName,
+              classes: selectedClasses.length > 0 ? selectedClasses : undefined,
+            },
+          });
+          return;
+        }
+        throw err;
+      }
 
       if (!resp.ok || !resp.body) {
         let msg = `Request failed (${resp.status})`;
@@ -1050,6 +1216,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
             if (msg.type === "progress" && msg.event) {
               setBestTrainProgress((prev) => [...prev, msg.event!]);
             } else if (msg.type === "result" && msg.data) {
+              notifySearchCreditsUpdated();
               setBestTrainResult(msg.data);
               if (msg.data.results.length > 0) {
                 setTrains((prev) => {
@@ -1074,7 +1241,102 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
         setBestTrainLoading(false);
       }
     }
-  }, [submittedSearch, trains, acOnly]);
+  }, [submittedSearch, trains, acOnly, openCreditsPaywall]);
+
+  // Resume a search flow automatically after returning from Auth0 sign-in.
+  useEffect(() => {
+    if (
+      didResumeAutoSearchRef.current ||
+      !fromSt ||
+      !toSt ||
+      !journeyDate ||
+      hasSearched ||
+      searchLoading
+    ) {
+      return;
+    }
+    const pending = peekPendingCreditResume();
+    if (
+      !pending ||
+      (pending.kind !== "train_scan" &&
+        pending.kind !== "cached_preview" &&
+        pending.kind !== "best_trains")
+    ) {
+      return;
+    }
+    if (
+      pending.from !== fromSt.stationCode ||
+      pending.to !== toSt.stationCode ||
+      pending.date !== journeyDate
+    ) {
+      return;
+    }
+    didResumeAutoSearchRef.current = true;
+    const timer = setTimeout(() => {
+      void executeSearch();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fromSt, toSt, journeyDate, hasSearched, searchLoading, executeSearch]);
+
+  useEffect(() => {
+    if (didResumeActionRef.current || !hasSearched || searchLoading) return;
+    const pending = peekPendingCreditResume();
+    if (
+      !pending ||
+      (pending.kind !== "train_scan" &&
+        pending.kind !== "cached_preview" &&
+        pending.kind !== "best_trains")
+    ) {
+      return;
+    }
+    didResumeActionRef.current = true;
+    let active = true;
+    void (async () => {
+      const b = await fetchCreditBalance().catch(() => null);
+      if (!active) return;
+      const unlocked =
+        !paywallEnabled ||
+        b?.enforced === false ||
+        b?.adminBypass ||
+        (b?.paidBalance ?? 0) > 0 ||
+        (b?.freeRemaining ?? 0) > 0;
+      if (unlocked) {
+        consumePendingCreditResume();
+        if (pending.kind === "best_trains" && trains.length > 0) {
+          void runBestTrainSearch();
+        } else if (
+          pending.kind === "train_scan" ||
+          pending.kind === "cached_preview"
+        ) {
+          setResumeCardAction({
+            trainNumber: pending.trainNumber,
+            kind: pending.kind,
+            seq: Date.now(),
+          });
+        }
+        return;
+      }
+      if (b?.authenticated) {
+        openCreditsPaywall(
+          {
+            freeRemaining: b.freeRemaining,
+            paidBalance: b.paidBalance,
+          },
+          { source: pending.kind, resume: pending },
+        );
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [
+    hasSearched,
+    searchLoading,
+    paywallEnabled,
+    trains.length,
+    runBestTrainSearch,
+    openCreditsPaywall,
+  ]);
 
   const bestTrainProgressSummary = useMemo(() => {
     const ready = [...bestTrainProgress]
@@ -1157,7 +1419,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   ]);
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-slate-50/50 text-gray-900 antialiased">
+    <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-gray-900 antialiased">
       <Suspense fallback={null}>
         <UrlSearchParamsSync onParams={handleUrlParams} />
       </Suspense>
@@ -1165,7 +1427,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
 
       {/* ── Compact search bar (desktop only after search; mobile uses the summary pill + sheet) ── */}
       {isCompact && (
-        <div className="hidden sm:block sticky top-[49px] z-[19] border-b border-gray-200 bg-white/95 backdrop-blur-sm transition-all">
+        <div className="sticky top-[49px] z-[19] hidden border-b border-gray-200 bg-white/95 backdrop-blur-sm transition-all sm:block">
           <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:max-w-4xl">
             <div className="flex h-14 min-w-0 flex-1 items-stretch rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
               <StationFieldSimple
@@ -1230,6 +1492,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
               </label>
               <JourneyDatePicker
                 id={`compact-${journeyDateInputId}`}
+                restrictToBookingWindow
                 value={journeyDate}
                 onChange={handleJourneyDateChange}
                 inputClassName="h-6 w-[92px] cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-slate-700 focus:ring-0 sm:w-[120px] sm:text-sm"
@@ -1251,7 +1514,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                 if (!searchLoading) void runSearch();
               }}
               disabled={searchLoading}
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/35 disabled:opacity-60 touch-manipulation sm:px-5 sm:text-sm"
+              className="inline-flex shrink-0 touch-manipulation items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/35 disabled:opacity-60 sm:px-5 sm:text-sm"
             >
               {searchLoading ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -1271,7 +1534,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
               type="button"
               onClick={() => setMobileSheetOpen(true)}
               aria-label="Modify your search"
-              className="w-full rounded-full bg-slate-100 px-4 py-2 text-center transition hover:bg-slate-200 touch-manipulation"
+              className="w-full touch-manipulation rounded-full bg-slate-100 px-4 py-2 text-center transition hover:bg-slate-200"
             >
               <span className="block truncate text-sm font-bold text-slate-900">
                 {submittedSearch?.from.stationCode ?? "—"} -{" "}
@@ -1289,8 +1552,8 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
       )}
 
       <div className="mx-auto max-w-7xl px-0 xl:px-8">
-        <div className="flex justify-center items-start gap-8">
-          <div className="w-full max-w-3xl lg:max-w-4xl min-w-0">
+        <div className="flex items-start justify-center gap-8">
+          <div className="w-full min-w-0 max-w-3xl lg:max-w-4xl">
             <div
               className={cn(
                 "mx-auto max-w-3xl px-4 sm:px-6 lg:max-w-4xl",
@@ -1300,7 +1563,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
               {/* ── Hero headline (hidden in compact mode) ── */}
               {!isCompact && (
                 <header className="mb-8">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl text-balance">
+                  <h1 className="text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                     {t.hero.titleLead}
                     <span className="text-blue-600">
                       {t.hero.titleHighlight}
@@ -1316,14 +1579,14 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
               <div className={cn("mb-2", !isCompact && "min-h-[148px]")}>
                 {/* Tab Switcher (hidden in compact mode) */}
                 {!isCompact && (
-                  <div className="mb-4 flex p-1 bg-slate-200/50 rounded-xl max-w-[360px] sm:max-w-[440px] backdrop-blur-md border border-white/40 shadow-xs">
+                  <div className="shadow-xs mb-4 flex max-w-[360px] rounded-xl border border-white/40 bg-slate-200/50 p-1 backdrop-blur-md sm:max-w-[440px]">
                     <button
                       type="button"
                       id="tabSearchRoute"
                       onClick={() => handleTabSwitch("route")}
-                      className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-200 touch-manipulation ${
+                      className={`flex-1 touch-manipulation rounded-lg py-1.5 text-xs font-bold transition-all duration-200 sm:py-2 sm:text-sm ${
                         searchType === "route"
-                          ? "bg-white text-blue-600 shadow-xs scale-[1.01]"
+                          ? "shadow-xs scale-[1.01] bg-white text-blue-600"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
@@ -1333,9 +1596,9 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                       type="button"
                       id="tabSearchPnr"
                       onClick={() => handleTabSwitch("pnr")}
-                      className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-200 touch-manipulation ${
+                      className={`flex-1 touch-manipulation rounded-lg py-1.5 text-xs font-bold transition-all duration-200 sm:py-2 sm:text-sm ${
                         searchType === "pnr"
-                          ? "bg-white text-blue-600 shadow-xs scale-[1.01]"
+                          ? "shadow-xs scale-[1.01] bg-white text-blue-600"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
@@ -1345,9 +1608,9 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                       type="button"
                       id="tabSeatStatus"
                       onClick={() => handleTabSwitch("seat")}
-                      className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-200 touch-manipulation ${
+                      className={`flex-1 touch-manipulation rounded-lg py-1.5 text-xs font-bold transition-all duration-200 sm:py-2 sm:text-sm ${
                         searchType === "seat"
-                          ? "bg-white text-blue-600 shadow-xs scale-[1.01]"
+                          ? "shadow-xs scale-[1.01] bg-white text-blue-600"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
@@ -1425,7 +1688,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                           onOpenChange={openTo}
                           suggestError={toSuggestError}
                         />
-                        <div className="z-10 min-w-0 flex-1 border-t border-gray-200 bg-white px-3 py-2.5 overflow-visible sm:flex-[1.5] sm:border-t-0 sm:border-r sm:py-2">
+                        <div className="z-10 min-w-0 flex-1 overflow-visible border-t border-gray-200 bg-white px-3 py-2.5 sm:flex-[1.5] sm:border-r sm:border-t-0 sm:py-2">
                           <div className="flex items-end gap-2">
                             <div className="min-w-0 flex-1">
                               <label
@@ -1451,6 +1714,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                               </label>
                               <JourneyDatePicker
                                 id={journeyDateInputId}
+                                restrictToBookingWindow
                                 value={journeyDate}
                                 onChange={handleJourneyDateChange}
                                 inputClassName="block w-full cursor-pointer truncate rounded-md border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-2 text-base font-semibold text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-4"
@@ -1471,7 +1735,7 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                           <button
                             type="submit"
                             disabled={searchLoading}
-                            className="inline-flex w-full items-center justify-center rounded-b-xl bg-blue-600 px-4 py-4 text-center text-sm font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/35 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:min-w-[128px] sm:rounded-b-none sm:rounded-r-xl sm:px-5 sm:py-0 sm:text-base touch-manipulation"
+                            className="inline-flex w-full touch-manipulation items-center justify-center rounded-b-xl bg-blue-600 px-4 py-4 text-center text-sm font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/35 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:min-w-[128px] sm:rounded-b-none sm:rounded-r-xl sm:px-5 sm:py-0 sm:text-base"
                           >
                             {searchLoading ? (
                               <span className="inline-flex items-center gap-2">
@@ -1485,11 +1749,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                         </div>
                       </form>
                       <HomeTrustStrip />
-                      <MobileAdvert utmMedium="external_website_homepage" />
+                      {/* Nari advert temporarily disabled */}
+                      {/* <MobileAdvert utmMedium="external_website_homepage" /> */}
                     </>
                   )
                 ) : (
-                  <SearchPnrPanel />
+                  <SearchPnrPanel initialPnr={initialPnrParam} />
                 )}
               </div>
 
@@ -1510,6 +1775,61 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                   <span>{searchError}</span>
                 </div>
               )}
+              {hasSearched && searchType === "route" && (
+                <fieldset className="mb-4 flex flex-wrap items-center gap-2">
+                  <legend className="sr-only">Stops</legend>
+                  <span
+                    aria-hidden="true"
+                    className="mr-1 text-xs font-semibold text-slate-500"
+                  >
+                    Stops
+                  </span>
+                  {(
+                    [
+                      ["direct", "Direct"],
+                      ["oneStop", "1 Stop"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      className={cn(
+                        "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors",
+                        stopFilters[key]
+                          ? "border-blue-200 bg-blue-50 text-blue-700"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={stopFilters[key]}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          setStopFilters((current) => ({
+                            ...current,
+                            [key]: checked,
+                          }));
+                        }}
+                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {hasSearched &&
+                !searchLoading &&
+                !searchError &&
+                !stopFilters.direct &&
+                (!stopFilters.oneStop ? (
+                  <p role="status" className="mb-4 text-sm text-slate-600">
+                    Select Direct or 1 Stop to see journeys.
+                  </p>
+                ) : !connectingLoading && !connectingCorridorSupported ? (
+                  <p role="status" className="mb-4 text-sm text-slate-600">
+                    No 1-stop connections found for this route on the selected
+                    date.
+                  </p>
+                ) : null)}
               {searchLoading && (
                 <TrainSearchSkeleton
                   fromCode={submittedSearch?.from.stationCode}
@@ -1519,20 +1839,23 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                 />
               )}
 
+              {/* Direct Trains Empty State */}
               {hasSearched &&
                 !searchLoading &&
                 !searchError &&
-                trains.length === 0 && (
+                displayTrains.length === 0 && (
                   <div
+                    hidden={!stopFilters.direct}
                     className="mb-6 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700"
                     role="status"
                   >
-                    No trains found for this route on the selected date.
+                    No direct trains found for this route on the selected date.
                   </div>
                 )}
 
               {/* Train Search V2 (Skyscanner Experience) Top Progress Bar */}
               {hasSearched &&
+                stopFilters.direct &&
                 !searchLoading &&
                 !searchError &&
                 displayTrains.length > 0 && (
@@ -1546,12 +1869,14 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                   />
                 )}
 
+              {/* Direct Trains List */}
               {!searchLoading && displayTrains.length > 0 && (
                 <ul
+                  hidden={!stopFilters.direct}
                   ref={v2TrainListAnimateRef}
                   className="space-y-3.5 sm:space-y-5"
                   role="list"
-                  aria-label="Train results"
+                  aria-label="Direct train results"
                 >
                   {displayTrains.map((t) => (
                     <TrainSearchV2Card
@@ -1567,6 +1892,12 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                       autoScanEnabled={v2AutoScanTrainNumbers.has(
                         t.trainNumber,
                       )}
+                      resumeAction={
+                        resumeCardAction?.trainNumber === t.trainNumber
+                          ? resumeCardAction
+                          : null
+                      }
+                      onResumeHandled={() => setResumeCardAction(null)}
                       onOpenSchedule={(trainNumber, from, to) => {
                         setScheduleTrainNumber(trainNumber);
                         setScheduleHighlightFrom(from ?? "");
@@ -1590,30 +1921,155 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                         });
                       }}
                       onSeatsDiscovered={handleV2SeatsDiscovered}
+                      onScanStart={handleV2ScanStart}
                       onScanComplete={handleV2ScanComplete}
                     />
                   ))}
                 </ul>
               )}
 
+              {/* 1-Stop Connecting Trains Section */}
+              {hasSearched &&
+                !searchLoading &&
+                (connectingCorridorSupported ||
+                  connectingLoading ||
+                  connectingJourneys.length > 0) && (
+                  <section
+                    hidden={!stopFilters.oneStop}
+                    className={cn(
+                      stopFilters.direct &&
+                        "mt-8 border-t border-slate-200/80 pt-6",
+                    )}
+                    aria-label="1-Stop Connecting Trains"
+                  >
+                    <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
+                          <span>1-Stop Connecting Trains</span>
+                          {connectingJourneys.length > 0 && (
+                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
+                              {connectingJourneys.length} routes
+                            </span>
+                          )}
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          {connectingJourneys.length > 0
+                            ? `Comfortable stopover via ${Array.from(
+                                new Set(
+                                  connectingJourneys
+                                    .map(
+                                      (j) =>
+                                        j.intermediateStationName ||
+                                        j.intermediateStation,
+                                    )
+                                    .filter(Boolean),
+                                ),
+                              ).join(", ")}`
+                            : "Comfortable 1-stop connections via major railway junctions"}
+                        </p>
+                      </div>
+
+                      {connectingJourneys.some((j) => j.isFullyConfirmed) && (
+                        <span className="shadow-2xs inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                          ⚡ Confirmed options available
+                        </span>
+                      )}
+                    </div>
+
+                    {connectingLoading ? (
+                      <div className="shadow-xs rounded-xl border border-slate-200 bg-white p-6 text-center">
+                        <span className="mb-2 inline-block h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
+                        <p className="text-sm font-semibold text-slate-800">
+                          Searching connecting trains and layovers...
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Analyzing junction transfers along your route
+                        </p>
+                      </div>
+                    ) : connectingJourneys.length > 0 ? (
+                      <ul
+                        className="space-y-3.5 sm:space-y-5"
+                        role="list"
+                        aria-label="Connecting train results"
+                      >
+                        {connectingJourneys.map((j, idx) => (
+                          <ConnectingTrainCard
+                            key={j.id}
+                            journey={j}
+                            journeyDate={submittedSearch?.date}
+                            fromCode={submittedSearch?.from.stationCode}
+                            fromName={submittedSearch?.from.stationName}
+                            toCode={submittedSearch?.to.stationCode}
+                            toName={submittedSearch?.to.stationName}
+                            selectedClasses={resultClasses}
+                            acOnly={acOnly}
+                            autoScanEnabled={idx === 0 && !j.isFullyConfirmed}
+                            onOpenFullResultModal={({
+                              trainNumber,
+                              trainName,
+                              avlClasses,
+                              result,
+                            }) => {
+                              alt.showResult({
+                                trainNumber,
+                                trainName,
+                                avlClasses,
+                                result,
+                                from: submittedSearch?.from.stationCode,
+                                to: submittedSearch?.to.stationCode,
+                                date: submittedSearch?.date,
+                              });
+                            }}
+                          />
+                        ))}
+                      </ul>
+                    ) : (
+                      <div
+                        className="shadow-xs rounded-xl border border-slate-200 bg-white p-5 text-center text-xs text-slate-500"
+                        role="status"
+                      >
+                        No connecting train routes found with comfortable
+                        layovers on this date.
+                      </div>
+                    )}
+                  </section>
+                )}
+
               <SearchCreditsPaywall
                 open={creditsPaywall.paywallOpen}
                 balance={creditsPaywall.balance}
                 exhaustion={creditsPaywall.exhaustion}
+                pendingResume={creditsPaywall.pendingResume}
+                source={creditsPaywall.paywallSource}
                 onClose={() => {
                   creditsPaywall.closePaywall();
                   alt.clearPayment();
                 }}
                 onUnlocked={() => {
+                  const resume = creditsPaywall.pendingResume;
                   creditsPaywall.handleUnlocked();
+                  consumePendingCreditResume();
                   alt.clearPayment();
-                  void alt.refresh();
+                  if (resume?.kind === "best_trains") {
+                    void runBestTrainSearch();
+                  } else if (
+                    resume?.kind === "train_scan" ||
+                    resume?.kind === "cached_preview"
+                  ) {
+                    setResumeCardAction({
+                      trainNumber: resume.trainNumber,
+                      kind: resume.kind,
+                      seq: Date.now(),
+                    });
+                  } else {
+                    void alt.retryLast();
+                  }
                 }}
               />
               {searchType === "route" &&
                 (altResult || altError || (altLoading && altForTrain)) && (
                   <div
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+                    className="backdrop-blur-xs fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
                     role="presentation"
                     onClick={() => {
                       if (!altLoading) {
@@ -1622,13 +2078,13 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                     }}
                   >
                     <div
-                      className="flex h-[92dvh] sm:h-auto sm:max-h-[88vh] w-full flex-col rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl sm:border sm:border-gray-200 sm:max-w-2xl overflow-hidden animate-in slide-in-from-bottom duration-300 sm:zoom-in-95"
+                      className="animate-in slide-in-from-bottom sm:zoom-in-95 flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl duration-300 sm:h-auto sm:max-h-[88vh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-gray-200"
                       role="dialog"
                       aria-modal="true"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* Mobile drag handle */}
-                      <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0">
+                      <div className="flex shrink-0 justify-center pb-1 pt-2.5 sm:hidden">
                         <div className="h-1.5 w-12 rounded-full bg-slate-300" />
                       </div>
                       <AlternatePathContent
@@ -1676,9 +2132,10 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
             )}
           </div>
 
-          <aside className="hidden xl:block shrink-0 sticky top-20 pt-8">
+          {/* Nari advert temporarily disabled */}
+          {/* <aside className="sticky top-20 hidden shrink-0 pt-8 xl:block">
             <SideAdvert utmMedium="external_website_homepage" />
-          </aside>
+          </aside> */}
         </div>
       </div>
       <TrainScheduleBottomSheet
@@ -1688,6 +2145,64 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
         highlightFrom={scheduleHighlightFrom}
         highlightTo={scheduleHighlightTo}
       />
+      {showCancelScanConfirm && (
+        <div
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+          role="presentation"
+          onClick={() => setShowCancelScanConfirm(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-scan-confirm-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setShowCancelScanConfirm(false);
+            }}
+          >
+            <h3
+              id="cancel-scan-confirm-title"
+              className="text-base font-bold text-slate-900 sm:text-lg"
+            >
+              Cancel ongoing ticket search?
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Tickets are still being searched for {v2InFlightScans.size}{" "}
+              {v2InFlightScans.size === 1 ? "train" : "trains"}. Starting a new
+              search will cancel {v2InFlightScans.size === 1 ? "it" : "them"}.
+              Are you sure you want to continue?
+            </p>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setShowCancelScanConfirm(false)}
+                className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Keep searching
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  trackAnalyticsEvent({
+                    name: "train_search_v2_scan_cancel_confirmed",
+                    properties: {
+                      cancelled_scans: v2InFlightScans.size,
+                    },
+                  });
+                  setV2InFlightScans(new Set());
+                  setShowCancelScanConfirm(false);
+                  void executeSearch();
+                }}
+                className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
+              >
+                Yes, start new search
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {mobileSheetOpen && (
         <MobileModifySearchSheet
           onClose={() => setMobileSheetOpen(false)}

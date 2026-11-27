@@ -1,10 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import TrainDetailClient, {
-  Train,
-  StationChartMap,
-} from "./TrainDetailClient";
+import TrainDetailClient, { Train, StationChartMap } from "./TrainDetailClient";
 import {
   buildTrainSlug,
   getTopTrainSlugs,
@@ -12,6 +9,8 @@ import {
   parseTrainNumberFromParam,
 } from "@/lib/trainSlug";
 import { getChartTimesPageData } from "@/lib/chartTimes";
+import { getTrainByNumber } from "@/lib/trainCatalog";
+import { buildOpenGraph, truncateMetaDescription } from "@/lib/seo/metadata";
 
 export const dynamicParams = true;
 
@@ -64,7 +63,8 @@ function calculateHaltMinutes(
   const [ah, am] = arr.split(":").map(Number);
   const [dh, dm] = dep.split(":").map(Number);
   if (isNaN(ah) || isNaN(am) || isNaN(dh) || isNaN(dm)) return undefined;
-  const diff = dh * 60 + dm - (ah * 60 + am);
+  let diff = dh * 60 + dm - (ah * 60 + am);
+  if (diff < 0) diff += 24 * 60;
   return diff > 0 ? `${diff}m` : undefined;
 }
 
@@ -72,7 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const { trainNumber, local } = resolveTrainParam(id);
   const train = await fetchTrainData(trainNumber);
-  const chartTimesData = !train ? await getChartTimesPageData(trainNumber) : null;
+  const chartTimesData = !train
+    ? await getChartTimesPageData(trainNumber)
+    : null;
 
   const trainName =
     train?.trainName || chartTimesData?.trainName || local?.trainName;
@@ -87,23 +89,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   if (!trainName) {
+    const title = `Train ${trainNumber} Schedule, Route & Status`;
+    const description = truncateMetaDescription(
+      `Check ${trainNumber} running status via NTES or SMS 139, full timetable, halts, platforms, and chart preparation times.`,
+    );
     return {
-      title: `Train ${trainNumber} Schedule, Route & Stops | LastBerth`,
-      description: `Full timetable for train ${trainNumber}: station list, arrival/departure timings, halts, platforms and days of operation, plus Tatkal booking windows.`,
+      title,
+      description,
       alternates: { canonical: `/trains/${canonicalSlug}` },
+      openGraph: buildOpenGraph({
+        title: `${title} | LastBerth`,
+        description,
+        url: `/trains/${canonicalSlug}`,
+      }),
     };
   }
 
+  const title = `${trainName} (${trainNumber}) Schedule & Route`;
+  const description = truncateMetaDescription(
+    `Check ${trainName} (${trainNumber}) running status, ${origin} to ${dest} timetable, halts, Tatkal timings, and chart preparation times.`,
+  );
   return {
-    title: `${trainName} (${trainNumber}) Schedule, Route & Stops | LastBerth`,
-    description: `${trainName} (${trainNumber}) timetable from ${origin} to ${dest}: full station-by-station timings, halts, expected platforms, Tatkal booking windows, and chart preparation times.`,
+    title,
+    description,
     alternates: { canonical: `/trains/${canonicalSlug}` },
-    openGraph: {
-      title: `${trainName} (${trainNumber}) Schedule & Stops`,
-      description: `${trainName} (${trainNumber}) timetable from ${origin} to ${dest}. Check halts, arrival/departure, and vacant berths on LastBerth.`,
+    openGraph: buildOpenGraph({
+      title: `${trainName} (${trainNumber}) Schedule & Route | LastBerth`,
+      description,
       url: `/trains/${canonicalSlug}`,
-      type: "website",
-    },
+    }),
   };
 }
 
@@ -192,8 +206,7 @@ export default async function TrainDetailPage({ params }: Props) {
     effectiveTrain.schedule = {
       trainNumber: chartTimesData.trainNumber,
       trainName: effectiveTrain.trainName || chartTimesData.trainName,
-      stationFrom:
-        effectiveTrain.originStation || chartTimesData.originStation,
+      stationFrom: effectiveTrain.originStation || chartTimesData.originStation,
       stationTo:
         effectiveTrain.destinationStation || chartTimesData.destinationStation,
       stationList: chartTimesData.stations.map((s) => ({
@@ -242,6 +255,16 @@ export default async function TrainDetailPage({ params }: Props) {
     chartTimesData?.destinationStation ||
     local?.destinationStation;
 
+  const categoryHub = getTrainByNumber("vande-bharat", trainNumber)
+    ? { name: "Vande Bharat Express", path: "/trains/vande-bharat" }
+    : getTrainByNumber("shatabdi", trainNumber)
+      ? { name: "Shatabdi Express", path: "/trains/shatabdi" }
+      : getTrainByNumber("rajdhani", trainNumber)
+        ? { name: "Rajdhani Express", path: "/trains/rajdhani" }
+        : getTrainByNumber("garib-rath", trainNumber)
+          ? { name: "Garib Rath Express", path: "/trains/garib-rath" }
+          : { name: "Trains", path: "/chart-times" };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -256,8 +279,8 @@ export default async function TrainDetailPage({ params }: Props) {
         {
           "@type": "ListItem",
           position: 2,
-          name: "Trains",
-          item: `${siteUrl}/search`,
+          name: categoryHub.name,
+          item: `${siteUrl}${categoryHub.path}`,
         },
         {
           "@type": "ListItem",
@@ -271,10 +294,21 @@ export default async function TrainDetailPage({ params }: Props) {
 
   const faqEntries: { q: string; a: string }[] = [];
   if (trainName) {
+    const originChartTime =
+      origin && stationChartTimes[origin]?.chartOne
+        ? stationChartTimes[origin].chartOne
+        : null;
+
     faqEntries.push({
       q: `When does Tatkal booking open for ${trainName} (${trainNumber})?`,
       a: `Tatkal booking for ${trainName} (${trainNumber}) opens one day before departure at 10:00 AM IST for AC classes (EC, CC, EA, 1A, 2A, 3A) and 11:00 AM IST for Non-AC classes on IRCTC.`,
     });
+    if (originChartTime) {
+      faqEntries.push({
+        q: `When is the reservation chart prepared for ${trainName} (${trainNumber})?`,
+        a: `The first reservation chart for ${trainName} (${trainNumber}) is prepared at ${origin} around ${originChartTime} (about 4 to 8 hours before departure). The second and final chart is finalized 30 minutes before departure.`,
+      });
+    }
     if (origin && dest) {
       faqEntries.push({
         q: `What is the route of ${trainName} (${trainNumber})?`,
@@ -311,6 +345,12 @@ export default async function TrainDetailPage({ params }: Props) {
   const canonicalChartTimesSlug =
     local?.chartTimesSlug ?? chartTimesData?.slug ?? null;
 
+  const catalogTrain =
+    getTrainByNumber("vande-bharat", trainNumber) ||
+    getTrainByNumber("shatabdi", trainNumber) ||
+    getTrainByNumber("rajdhani", trainNumber) ||
+    getTrainByNumber("garib-rath", trainNumber);
+
   return (
     <>
       <script
@@ -325,37 +365,37 @@ export default async function TrainDetailPage({ params }: Props) {
       )}
       <Suspense
         fallback={
-          <div className="space-y-6 sm:space-y-8 animate-pulse">
+          <div className="animate-pulse space-y-6 sm:space-y-8">
             {/* Hero Skeleton */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 shadow-xs">
-              <div className="h-4 bg-slate-100 rounded w-48 mb-2" />
-              <div className="h-8 bg-slate-200 rounded w-2/3 max-w-md" />
-              <div className="h-4 bg-slate-100 rounded w-1/2" />
-              <div className="h-20 bg-slate-50 rounded-xl border border-slate-100 mt-4" />
+            <div className="shadow-xs space-y-4 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+              <div className="mb-2 h-4 w-48 rounded bg-slate-100" />
+              <div className="h-8 w-2/3 max-w-md rounded bg-slate-200" />
+              <div className="h-4 w-1/2 rounded bg-slate-100" />
+              <div className="mt-4 h-20 rounded-xl border border-slate-100 bg-slate-50" />
             </div>
 
             {/* Grid Skeleton */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="h-28 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between"
+                  className="flex h-28 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
                 >
-                  <div className="h-3 bg-slate-100 rounded w-20" />
-                  <div className="h-6 bg-slate-200 rounded w-24" />
-                  <div className="h-3 bg-slate-50 rounded w-full" />
+                  <div className="h-3 w-20 rounded bg-slate-100" />
+                  <div className="h-6 w-24 rounded bg-slate-200" />
+                  <div className="h-3 w-full rounded bg-slate-50" />
                 </div>
               ))}
             </div>
 
             {/* Timetable Skeleton */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
-              <div className="h-6 bg-slate-200 rounded w-1/3" />
+            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6">
+              <div className="h-6 w-1/3 rounded bg-slate-200" />
               <div className="space-y-3">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <div
                     key={i}
-                    className="h-16 bg-slate-50 rounded-xl border border-slate-100"
+                    className="h-16 rounded-xl border border-slate-100 bg-slate-50"
                   />
                 ))}
               </div>
@@ -367,6 +407,9 @@ export default async function TrainDetailPage({ params }: Props) {
           initialTrainData={effectiveTrain}
           chartTimesSlug={canonicalChartTimesSlug}
           stationChartTimes={stationChartTimes}
+          foodMenuUrl={catalogTrain?.foodMenuUrl ?? null}
+          catalogClasses={catalogTrain?.classes ?? null}
+          catalogTrainType={catalogTrain?.trainType ?? null}
           localTrain={
             local
               ? {

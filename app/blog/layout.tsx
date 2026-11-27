@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
-import { SideAdvert } from "@/components/ads/SideAdvert";
+import { DEFAULT_OG_IMAGE, DEFAULT_TWITTER_IMAGE } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
   title: {
-    default: "Read & Find Confirmed Train Tickets | IRCTC Booking Guides",
-    absolute: "Read & Find Confirmed Train Tickets | IRCTC Booking Guides",
+    default: "Train Travel Guides & IRCTC Tips",
+    absolute: "Train Travel Guides & IRCTC Tips | LastBerth",
   },
   description:
-    "Read practical guides, tips, and insights on finding confirmed train tickets, understanding IRCTC charting preparation, and booking smarter railway journeys on LastBerth.",
+    "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
   alternates: {
     types: {
       "application/rss+xml": [
@@ -18,16 +18,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
+    locale: "en_IN",
+    siteName: "LastBerth",
     url: "/blog",
-    title: "Read & Find Confirmed Train Tickets | IRCTC Booking Guides",
+    title: "Train Travel Guides & IRCTC Tips | LastBerth",
     description:
-      "Read practical guides, tips, and insights on finding confirmed train tickets, understanding IRCTC charting preparation, and booking smarter railway journeys on LastBerth.",
+      "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
+    images: [{ ...DEFAULT_OG_IMAGE }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Read & Find Confirmed Train Tickets | IRCTC Booking Guides",
+    title: "Train Travel Guides & IRCTC Tips | LastBerth",
     description:
-      "Read practical guides, tips, and insights on finding confirmed train tickets, understanding IRCTC charting preparation, and booking smarter railway journeys on LastBerth.",
+      "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
+    images: [DEFAULT_TWITTER_IMAGE],
   },
 };
 
@@ -37,17 +41,12 @@ export default function BlogLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-slate-50/50 text-gray-900 antialiased">
+    <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-gray-900 antialiased">
       <Header />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex justify-center items-start gap-8">
-          <main className="w-full max-w-3xl lg:max-w-4xl min-w-0">
-            {children}
-          </main>
-          <div className="hidden xl:block shrink-0 sticky top-20">
-            <SideAdvert utmMedium="external_website_blog" />
-          </div>
-        </div>
+        <main className="mx-auto w-full min-w-0 max-w-3xl lg:max-w-4xl">
+          {children}
+        </main>
       </div>
     </div>
   );

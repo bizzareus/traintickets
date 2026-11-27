@@ -14,10 +14,11 @@ export const metadata: Metadata = {
     "Official IRCTC train food menu and catering prices across 6,300+ Indian Railways trains: Vande Bharat, Rajdhani, Shatabdi, Duronto, and Mail/Express. No PDFs.",
   alternates: { canonical: "/irctc-train-food-menu" },
   openGraph: {
-    title: "IRCTC Train Food Menu & Prices: Is Food Free? | LastBerth",
+    title: "IRCTC Train Food Menu & Prices: Is Food Free?",
     description:
       "Official IRCTC train food menu and catering prices across 6,300+ Indian Railways trains: Vande Bharat, Rajdhani, Shatabdi, Duronto, and Mail/Express.",
     url: "/irctc-train-food-menu",
+    images: ["/opengraph-image"],
   },
 };
 
@@ -95,10 +96,10 @@ export default function TrainFoodMenuIndexPage() {
           Vande Bharat: opted out of catering?
         </h2>
         <p className="text-sm leading-relaxed text-slate-600">
-          Current-booking and opt-out passengers on Vande Bharat trains can get a
-          ready-to-eat (cup/tub pack) meal at the same tariff, inclusive of GST:
-          in Chair Car, breakfast ₹122, lunch/dinner ₹222 (veg or chicken) and
-          evening tea ₹66; in Executive Chair Car, ₹155 / ₹244 / ₹105. Meals
+          Current-booking and opt-out passengers on Vande Bharat trains can get
+          a ready-to-eat (cup/tub pack) meal at the same tariff, inclusive of
+          GST: in Chair Car, breakfast ₹122, lunch/dinner ₹222 (veg or chicken)
+          and evening tea ₹66; in Executive Chair Car, ₹155 / ₹244 / ₹105. Meals
           include RTE items such as Rava Upma/Pongal/Poha, jeera rice with
           rajma/dal, veg or chicken biryani, soup and a beverage.
         </p>

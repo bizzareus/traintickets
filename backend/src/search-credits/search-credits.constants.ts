@@ -11,3 +11,10 @@ export const SEARCH_CREDITS_EXHAUSTED_CODE = 'SEARCH_CREDITS_EXHAUSTED';
 
 /** Upper bound for one worker settle tick. */
 export const SETTLE_BATCH_LIMIT = 200;
+
+/** Max age before an unfinished PENDING search log stops reserving quota. */
+export const INFLIGHT_RESERVATION_TTL_MS = 10 * 60_000;
+
+/** Min/max age window for reconciling abandoned PENDING purchases via Muzobox. */
+export const PURCHASE_RECONCILE_MIN_AGE_MS = 2 * 60_000;
+export const PURCHASE_RECONCILE_MAX_AGE_MS = 24 * 60 * 60_000;

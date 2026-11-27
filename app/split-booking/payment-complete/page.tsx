@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PaymentCompleteClient } from "./PaymentCompleteClient";
 
 export const metadata: Metadata = {
-  title: "Reservation Payment — LastBerth",
+  title: "Reservation Payment",
   robots: { index: false, follow: false },
 };
 
@@ -12,5 +12,7 @@ export default async function PaymentCompletePage({
   searchParams: Promise<{ ref?: string }>;
 }) {
   const { ref } = await searchParams;
-  return <PaymentCompleteClient bookingRef={typeof ref === "string" ? ref : ""} />;
+  return (
+    <PaymentCompleteClient bookingRef={typeof ref === "string" ? ref : ""} />
+  );
 }

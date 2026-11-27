@@ -13,7 +13,12 @@ import {
 import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { BookingV2Service } from './booking-v2.service';
-import { SearchCreditsService } from '../search-credits/search-credits.service';
+import { ConnectingTrainsService } from './connecting-trains.service';
+import {
+  SearchCreditsService,
+  type Admission,
+  type AdmitSearchInput,
+} from '../search-credits/search-credits.service';
 import type {
   AlternatePathProgressEvent,
   BookingV2TrainSearchRow,
@@ -70,8 +75,56 @@ function streamErrorMessage(err: unknown): string {
 export class BookingV2Controller {
   constructor(
     private readonly bookingV2: BookingV2Service,
+    private readonly connectingTrains: ConnectingTrainsService,
     private readonly credits: SearchCreditsService,
   ) {}
+
+  @Get('connecting-trains')
+  async searchConnectingTrains(
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Query('date') date: string | undefined,
+    @Query('classes') classesParam: string | string[] | undefined,
+    @Query('minLayover') minLayoverParam: string | undefined,
+    @Query('maxLayover') maxLayoverParam: string | undefined,
+  ) {
+    const f = trimStr(from).toUpperCase();
+    const t = trimStr(to).toUpperCase();
+    const d = trimStr(date);
+    if (!f || !t || !d) {
+      throw new BadRequestException(
+        'from, to, and date query params are required',
+      );
+    }
+    if (!this.bookingV2.normalizeToRailApiDate(d)) {
+      throw new BadRequestException('date must be YYYY-MM-DD or DD-MM-YYYY');
+    }
+    if (this.bookingV2.isPastDate(d)) {
+      throw new BadRequestException('Journey date cannot be in the past');
+    }
+    const classes = bodyStringArray(
+      typeof classesParam === 'string' ? classesParam.split(',') : classesParam,
+    );
+    const minLayoverMinutes = minLayoverParam
+      ? parseInt(minLayoverParam, 10)
+      : undefined;
+    const maxLayoverMinutes = maxLayoverParam
+      ? parseInt(maxLayoverParam, 10)
+      : undefined;
+
+    return this.connectingTrains.searchConnectingTrains({
+      from: f,
+      to: t,
+      date: d,
+      classes: classes.length > 0 ? classes : undefined,
+      minLayoverMinutes: Number.isFinite(minLayoverMinutes)
+        ? minLayoverMinutes
+        : undefined,
+      maxLayoverMinutes: Number.isFinite(maxLayoverMinutes)
+        ? maxLayoverMinutes
+        : undefined,
+    });
+  }
 
   @Get('stations/suggest')
   async suggestStations(
@@ -93,6 +146,7 @@ export class BookingV2Controller {
     @Query('to') to: string | undefined,
     @Query('date') date: string | undefined,
     @Query('classes') classesParam: string | string[] | undefined,
+    @Req() req: Request,
   ) {
     const f = trimStr(from).toUpperCase();
     const t = trimStr(to).toUpperCase();
@@ -111,7 +165,14 @@ export class BookingV2Controller {
     const classes = bodyStringArray(
       typeof classesParam === 'string' ? classesParam.split(',') : classesParam,
     );
-    return this.bookingV2.searchTrains(f, t, d, classes);
+    // Legacy Lambda calls are labelled for telemetry only. User-agent never
+    // grants permission to bypass the cache or access admin endpoints.
+    const source = req
+      .get('user-agent')
+      ?.startsWith('LastBerth-SeatCacheWorker/')
+      ? 'warmer'
+      : 'user';
+    return this.bookingV2.searchTrains(f, t, d, classes, undefined, { source });
   }
 
   /**
@@ -151,6 +212,21 @@ export class BookingV2Controller {
     };
   }
 
+  private async admitStreamOrRespond(
+    res: Response,
+    input: AdmitSearchInput,
+  ): Promise<Admission | null> {
+    try {
+      return await this.credits.admitSearch(input);
+    } catch (err: unknown) {
+      if (err instanceof HttpException) {
+        res.status(err.getStatus()).json(err.getResponse());
+        return null;
+      }
+      throw err;
+    }
+  }
+
   @Post('alternate-paths')
   async alternatePaths(
     @Body()
@@ -174,8 +250,25 @@ export class BookingV2Controller {
     if (this.bookingV2.isPastDate(date)) {
       throw new BadRequestException('Journey date cannot be in the past');
     }
-    // Credit gate: sync validation + durable PENDING log; debit settles async.
-    // Throws 402 when the visitor's free searches / wallet are exhausted.
+
+    const cacheOnly = Boolean(body?.cacheOnly);
+    const forceRefresh = Boolean(body?.forceRefresh);
+    // Passive cache-only lookups (e.g. checking cached status on card mount)
+    // never trigger upstream work and must never consume search credits.
+    if (cacheOnly) {
+      const { result, cached } = await this.bookingV2.findAlternatePathsCached({
+        trainNumber,
+        from,
+        to,
+        date,
+        avlClasses,
+        quota,
+        forceRefresh,
+        cacheOnly: true,
+      });
+      return { cached, result };
+    }
+
     const admission = await this.credits.admitSearch({
       req,
       requestId: searchRequestIdOf(body, req),
@@ -187,9 +280,7 @@ export class BookingV2Controller {
       quota,
     });
     try {
-      const cacheOnly = Boolean(body?.cacheOnly);
-      const forceRefresh = Boolean(body?.forceRefresh);
-      const { result, cached } = await this.bookingV2.findAlternatePathsCached({
+      const { result } = await this.bookingV2.findAlternatePathsCached({
         trainNumber,
         from,
         to,
@@ -197,19 +288,20 @@ export class BookingV2Controller {
         avlClasses,
         quota,
         forceRefresh,
-        cacheOnly,
+        cacheOnly: false,
       });
-      await this.credits.completeSearch(admission.requestId, 'SUCCESS');
-      if (cacheOnly) {
-        return { cached, result };
+      if (!admission.bypassed) {
+        await this.credits.completeSearch(admission.requestId, 'SUCCESS');
       }
       return result;
     } catch (err) {
-      await this.credits.completeSearch(
-        admission.requestId,
-        'FAILED',
-        err instanceof Error ? err.message : String(err),
-      );
+      if (!admission.bypassed) {
+        await this.credits.completeSearch(
+          admission.requestId,
+          'FAILED',
+          err instanceof Error ? err.message : String(err),
+        );
+      }
       throw err;
     }
   }
@@ -254,28 +346,19 @@ export class BookingV2Controller {
       return;
     }
 
-    // Credit gate BEFORE streaming headers: a 402 must stay a JSON denial,
+    // Credit gate BEFORE streaming headers: 402/409 stay JSON responses,
     // never an NDJSON error line the client would show as "Scan failed".
-    let admissionRequestId: string;
-    try {
-      const admission = await this.credits.admitSearch({
-        req,
-        requestId: searchRequestIdOf(body, req),
-        trainNumber,
-        from,
-        to,
-        date,
-        classes: avlClasses,
-        quota,
-      });
-      admissionRequestId = admission.requestId;
-    } catch (err: unknown) {
-      if (err instanceof HttpException && err.getStatus() === 402) {
-        res.status(402).json(err.getResponse());
-        return;
-      }
-      throw err;
-    }
+    const admission = await this.admitStreamOrRespond(res, {
+      req,
+      requestId: searchRequestIdOf(body, req),
+      trainNumber,
+      from,
+      to,
+      date,
+      classes: avlClasses,
+      quota,
+    });
+    if (!admission) return;
 
     res.setHeader('Content-Type', 'application/x-ndjson');
     res.setHeader('Transfer-Encoding', 'chunked');
@@ -314,11 +397,13 @@ export class BookingV2Controller {
       );
       await writeLine({ type: 'result', data: result, cached });
       delivered = true;
-      await this.credits.completeSearch(admissionRequestId, 'SUCCESS');
+      if (!admission.bypassed) {
+        await this.credits.completeSearch(admission.requestId, 'SUCCESS');
+      }
     } catch (err: unknown) {
-      if (!delivered) {
+      if (!delivered && !admission.bypassed) {
         await this.credits.completeSearch(
-          admissionRequestId,
+          admission.requestId,
           'FAILED',
           err instanceof Error ? err.message : String(err),
         );
@@ -368,26 +453,17 @@ export class BookingV2Controller {
     }
 
     // Credit gate BEFORE streaming headers (one admission per fan-out call).
-    let admissionRequestId: string;
-    try {
-      const admission = await this.credits.admitSearch({
-        req,
-        requestId: searchRequestIdOf(body, req),
-        trainNumber: 'BEST',
-        from,
-        to,
-        date,
-        classes,
-        quota,
-      });
-      admissionRequestId = admission.requestId;
-    } catch (err: unknown) {
-      if (err instanceof HttpException && err.getStatus() === 402) {
-        res.status(402).json(err.getResponse());
-        return;
-      }
-      throw err;
-    }
+    const admission = await this.admitStreamOrRespond(res, {
+      req,
+      requestId: searchRequestIdOf(body, req),
+      trainNumber: 'BEST',
+      from,
+      to,
+      date,
+      classes,
+      quota,
+    });
+    if (!admission) return;
 
     res.setHeader('Content-Type', 'application/x-ndjson');
     res.setHeader('Transfer-Encoding', 'chunked');
@@ -425,7 +501,9 @@ export class BookingV2Controller {
       );
       await writeLine({ type: 'result', data: result });
       delivered = true;
-      await this.credits.completeSearch(admissionRequestId, 'SUCCESS');
+      if (!admission.bypassed) {
+        await this.credits.completeSearch(admission.requestId, 'SUCCESS');
+      }
       // Warm the route cache from a real full scan (skip AC-only — the cache
       // stores the all-class best). Best-effort; never blocks the response.
       if (!acOnly) {
@@ -434,9 +512,9 @@ export class BookingV2Controller {
           .catch(() => undefined);
       }
     } catch (err: unknown) {
-      if (!delivered) {
+      if (!delivered && !admission.bypassed) {
         await this.credits.completeSearch(
-          admissionRequestId,
+          admission.requestId,
           'FAILED',
           err instanceof Error ? err.message : String(err),
         );

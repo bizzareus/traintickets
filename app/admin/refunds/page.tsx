@@ -6,16 +6,24 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 
 type RefundEntry = {
   id: string;
-  mobile: string;
+  email: string;
   trainNumber: string;
   journeyDate: string;
   txnId: string | null;
   status: "PENDING" | "RESOLVED" | "REJECTED";
+  refundId?: string | null;
+  razorpayPaymentId?: string | null;
+  paymentAmount?: number | null;
+  refundAmount?: number | null;
+  refundedAt?: string | null;
+  refundError?: string | null;
   createdAt: string;
 };
 
 function extractError(err: unknown, fallback: string): string {
-  const ax = err as { response?: { data?: { message?: string; error?: string } } };
+  const ax = err as {
+    response?: { data?: { message?: string; error?: string } };
+  };
   return ax.response?.data?.message ?? ax.response?.data?.error ?? fallback;
 }
 
@@ -79,15 +87,24 @@ export default function AdminRefundsPage() {
   };
 
   async function handleSetStatus(id: string, status: "RESOLVED" | "REJECTED") {
-    if (
-      !confirm(
-        `Mark this refund request as ${status.toLowerCase()}? This only updates the dashboard record.`,
-      )
-    )
-      return;
+    const isResolve = status === "RESOLVED";
+    const confirmMsg = isResolve
+      ? "Issue 50% refund for this request via Muzobox and email the customer?"
+      : "Mark this refund request as rejected?";
+    if (!confirm(confirmMsg)) return;
+
     setActingId(id);
     try {
-      await apiClient.patch(
+      const { data } = await apiClient.patch<{
+        ok: true;
+        status: string;
+        refund?: {
+          refundId?: string | null;
+          razorpayPaymentId?: string | null;
+          amount?: number;
+          emailSent?: boolean;
+        };
+      }>(
         `/api/refund-requests/admin/${id}`,
         { status },
         { headers: authHeaders() },
@@ -96,6 +113,11 @@ export default function AdminRefundsPage() {
         name: "admin_refund_status_changed",
         properties: { status },
       });
+      if (isResolve && data?.refund?.refundId) {
+        alert(
+          `50% Refund processed successfully via Muzobox!\nAmount: ₹${data.refund.amount ?? 5}\nRefund ID: ${data.refund.refundId}\nPayment ID: ${data.refund.razorpayPaymentId || "on record"}\nCustomer email: ${data.refund.emailSent ? "Sent" : "Failed to send"}`,
+        );
+      }
       await load();
     } catch (err) {
       alert(extractError(err, "Failed to update status."));
@@ -109,7 +131,7 @@ export default function AdminRefundsPage() {
     const q = search.trim().toLowerCase();
     if (
       q &&
-      !`${e.mobile} ${e.trainNumber} ${e.txnId ?? ""}`
+      !`${e.email} ${e.trainNumber} ${e.txnId ?? ""} ${e.refundId ?? ""} ${e.razorpayPaymentId ?? ""}`
         .toLowerCase()
         .includes(q)
     )
@@ -132,9 +154,8 @@ export default function AdminRefundsPage() {
             )}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manual refund requests submitted via the /refund form. Each
-            submission also emails the monitoring admin. Mark entries resolved
-            once the refund is issued.
+            Manual refund requests submitted via the /refund form. Resolving
+            issues a 50% refund to the customer via Muzobox and emails them.
           </p>
         </div>
         <button
@@ -189,7 +210,7 @@ export default function AdminRefundsPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search mobile, train, txn…"
+            placeholder="Search email, train, txn…"
             className="w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
@@ -232,7 +253,7 @@ export default function AdminRefundsPage() {
               <thead className="border-b border-slate-100 bg-slate-50/50">
                 <tr>
                   <th className="px-6 py-4 font-semibold text-slate-900">
-                    Mobile
+                    Email
                   </th>
                   <th className="px-6 py-4 font-semibold text-slate-900">
                     Train
@@ -245,6 +266,9 @@ export default function AdminRefundsPage() {
                   </th>
                   <th className="px-6 py-4 font-semibold text-slate-900">
                     Status
+                  </th>
+                  <th className="px-6 py-4 font-semibold text-slate-900">
+                    Refund (50%)
                   </th>
                   <th className="px-6 py-4 font-semibold text-slate-900">
                     Created
@@ -261,7 +285,7 @@ export default function AdminRefundsPage() {
                     className="transition hover:bg-slate-50/50"
                   >
                     <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-900">
-                      {entry.mobile}
+                      {entry.email}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-900">
                       {entry.trainNumber}
@@ -269,9 +293,22 @@ export default function AdminRefundsPage() {
                     <td className="whitespace-nowrap px-6 py-4 text-xs text-slate-600">
                       {entry.journeyDate.slice(0, 10)}
                     </td>
-                    <td className="max-w-40 truncate px-6 py-4 font-mono text-xs text-slate-600">
-                      {entry.txnId || (
-                        <span className="italic text-slate-400">—</span>
+                    <td className="max-w-44 px-6 py-4 font-mono text-xs text-slate-600">
+                      <div
+                        className="truncate"
+                        title={entry.txnId ?? undefined}
+                      >
+                        {entry.txnId || (
+                          <span className="italic text-slate-400">—</span>
+                        )}
+                      </div>
+                      {entry.refundId && (
+                        <div
+                          className="mt-0.5 truncate text-[11px] font-semibold text-emerald-700"
+                          title={`Razorpay Refund ID: ${entry.refundId}`}
+                        >
+                          Ref: {entry.refundId}
+                        </div>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -280,6 +317,27 @@ export default function AdminRefundsPage() {
                       >
                         {entry.status.toLowerCase()}
                       </span>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-xs">
+                      {entry.status === "RESOLVED" && entry.refundAmount ? (
+                        <span className="font-semibold text-emerald-700">
+                          ₹{entry.refundAmount} (50%)
+                        </span>
+                      ) : entry.paymentAmount ? (
+                        <span className="text-slate-700">
+                          <strong className="font-semibold text-slate-900">
+                            ₹
+                            {Math.max(1, Math.round(entry.paymentAmount * 0.5))}
+                          </strong>{" "}
+                          <span className="text-slate-400">
+                            (50% of ₹{entry.paymentAmount})
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="italic text-slate-400">
+                          50% of payment
+                        </span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-xs text-slate-600">
                       {new Date(entry.createdAt).toLocaleString("en-IN", {
@@ -294,9 +352,11 @@ export default function AdminRefundsPage() {
                               handleSetStatus(entry.id, "RESOLVED")
                             }
                             disabled={actingId === entry.id}
-                            className="rounded bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            className="rounded bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                           >
-                            Resolve
+                            {actingId === entry.id
+                              ? "Resolving…"
+                              : "Resolve (50%)"}
                           </button>
                           <button
                             onClick={() =>
@@ -308,6 +368,30 @@ export default function AdminRefundsPage() {
                             Reject
                           </button>
                         </span>
+                      ) : entry.status === "RESOLVED" ? (
+                        <div className="flex items-center gap-2">
+                          {entry.refundId ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                              ✓ Refunded{" "}
+                              {entry.refundAmount
+                                ? `(₹${entry.refundAmount})`
+                                : ""}
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() =>
+                                handleSetStatus(entry.id, "RESOLVED")
+                              }
+                              disabled={actingId === entry.id}
+                              title="Initiate 50% refund via Muzobox and email customer"
+                              className="rounded bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              {actingId === entry.id
+                                ? "Processing…"
+                                : "Process 50% Refund"}
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <span className="text-xs italic text-slate-400">—</span>
                       )}

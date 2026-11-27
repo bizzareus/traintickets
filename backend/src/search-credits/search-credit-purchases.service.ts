@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { isURL } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
+import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
 import {
   createMuzoboxClient,
   muzoboxAuthHeaders,
@@ -23,6 +25,8 @@ import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
+  PURCHASE_RECONCILE_MAX_AGE_MS,
+  PURCHASE_RECONCILE_MIN_AGE_MS,
 } from './search-credits.constants';
 
 const newPurchaseRef = (): string =>
@@ -42,6 +46,7 @@ export class SearchCreditPurchasesService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly credits: SearchCreditsService,
+    @Optional() private readonly analytics?: PostHogAnalyticsService,
   ) {
     this.muzobox = createMuzoboxClient(config);
   }
@@ -180,6 +185,36 @@ export class SearchCreditPurchasesService {
     return { received: true };
   }
 
+  /** Worker tick: confirm abandoned PENDING purchases via Muzobox status API. */
+  async reconcilePendingPurchases(limit = 20): Promise<{
+    checked: number;
+    granted: number;
+    failed: number;
+  }> {
+    const now = Date.now();
+    const pending = await this.prisma.searchCreditPurchase.findMany({
+      where: {
+        status: 'PENDING',
+        muzoboxPaymentId: { not: null },
+        createdAt: {
+          gte: new Date(now - PURCHASE_RECONCILE_MAX_AGE_MS),
+          lte: new Date(now - PURCHASE_RECONCILE_MIN_AGE_MS),
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+
+    let granted = 0;
+    let failed = 0;
+    for (const purchase of pending) {
+      const status = await this.reverify(purchase);
+      if (status.status === 'PAID') granted += 1;
+      else if (status.status === 'FAILED') failed += 1;
+    }
+    return { checked: pending.length, granted, failed };
+  }
+
   private async findPurchase(purchaseRef: string) {
     const purchase = await this.prisma.searchCreditPurchase.findUnique({
       where: { purchaseRef },
@@ -215,7 +250,7 @@ export class SearchCreditPurchasesService {
     }
     if (
       remote?.referenceId !== purchase.purchaseRef ||
-      remote.amount !== CREDIT_PACK_PRICE_INR ||
+      remote.amount !== purchase.amount ||
       (purchase.razorpayOrderId &&
         remote.razorpayOrderId !== purchase.razorpayOrderId)
     ) {
@@ -284,6 +319,22 @@ export class SearchCreditPurchasesService {
         }),
       };
     });
+
+    if (!result.already) {
+      this.analytics?.capture(
+        'search_credits_purchase_completed',
+        {
+          purchase_ref: result.purchase.purchaseRef,
+          revenue: result.purchase.amount,
+          amount: result.purchase.amount,
+          currency: result.purchase.currency,
+          credits: result.purchase.creditQuantity,
+          product: 'search_credits_pack',
+        },
+        result.purchase.userId,
+      );
+    }
+
     return this.toStatus(result.purchase);
   }
 

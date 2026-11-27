@@ -1,4 +1,4 @@
-import { Module, ValidationPipe } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE, HttpAdapterHost } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -26,12 +26,15 @@ import { McpModule } from './mcp/mcp.module';
 import { ShortLinkModule } from './short-link/short-link.module';
 import { ChartAlertPaymentsModule } from './chart-alert-payments/chart-alert-payments.module';
 import { RefundRequestModule } from './refund-request/refund-request.module';
+import { ResendWebhookModule } from './resend-webhook/resend-webhook.module';
 import { SplitBookingModule } from './split-booking/split-booking.module';
 import { SearchCreditsModule } from './search-credits/search-credits.module';
+import { MarketingModule } from './marketing/marketing.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { HealthModule } from './health/health.module';
 import { configModuleOptions } from './config/environment';
 import { ObserveModule } from './observe';
+import { createValidationPipe } from './common/validation-pipe';
 
 @Module({
   imports: [
@@ -64,8 +67,10 @@ import { ObserveModule } from './observe';
     ShortLinkModule,
     ChartAlertPaymentsModule,
     RefundRequestModule,
+    ResendWebhookModule,
     SplitBookingModule,
     SearchCreditsModule,
+    MarketingModule,
     HealthModule,
   ],
   controllers: [AppController],
@@ -79,12 +84,7 @@ import { ObserveModule } from './observe';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     {
       provide: APP_PIPE,
-      useValue: new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        transformOptions: { enableImplicitConversion: false },
-      }),
+      useValue: createValidationPipe(),
     },
     AppService,
   ],

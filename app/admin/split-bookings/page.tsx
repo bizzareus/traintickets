@@ -15,11 +15,20 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Shield,
   Train,
   Upload,
   X,
+  Zap,
 } from "lucide-react";
 import { apiClient } from "@/lib/api";
+import type { SplitBookingPrice } from "@/lib/split-booking";
+import { bookingPriceItems, formatBookingAmount } from "@/lib/bookingPrice";
+import { BookingPriceBreakdown } from "@/components/booking-v2/BookingPriceBreakdown";
+import {
+  formatLegDate,
+  formatTimeAmPm,
+} from "@/components/booking-v2/alternatePathHelpers";
 
 interface Passenger {
   name: string;
@@ -43,7 +52,7 @@ interface SplitLeg {
   availability?: string | null;
 }
 
-export interface SplitBookingAdminEntry {
+export interface SplitBookingAdminEntry extends SplitBookingPrice {
   id: string;
   bookingRef: string;
   trainNumber: string;
@@ -53,8 +62,6 @@ export interface SplitBookingAdminEntry {
   journeyDate: string;
   travelClass: string;
   quota: string;
-  totalFare: number;
-  serviceFee: number;
   legsPayload: SplitLeg[];
   passengers: {
     adults: Passenger[];
@@ -92,6 +99,14 @@ export interface SplitBookingAdminEntry {
   ticketPdfContentType: string | null;
   ticketPdfUploadedAt: string | null;
   hasTicketPdf: boolean;
+  insurancePdfFilename?: string | null;
+  insurancePdfContentType?: string | null;
+  insurancePdfUploadedAt?: string | null;
+  hasInsurancePdf?: boolean;
+  cancellationPdfFilename?: string | null;
+  cancellationPdfContentType?: string | null;
+  cancellationPdfUploadedAt?: string | null;
+  hasCancellationPdf?: boolean;
   bookingError: string | null;
   completedAt: string | null;
   createdAt: string;
@@ -104,8 +119,14 @@ const BOOKING_STATUS_STYLES: Record<
   SplitBookingAdminEntry["bookingStatus"],
   { badge: string; label: string }
 > = {
-  IDLE: { badge: "border-slate-200 bg-slate-100 text-slate-700", label: "Idle" },
-  QUEUED: { badge: "border-blue-200 bg-blue-50 text-blue-700", label: "Queued" },
+  IDLE: {
+    badge: "border-slate-200 bg-slate-100 text-slate-700",
+    label: "Idle",
+  },
+  QUEUED: {
+    badge: "border-blue-200 bg-blue-50 text-blue-700",
+    label: "Queued",
+  },
   IN_PROGRESS: {
     badge: "border-indigo-200 bg-indigo-50 text-indigo-700",
     label: "In Progress",
@@ -152,37 +173,45 @@ export interface CancellationAdminEntry {
   bookingRef: string;
   mobile: string;
   reason: string | null;
-  status: "PENDING" | "PROCESSED" | "REJECTED";
+  status: "PENDING" | "PROCESSED" | "REJECTED" | "CANCELLED";
   adminNotes: string | null;
+  refundAmount?: number | null;
+  refundId?: string | null;
+  hasCancellationPdf?: boolean;
+  cancellationPdfFilename?: string | null;
+  cancellationPdfUploadedAt?: string | null;
   adminEmailSentAt: string | null;
   adminWhatsappSentAt: string | null;
   processedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  booking: {
-    id: string;
-    bookingRef: string;
-    trainNumber: string;
-    trainName: string | null;
-    fromStationCode: string;
-    toStationCode: string;
-    journeyDate: string;
-    travelClass: string;
-    totalFare: number;
-    serviceFee: number;
-    amount: number;
-    contactMobile: string;
-    contactEmail: string;
-    bookingStatus: string;
-    paymentStatus: string;
-    pnrs: string[];
-    pnrLeg1: string | null;
-    pnrLeg2: string | null;
-    passengers: {
-      adults: Passenger[];
-      children?: Array<{ name: string; age: number; gender: string }>;
-    };
-  } | null;
+  booking:
+    | (SplitBookingPrice & {
+        id: string;
+        bookingRef: string;
+        trainNumber: string;
+        trainName: string | null;
+        fromStationCode: string;
+        toStationCode: string;
+        journeyDate: string;
+        travelClass: string;
+        contactMobile: string;
+        contactEmail: string;
+        bookingStatus: string;
+        paymentStatus: string;
+        muzoboxPaymentId?: string | null;
+        razorpayPaymentId?: string | null;
+        hasCancellationPdf?: boolean;
+        cancellationPdfFilename?: string | null;
+        pnrs: string[];
+        pnrLeg1: string | null;
+        pnrLeg2: string | null;
+        passengers: {
+          adults: Passenger[];
+          children?: Array<{ name: string; age: number; gender: string }>;
+        };
+      })
+    | null;
 }
 
 const CANCELLATION_STATUS_STYLES: Record<
@@ -193,9 +222,13 @@ const CANCELLATION_STATUS_STYLES: Record<
     badge: "border-amber-300 bg-amber-50 text-amber-800 font-semibold",
     label: "Pending Review",
   },
+  CANCELLED: {
+    badge: "border-purple-200 bg-purple-50 text-purple-700 font-semibold",
+    label: "Cancelled & Refunded",
+  },
   PROCESSED: {
     badge: "border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold",
-    label: "Processed & Refunded",
+    label: "Processed",
   },
   REJECTED: {
     badge: "border-rose-200 bg-rose-50 text-rose-700 font-semibold",
@@ -224,6 +257,15 @@ function extractError(err: unknown, fallback: string): string {
   return ax.response?.data?.message ?? ax.response?.data?.error ?? fallback;
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function SplitBookingsAdminContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -232,7 +274,9 @@ function SplitBookingsAdminContent() {
   );
 
   const [entries, setEntries] = useState<SplitBookingAdminEntry[]>([]);
-  const [cancellations, setCancellations] = useState<CancellationAdminEntry[]>([]);
+  const [cancellations, setCancellations] = useState<CancellationAdminEntry[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
@@ -251,12 +295,10 @@ function SplitBookingsAdminContent() {
   // Edit Modal State
   const [editingBooking, setEditingBooking] =
     useState<SplitBookingAdminEntry | null>(null);
-  const [editBookingStatus, setEditBookingStatus] = useState<
-    SplitBookingAdminEntry["bookingStatus"]
-  >("MANUAL_PENDING");
-  const [editPaymentStatus, setEditPaymentStatus] = useState<
-    SplitBookingAdminEntry["paymentStatus"]
-  >("PAID");
+  const [editBookingStatus, setEditBookingStatus] =
+    useState<SplitBookingAdminEntry["bookingStatus"]>("MANUAL_PENDING");
+  const [editPaymentStatus, setEditPaymentStatus] =
+    useState<SplitBookingAdminEntry["paymentStatus"]>("PAID");
   const [editPaymentId, setEditPaymentId] = useState("");
   const [editPnr1, setEditPnr1] = useState("");
   const [editPnr2, setEditPnr2] = useState("");
@@ -267,16 +309,29 @@ function SplitBookingsAdminContent() {
   const [actionCancellation, setActionCancellation] =
     useState<CancellationAdminEntry | null>(null);
   const [actionStatus, setActionStatus] = useState<
-    "PENDING" | "PROCESSED" | "REJECTED"
-  >("PROCESSED");
+    "PENDING" | "PROCESSED" | "REJECTED" | "CANCELLED"
+  >("CANCELLED");
   const [actionNotes, setActionNotes] = useState("");
+  const [actionRefundAmount, setActionRefundAmount] = useState<string>("");
+  const [actionManualRefundId, setActionManualRefundId] = useState<string>("");
+  const [actionCancellationPdfFile, setActionCancellationPdfFile] =
+    useState<File | null>(null);
   const [savingCancellation, setSavingCancellation] = useState(false);
   const [cancellationActionError, setCancellationActionError] = useState("");
+  const [cancellationActionSuccess, setCancellationActionSuccess] =
+    useState("");
 
   // Cancel & Refund Modal State
   const [refundBooking, setRefundBooking] =
     useState<SplitBookingAdminEntry | null>(null);
+  const [cancelRefundOption, setCancelRefundOption] = useState<
+    "refund" | "no_refund"
+  >("refund");
   const [refundReason, setRefundReason] = useState("");
+  const [manualRefundId, setManualRefundId] = useState("");
+  const [customRefundAmount, setCustomRefundAmount] = useState<string>("");
+  const [bookingCancellationPdfFile, setBookingCancellationPdfFile] =
+    useState<File | null>(null);
   const [processingRefund, setProcessingRefund] = useState(false);
   const [refundModalError, setRefundModalError] = useState("");
   const [refundSuccessMsg, setRefundSuccessMsg] = useState("");
@@ -291,12 +346,14 @@ function SplitBookingsAdminContent() {
   // Notify Modal State
   const [notifyBooking, setNotifyBooking] =
     useState<SplitBookingAdminEntry | null>(null);
-  const [notifyChannel, setNotifyChannel] = useState<
-    "both" | "email" | "whatsapp"
-  >("both");
   const [notifyMessage, setNotifyMessage] = useState("");
   const [notifyLegPnrs, setNotifyLegPnrs] = useState<string[]>([]);
-  const [notifyPdfFile, setNotifyPdfFile] = useState<File | null>(null);
+  const [notifyLegPdfFiles, setNotifyLegPdfFiles] = useState<(File | null)[]>(
+    [],
+  );
+  const [notifyLegInsurancePdfFiles, setNotifyLegInsurancePdfFiles] = useState<
+    (File | null)[]
+  >([]);
   const [notifyMissingWarning, setNotifyMissingWarning] = useState<
     string | null
   >(null);
@@ -316,10 +373,10 @@ function SplitBookingsAdminContent() {
 
   const openNotifyModal = (b: SplitBookingAdminEntry) => {
     setNotifyBooking(b);
-    setNotifyChannel("both");
     setNotifyMessage("");
     setNotifyFeedback(null);
-    setNotifyPdfFile(null);
+    setNotifyLegPdfFiles(new Array(b.legsPayload.length).fill(null));
+    setNotifyLegInsurancePdfFiles(new Array(b.legsPayload.length).fill(null));
     setNotifyMissingWarning(null);
     const initialPnrs = b.legsPayload.map((_, idx) => {
       if (b.pnrs && b.pnrs[idx]) return b.pnrs[idx];
@@ -357,7 +414,10 @@ function SplitBookingsAdminContent() {
         setEntries(bookingsRes.value.data.entries ?? []);
       } else {
         setError(
-          extractError(bookingsRes.reason, "Failed to load split ticket bookings."),
+          extractError(
+            bookingsRes.reason,
+            "Failed to load split ticket bookings.",
+          ),
         );
       }
 
@@ -377,6 +437,30 @@ function SplitBookingsAdminContent() {
     void navigator.clipboard.writeText(text);
     setCopiedRef(text);
     setTimeout(() => setCopiedRef(null), 2000);
+  };
+
+  const [actionLoadingRef, setActionLoadingRef] = useState<string | null>(null);
+
+  const handleAdminBookWithoutPay = async (b: SplitBookingAdminEntry) => {
+    const confirmed = window.confirm(
+      `Book ${b.bookingRef} without payment? This will mark payment as PAID (admin bypass) and trigger backend reservation immediately.`,
+    );
+    if (!confirmed) return;
+
+    setActionLoadingRef(b.bookingRef);
+    setError("");
+    try {
+      await apiClient.post(
+        `/api/split-booking/admin/${encodeURIComponent(b.bookingRef)}/book-without-pay`,
+        {},
+        { headers: authHeaders() },
+      );
+      await load();
+    } catch (err) {
+      setError(extractError(err, "Failed to book without payment."));
+    } finally {
+      setActionLoadingRef(null);
+    }
   };
 
   // Filtered entries
@@ -440,7 +524,7 @@ function SplitBookingsAdminContent() {
     const paid = entries.filter((e) => e.paymentStatus === "PAID").length;
     const totalRevenue = entries
       .filter((e) => e.paymentStatus === "PAID")
-      .reduce((sum, e) => sum + (e.totalFare + e.serviceFee), 0);
+      .reduce((sum, e) => sum + e.amount, 0);
 
     return { total, manualPending, confirmed, paid, totalRevenue };
   }, [entries]);
@@ -449,13 +533,16 @@ function SplitBookingsAdminContent() {
   const cancellationMetrics = useMemo(() => {
     const total = cancellations.length;
     const pending = cancellations.filter((c) => c.status === "PENDING").length;
+    const cancelled = cancellations.filter(
+      (c) => c.status === "CANCELLED",
+    ).length;
     const processed = cancellations.filter(
       (c) => c.status === "PROCESSED",
     ).length;
     const rejected = cancellations.filter(
       (c) => c.status === "REJECTED",
     ).length;
-    return { total, pending, processed, rejected };
+    return { total, pending, cancelled, processed, rejected };
   }, [cancellations]);
 
   // Filtered Cancellations
@@ -491,11 +578,26 @@ function SplitBookingsAdminContent() {
     });
   }, [cancellations, cancellationStatusFilter, cancellationSearch]);
 
-  const openCancellationModal = (c: CancellationAdminEntry) => {
+  const openCancellationModal = (
+    c: CancellationAdminEntry,
+    initialStatus?: "PENDING" | "PROCESSED" | "REJECTED" | "CANCELLED",
+  ) => {
     setActionCancellation(c);
-    setActionStatus(c.status);
+    setActionStatus(
+      initialStatus || (c.status === "PENDING" ? "CANCELLED" : c.status),
+    );
     setActionNotes(c.adminNotes || "");
+    setActionRefundAmount(
+      c.refundAmount !== null && c.refundAmount !== undefined
+        ? String(c.refundAmount)
+        : c.booking?.amount
+          ? String(c.booking.amount)
+          : "",
+    );
+    setActionManualRefundId(c.refundId || "");
+    setActionCancellationPdfFile(null);
     setCancellationActionError("");
+    setCancellationActionSuccess("");
   };
 
   const handleSaveCancellation = async (e: React.FormEvent) => {
@@ -503,17 +605,85 @@ function SplitBookingsAdminContent() {
     if (!actionCancellation || savingCancellation) return;
     setSavingCancellation(true);
     setCancellationActionError("");
+    setCancellationActionSuccess("");
     try {
-      await apiClient.patch(
+      if (actionStatus === "CANCELLED") {
+        if (
+          actionRefundAmount.trim() === "" ||
+          isNaN(Number(actionRefundAmount)) ||
+          Number(actionRefundAmount) < 0
+        ) {
+          setCancellationActionError(
+            "Please enter a valid refund amount (0 or greater).",
+          );
+          setSavingCancellation(false);
+          return;
+        }
+        if (
+          actionCancellation.booking?.amount !== undefined &&
+          Number(actionRefundAmount) > actionCancellation.booking.amount
+        ) {
+          setCancellationActionError(
+            `Refund amount cannot exceed booking total of ₹${actionCancellation.booking.amount.toLocaleString("en-IN")}.`,
+          );
+          setSavingCancellation(false);
+          return;
+        }
+        if (
+          !actionCancellationPdfFile &&
+          !actionCancellation.hasCancellationPdf
+        ) {
+          setCancellationActionError(
+            "Please upload the IRCTC cancellation receipt PDF.",
+          );
+          setSavingCancellation(false);
+          return;
+        }
+      }
+
+      let cancellationPdfPayload:
+        { base64: string; filename: string; contentType: string } | undefined;
+      if (actionCancellationPdfFile) {
+        const base64 = await readFileAsDataUrl(actionCancellationPdfFile);
+        cancellationPdfPayload = {
+          base64,
+          filename: actionCancellationPdfFile.name,
+          contentType: actionCancellationPdfFile.type || "application/pdf",
+        };
+      }
+
+      const res = await apiClient.patch<{
+        ok?: boolean;
+        success?: boolean;
+        message?: string;
+        refundId?: string | null;
+        refundAmount?: number;
+      }>(
         `/api/split-booking/admin/cancellations/${actionCancellation.id}`,
         {
           status: actionStatus,
-          adminNotes: actionNotes,
+          adminNotes: actionNotes.trim() || undefined,
+          refundAmount:
+            actionStatus === "CANCELLED" && actionRefundAmount !== ""
+              ? Number(actionRefundAmount)
+              : undefined,
+          manualRefundId: actionManualRefundId.trim() || undefined,
+          cancellationPdf: cancellationPdfPayload,
         },
         { headers: authHeaders() },
       );
-      setActionCancellation(null);
+
+      const msg =
+        res.data?.message ||
+        (actionStatus === "CANCELLED"
+          ? `Success: Cancellation processed and refund of ₹${res.data?.refundAmount ?? actionRefundAmount} initiated (Refund ID: ${res.data?.refundId || "Recorded"}).`
+          : `Success: Cancellation request updated to ${actionStatus}.`);
+      setCancellationActionSuccess(msg);
       await load();
+      setTimeout(() => {
+        setActionCancellation(null);
+        setCancellationActionSuccess("");
+      }, 2000);
     } catch (err) {
       setCancellationActionError(
         extractError(err, "Failed to update cancellation request."),
@@ -526,9 +696,14 @@ function SplitBookingsAdminContent() {
   const openCancelAndRefundModal = (b: SplitBookingAdminEntry) => {
     setRefundBooking(b);
     setRefundReason("");
+    setManualRefundId("");
+    setCustomRefundAmount(String(b.amount));
+    setBookingCancellationPdfFile(null);
     setRefundModalError("");
     setRefundSuccessMsg("");
+    setCancelRefundOption(b.paymentStatus === "PAID" ? "refund" : "no_refund");
   };
+  const openCancelModal = openCancelAndRefundModal;
 
   const handleProcessCancelAndRefund = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -537,33 +712,71 @@ function SplitBookingsAdminContent() {
     setRefundModalError("");
     setRefundSuccessMsg("");
     try {
+      const shouldRefund = cancelRefundOption === "refund";
+      if (shouldRefund && customRefundAmount !== "") {
+        const amt = Number(customRefundAmount);
+        if (isNaN(amt) || amt < 0) {
+          setRefundModalError(
+            "Please enter a valid refund amount (0 or greater).",
+          );
+          setProcessingRefund(false);
+          return;
+        }
+        if (amt > refundBooking.amount) {
+          setRefundModalError(
+            `Refund amount cannot exceed booking total of ₹${refundBooking.amount.toLocaleString("en-IN")}.`,
+          );
+          setProcessingRefund(false);
+          return;
+        }
+      }
+      let cancellationPdfPayload:
+        { base64: string; filename: string; contentType: string } | undefined;
+      if (bookingCancellationPdfFile) {
+        const base64 = await readFileAsDataUrl(bookingCancellationPdfFile);
+        cancellationPdfPayload = {
+          base64,
+          filename: bookingCancellationPdfFile.name,
+          contentType: bookingCancellationPdfFile.type || "application/pdf",
+        };
+      }
+
       const res = await apiClient.post<{
         success: boolean;
-        refundId: string;
-        refundAmount: number;
+        refundInitiated?: boolean;
+        refundId?: string | null;
+        refundAmount?: number;
         emailSent: boolean;
         message: string;
       }>(
         `/api/split-booking/admin/${refundBooking.id}/cancel-and-refund`,
-        { reason: refundReason.trim() || undefined },
+        {
+          reason: refundReason.trim() || undefined,
+          refund: shouldRefund,
+          refundAmount:
+            shouldRefund && customRefundAmount !== ""
+              ? Number(customRefundAmount)
+              : undefined,
+          manualRefundId: manualRefundId.trim() || undefined,
+          cancellationPdf: cancellationPdfPayload,
+        },
         { headers: authHeaders() },
       );
 
       const emailNote = res.data.emailSent
-        ? " Automated refund email sent to customer."
+        ? " Automated notification email sent to customer."
         : " (Customer email was not configured or skipped).";
-      setRefundSuccessMsg(
-        `Success: Refund of ₹${res.data.refundAmount} initiated (Refund ID: ${res.data.refundId}).${emailNote}`,
-      );
+      const successText = res.data.refundInitiated
+        ? `Success: Refund of ₹${res.data.refundAmount} initiated (Refund ID: ${res.data.refundId}).${emailNote}`
+        : `Success: Booking ${refundBooking.bookingRef} cancelled without refund.${emailNote}`;
+      setRefundSuccessMsg(successText);
       await load();
       setTimeout(() => {
         setRefundBooking(null);
         setRefundSuccessMsg("");
       }, 2500);
     } catch (err) {
-      setRefundModalError(
-        extractError(err, "Failed to cancel booking and initiate refund."),
-      );
+      setRefundModalError(extractError(err, "Failed to cancel booking."));
     } finally {
       setProcessingRefund(false);
     }
@@ -654,9 +867,22 @@ function SplitBookingsAdminContent() {
     e.preventDefault();
     if (!notifyBooking) return;
 
-    if (notifyPdfFile && notifyPdfFile.size > MAX_PDF_BYTES) {
+    const oversized = notifyLegPdfFiles.find(
+      (f) => f && f.size > MAX_PDF_BYTES,
+    );
+    if (oversized) {
       setNotifyMissingWarning(
-        "The selected PDF exceeds the 25MB limit. Please choose a smaller ticket PDF.",
+        `File "${oversized.name}" exceeds the 25MB limit. Please choose a smaller ticket PDF.`,
+      );
+      return;
+    }
+
+    const oversizedInsurance = notifyLegInsurancePdfFiles.find(
+      (f) => f && f.size > MAX_PDF_BYTES,
+    );
+    if (oversizedInsurance) {
+      setNotifyMissingWarning(
+        `Insurance file "${oversizedInsurance.name}" exceeds the 25MB limit. Please choose a smaller PDF.`,
       );
       return;
     }
@@ -668,16 +894,27 @@ function SplitBookingsAdminContent() {
         missingLegs.push(idx + 1);
       }
     });
-    const hasPdf = notifyBooking.hasTicketPdf || !!notifyPdfFile;
 
-    if (missingLegs.length > 0 || !hasPdf) {
-      const missingDetails: string[] = [];
-      if (missingLegs.length > 0) {
-        missingDetails.push(`PNR for Leg ${missingLegs.join(", ")}`);
-      }
-      if (!hasPdf) {
-        missingDetails.push("Ticket PDF");
-      }
+    const selectedFilesCount = notifyLegPdfFiles.filter(Boolean).length;
+    const hasExistingPdf = Boolean(notifyBooking.hasTicketPdf);
+    const totalLegs = notifyBooking.legsPayload.length;
+
+    const missingDetails: string[] = [];
+    if (missingLegs.length > 0) {
+      missingDetails.push(`PNR for Leg ${missingLegs.join(", ")}`);
+    }
+    if (!hasExistingPdf && selectedFilesCount === 0) {
+      missingDetails.push(
+        totalLegs > 1 ? `Ticket PDFs for all ${totalLegs} legs` : "Ticket PDF",
+      );
+    } else if (!hasExistingPdf && selectedFilesCount < totalLegs) {
+      const missingPdfLegs = notifyBooking.legsPayload
+        .map((_, idx) => (!notifyLegPdfFiles[idx] ? idx + 1 : null))
+        .filter((n): n is number => n !== null);
+      missingDetails.push(`Ticket PDF for Leg ${missingPdfLegs.join(", ")}`);
+    }
+
+    if (missingDetails.length > 0) {
       const confirmSend = window.confirm(
         `Missing details:\n• ${missingDetails.join("\n• ")}\n\nDo you want to proceed and notify the passenger without them?`,
       );
@@ -694,23 +931,60 @@ function SplitBookingsAdminContent() {
     setNotifyMissingWarning(null);
 
     try {
-      let pdfPayload:
-        | { base64: string; filename?: string; contentType?: string }
+      const pdfFilesWithIdx = notifyLegPdfFiles
+        .map((file, idx) => ({ file, idx }))
+        .filter(
+          (item): item is { file: File; idx: number } => item.file !== null,
+        );
+
+      let pdfsPayload:
+        | Array<{ base64: string; filename?: string; contentType?: string }>
         | undefined;
 
-      if (notifyPdfFile) {
-        const reader = new FileReader();
-        const base64Promise = new Promise<string>((resolve, reject) => {
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
+      if (pdfFilesWithIdx.length > 0) {
+        const readPromises = pdfFilesWithIdx.map(async ({ file }) => {
+          const reader = new FileReader();
+          const base64Promise = new Promise<string>((resolve, reject) => {
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+          });
+          reader.readAsDataURL(file);
+          const base64Data = await base64Promise;
+          return {
+            base64: base64Data,
+            filename: file.name,
+            contentType: file.type || "application/pdf",
+          };
         });
-        reader.readAsDataURL(notifyPdfFile);
-        const base64Data = await base64Promise;
-        pdfPayload = {
-          base64: base64Data,
-          filename: notifyPdfFile.name,
-          contentType: notifyPdfFile.type || "application/pdf",
-        };
+        pdfsPayload = await Promise.all(readPromises);
+      }
+
+      const insFilesWithIdx = notifyLegInsurancePdfFiles
+        .map((file, idx) => ({ file, idx }))
+        .filter(
+          (item): item is { file: File; idx: number } => item.file !== null,
+        );
+
+      let insPdfsPayload:
+        | Array<{ base64: string; filename?: string; contentType?: string }>
+        | undefined;
+
+      if (insFilesWithIdx.length > 0) {
+        const readPromises = insFilesWithIdx.map(async ({ file }) => {
+          const reader = new FileReader();
+          const base64Promise = new Promise<string>((resolve, reject) => {
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+          });
+          reader.readAsDataURL(file);
+          const base64Data = await base64Promise;
+          return {
+            base64: base64Data,
+            filename: file.name,
+            contentType: file.type || "application/pdf",
+          };
+        });
+        insPdfsPayload = await Promise.all(readPromises);
       }
 
       const res = await apiClient.post<{
@@ -720,35 +994,33 @@ function SplitBookingsAdminContent() {
       }>(
         `/api/split-booking/admin/${notifyBooking.id}/notify-user`,
         {
-          channel: notifyChannel,
+          channel: "email",
           message: notifyMessage.trim() || undefined,
           pnrLeg1: notifyLegPnrs[0]?.trim() || undefined,
           pnrLeg2: notifyLegPnrs[1]?.trim() || undefined,
           pnrs: notifyLegPnrs.map((p) => p.trim()).filter(Boolean),
-          pdf: pdfPayload,
+          pdf:
+            pdfsPayload && pdfsPayload.length === 1
+              ? pdfsPayload[0]
+              : undefined,
+          pdfs: pdfsPayload && pdfsPayload.length > 0 ? pdfsPayload : undefined,
+          insurancePdf:
+            insPdfsPayload && insPdfsPayload.length === 1
+              ? insPdfsPayload[0]
+              : undefined,
+          insurancePdfs:
+            insPdfsPayload && insPdfsPayload.length > 0
+              ? insPdfsPayload
+              : undefined,
         },
         { headers: authHeaders() },
       );
 
-      const parts = [];
-      if (res.data.emailSent) parts.push("Email sent");
-      if (res.data.whatsappSent) parts.push("WhatsApp sent");
-      if (
-        !res.data.emailSent &&
-        (notifyChannel === "email" || notifyChannel === "both")
-      ) {
-        parts.push("Email failed or unconfigured");
-      }
-      if (
-        !res.data.whatsappSent &&
-        (notifyChannel === "whatsapp" || notifyChannel === "both")
-      ) {
-        parts.push("WhatsApp failed or unconfigured");
-      }
-
       setNotifyFeedback({
-        type: res.data.emailSent || res.data.whatsappSent ? "success" : "error",
-        message: parts.join("; "),
+        type: res.data.emailSent ? "success" : "error",
+        message: res.data.emailSent
+          ? "Email sent"
+          : "Email failed or unconfigured",
       });
       await load();
     } catch (err) {
@@ -766,6 +1038,16 @@ function SplitBookingsAdminContent() {
     return `${base}/api/split-booking/ticket-pdf/${encodeURIComponent(ref)}`;
   };
 
+  const insurancePdfUrl = (ref: string) => {
+    const base = apiClient.defaults.baseURL || "";
+    return `${base}/api/split-booking/insurance-pdf/${encodeURIComponent(ref)}`;
+  };
+
+  const cancellationPdfUrl = (ref: string) => {
+    const base = apiClient.defaults.baseURL || "";
+    return `${base}/api/split-booking/cancellation-pdf/${encodeURIComponent(ref)}`;
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Title & Controls */}
@@ -780,7 +1062,8 @@ function SplitBookingsAdminContent() {
             </h1>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Fulfill manual split reservations, manage PNRs, attach PDFs, and notify passengers.
+            Fulfill manual split reservations, manage PNRs, attach PDFs, and
+            notify passengers.
           </p>
         </div>
 
@@ -788,7 +1071,7 @@ function SplitBookingsAdminContent() {
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 sm:self-auto"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? "animate-spin text-blue-600" : ""}`}
@@ -802,10 +1085,10 @@ function SplitBookingsAdminContent() {
         <button
           type="button"
           onClick={() => setActiveTab("bookings")}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
             activeTab === "bookings"
-              ? "bg-slate-900 text-white shadow-xs"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              ? "shadow-xs bg-slate-900 text-white"
+              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
           <span>All Bookings</span>
@@ -823,10 +1106,10 @@ function SplitBookingsAdminContent() {
         <button
           type="button"
           onClick={() => setActiveTab("cancellations")}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
             activeTab === "cancellations"
-              ? "bg-slate-900 text-white shadow-xs"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              ? "shadow-xs bg-slate-900 text-white"
+              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           }`}
         >
           <span>Cancellation Requests</span>
@@ -850,317 +1133,446 @@ function SplitBookingsAdminContent() {
       {activeTab === "bookings" && (
         <div className="space-y-6">
           {/* Metrics Row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-medium text-slate-500">
-            Total Requests
-          </span>
-          <p className="mt-1 text-2xl font-bold text-slate-900">
-            {metrics.total}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
-          <span className="text-xs font-medium text-amber-800">
-            Awaiting Manual
-          </span>
-          <p className="mt-1 text-2xl font-bold text-amber-900">
-            {metrics.manualPending}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
-          <span className="text-xs font-medium text-emerald-800">Confirmed</span>
-          <p className="mt-1 text-2xl font-bold text-emerald-900">
-            {metrics.confirmed}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 shadow-xs">
-          <span className="text-xs font-medium text-blue-800">
-            Payments Received
-          </span>
-          <p className="mt-1 text-2xl font-bold text-blue-900">{metrics.paid}</p>
-        </div>
-        <div className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-medium text-slate-500">
-            Total Collected
-          </span>
-          <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
-            ₹{metrics.totalRevenue.toLocaleString("en-IN")}
-          </p>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by Booking Ref, Train, Passenger, Phone, Email, PNR…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
-          >
-            <option value="all">All Statuses</option>
-            <option value="MANUAL_PENDING">Awaiting Manual</option>
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="QUEUED">Queued</option>
-            <option value="FAILED">Failed</option>
-            <option value="PAID">Paid Only</option>
-            <option value="PENDING_PAY">Pending Payment</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Main Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        {loading && entries.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-500">
-            <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-blue-600" />
-            Loading booking requests…
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="shadow-xs rounded-2xl border border-slate-200 bg-white p-4">
+              <span className="text-xs font-medium text-slate-500">
+                Total Requests
+              </span>
+              <p className="mt-1 text-2xl font-bold text-slate-900">
+                {metrics.total}
+              </p>
+            </div>
+            <div className="shadow-xs rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+              <span className="text-xs font-medium text-amber-800">
+                Awaiting Manual
+              </span>
+              <p className="mt-1 text-2xl font-bold text-amber-900">
+                {metrics.manualPending}
+              </p>
+            </div>
+            <div className="shadow-xs rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+              <span className="text-xs font-medium text-emerald-800">
+                Confirmed
+              </span>
+              <p className="mt-1 text-2xl font-bold text-emerald-900">
+                {metrics.confirmed}
+              </p>
+            </div>
+            <div className="shadow-xs rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
+              <span className="text-xs font-medium text-blue-800">
+                Payments Received
+              </span>
+              <p className="mt-1 text-2xl font-bold text-blue-900">
+                {metrics.paid}
+              </p>
+            </div>
+            <div className="shadow-xs col-span-2 rounded-2xl border border-slate-200 bg-white p-4 sm:col-span-1">
+              <span className="text-xs font-medium text-slate-500">
+                Total Collected
+              </span>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+                ₹{metrics.totalRevenue.toLocaleString("en-IN")}
+              </p>
+            </div>
           </div>
-        ) : error ? (
-          <div className="p-8 text-center">
-            <AlertCircle className="mx-auto mb-2 h-6 w-6 text-rose-500" />
-            <p className="text-sm font-semibold text-rose-700">{error}</p>
+
+          {/* Filter and Search Bar */}
+          <div className="shadow-xs flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search by Booking Ref, Train, Passenger, Phone, Email, PNR…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400/70 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="focus:outline-hidden rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-blue-600/20"
+              >
+                <option value="all">All Statuses</option>
+                <option value="MANUAL_PENDING">Awaiting Manual</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="QUEUED">Queued</option>
+                <option value="FAILED">Failed</option>
+                <option value="PAID">Paid Only</option>
+                <option value="PENDING_PAY">Pending Payment</option>
+              </select>
+            </div>
           </div>
-        ) : filteredEntries.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-500">
-            No booking requests match your filters.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">Booking Ref</th>
-                  <th className="px-4 py-3">Train & Date</th>
-                  <th className="px-4 py-3">Passenger & Contact</th>
-                  <th className="px-4 py-3">Payment</th>
-                  <th className="px-4 py-3">Fulfillment</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredEntries.map((b) => {
-                  const statusConf =
-                    BOOKING_STATUS_STYLES[b.bookingStatus] || {
-                      badge: "bg-slate-100 text-slate-700",
-                      label: b.bookingStatus,
-                    };
-                  const paymentConf =
-                    PAYMENT_STATUS_STYLES[b.paymentStatus] || {
-                      badge: "bg-slate-100 text-slate-700",
-                      label: b.paymentStatus,
-                    };
 
-                  return (
-                    <tr
-                      key={b.id}
-                      onClick={() => setSelectedDetailsBooking(b)}
-                      className="cursor-pointer hover:bg-blue-50/40 transition-colors"
-                      title="Click row to view full ticket details"
-                    >
-                      {/* Booking Ref */}
-                      <td className="px-4 py-3.5 align-top">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900">
-                            {b.bookingRef}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              copyToClipboard(b.bookingRef);
-                            }}
-                            className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                            title="Copy Ref"
-                          >
-                            {copiedRef === b.bookingRef ? (
-                              <Check className="h-3 w-3 text-emerald-600" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
-                          </button>
-                        </div>
-                        <span className="block mt-0.5 text-[11px] text-slate-400">
-                          {new Date(b.createdAt).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                        {b.autoUpgrade && (
-                          <span className="inline-block mt-1 rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-600">
-                            Auto-Upgrade
-                          </span>
-                        )}
-                      </td>
+          {/* Main Table */}
+          <div className="shadow-xs overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            {loading && entries.length === 0 ? (
+              <div className="p-12 text-center text-xs text-slate-500">
+                <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin text-blue-600" />
+                Loading booking requests…
+              </div>
+            ) : error ? (
+              <div className="p-8 text-center">
+                <AlertCircle className="mx-auto mb-2 h-6 w-6 text-rose-500" />
+                <p className="text-sm font-semibold text-rose-700">{error}</p>
+              </div>
+            ) : filteredEntries.length === 0 ? (
+              <div className="p-12 text-center text-xs text-slate-500">
+                No booking requests match your filters.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3">Booking Ref</th>
+                      <th className="px-4 py-3">Train & Date</th>
+                      <th className="px-4 py-3">Passenger & Contact</th>
+                      <th className="px-4 py-3">Payment</th>
+                      <th className="px-4 py-3">Fulfillment</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredEntries.map((b) => {
+                      const statusConf = BOOKING_STATUS_STYLES[
+                        b.bookingStatus
+                      ] || {
+                        badge: "bg-slate-100 text-slate-700",
+                        label: b.bookingStatus,
+                      };
+                      const paymentConf = PAYMENT_STATUS_STYLES[
+                        b.paymentStatus
+                      ] || {
+                        badge: "bg-slate-100 text-slate-700",
+                        label: b.paymentStatus,
+                      };
 
-                      {/* Train & Date */}
-                      <td className="px-4 py-3.5 align-top">
-                        <div className="font-bold text-slate-900">
-                          {b.trainNumber}{" "}
-                          <span className="font-normal text-slate-500">
-                            {b.trainName || ""}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 font-medium text-slate-600">
-                          {b.journeyDate}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-slate-400">
-                          Class: <strong>{b.travelClass}</strong> · Quota:{" "}
-                          <strong>{b.quota}</strong>
-                        </div>
-                      </td>
-
-                      {/* Passenger & Contact */}
-                      <td className="px-4 py-3.5 align-top">
-                        <div className="space-y-0.5">
-                          {b.passengers?.adults?.map((p, pIdx) => (
-                            <div key={pIdx} className="font-medium text-slate-800">
-                              {p.name}{" "}
-                              <span className="text-slate-400 text-[11px]">
-                                ({p.gender[0]}, {p.age}y)
+                      return (
+                        <tr
+                          key={b.id}
+                          onClick={() => setSelectedDetailsBooking(b)}
+                          className="cursor-pointer transition-colors hover:bg-blue-50/40"
+                          title="Click row to view full ticket details"
+                        >
+                          {/* Booking Ref */}
+                          <td className="px-4 py-3.5 align-top">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono font-bold text-slate-900">
+                                {b.bookingRef}
                               </span>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="mt-1.5 space-y-0.5 text-[11px]">
-                          <div>
-                            <a
-                              href={`https://wa.me/91${b.contactMobile.replace(/\D/g, "").slice(-10)}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="font-medium text-emerald-700 hover:underline inline-flex items-center gap-1"
-                            >
-                              <MessageSquare className="h-3 w-3" />
-                              {b.contactMobile}
-                            </a>
-                          </div>
-                          <div>
-                            <a
-                              href={`mailto:${b.contactEmail}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-blue-600 hover:underline inline-flex items-center gap-1 truncate max-w-[160px]"
-                            >
-                              <Mail className="h-3 w-3 shrink-0" />
-                              <span className="truncate">{b.contactEmail}</span>
-                            </a>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Payment */}
-                      <td className="px-4 py-3.5 align-top">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${paymentConf.badge}`}
-                        >
-                          {paymentConf.label}
-                        </span>
-                        {b.razorpayPaymentId && (
-                          <span className="block mt-1 font-mono text-[10px] text-slate-500 truncate max-w-[110px]">
-                            {b.razorpayPaymentId}
-                          </span>
-                        )}
-                        {b.paidAt && (
-                          <span className="block mt-0.5 text-[10px] text-slate-400">
-                            {new Date(b.paidAt).toLocaleTimeString("en-IN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Booking Status */}
-                      <td className="px-4 py-3.5 align-top">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${statusConf.badge}`}
-                        >
-                          {statusConf.label}
-                        </span>
-                        {b.bookingError && (
-                          <span
-                            className="block mt-1 text-[10px] text-rose-600 max-w-[140px] truncate"
-                            title={b.bookingError}
-                          >
-                            {b.bookingError}
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-4 py-3.5 align-top text-right">
-                        <div
-                          className="flex flex-col items-end gap-1.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(b)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition cursor-pointer"
-                          >
-                            <Edit3 className="h-3 w-3 text-slate-500" />
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => openNotifyModal(b)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer"
-                          >
-                            <Mail className="h-3 w-3" />
-                            Notify
-                          </button>
-
-                          {b.paymentStatus === "PAID" &&
-                            b.bookingStatus !== "CANCELLED" && (
                               <button
                                 type="button"
-                                onClick={() => openCancelAndRefundModal(b)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700 shadow-xs hover:bg-purple-100 transition cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyToClipboard(b.bookingRef);
+                                }}
+                                className="cursor-pointer text-slate-400 hover:text-slate-600"
+                                title="Copy Ref"
                               >
-                                <RotateCcw className="h-3 w-3" />
-                                Cancel & Refund
+                                {copiedRef === b.bookingRef ? (
+                                  <Check className="h-3 w-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
                               </button>
-                            )}
-
-                          {(b.customerEmailSentAt ||
-                            b.customerWhatsappSentAt) && (
-                            <span className="text-[10px] text-slate-400">
-                              Notified ✓
+                            </div>
+                            <span className="mt-0.5 block text-[11px] text-slate-400">
+                              {new Date(b.createdAt).toLocaleDateString(
+                                "en-IN",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                },
+                              )}
                             </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            {b.autoUpgrade && (
+                              <span className="py-0.2 mt-1 inline-block rounded bg-slate-100 px-1.5 text-[10px] font-medium text-slate-600">
+                                Auto-Upgrade
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Train & Date / Split Legs */}
+                          <td className="px-4 py-3.5 align-top">
+                            <div className="font-bold text-slate-900">
+                              {b.trainNumber}{" "}
+                              <span className="font-normal text-slate-500">
+                                {b.trainName || ""}
+                              </span>
+                            </div>
+
+                            {b.legsPayload && b.legsPayload.length > 1 ? (
+                              <div className="mt-1.5 min-w-[230px] space-y-1.5">
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                  {b.legsPayload.length} Journey Legs
+                                </div>
+                                {b.legsPayload.map((leg, lIdx) => {
+                                  const legDate = formatLegDate(
+                                    leg.boardingDate,
+                                    b.journeyDate,
+                                  );
+                                  const depTime = formatTimeAmPm(
+                                    leg.departureTime,
+                                  );
+                                  return (
+                                    <div
+                                      key={lIdx}
+                                      className="rounded-md border border-slate-200/90 bg-slate-50/80 p-1.5 text-[11px]"
+                                    >
+                                      <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-700">
+                                          {lIdx + 1}
+                                        </span>
+                                        <span className="truncate">
+                                          {leg.from} → {leg.to}
+                                        </span>
+                                        <span className="py-0.2 rounded bg-blue-100/80 px-1 text-[10px] font-bold text-blue-800">
+                                          {leg.travelClass}
+                                        </span>
+                                      </div>
+                                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 pl-5 text-[10px] text-slate-500">
+                                        <span>{legDate}</span>
+                                        {depTime && (
+                                          <span>
+                                            • Dep:{" "}
+                                            <strong className="font-semibold text-slate-700">
+                                              {depTime}
+                                            </strong>
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : b.legsPayload && b.legsPayload.length === 1 ? (
+                              <div className="mt-1">
+                                <div className="text-xs font-semibold text-slate-800">
+                                  {b.legsPayload[0].from} →{" "}
+                                  {b.legsPayload[0].to}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
+                                  <span>
+                                    {formatLegDate(
+                                      b.legsPayload[0].boardingDate,
+                                      b.journeyDate,
+                                    )}
+                                  </span>
+                                  {b.legsPayload[0].departureTime && (
+                                    <span>
+                                      • Dep:{" "}
+                                      <strong className="font-semibold text-slate-700">
+                                        {formatTimeAmPm(
+                                          b.legsPayload[0].departureTime,
+                                        )}
+                                      </strong>
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-slate-400">
+                                  Class:{" "}
+                                  <strong>
+                                    {b.legsPayload[0].travelClass ||
+                                      b.travelClass}
+                                  </strong>{" "}
+                                  · Quota: <strong>{b.quota}</strong>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="mt-0.5 font-medium text-slate-600">
+                                  {b.journeyDate}
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-slate-400">
+                                  Class: <strong>{b.travelClass}</strong> ·
+                                  Quota: <strong>{b.quota}</strong>
+                                </div>
+                              </>
+                            )}
+                          </td>
+
+                          {/* Passenger & Contact */}
+                          <td className="px-4 py-3.5 align-top">
+                            <div className="space-y-0.5">
+                              {b.passengers?.adults?.map((p, pIdx) => (
+                                <div
+                                  key={pIdx}
+                                  className="font-medium text-slate-800"
+                                >
+                                  {p.name}{" "}
+                                  <span className="text-[11px] text-slate-400">
+                                    ({p.gender[0]}, {p.age}y)
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="mt-1.5 space-y-0.5 text-[11px]">
+                              <div>
+                                <a
+                                  href={`https://wa.me/91${b.contactMobile.replace(/\D/g, "").slice(-10)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
+                                >
+                                  <MessageSquare className="h-3 w-3" />
+                                  {b.contactMobile}
+                                </a>
+                              </div>
+                              <div>
+                                <a
+                                  href={`mailto:${b.contactEmail}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex max-w-[160px] items-center gap-1 truncate text-blue-600 hover:underline"
+                                >
+                                  <Mail className="h-3 w-3 shrink-0" />
+                                  <span className="truncate">
+                                    {b.contactEmail}
+                                  </span>
+                                </a>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Payment */}
+                          <td className="px-4 py-3.5 align-top">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${paymentConf.badge}`}
+                            >
+                              {paymentConf.label}
+                            </span>
+                            {b.razorpayPaymentId && (
+                              <span className="mt-1 block max-w-[110px] truncate font-mono text-[10px] text-slate-500">
+                                {b.razorpayPaymentId}
+                              </span>
+                            )}
+                            {b.paidAt && (
+                              <span className="mt-0.5 block text-[10px] text-slate-400">
+                                {new Date(b.paidAt).toLocaleTimeString(
+                                  "en-IN",
+                                  {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
+                                )}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Booking Status */}
+                          <td className="px-4 py-3.5 align-top">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${statusConf.badge}`}
+                            >
+                              {statusConf.label}
+                            </span>
+                            {b.bookingError && (
+                              <span
+                                className="mt-1 block max-w-[140px] truncate text-[10px] text-rose-600"
+                                title={b.bookingError}
+                              >
+                                {b.bookingError}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Actions */}
+                          <td className="px-4 py-3.5 text-right align-top">
+                            <div
+                              className="flex flex-col items-end gap-1.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {b.paymentStatus !== "PAID" &&
+                                b.bookingStatus !== "CONFIRMED" &&
+                                b.bookingStatus !== "CANCELLED" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAdminBookWithoutPay(b)}
+                                    disabled={actionLoadingRef === b.bookingRef}
+                                    className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                                    title="Bypass payment and book directly in backend"
+                                  >
+                                    <Zap className="h-3 w-3 text-indigo-600" />
+                                    {actionLoadingRef === b.bookingRef
+                                      ? "Booking..."
+                                      : "Book (No Pay)"}
+                                  </button>
+                                )}
+
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(b)}
+                                className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
+                              >
+                                <Edit3 className="h-3 w-3 text-slate-500" />
+                                Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => openNotifyModal(b)}
+                                className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                              >
+                                <Mail className="h-3 w-3" />
+                                Notify
+                              </button>
+
+                              {b.bookingStatus !== "CANCELLED" ? (
+                                <button
+                                  type="button"
+                                  onClick={() => openCancelModal(b)}
+                                  className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700 transition hover:bg-purple-100"
+                                  title="Cancel booking"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  Cancel
+                                </button>
+                              ) : b.paymentStatus === "PAID" &&
+                                !b.bookingError
+                                  ?.toLowerCase()
+                                  .includes("refund") ? (
+                                <button
+                                  type="button"
+                                  onClick={() => openCancelModal(b)}
+                                  className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                                  title="Issue refund for this cancelled booking"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  Refund
+                                </button>
+                              ) : null}
+
+                              {(b.customerEmailSentAt ||
+                                b.customerWhatsappSentAt) && (
+                                <span className="text-[10px] text-slate-400">
+                                  Notified ✓
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </div>
-  )}
+        </div>
+      )}
 
       {/* CANCELLATION REQUESTS VIEW */}
       {activeTab === "cancellations" && (
         <div className="space-y-6">
           {/* Cancellation Metrics */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="shadow-xs rounded-2xl border border-slate-200 bg-white p-4">
               <span className="text-xs font-medium text-slate-500">
                 Total Cancellation Requests
               </span>
@@ -1168,7 +1580,7 @@ function SplitBookingsAdminContent() {
                 {cancellationMetrics.total}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
+            <div className="shadow-xs rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
               <span className="text-xs font-medium text-amber-800">
                 Pending Review
               </span>
@@ -1176,15 +1588,23 @@ function SplitBookingsAdminContent() {
                 {cancellationMetrics.pending}
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
+            <div className="shadow-xs rounded-2xl border border-purple-200 bg-purple-50/70 p-4">
+              <span className="text-xs font-medium text-purple-800">
+                Cancelled & Refunded
+              </span>
+              <p className="mt-1 text-2xl font-bold text-purple-900">
+                {cancellationMetrics.cancelled}
+              </p>
+            </div>
+            <div className="shadow-xs rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
               <span className="text-xs font-medium text-emerald-800">
-                Processed & Refunded
+                Processed
               </span>
               <p className="mt-1 text-2xl font-bold text-emerald-900">
                 {cancellationMetrics.processed}
               </p>
             </div>
-            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-xs">
+            <div className="shadow-xs rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
               <span className="text-xs font-medium text-rose-800">
                 Rejected
               </span>
@@ -1195,7 +1615,7 @@ function SplitBookingsAdminContent() {
           </div>
 
           {/* Cancellation Search & Filter */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="shadow-xs flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -1203,7 +1623,7 @@ function SplitBookingsAdminContent() {
                 placeholder="Search cancellations by Booking Ref, Mobile, Train, Reason…"
                 value={cancellationSearch}
                 onChange={(e) => setCancellationSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+                className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400/70 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
 
@@ -1211,20 +1631,21 @@ function SplitBookingsAdminContent() {
               <select
                 value={cancellationStatusFilter}
                 onChange={(e) => setCancellationStatusFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                className="focus:outline-hidden rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="all">All Request Statuses</option>
                 <option value="PENDING">Pending Review</option>
-                <option value="PROCESSED">Processed & Refunded</option>
+                <option value="CANCELLED">Cancelled & Refunded</option>
+                <option value="PROCESSED">Processed</option>
                 <option value="REJECTED">Rejected</option>
               </select>
             </div>
           </div>
 
           {/* Cancellation Requests Table */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div className="shadow-xs overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {filteredCancellations.length === 0 ? (
-              <div className="p-12 text-center text-slate-500 text-xs">
+              <div className="p-12 text-center text-xs text-slate-500">
                 No cancellation requests found.
               </div>
             ) : (
@@ -1260,10 +1681,11 @@ function SplitBookingsAdminContent() {
                       return (
                         <tr
                           key={c.id}
-                          className="hover:bg-slate-50/50 transition"
+                          onClick={() => openCancellationModal(c)}
+                          className="cursor-pointer transition hover:bg-slate-50"
                         >
-                          <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                            <span className="font-medium text-slate-800 block">
+                          <td className="whitespace-nowrap px-4 py-3.5 align-top">
+                            <span className="block font-medium text-slate-800">
                               {new Date(c.createdAt).toLocaleDateString(
                                 "en-IN",
                                 {
@@ -1272,7 +1694,7 @@ function SplitBookingsAdminContent() {
                                 },
                               )}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="font-mono text-[10px] text-slate-400">
                               {new Date(c.createdAt).toLocaleTimeString(
                                 "en-IN",
                                 {
@@ -1283,15 +1705,18 @@ function SplitBookingsAdminContent() {
                             </span>
                           </td>
 
-                          <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <td className="whitespace-nowrap px-4 py-3.5 align-top">
                             <div className="flex items-center gap-1.5">
                               <span className="font-mono font-bold text-slate-900">
                                 {c.bookingRef}
                               </span>
                               <button
                                 type="button"
-                                onClick={() => copyToClipboard(c.bookingRef)}
-                                className="text-slate-400 hover:text-slate-600 transition"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyToClipboard(c.bookingRef);
+                                }}
+                                className="text-slate-400 transition hover:text-slate-600"
                                 title="Copy Booking Ref"
                               >
                                 {copiedRef === c.bookingRef ? (
@@ -1306,7 +1731,7 @@ function SplitBookingsAdminContent() {
                           <td className="px-4 py-3.5 align-top">
                             {booking ? (
                               <div>
-                                <span className="font-bold text-slate-900 block">
+                                <span className="block font-bold text-slate-900">
                                   {booking.trainNumber}{" "}
                                   {booking.trainName || ""}
                                 </span>
@@ -1315,29 +1740,30 @@ function SplitBookingsAdminContent() {
                                   {booking.toStationCode}
                                 </span>
                                 <span className="block text-[10px] text-slate-400">
-                                  {booking.journeyDate} •{" "}
-                                  {booking.travelClass}
+                                  {booking.journeyDate} • {booking.travelClass}
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-slate-400 italic">
+                              <span className="italic text-slate-400">
                                 Booking data unavailable
                               </span>
                             )}
                           </td>
 
-                          <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <td className="whitespace-nowrap px-4 py-3.5 align-top">
                             <div>
                               <a
                                 href={`tel:${c.mobile}`}
-                                className="font-bold text-blue-600 hover:underline block"
+                                onClick={(e) => e.stopPropagation()}
+                                className="block font-bold text-blue-600 hover:underline"
                               >
                                 {c.mobile}
                               </a>
                               {booking?.contactEmail && (
                                 <a
                                   href={`mailto:${booking.contactEmail}`}
-                                  className="text-[11px] text-slate-500 hover:underline block truncate max-w-[140px]"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="block max-w-[140px] truncate text-[11px] text-slate-500 hover:underline"
                                 >
                                   {booking.contactEmail}
                                 </a>
@@ -1346,14 +1772,14 @@ function SplitBookingsAdminContent() {
                           </td>
 
                           <td className="px-4 py-3.5 align-top">
-                            <span className="font-bold text-slate-900 block">
+                            <span className="block font-bold text-slate-900">
                               ₹
                               {booking
                                 ? booking.amount.toLocaleString("en-IN")
                                 : "—"}
                             </span>
                             {pnrList ? (
-                              <span className="font-mono text-[10px] text-slate-600 block">
+                              <span className="block font-mono text-[10px] text-slate-600">
                                 PNR: {pnrList}
                               </span>
                             ) : (
@@ -1363,20 +1789,44 @@ function SplitBookingsAdminContent() {
                             )}
                           </td>
 
-                          <td className="px-4 py-3.5 align-top max-w-[200px]">
-                            <span className="text-xs text-slate-700 italic">
+                          <td className="max-w-[200px] px-4 py-3.5 align-top">
+                            <span className="text-xs italic text-slate-700">
                               {c.reason || "None"}
                             </span>
                           </td>
 
-                          <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <td className="whitespace-nowrap px-4 py-3.5 align-top">
                             <span
                               className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] ${statusStyle.badge}`}
                             >
                               {statusStyle.label}
                             </span>
+                            {c.refundAmount !== null &&
+                              c.refundAmount !== undefined && (
+                                <span className="mt-1 block text-xs font-bold text-purple-700">
+                                  ₹{c.refundAmount.toLocaleString("en-IN")}{" "}
+                                  refunded
+                                </span>
+                              )}
+                            {c.refundId && (
+                              <span className="block font-mono text-[10px] text-slate-500">
+                                Ref: {c.refundId}
+                              </span>
+                            )}
+                            {c.hasCancellationPdf && (
+                              <a
+                                href={cancellationPdfUrl(c.bookingRef)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 hover:text-purple-900 hover:underline"
+                              >
+                                <FileText className="h-3 w-3" />
+                                Receipt PDF
+                              </a>
+                            )}
                             {c.processedAt && (
-                              <span className="block text-[10px] text-slate-400 mt-0.5">
+                              <span className="mt-0.5 block text-[10px] text-slate-400">
                                 {new Date(c.processedAt).toLocaleDateString(
                                   "en-IN",
                                 )}
@@ -1384,21 +1834,29 @@ function SplitBookingsAdminContent() {
                             )}
                           </td>
 
-                          <td className="px-4 py-3.5 align-top max-w-[200px]">
+                          <td className="max-w-[200px] px-4 py-3.5 align-top">
                             <span className="text-xs text-slate-700">
                               {c.adminNotes || "—"}
                             </span>
                           </td>
 
-                          <td className="px-4 py-3.5 align-top text-right whitespace-nowrap">
-                            <div className="flex flex-col items-end gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => openCancellationModal(c)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-slate-800 transition cursor-pointer"
-                              >
-                                Update Status
-                              </button>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right align-top">
+                            <div
+                              className="flex flex-col items-end gap-1.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {c.status !== "CANCELLED" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openCancellationModal(c, "CANCELLED")
+                                  }
+                                  className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-semibold text-purple-700 transition hover:bg-purple-100"
+                                >
+                                  <RotateCcw className="h-2.5 w-2.5" />
+                                  Cancelled
+                                </button>
+                              )}
 
                               {booking && (
                                 <button
@@ -1409,7 +1867,7 @@ function SplitBookingsAdminContent() {
                                     );
                                     if (full) openEditModal(full);
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 transition hover:bg-slate-50"
                                 >
                                   View Booking
                                 </button>
@@ -1434,17 +1892,20 @@ function SplitBookingsAdminContent() {
                                           trainName: booking.trainName,
                                           fromStationCode:
                                             booking.fromStationCode,
-                                          toStationCode:
-                                            booking.toStationCode,
+                                          toStationCode: booking.toStationCode,
                                           journeyDate: booking.journeyDate,
                                           travelClass: booking.travelClass,
                                           quota: "GN",
                                           totalFare: booking.totalFare,
                                           serviceFee: booking.serviceFee,
+                                          irctcServiceFee:
+                                            booking.irctcServiceFee,
+                                          paymentGatewayFee:
+                                            booking.paymentGatewayFee,
+                                          amount: booking.amount,
                                           legsPayload: [],
                                           passengers: { adults: [] },
-                                          contactMobile:
-                                            booking.contactMobile,
+                                          contactMobile: booking.contactMobile,
                                           contactEmail: booking.contactEmail,
                                           autoUpgrade: true,
                                           paymentStatus: "PAID",
@@ -1454,8 +1915,7 @@ function SplitBookingsAdminContent() {
                                           paidAt: null,
                                           bookingMode: "AI",
                                           bookingStatus:
-                                            booking
-                                              .bookingStatus as SplitBookingAdminEntry["bookingStatus"],
+                                            booking.bookingStatus as SplitBookingAdminEntry["bookingStatus"],
                                           manualEmailSentAt: null,
                                           manualWhatsappSentAt: null,
                                           customerEmailSentAt: null,
@@ -1474,7 +1934,7 @@ function SplitBookingsAdminContent() {
                                         });
                                       }
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700 hover:bg-purple-100 transition cursor-pointer"
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700 transition hover:bg-purple-100"
                                   >
                                     <RotateCcw className="h-2.5 w-2.5" />
                                     Full Refund
@@ -1494,7 +1954,7 @@ function SplitBookingsAdminContent() {
       )}
       {editingBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -1505,13 +1965,14 @@ function SplitBookingsAdminContent() {
                   Edit Booking & PNRs
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {editingBooking.bookingRef} · Train {editingBooking.trainNumber}
+                  {editingBooking.bookingRef} · Train{" "}
+                  {editingBooking.trainNumber}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingBooking(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1520,17 +1981,18 @@ function SplitBookingsAdminContent() {
             <form onSubmit={handleSaveEdit} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Booking Status
                   </label>
                   <select
                     value={editBookingStatus}
                     onChange={(e) =>
                       setEditBookingStatus(
-                        e.target.value as SplitBookingAdminEntry["bookingStatus"],
+                        e.target
+                          .value as SplitBookingAdminEntry["bookingStatus"],
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                    className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                   >
                     <option value="MANUAL_PENDING">Awaiting Manual</option>
                     <option value="CONFIRMED">Confirmed</option>
@@ -1542,17 +2004,18 @@ function SplitBookingsAdminContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Payment Status
                   </label>
                   <select
                     value={editPaymentStatus}
                     onChange={(e) =>
                       setEditPaymentStatus(
-                        e.target.value as SplitBookingAdminEntry["paymentStatus"],
+                        e.target
+                          .value as SplitBookingAdminEntry["paymentStatus"],
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                    className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                   >
                     <option value="PAID">Paid</option>
                     <option value="PENDING">Pending</option>
@@ -1562,7 +2025,7 @@ function SplitBookingsAdminContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Payment Transaction ID
                 </label>
                 <input
@@ -1570,13 +2033,13 @@ function SplitBookingsAdminContent() {
                   placeholder="e.g. pay_XXXXX or UPI reference"
                   value={editPaymentId}
                   onChange={(e) => setEditPaymentId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Leg 1 PNR (10 Digits)
                   </label>
                   <input
@@ -1585,16 +2048,16 @@ function SplitBookingsAdminContent() {
                     placeholder="e.g. 2345678901"
                     value={editPnr1}
                     onChange={(e) => setEditPnr1(e.target.value)}
-                    className="w-full font-mono rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                    className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 font-mono text-xs text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                   />
-                  <span className="block mt-0.5 text-[10px] text-slate-400">
+                  <span className="mt-0.5 block text-[10px] text-slate-400">
                     {editingBooking.legsPayload?.[0]?.from} →{" "}
                     {editingBooking.legsPayload?.[0]?.to}
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Leg 2 PNR (10 Digits)
                   </label>
                   <input
@@ -1603,9 +2066,9 @@ function SplitBookingsAdminContent() {
                     placeholder="e.g. 6543210987"
                     value={editPnr2}
                     onChange={(e) => setEditPnr2(e.target.value)}
-                    className="w-full font-mono rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                    className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 font-mono text-xs text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                   />
-                  <span className="block mt-0.5 text-[10px] text-slate-400">
+                  <span className="mt-0.5 block text-[10px] text-slate-400">
                     {editingBooking.legsPayload?.[1]?.from} →{" "}
                     {editingBooking.legsPayload?.[1]?.to}
                   </span>
@@ -1613,7 +2076,7 @@ function SplitBookingsAdminContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Booking Error / Note (Optional)
                 </label>
                 <input
@@ -1621,22 +2084,22 @@ function SplitBookingsAdminContent() {
                   placeholder="Visible to user if failed"
                   value={editError}
                   onChange={(e) => setEditError(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingBooking(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+                  className="shadow-xs cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
                 >
                   {savingEdit ? "Saving…" : "Save Changes"}
                 </button>
@@ -1649,7 +2112,7 @@ function SplitBookingsAdminContent() {
       {/* --- 2. Upload Ticket PDF Modal --- */}
       {pdfUploadBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -1660,20 +2123,21 @@ function SplitBookingsAdminContent() {
                   Upload Ticket PDF
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {pdfUploadBooking.bookingRef} · {pdfUploadBooking.contactEmail}
+                  {pdfUploadBooking.bookingRef} ·{" "}
+                  {pdfUploadBooking.contactEmail}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPdfUploadBooking(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleUploadPdf} className="mt-4 space-y-4">
-              <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center hover:bg-slate-100/60 transition">
+              <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition hover:bg-slate-100/60">
                 <FileText className="mx-auto h-8 w-8 text-slate-400" />
                 <label className="mt-2 block cursor-pointer">
                   <span className="text-xs font-semibold text-blue-600 hover:underline">
@@ -1692,31 +2156,32 @@ function SplitBookingsAdminContent() {
                   IRCTC e-ticket PDF up to 25MB
                 </p>
                 {selectedFile && (
-                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                     <CheckCircle2 className="h-4 w-4" />
-                    {selectedFile.name} ({(selectedFile.size / 1024).toFixed(0)} KB)
+                    {selectedFile.name} ({(selectedFile.size / 1024).toFixed(0)}{" "}
+                    KB)
                   </div>
                 )}
               </div>
 
               {pdfError && (
-                <div className="rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-xs text-rose-700">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
                   {pdfError}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
                 <button
                   type="button"
                   onClick={() => setPdfUploadBooking(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!selectedFile || uploadingPdf}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+                  className="shadow-xs cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
                 >
                   {uploadingPdf ? "Uploading…" : "Upload PDF"}
                 </button>
@@ -1729,24 +2194,25 @@ function SplitBookingsAdminContent() {
       {/* --- 3. Notify Customer Modal --- */}
       {notifyBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   Notify Passenger
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Provide PNR for each leg & ticket PDF to send complete confirmation
+                  Provide PNR for each leg & ticket PDF to send complete
+                  confirmation
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setNotifyBooking(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1754,7 +2220,7 @@ function SplitBookingsAdminContent() {
 
             <form onSubmit={handleSendNotification} className="mt-4 space-y-4">
               {/* Recipient summary */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1 text-xs">
+              <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Passenger / Email:</span>
                   <span className="font-semibold text-slate-900">
@@ -1770,7 +2236,9 @@ function SplitBookingsAdminContent() {
                 <div className="flex justify-between">
                   <span className="text-slate-500">Train & Journey:</span>
                   <span className="font-semibold text-slate-900">
-                    {notifyBooking.trainNumber} ({notifyBooking.fromStationCode} → {notifyBooking.toStationCode}) on {notifyBooking.journeyDate}
+                    {notifyBooking.trainNumber} ({notifyBooking.fromStationCode}{" "}
+                    → {notifyBooking.toStationCode}) on{" "}
+                    {notifyBooking.journeyDate}
                   </span>
                 </div>
               </div>
@@ -1778,12 +2246,13 @@ function SplitBookingsAdminContent() {
               {/* PNR for Each Leg */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-800">
                     <Train className="h-3.5 w-3.5 text-blue-600" />
                     PNR for each Leg <span className="text-rose-500">*</span>
                   </label>
                   <span className="text-[11px] font-medium text-slate-500">
-                    {notifyLegPnrs.filter(Boolean).length} of {notifyBooking.legsPayload.length} legs filled
+                    {notifyLegPnrs.filter(Boolean).length} of{" "}
+                    {notifyBooking.legsPayload.length} legs filled
                   </span>
                 </div>
 
@@ -1799,15 +2268,19 @@ function SplitBookingsAdminContent() {
                             : "border-slate-200 bg-slate-50/60"
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs mb-1.5">
-                          <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                        <div className="mb-1.5 flex items-center justify-between text-xs">
+                          <span className="flex items-center gap-1.5 font-semibold text-slate-900">
                             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700">
                               {idx + 1}
                             </span>
-                            Leg {idx + 1}: {leg.from} → {leg.to} ({leg.travelClass})
+                            Leg {idx + 1}: {leg.from} → {leg.to} (
+                            {leg.travelClass})
                           </span>
-                          <span className="text-[11px] text-slate-500 font-medium">
-                            {leg.boardingDate}{leg.departureTime ? ` at ${leg.departureTime}` : ""}
+                          <span className="text-[11px] font-medium text-slate-500">
+                            {leg.boardingDate}
+                            {leg.departureTime
+                              ? ` at ${leg.departureTime}`
+                              : ""}
                             {leg.availability && (
                               <span className="ml-1.5 font-semibold text-emerald-700">
                                 ({leg.availability})
@@ -1827,7 +2300,7 @@ function SplitBookingsAdminContent() {
                               setNotifyLegPnrs(next);
                             }}
                             placeholder={`Enter 10-digit PNR for Leg ${idx + 1} (${leg.from} → ${leg.to})`}
-                            className={`w-full rounded-lg border bg-white px-3 py-2 text-xs font-mono font-semibold tracking-wider text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-hidden focus:ring-1 ${
+                            className={`focus:outline-hidden w-full rounded-lg border bg-white px-3 py-2 font-mono text-xs font-semibold tracking-wider text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:ring-1 ${
                               isFilled
                                 ? "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500"
                                 : "border-slate-300 focus:border-blue-500 focus:ring-blue-500"
@@ -1846,155 +2319,295 @@ function SplitBookingsAdminContent() {
               </div>
 
               {/* Ticket PDF Section */}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-800">
                     <FileText className="h-3.5 w-3.5 text-blue-600" />
-                    Ticket PDF <span className="text-rose-500">*</span>
+                    Ticket PDF{notifyBooking.legsPayload.length > 1
+                      ? "s"
+                      : ""}{" "}
+                    ({notifyBooking.legsPayload.length} Leg
+                    {notifyBooking.legsPayload.length > 1 ? "s" : ""}){" "}
+                    <span className="text-rose-500">*</span>
                   </label>
-                  {notifyBooking.hasTicketPdf && !notifyPdfFile && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                      <CheckCircle2 className="h-3 w-3" /> PDF on file
+                  {notifyBooking.legsPayload.length > 1 && (
+                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                      Merged in backend
                     </span>
                   )}
                 </div>
 
-                {notifyBooking.hasTicketPdf && !notifyPdfFile ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-emerald-600" />
-                      <div className="text-xs">
-                        <span className="font-semibold text-slate-900">
-                          {notifyBooking.ticketPdfFilename || `ticket-${notifyBooking.bookingRef}.pdf`}
-                        </span>
-                        <span className="text-slate-500 ml-1.5">
-                          (Uploaded)
-                        </span>
-                      </div>
-                    </div>
-                    <label className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer underline">
-                      Upload New PDF
-                      <input
-                        type="file"
-                        accept="application/pdf"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            if (file.type && file.type !== "application/pdf") {
-                              alert("Please upload a PDF file.");
-                              return;
-                            }
-                            setNotifyPdfFile(file);
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
-                ) : (
-                  <div
-                    className={`rounded-xl border-2 border-dashed p-3 text-center transition ${
-                      notifyPdfFile
-                        ? "border-emerald-300 bg-emerald-50/30"
-                        : "border-slate-300 bg-slate-50/50 hover:bg-slate-50"
-                    }`}
-                  >
-                    {notifyPdfFile ? (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-left">
-                          <FileText className="h-5 w-5 text-emerald-600" />
-                          <div>
-                            <p className="text-xs font-semibold text-slate-900">
-                              {notifyPdfFile.name}
-                            </p>
-                            <p className="text-[10px] text-slate-500">
-                              {(notifyPdfFile.size / 1024).toFixed(1)} KB (Will be attached & linked)
-                            </p>
-                          </div>
+                {notifyBooking.hasTicketPdf &&
+                  notifyLegPdfFiles.every((f) => !f) && (
+                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        <div className="text-xs">
+                          <span className="font-semibold text-slate-900">
+                            {notifyBooking.ticketPdfFilename ||
+                              `ticket-${notifyBooking.bookingRef}.pdf`}
+                          </span>
+                          <span className="ml-1.5 text-slate-500">
+                            (Already on file)
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setNotifyPdfFile(null)}
-                          className="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
-                        >
-                          Remove
-                        </button>
                       </div>
-                    ) : (
-                      <label className="flex flex-col items-center justify-center cursor-pointer py-2">
-                        <Upload className="h-5 w-5 text-slate-400 mb-1" />
-                        <span className="text-xs font-semibold text-blue-600 hover:underline">
-                          Select or drop ticket PDF (.pdf)
-                        </span>
-                        <span className="text-[11px] text-slate-500 mt-0.5">
-                          PDF containing confirmed IRCTC e-tickets
-                        </span>
-                        <input
-                          type="file"
-                          accept="application/pdf"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              if (file.type && file.type !== "application/pdf") {
-                                alert("Please upload a PDF file.");
-                                return;
-                              }
-                              setNotifyPdfFile(file);
-                            }
-                          }}
-                        />
-                      </label>
-                    )}
-                  </div>
-                )}
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Upload new leg PDFs below to replace
+                      </span>
+                    </div>
+                  )}
+
+                <div className="space-y-2">
+                  {notifyBooking.legsPayload.map((leg, idx) => {
+                    const file = notifyLegPdfFiles[idx];
+                    return (
+                      <div
+                        key={`leg-pdf-${idx}`}
+                        className={`rounded-xl border p-3 transition ${
+                          file
+                            ? "border-emerald-300 bg-emerald-50/30"
+                            : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="mb-2 flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700">
+                              {idx + 1}
+                            </span>
+                            <span className="font-semibold text-slate-900">
+                              Leg {idx + 1}: {leg.from} → {leg.to}
+                            </span>
+                            <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                              {leg.travelClass}
+                            </span>
+                          </div>
+                          {file ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                              <CheckCircle2 className="h-3 w-3" /> Ready to
+                              merge
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">
+                              PDF required
+                            </span>
+                          )}
+                        </div>
+
+                        {file ? (
+                          <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-white px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <FileText className="h-4 w-4 shrink-0 text-emerald-600" />
+                              <div className="truncate text-xs">
+                                <p className="truncate font-semibold text-slate-900">
+                                  {file.name}
+                                </p>
+                                <p className="text-[10px] text-slate-500">
+                                  {(file.size / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNotifyLegPdfFiles((prev) => {
+                                  const next = [...prev];
+                                  next[idx] = null;
+                                  return next;
+                                });
+                              }}
+                              className="ml-2 cursor-pointer text-xs font-semibold text-rose-600 hover:text-rose-700"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white py-2.5 text-center transition hover:border-blue-400 hover:bg-blue-50/30">
+                            <Upload className="h-4 w-4 text-slate-400" />
+                            <span className="text-xs font-medium text-blue-600">
+                              Select Leg {idx + 1} ticket PDF
+                            </span>
+                            <input
+                              type="file"
+                              accept="application/pdf"
+                              className="hidden"
+                              onChange={(e) => {
+                                const selected = e.target.files?.[0];
+                                if (selected) {
+                                  if (
+                                    selected.type &&
+                                    selected.type !== "application/pdf"
+                                  ) {
+                                    alert("Please upload a PDF file.");
+                                    return;
+                                  }
+                                  setNotifyLegPdfFiles((prev) => {
+                                    const next = [...prev];
+                                    next[idx] = selected;
+                                    return next;
+                                  });
+                                }
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Channel Selector */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Notification Channel
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setNotifyChannel("both")}
-                    className={`rounded-xl border p-2 text-xs font-semibold text-center transition cursor-pointer ${
-                      notifyChannel === "both"
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    Email & WhatsApp
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNotifyChannel("email")}
-                    className={`rounded-xl border p-2 text-xs font-semibold text-center transition cursor-pointer ${
-                      notifyChannel === "email"
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    Email Only
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNotifyChannel("whatsapp")}
-                    className={`rounded-xl border p-2 text-xs font-semibold text-center transition cursor-pointer ${
-                      notifyChannel === "whatsapp"
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    WhatsApp Only
-                  </button>
+              {/* Insurance PDF Section */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-800">
+                    <Shield className="h-3.5 w-3.5 text-teal-600" />
+                    Insurance PDF
+                    {notifyBooking.legsPayload.length > 1 ? "s" : ""} (
+                    {notifyBooking.legsPayload.length} Leg
+                    {notifyBooking.legsPayload.length > 1 ? "s" : ""}){" "}
+                    <span className="text-xs font-normal lowercase text-slate-400">
+                      (optional)
+                    </span>
+                  </label>
+                  {notifyBooking.legsPayload.length > 1 && (
+                    <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
+                      Merged in backend
+                    </span>
+                  )}
                 </div>
+
+                {notifyBooking.hasInsurancePdf &&
+                  notifyLegInsurancePdfFiles.every((f) => !f) && (
+                    <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/40 p-3">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />
+                        <div className="text-xs">
+                          <span className="font-semibold text-slate-900">
+                            {notifyBooking.insurancePdfFilename ||
+                              `insurance-${notifyBooking.bookingRef}.pdf`}
+                          </span>
+                          <span className="ml-1.5 text-slate-500">
+                            (Already on file)
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Upload new leg insurance PDFs below to replace
+                      </span>
+                    </div>
+                  )}
+
+                <div className="space-y-2">
+                  {notifyBooking.legsPayload.map((leg, idx) => {
+                    const file = notifyLegInsurancePdfFiles[idx];
+                    return (
+                      <div
+                        key={`leg-ins-pdf-${idx}`}
+                        className={`rounded-xl border p-3 transition ${
+                          file
+                            ? "border-teal-300 bg-teal-50/30"
+                            : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="mb-2 flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-1.5">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-100 text-[10px] font-bold text-teal-700">
+                              {idx + 1}
+                            </span>
+                            <span className="font-semibold text-slate-900">
+                              Leg {idx + 1}: {leg.from} → {leg.to} Insurance
+                            </span>
+                          </div>
+                          {file ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600">
+                              <CheckCircle2 className="h-3 w-3" /> Ready to
+                              merge
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">
+                              Optional
+                            </span>
+                          )}
+                        </div>
+
+                        {file ? (
+                          <div className="flex items-center justify-between rounded-lg border border-teal-200 bg-white px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <Shield className="h-4 w-4 shrink-0 text-teal-600" />
+                              <div className="truncate text-xs">
+                                <p className="truncate font-semibold text-slate-900">
+                                  {file.name}
+                                </p>
+                                <p className="text-[10px] text-slate-500">
+                                  {(file.size / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNotifyLegInsurancePdfFiles((prev) => {
+                                  const next = [...prev];
+                                  next[idx] = null;
+                                  return next;
+                                });
+                              }}
+                              className="ml-2 cursor-pointer text-xs font-semibold text-rose-600 hover:text-rose-700"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white py-2.5 text-center transition hover:border-teal-400 hover:bg-teal-50/30">
+                            <Upload className="h-4 w-4 text-slate-400" />
+                            <span className="text-xs font-medium text-teal-600">
+                              Select Leg {idx + 1} insurance PDF
+                            </span>
+                            <input
+                              type="file"
+                              accept="application/pdf"
+                              className="hidden"
+                              onChange={(e) => {
+                                const selected = e.target.files?.[0];
+                                if (selected) {
+                                  if (
+                                    selected.type &&
+                                    selected.type !== "application/pdf"
+                                  ) {
+                                    alert("Please upload a PDF file.");
+                                    return;
+                                  }
+                                  setNotifyLegInsurancePdfFiles((prev) => {
+                                    const next = [...prev];
+                                    next[idx] = selected;
+                                    return next;
+                                  });
+                                }
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Customer booking notifications are email-only for now. */}
+              <div>
+                <p className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Notification Channel
+                </p>
+                <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
+                  Email only. Customer booking WhatsApp notifications are
+                  paused.
+                </p>
               </div>
 
               {/* Custom message */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Custom Operator Note (Optional)
                 </label>
                 <textarea
@@ -2002,13 +2615,13 @@ function SplitBookingsAdminContent() {
                   placeholder="e.g. Berths assigned: S3-21 and S5-44. Enjoy your journey!"
                   value={notifyMessage}
                   onChange={(e) => setNotifyMessage(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
 
               {notifyMissingWarning && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs font-medium text-amber-900 flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs font-medium text-amber-900">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <span>{notifyMissingWarning}</span>
                 </div>
               )}
@@ -2017,26 +2630,26 @@ function SplitBookingsAdminContent() {
                 <div
                   className={`rounded-xl p-3 text-xs font-semibold ${
                     notifyFeedback.type === "success"
-                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                      : "bg-rose-50 text-rose-800 border border-rose-200"
+                      ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border border-rose-200 bg-rose-50 text-rose-800"
                   }`}
                 >
                   {notifyFeedback.message}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
                 <button
                   type="button"
                   onClick={() => setNotifyBooking(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={sendingNotify}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+                  className="shadow-xs inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
                 >
                   {sendingNotify ? (
                     <>
@@ -2059,7 +2672,7 @@ function SplitBookingsAdminContent() {
       {/* --- 4. Cancellation Action Modal --- */}
       {actionCancellation && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -2079,14 +2692,14 @@ function SplitBookingsAdminContent() {
               <button
                 type="button"
                 onClick={() => setActionCancellation(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+                className="cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveCancellation} className="mt-4 space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Customer Mobile:</span>
                   <span className="font-bold text-slate-800">
@@ -2116,41 +2729,219 @@ function SplitBookingsAdminContent() {
                 )}
                 <div className="flex justify-between">
                   <span className="text-slate-500">Reason:</span>
-                  <span className="font-medium text-slate-700 italic">
+                  <span className="font-medium italic text-slate-700">
                     {actionCancellation.reason || "None specified"}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Request Status *
                 </label>
                 <select
                   value={actionStatus}
                   onChange={(e) =>
                     setActionStatus(
-                      e.target.value as "PENDING" | "PROCESSED" | "REJECTED",
+                      e.target.value as
+                        "PENDING" | "PROCESSED" | "REJECTED" | "CANCELLED",
                     )
                   }
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-purple-600/20"
                 >
+                  <option value="CANCELLED">
+                    Cancelled (Initiate Refund & Upload PDF)
+                  </option>
                   <option value="PENDING">Pending Review</option>
-                  <option value="PROCESSED">Processed & Refunded</option>
+                  <option value="PROCESSED">Processed</option>
                   <option value="REJECTED">Rejected</option>
                 </select>
               </div>
 
+              {actionStatus === "CANCELLED" &&
+                (() => {
+                  const paymentId =
+                    actionCancellation.booking?.muzoboxPaymentId ||
+                    actionCancellation.booking?.razorpayPaymentId ||
+                    entries.find(
+                      (e) =>
+                        e.bookingRef === actionCancellation.bookingRef ||
+                        e.id === actionCancellation.bookingId,
+                    )?.razorpayPaymentId ||
+                    entries.find(
+                      (e) =>
+                        e.bookingRef === actionCancellation.bookingRef ||
+                        e.id === actionCancellation.bookingId,
+                    )?.muzoboxPaymentId ||
+                    null;
+
+                  return (
+                    <div className="space-y-3">
+                      <div className="space-y-1.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-slate-600">
+                            Cancellation Booking ID:
+                          </span>
+                          <span className="font-mono font-bold text-slate-900">
+                            {actionCancellation.bookingRef}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-slate-600">
+                            Payment ID against Booking:
+                          </span>
+                          {paymentId ? (
+                            <span className="rounded bg-purple-100 px-2 py-0.5 font-mono font-bold text-purple-900">
+                              {paymentId}
+                            </span>
+                          ) : (
+                            <span className="font-mono text-xs font-semibold text-amber-700">
+                              Not attached (specify manual refund ID below)
+                            </span>
+                          )}
+                        </div>
+                        {actionCancellation.booking && (
+                          <div className="flex items-center justify-between border-t border-purple-200/50 pt-1.5">
+                            <span className="font-medium text-slate-600">
+                              Booking Total Fare:
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              ₹
+                              {actionCancellation.booking.amount.toLocaleString(
+                                "en-IN",
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
+                          <span>Amount to be Refunded (₹) *</span>
+                          {actionCancellation.booking?.amount && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActionRefundAmount(
+                                  String(actionCancellation.booking!.amount),
+                                )
+                              }
+                              className="cursor-pointer text-[11px] font-medium text-purple-600 hover:underline"
+                            >
+                              Full Refund (₹
+                              {actionCancellation.booking.amount.toLocaleString(
+                                "en-IN",
+                              )}
+                              )
+                            </button>
+                          )}
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-500">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            max={
+                              actionCancellation.booking?.amount || undefined
+                            }
+                            step="1"
+                            required
+                            placeholder="Enter net refund amount after IRCTC cancellation deductions"
+                            value={actionRefundAmount}
+                            onChange={(e) =>
+                              setActionRefundAmount(e.target.value)
+                            }
+                            className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-xs font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-purple-600/20"
+                          />
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          This amount will be refunded directly to customer via
+                          payment gateway (Muzobox/Razorpay).
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                          Cancellation PDF (IRCTC Cancellation Receipt) *
+                        </label>
+                        <input
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] || null;
+                            if (file && file.size > MAX_PDF_BYTES) {
+                              setCancellationActionError(
+                                `File "${file.name}" exceeds the 25MB limit.`,
+                              );
+                              setActionCancellationPdfFile(null);
+                              return;
+                            }
+                            setActionCancellationPdfFile(file);
+                            setCancellationActionError("");
+                          }}
+                          className="focus:outline-hidden block w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-purple-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-purple-700 hover:file:bg-purple-200"
+                        />
+                        {actionCancellation.hasCancellationPdf &&
+                          !actionCancellationPdfFile && (
+                            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                              <span>Cancellation receipt already on file:</span>
+                              <a
+                                href={cancellationPdfUrl(
+                                  actionCancellation.bookingRef,
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold underline hover:text-emerald-900"
+                              >
+                                View Existing PDF
+                              </a>
+                            </div>
+                          )}
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Attach the official IRCTC cancellation confirmation or
+                          payment refund slip.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-slate-700">
+                          Manual Refund ID{" "}
+                          <span className="font-normal text-slate-400">
+                            (Optional — if already refunded via Razorpay /
+                            payment dashboard)
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. rfnd_xxxxxxxxxxxxxx"
+                          value={actionManualRefundId}
+                          onChange={(e) =>
+                            setActionManualRefundId(e.target.value)
+                          }
+                          className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono text-xs text-slate-800 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-purple-600/20"
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Admin Internal Notes / Refund Details
                 </label>
                 <textarea
-                  rows={3}
-                  placeholder="e.g. Cancelled on IRCTC. Refund amount ₹1,850 credited. Transaction ARN / Razorpay Refund ID: rfc_123456"
+                  rows={2}
+                  placeholder={
+                    actionStatus === "CANCELLED"
+                      ? "e.g. Cancelled on IRCTC. IRCTC deducted ₹120 cancellation charges. Net refund ₹1,850."
+                      : "e.g. Reviewed with customer..."
+                  }
                   value={actionNotes}
                   onChange={(e) => setActionNotes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-blue-600/20"
                 />
               </div>
 
@@ -2160,23 +2951,40 @@ function SplitBookingsAdminContent() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              {cancellationActionSuccess && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">
+                  {cancellationActionSuccess}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
                 <button
                   type="button"
                   onClick={() => setActionCancellation(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingCancellation}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+                  className={`shadow-xs inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white transition disabled:opacity-50 ${
+                    actionStatus === "CANCELLED"
+                      ? "bg-purple-700 hover:bg-purple-800"
+                      : "bg-blue-600 hover:bg-blue-700"
+                  }`}
                 >
                   {savingCancellation ? (
                     <>
                       <RefreshCw className="h-3 w-3 animate-spin" />
-                      Saving…
+                      {actionStatus === "CANCELLED"
+                        ? "Initiating Refund…"
+                        : "Saving…"}
+                    </>
+                  ) : actionStatus === "CANCELLED" ? (
+                    <>
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Initiate Refund & Cancel
                     </>
                   ) : (
                     "Save & Update"
@@ -2188,10 +2996,10 @@ function SplitBookingsAdminContent() {
         </div>
       )}
 
-      {/* --- 5. Cancel Booking & Full Refund Modal --- */}
+      {/* --- 5. Cancel Booking Modal (Refund vs No Refund) --- */}
       {refundBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -2203,7 +3011,9 @@ function SplitBookingsAdminContent() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
-                    Cancel Booking & Issue Full Refund
+                    {refundBooking.bookingStatus === "CANCELLED"
+                      ? "Issue Refund to Customer"
+                      : "Cancel Booking"}
                   </h3>
                   <p className="text-xs text-slate-500">
                     Ref:{" "}
@@ -2218,7 +3028,7 @@ function SplitBookingsAdminContent() {
                 onClick={() => {
                   if (!processingRefund) setRefundBooking(null);
                 }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+                className="cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2228,78 +3038,278 @@ function SplitBookingsAdminContent() {
               onSubmit={handleProcessCancelAndRefund}
               className="mt-4 space-y-4"
             >
-              {/* Summary of refund action */}
-              <div className="rounded-xl border border-purple-200 bg-purple-50/60 p-3.5 text-xs space-y-2">
-                <div className="flex justify-between items-center pb-2 border-b border-purple-200/60">
-                  <span className="text-slate-600 font-medium">
-                    Total Refund Amount:
-                  </span>
-                  <span className="text-base font-bold text-purple-700">
-                    ₹
-                    {(
-                      refundBooking.totalFare + refundBooking.serviceFee
-                    ).toLocaleString("en-IN")}{" "}
-                    <span className="text-[11px] font-normal text-purple-600">
-                      (Full 100%)
-                    </span>
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Passenger / Train:</span>
-                  <span className="font-semibold text-slate-800">
-                    Train {refundBooking.trainNumber} (
-                    {refundBooking.fromStationCode} →{" "}
-                    {refundBooking.toStationCode})
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Customer Email:</span>
-                  <span className="font-semibold text-slate-800">
-                    {refundBooking.contactEmail}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Customer Mobile:</span>
-                  <span className="font-semibold text-slate-800">
-                    {refundBooking.contactMobile}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Payment ID:</span>
-                  <span className="font-mono text-slate-700">
-                    {refundBooking.razorpayPaymentId ||
-                      refundBooking.muzoboxPaymentId ||
-                      "Recorded Payment"}
-                  </span>
+              {/* Option to Refund or No Refund */}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Refund Option
+                </label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label
+                    className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition ${
+                      cancelRefundOption === "refund"
+                        ? "border-purple-600 bg-purple-50/70 ring-2 ring-purple-600/20"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    } ${refundBooking.paymentStatus !== "PAID" ? "cursor-not-allowed opacity-50" : ""}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="refundOption"
+                          value="refund"
+                          disabled={refundBooking.paymentStatus !== "PAID"}
+                          checked={cancelRefundOption === "refund"}
+                          onChange={() => setCancelRefundOption("refund")}
+                          className="text-purple-600 focus:ring-purple-500"
+                        />
+                        <span className="text-xs font-bold text-slate-900">
+                          Issue Full Refund
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-purple-700">
+                        {formatBookingAmount(refundBooking.amount)}
+                      </span>
+                    </div>
+                    <p className="mt-1 pl-6 text-[11px] text-slate-500">
+                      {refundBooking.paymentStatus === "PAID"
+                        ? "Initiate 100% refund via payment provider (Muzobox) to customer."
+                        : `Not applicable (payment is ${refundBooking.paymentStatus}).`}
+                    </p>
+                  </label>
+
+                  <label
+                    className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition ${
+                      cancelRefundOption === "no_refund"
+                        ? "border-purple-600 bg-purple-50/70 ring-2 ring-purple-600/20"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="refundOption"
+                          value="no_refund"
+                          checked={cancelRefundOption === "no_refund"}
+                          onChange={() => setCancelRefundOption("no_refund")}
+                          className="text-purple-600 focus:ring-purple-500"
+                        />
+                        <span className="text-xs font-bold text-slate-900">
+                          No Refund
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-400">
+                        ₹0
+                      </span>
+                    </div>
+                    <p className="mt-1 pl-6 text-[11px] text-slate-500">
+                      Cancel booking without calling the payment provider refund
+                      API.
+                    </p>
+                  </label>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-900 space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-blue-800">
-                  <Mail className="h-3.5 w-3.5" />
-                  Automated Customer Email Notification
+              {/* Summary of cancellation action */}
+              {cancelRefundOption === "refund" ? (
+                <div className="space-y-2 rounded-xl border border-purple-200 bg-purple-50/60 p-3.5 text-xs">
+                  <div className="flex items-center justify-between border-b border-purple-200/60 pb-2">
+                    <span className="font-medium text-slate-600">
+                      Total Refund Amount:
+                    </span>
+                    <span className="text-base font-bold text-purple-700">
+                      ₹
+                      {customRefundAmount !== ""
+                        ? Number(customRefundAmount).toLocaleString("en-IN")
+                        : refundBooking.amount.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Passenger / Train:</span>
+                    <span className="font-semibold text-slate-800">
+                      Train {refundBooking.trainNumber} (
+                      {refundBooking.fromStationCode} →{" "}
+                      {refundBooking.toStationCode})
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Customer Email:</span>
+                    <span className="font-semibold text-slate-800">
+                      {refundBooking.contactEmail}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Customer Mobile:</span>
+                    <span className="font-semibold text-slate-800">
+                      {refundBooking.contactMobile}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Payment ID:</span>
+                    <span className="font-mono text-slate-700">
+                      {refundBooking.razorpayPaymentId ||
+                        refundBooking.muzoboxPaymentId ||
+                        "Recorded Payment"}
+                    </span>
+                  </div>
                 </div>
-                <p className="text-[11px] leading-relaxed text-blue-700">
-                  An automated email will be sent immediately to{" "}
-                  <strong>{refundBooking.contactEmail}</strong> containing the
-                  cancellation notice, full refund amount (₹
-                  {(
-                    refundBooking.totalFare + refundBooking.serviceFee
-                  ).toLocaleString("en-IN")}
-                  ), and the generated Refund ID reference.
-                </p>
-              </div>
+              ) : (
+                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <span className="font-medium text-slate-600">
+                      Cancellation Action:
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      Cancel Only (No Refund)
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Passenger / Train:</span>
+                    <span className="font-semibold text-slate-800">
+                      Train {refundBooking.trainNumber} (
+                      {refundBooking.fromStationCode} →{" "}
+                      {refundBooking.toStationCode})
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Payment Status:</span>
+                    <span className="font-semibold text-slate-800">
+                      {refundBooking.paymentStatus}
+                    </span>
+                  </div>
+                  <p className="rounded-md bg-amber-50 p-2 text-[11px] text-amber-800">
+                    Notice: This marks the booking as CANCELLED. The Muzobox
+                    refund API will <strong>not</strong> be called.
+                  </p>
+                </div>
+              )}
+
+              {cancelRefundOption === "refund" && (
+                <div className="space-y-1 rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-900">
+                  <div className="flex items-center gap-1.5 font-semibold text-blue-800">
+                    <Mail className="h-3.5 w-3.5" />
+                    Automated Customer Email Notification
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-blue-700">
+                    An automated email will be sent immediately to{" "}
+                    <strong>{refundBooking.contactEmail}</strong> containing the
+                    cancellation notice, refund amount (₹
+                    {customRefundAmount !== ""
+                      ? Number(customRefundAmount).toLocaleString("en-IN")
+                      : refundBooking.amount.toLocaleString("en-IN")}
+                    ), and the generated Refund ID reference.
+                  </p>
+                </div>
+              )}
+
+              {cancelRefundOption === "refund" && (
+                <>
+                  <div>
+                    <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
+                      <span>Amount to be Refunded (₹) *</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCustomRefundAmount(String(refundBooking.amount))
+                        }
+                        className="cursor-pointer text-[11px] font-medium text-purple-600 hover:underline"
+                      >
+                        Reset to Full (₹
+                        {refundBooking.amount.toLocaleString("en-IN")})
+                      </button>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-500">
+                        ₹
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        max={refundBooking.amount}
+                        step="1"
+                        required
+                        placeholder="e.g. 1850"
+                        value={customRefundAmount}
+                        onChange={(e) => setCustomRefundAmount(e.target.value)}
+                        className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-xs font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-purple-600/20"
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Specify the net refund amount after IRCTC cancellation
+                      deductions.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Cancellation PDF (IRCTC Cancellation Receipt)
+                    </label>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        if (file && file.size > MAX_PDF_BYTES) {
+                          setRefundModalError(
+                            `File "${file.name}" exceeds the 25MB limit.`,
+                          );
+                          setBookingCancellationPdfFile(null);
+                          return;
+                        }
+                        setBookingCancellationPdfFile(file);
+                        setRefundModalError("");
+                      }}
+                      className="focus:outline-hidden block w-full rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-purple-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-purple-700 hover:file:bg-purple-200"
+                    />
+                    {refundBooking.hasCancellationPdf &&
+                      !bookingCancellationPdfFile && (
+                        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-700">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                          <span>Existing cancellation receipt on file:</span>
+                          <a
+                            href={cancellationPdfUrl(refundBooking.bookingRef)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold underline hover:text-emerald-900"
+                          >
+                            View Existing PDF
+                          </a>
+                        </div>
+                      )}
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Attach official IRCTC cancellation confirmation or proof
+                      slip.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Manual Refund ID{" "}
+                      <span className="font-normal text-slate-400">
+                        (Optional — if already refunded via Razorpay Dashboard)
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. rfnd_xxxxxxxxxxxxxx"
+                      value={manualRefundId}
+                      onChange={(e) => setManualRefundId(e.target.value)}
+                      className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 font-mono text-xs text-slate-800 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-purple-600/20"
+                    />
+                  </div>
+                </>
+              )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Cancellation & Refund Reason (Internal & Audit)
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Cancellation Reason (Internal & Audit)
                 </label>
                 <input
                   type="text"
                   placeholder="e.g. Passenger requested cancellation / Trains unavailable"
                   value={refundReason}
                   onChange={(e) => setRefundReason(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-purple-600/20"
+                  className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:font-normal placeholder:text-slate-400/70 focus:ring-2 focus:ring-purple-600/20"
                 />
               </div>
 
@@ -2315,29 +3325,36 @@ function SplitBookingsAdminContent() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
                 <button
                   type="button"
                   disabled={processingRefund}
                   onClick={() => setRefundBooking(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={processingRefund}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-purple-800 transition cursor-pointer disabled:opacity-50"
+                  className="shadow-xs inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-800 disabled:opacity-50"
                 >
                   {processingRefund ? (
                     <>
                       <RefreshCw className="h-3 w-3 animate-spin" />
-                      Refunding…
+                      Processing…
+                    </>
+                  ) : cancelRefundOption === "refund" ? (
+                    <>
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      {refundBooking.bookingStatus === "CANCELLED"
+                        ? "Confirm Full Refund"
+                        : "Confirm Full Refund & Cancel"}
                     </>
                   ) : (
                     <>
                       <RotateCcw className="h-3.5 w-3.5" />
-                      Confirm Full Refund & Cancel
+                      Confirm Cancel (No Refund)
                     </>
                   )}
                 </button>
@@ -2349,7 +3366,7 @@ function SplitBookingsAdminContent() {
       {/* --- 6. Full Ticket Details Modal (Row Click) --- */}
       {selectedDetailsBooking && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
           role="dialog"
           aria-modal="true"
         >
@@ -2363,12 +3380,13 @@ function SplitBookingsAdminContent() {
                   </span>
                   <span
                     className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${
-                      BOOKING_STATUS_STYLES[selectedDetailsBooking.bookingStatus]?.badge ||
-                      "bg-slate-100 text-slate-700"
+                      BOOKING_STATUS_STYLES[
+                        selectedDetailsBooking.bookingStatus
+                      ]?.badge || "bg-slate-100 text-slate-700"
                     }`}
                   >
-                    {BOOKING_STATUS_STYLES[selectedDetailsBooking.bookingStatus]?.label ||
-                      selectedDetailsBooking.bookingStatus}
+                    {BOOKING_STATUS_STYLES[selectedDetailsBooking.bookingStatus]
+                      ?.label || selectedDetailsBooking.bookingStatus}
                   </span>
                 </div>
                 <h3 className="mt-1 text-base font-bold text-slate-900">
@@ -2385,8 +3403,11 @@ function SplitBookingsAdminContent() {
                       `Train: ${selectedDetailsBooking.trainNumber}${selectedDetailsBooking.trainName ? ` - ${selectedDetailsBooking.trainName}` : ""}`,
                       `Journey: ${selectedDetailsBooking.fromStationCode} → ${selectedDetailsBooking.toStationCode} on ${selectedDetailsBooking.journeyDate}`,
                       `Requested class: ${selectedDetailsBooking.travelClass} | Quota: ${selectedDetailsBooking.quota}`,
-                      `Ticket fare: INR ${selectedDetailsBooking.totalFare} + Payment service charge: INR ${selectedDetailsBooking.serviceFee}`,
-                      `Total collected: INR ${selectedDetailsBooking.totalFare + selectedDetailsBooking.serviceFee} | Payment status: ${selectedDetailsBooking.paymentStatus}`,
+                      ...bookingPriceItems(selectedDetailsBooking).map(
+                        ([label, amount]) =>
+                          `${label}: ${formatBookingAmount(amount)}`,
+                      ),
+                      `Total collected: ${formatBookingAmount(selectedDetailsBooking.amount)} | Payment status: ${selectedDetailsBooking.paymentStatus}`,
                       `Payment ID: ${selectedDetailsBooking.razorpayPaymentId || selectedDetailsBooking.muzoboxPaymentId || "Not supplied"}`,
                       `Order ID: ${selectedDetailsBooking.razorpayOrderId || "Not supplied"}`,
                       `Paid at: ${selectedDetailsBooking.paidAt ? new Date(selectedDetailsBooking.paidAt).toISOString() : "Not supplied"}`,
@@ -2414,16 +3435,20 @@ function SplitBookingsAdminContent() {
                       "",
                       `Auto-upgrade: ${selectedDetailsBooking.autoUpgrade ? "Yes" : "No"}`,
                       `Book only if confirm berths are allotted: ${selectedDetailsBooking.passengers?.confirmBerthsOnly ? "Yes" : "No"}`,
-                      selectedDetailsBooking.passengers?.preferredCoach ? `Preferred Coach: ${selectedDetailsBooking.passengers.preferredCoach}` : null,
+                      selectedDetailsBooking.passengers?.preferredCoach
+                        ? `Preferred Coach: ${selectedDetailsBooking.passengers.preferredCoach}`
+                        : null,
                       `Travel Insurance: ${selectedDetailsBooking.passengers?.travelInsurance !== false ? "Yes" : "No"}`,
                       `Customer mobile: ${selectedDetailsBooking.contactMobile}`,
                       `Customer email: ${selectedDetailsBooking.contactEmail}`,
-                    ].filter(Boolean).join("\n");
+                    ]
+                      .filter(Boolean)
+                      .join("\n");
                     navigator.clipboard.writeText(text);
                     setCopiedRawDetails(true);
                     setTimeout(() => setCopiedRawDetails(false), 2000);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition cursor-pointer"
+                  className="shadow-xs inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                   title="Copy full text as sent to me@kartikarora.in"
                 >
                   {copiedRawDetails ? (
@@ -2441,7 +3466,7 @@ function SplitBookingsAdminContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedDetailsBooking(null)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                  className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -2449,21 +3474,23 @@ function SplitBookingsAdminContent() {
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs text-slate-700">
+            <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs text-slate-700">
               {/* 1. Train & Journey */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Train & Journey
                   </span>
                   <span className="font-mono text-[11px] text-slate-400">
                     Ref: {selectedDetailsBooking.bookingRef}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Train</span>
-                    <span className="font-bold text-slate-900 text-sm">
+                    <span className="block text-[11px] text-slate-400">
+                      Train
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
                       {selectedDetailsBooking.trainNumber}{" "}
                       {selectedDetailsBooking.trainName && (
                         <span className="font-medium text-slate-600">
@@ -2473,123 +3500,165 @@ function SplitBookingsAdminContent() {
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Journey Route & Date</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Journey Route & Date
+                    </span>
                     <span className="font-semibold text-slate-900">
-                      {selectedDetailsBooking.fromStationCode} → {selectedDetailsBooking.toStationCode} on {selectedDetailsBooking.journeyDate}
+                      {selectedDetailsBooking.fromStationCode} →{" "}
+                      {selectedDetailsBooking.toStationCode} on{" "}
+                      {selectedDetailsBooking.journeyDate}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Class & Quota</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Class & Quota
+                    </span>
                     <span className="font-semibold text-slate-800">
-                      Class: {selectedDetailsBooking.travelClass} | Quota: {selectedDetailsBooking.quota}
+                      Class: {selectedDetailsBooking.travelClass} | Quota:{" "}
+                      {selectedDetailsBooking.quota}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Auto-Upgrade</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Auto-Upgrade
+                    </span>
                     <span className="font-semibold text-slate-800">
-                      {selectedDetailsBooking.autoUpgrade ? "Yes (Requested)" : "No"}
+                      {selectedDetailsBooking.autoUpgrade
+                        ? "Yes (Requested)"
+                        : "No"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Confirm Berths Only</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Confirm Berths Only
+                    </span>
                     <span className="font-semibold text-slate-800">
-                      {selectedDetailsBooking.passengers?.confirmBerthsOnly ? "Yes (Required)" : "No"}
+                      {selectedDetailsBooking.passengers?.confirmBerthsOnly
+                        ? "Yes (Required)"
+                        : "No"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Preferred Coach</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Preferred Coach
+                    </span>
                     <span className="font-semibold text-slate-800">
-                      {selectedDetailsBooking.passengers?.preferredCoach || "None"}
+                      {selectedDetailsBooking.passengers?.preferredCoach ||
+                        "None"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Travel Insurance</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Travel Insurance
+                    </span>
                     <span className="font-semibold text-slate-800">
-                      {selectedDetailsBooking.passengers?.travelInsurance !== false ? "Yes (Opted In)" : "No"}
+                      {selectedDetailsBooking.passengers?.travelInsurance !==
+                      false
+                        ? "Yes (Opted In)"
+                        : "No"}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* 2. Fare & Payment Info */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2">
-                <span className="block font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Fare & Payment
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <BookingPriceBreakdown price={selectedDetailsBooking} />
+                <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Ticket Fare + Fee</span>
-                    <span className="font-medium text-slate-800">
-                      INR {selectedDetailsBooking.totalFare} + INR {selectedDetailsBooking.serviceFee} fee
+                    <span className="block text-[11px] text-slate-400">
+                      Total Collected
                     </span>
-                  </div>
-                  <div>
-                    <span className="block text-slate-400 text-[11px]">Total Collected</span>
-                    <span className="font-bold text-slate-900 text-sm tabular-nums">
-                      INR {selectedDetailsBooking.totalFare + selectedDetailsBooking.serviceFee}{" "}
+                    <span className="text-sm font-bold tabular-nums text-slate-900">
+                      {formatBookingAmount(selectedDetailsBooking.amount)}{" "}
                       <span className="text-xs font-normal text-slate-500">
                         ({selectedDetailsBooking.paymentStatus})
                       </span>
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Payment ID</span>
-                    <span className="font-mono text-slate-800 break-all">
+                    <span className="block text-[11px] text-slate-400">
+                      Payment ID
+                    </span>
+                    <span className="break-all font-mono text-slate-800">
                       {selectedDetailsBooking.razorpayPaymentId ||
                         selectedDetailsBooking.muzoboxPaymentId ||
                         "Not supplied"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Order ID</span>
-                    <span className="font-mono text-slate-800 break-all">
+                    <span className="block text-[11px] text-slate-400">
+                      Order ID
+                    </span>
+                    <span className="break-all font-mono text-slate-800">
                       {selectedDetailsBooking.razorpayOrderId || "Not supplied"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Paid At</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Paid At
+                    </span>
                     <span className="text-slate-700">
                       {selectedDetailsBooking.paidAt
-                        ? new Date(selectedDetailsBooking.paidAt).toLocaleString("en-IN")
+                        ? new Date(
+                            selectedDetailsBooking.paidAt,
+                          ).toLocaleString("en-IN")
                         : "Not supplied"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Requested At</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Requested At
+                    </span>
                     <span className="text-slate-700">
-                      {new Date(selectedDetailsBooking.createdAt).toLocaleString("en-IN")}
+                      {new Date(
+                        selectedDetailsBooking.createdAt,
+                      ).toLocaleString("en-IN")}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* 3. Journey Legs */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
-                <span className="block font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
-                  Journey Legs ({selectedDetailsBooking.legsPayload?.length || 0})
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Journey Legs (
+                  {selectedDetailsBooking.legsPayload?.length || 0})
                 </span>
                 <div className="space-y-2">
                   {selectedDetailsBooking.legsPayload?.map((leg, idx) => (
                     <div
                       key={idx}
-                      className="rounded-lg border border-slate-200 bg-slate-50/50 p-3 space-y-1"
+                      className="space-y-1 rounded-lg border border-slate-200 bg-slate-50/50 p-3"
                     >
                       <div className="flex items-center justify-between font-bold text-slate-900">
                         <span>
                           Leg {idx + 1}: {leg.from} → {leg.to}
                         </span>
-                        <span className="tabular-nums font-semibold text-slate-700">
+                        <span className="font-semibold tabular-nums text-slate-700">
                           INR {leg.fare}
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-slate-600 pt-0.5">
+                      <div className="grid grid-cols-2 gap-2 pt-0.5 text-[11px] text-slate-600 sm:grid-cols-3">
                         <div>
-                          <span className="text-slate-400">Boarding Date: </span>
-                          <span className="font-medium text-slate-800">{leg.boardingDate}</span>
+                          <span className="text-slate-400">
+                            Boarding Date:{" "}
+                          </span>
+                          <span className="font-medium text-slate-800">
+                            {formatLegDate(
+                              leg.boardingDate,
+                              selectedDetailsBooking.journeyDate,
+                            )}
+                          </span>
                         </div>
                         <div>
                           <span className="text-slate-400">Class: </span>
-                          <span className="font-medium text-slate-800">{leg.travelClass}</span>
+                          <span className="font-medium text-slate-800">
+                            {leg.travelClass}
+                          </span>
                         </div>
                         <div>
                           <span className="text-slate-400">Availability: </span>
@@ -2600,19 +3669,25 @@ function SplitBookingsAdminContent() {
                         <div>
                           <span className="text-slate-400">Duration: </span>
                           <span className="font-medium text-slate-800">
-                            {leg.durationMinutes ? `${leg.durationMinutes} mins` : "Not supplied"}
+                            {leg.durationMinutes
+                              ? `${leg.durationMinutes} mins`
+                              : "Not supplied"}
                           </span>
                         </div>
                         <div>
                           <span className="text-slate-400">Departure: </span>
                           <span className="font-medium text-slate-800">
-                            {leg.departureTime || "Not supplied"}
+                            {formatTimeAmPm(leg.departureTime) ||
+                              leg.departureTime ||
+                              "Not supplied"}
                           </span>
                         </div>
                         <div>
                           <span className="text-slate-400">Arrival: </span>
                           <span className="font-medium text-slate-800">
-                            {leg.arrivalTime || "Not supplied"}
+                            {formatTimeAmPm(leg.arrivalTime) ||
+                              leg.arrivalTime ||
+                              "Not supplied"}
                           </span>
                         </div>
                       </div>
@@ -2622,9 +3697,10 @@ function SplitBookingsAdminContent() {
               </div>
 
               {/* 4. Passengers */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
-                <span className="block font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
-                  Passengers ({selectedDetailsBooking.passengers?.adults?.length || 0})
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Passengers (
+                  {selectedDetailsBooking.passengers?.adults?.length || 0})
                 </span>
                 <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
                   {selectedDetailsBooking.passengers?.adults?.map((p, idx) => (
@@ -2636,16 +3712,32 @@ function SplitBookingsAdminContent() {
                         {idx + 1}. {p.name}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
-                        <span>Age: <strong>{p.age}</strong></span>
-                        <span>Gender: <strong>{p.gender}</strong></span>
-                        <span>Berth: <strong>{p.berthPreference || "No Preference"}</strong></span>
+                        <span>
+                          Age: <strong>{p.age}</strong>
+                        </span>
+                        <span>
+                          Gender: <strong>{p.gender}</strong>
+                        </span>
+                        <span>
+                          Berth:{" "}
+                          <strong>
+                            {p.berthPreference || "No Preference"}
+                          </strong>
+                        </span>
                         {p.optBerth && (
-                          <span className="rounded bg-blue-50 px-1 py-0.5 text-blue-700 font-medium">Opt Berth</span>
+                          <span className="rounded bg-blue-50 px-1 py-0.5 font-medium text-blue-700">
+                            Opt Berth
+                          </span>
                         )}
                         {p.foodChoice && (
-                          <span>Food: <strong>{p.foodChoice}</strong></span>
+                          <span>
+                            Food: <strong>{p.foodChoice}</strong>
+                          </span>
                         )}
-                        <span>Senior Citizen: <strong>{p.seniorCitizen ? "Yes" : "No"}</strong></span>
+                        <span>
+                          Senior Citizen:{" "}
+                          <strong>{p.seniorCitizen ? "Yes" : "No"}</strong>
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -2653,62 +3745,71 @@ function SplitBookingsAdminContent() {
               </div>
 
               {/* 5. Children / Infants below 5 */}
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-                <span className="block font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Children / Infants (Below 5)
                 </span>
                 {selectedDetailsBooking.passengers?.children?.length ? (
                   <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-                    {selectedDetailsBooking.passengers.children.map((c, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between p-2.5 text-xs"
-                      >
-                        <span className="font-semibold text-slate-900">
-                          {idx + 1}. {c.name}
-                        </span>
-                        <span className="text-[11px] text-slate-600">
-                          Age: <strong>{c.age}</strong> · Gender: <strong>{c.gender}</strong>
-                        </span>
-                      </div>
-                    ))}
+                    {selectedDetailsBooking.passengers.children.map(
+                      (c, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between p-2.5 text-xs"
+                        >
+                          <span className="font-semibold text-slate-900">
+                            {idx + 1}. {c.name}
+                          </span>
+                          <span className="text-[11px] text-slate-600">
+                            Age: <strong>{c.age}</strong> · Gender:{" "}
+                            <strong>{c.gender}</strong>
+                          </span>
+                        </div>
+                      ),
+                    )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">None</p>
+                  <p className="text-xs italic text-slate-400">None</p>
                 )}
               </div>
 
               {/* 6. Customer Contact & PNRs / Ticket Status */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-                <span className="block font-semibold text-slate-500 uppercase tracking-wider text-[11px]">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Contact & Fulfillment Status
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Customer Mobile</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Customer Mobile
+                    </span>
                     <a
                       href={`https://wa.me/91${selectedDetailsBooking.contactMobile.replace(/\D/g, "").slice(-10)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium text-emerald-700 hover:underline inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
                     >
                       <MessageSquare className="h-3 w-3" />
                       {selectedDetailsBooking.contactMobile}
                     </a>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Customer Email</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Customer Email
+                    </span>
                     <a
                       href={`mailto:${selectedDetailsBooking.contactEmail}`}
-                      className="font-medium text-blue-600 hover:underline inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
                     >
                       <Mail className="h-3 w-3" />
                       {selectedDetailsBooking.contactEmail}
                     </a>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Leg PNRs</span>
-                    <div className="font-mono font-bold text-slate-900 text-xs">
+                    <span className="block text-[11px] text-slate-400">
+                      Leg PNRs
+                    </span>
+                    <div className="font-mono text-xs font-bold text-slate-900">
                       {selectedDetailsBooking.pnrLeg1 && (
                         <div>Leg 1: {selectedDetailsBooking.pnrLeg1}</div>
                       )}
@@ -2719,26 +3820,30 @@ function SplitBookingsAdminContent() {
                         !selectedDetailsBooking.pnrLeg2 &&
                         selectedDetailsBooking.pnrs?.length > 0 &&
                         selectedDetailsBooking.pnrs.map((p, idx) => (
-                          <div key={idx}>Leg {idx + 1}: {p}</div>
+                          <div key={idx}>
+                            Leg {idx + 1}: {p}
+                          </div>
                         ))}
                       {!selectedDetailsBooking.pnrLeg1 &&
                         !selectedDetailsBooking.pnrLeg2 &&
                         (!selectedDetailsBooking.pnrs ||
                           selectedDetailsBooking.pnrs.length === 0) && (
-                          <span className="text-slate-400 font-normal font-sans">
+                          <span className="font-sans font-normal text-slate-400">
                             No PNRs assigned yet
                           </span>
                         )}
                     </div>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[11px]">Ticket PDF</span>
+                    <span className="block text-[11px] text-slate-400">
+                      Ticket PDF
+                    </span>
                     {selectedDetailsBooking.hasTicketPdf ? (
                       <a
                         href={pdfUrl(selectedDetailsBooking.bookingRef)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 mt-0.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                        className="mt-0.5 inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
                       >
                         <FileText className="h-3.5 w-3.5" />
                         View Ticket PDF
@@ -2752,13 +3857,55 @@ function SplitBookingsAdminContent() {
                           setSelectedFile(null);
                           setPdfError("");
                         }}
-                        className="inline-flex items-center gap-1 mt-0.5 rounded-lg border border-dashed border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                        className="mt-0.5 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-dashed border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                       >
                         <Upload className="h-3.5 w-3.5" />
                         Attach Ticket PDF
                       </button>
                     )}
                   </div>
+                  <div>
+                    <span className="block text-[11px] text-slate-400">
+                      Insurance PDF
+                    </span>
+                    {selectedDetailsBooking.hasInsurancePdf ? (
+                      <a
+                        href={insurancePdfUrl(
+                          selectedDetailsBooking.bookingRef,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                      >
+                        <Shield className="h-3.5 w-3.5 text-teal-600" />
+                        View Insurance PDF
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="mt-0.5 inline-block text-xs text-slate-400">
+                        Not uploaded
+                      </span>
+                    )}
+                  </div>
+                  {selectedDetailsBooking.hasCancellationPdf && (
+                    <div>
+                      <span className="block text-[11px] text-slate-400">
+                        Cancellation PDF
+                      </span>
+                      <a
+                        href={cancellationPdfUrl(
+                          selectedDetailsBooking.bookingRef,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-800 transition hover:bg-purple-100"
+                      >
+                        <FileText className="h-3.5 w-3.5 text-purple-600" />
+                        View Cancellation Receipt
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -2766,9 +3913,33 @@ function SplitBookingsAdminContent() {
             {/* Modal Footer */}
             <div className="flex items-center justify-between border-t border-slate-100 p-4">
               <span className="text-[11px] text-slate-400">
-                Created {new Date(selectedDetailsBooking.createdAt).toLocaleString("en-IN")}
+                Created{" "}
+                {new Date(selectedDetailsBooking.createdAt).toLocaleString(
+                  "en-IN",
+                )}
               </span>
               <div className="flex items-center gap-2">
+                {selectedDetailsBooking.paymentStatus !== "PAID" &&
+                  selectedDetailsBooking.bookingStatus !== "CONFIRMED" &&
+                  selectedDetailsBooking.bookingStatus !== "CANCELLED" && (
+                    <button
+                      type="button"
+                      disabled={
+                        actionLoadingRef === selectedDetailsBooking.bookingRef
+                      }
+                      onClick={async () => {
+                        const b = selectedDetailsBooking;
+                        setSelectedDetailsBooking(null);
+                        await handleAdminBookWithoutPay(b);
+                      }}
+                      className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                    >
+                      <Zap className="h-3.5 w-3.5 text-indigo-600" />
+                      {actionLoadingRef === selectedDetailsBooking.bookingRef
+                        ? "Booking..."
+                        : "Book (No Pay)"}
+                    </button>
+                  )}
                 <button
                   type="button"
                   onClick={() => {
@@ -2776,7 +3947,7 @@ function SplitBookingsAdminContent() {
                     setSelectedDetailsBooking(null);
                     openEditModal(b);
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   <Edit3 className="h-3.5 w-3.5 text-slate-500" />
                   Edit & Add PNRs
@@ -2788,7 +3959,7 @@ function SplitBookingsAdminContent() {
                     setSelectedDetailsBooking(null);
                     openNotifyModal(b);
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer"
+                  className="shadow-xs inline-flex cursor-pointer items-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Notify Passenger
@@ -2796,7 +3967,7 @@ function SplitBookingsAdminContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedDetailsBooking(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   Close
                 </button>
@@ -2822,4 +3993,3 @@ export default function SplitBookingsAdminPage() {
     </Suspense>
   );
 }
-

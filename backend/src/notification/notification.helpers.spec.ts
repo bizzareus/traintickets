@@ -2,26 +2,26 @@ import type { ScheduleStation } from '../irctc/irctc.service';
 import {
   departureTimeAtStation,
   formatJourneyDateReadable,
+  formatLegBoardingDestinationTimes,
   formatSegmentScheduleTimes,
   hasBookablePlanForNotification,
   normalizeIrctcTimeDisplay,
   arrivalTimeAtStation,
   journeyDateAtStation,
+  resolveTrainStartDateStr,
 } from './notification.helpers';
 
 describe('notification.helpers', () => {
   describe('hasBookablePlanForNotification', () => {
     it('returns false when plan is missing or empty', () => {
       expect(hasBookablePlanForNotification({})).toBe(false);
-      expect(hasBookablePlanForNotification({ openAiBookingPlan: [] })).toBe(
-        false,
-      );
+      expect(hasBookablePlanForNotification({ bookingPlan: [] })).toBe(false);
     });
 
     it('returns false when every slot is empty', () => {
       expect(
         hasBookablePlanForNotification({
-          openAiBookingPlan: [{}, {}],
+          bookingPlan: [{}, {}],
         }),
       ).toBe(false);
     });
@@ -29,7 +29,7 @@ describe('notification.helpers', () => {
     it('returns true when any slot has a non-empty instruction', () => {
       expect(
         hasBookablePlanForNotification({
-          openAiBookingPlan: [
+          bookingPlan: [
             {},
             { instruction: 'NDLS - BCT - 3A', approx_price: 500 },
           ],
@@ -129,6 +129,35 @@ describe('notification.helpers', () => {
         arrivalTime: '',
       };
       expect(arrivalTimeAtStation(row)).toBe('11:00');
+    });
+  });
+
+  describe('formatLegBoardingDestinationTimes', () => {
+    it('formats 24h boarding and destination times to 12h display', () => {
+      expect(formatLegBoardingDestinationTimes('17:45', '00:15')).toBe(
+        'Boarding: 5:45 PM · Destination: 12:15 AM',
+      );
+    });
+
+    it('omits missing side cleanly', () => {
+      expect(formatLegBoardingDestinationTimes('0915', null)).toBe(
+        'Boarding: 9:15 AM',
+      );
+      expect(formatLegBoardingDestinationTimes(null, null)).toBe('');
+    });
+  });
+
+  describe('resolveTrainStartDateStr', () => {
+    it('subtracts dayCount - 1 when trainStartDate is absent', () => {
+      expect(
+        resolveTrainStartDateStr({
+          journeyDateStr: '2026-11-26',
+          fromStationCode: 'MTJ',
+          stationScheduleList: [
+            { stationCode: 'MTJ', stationName: 'Mathura Jn', dayCount: 2 },
+          ],
+        }),
+      ).toBe('2026-11-25');
     });
   });
 });

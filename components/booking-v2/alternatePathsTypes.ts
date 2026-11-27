@@ -47,8 +47,26 @@ export type TrainListItem = {
   cachedAlternatePath?: AlternatePathsResponse | null;
 };
 
+export type TrainScheduleStation = {
+  stationCode: string;
+  stationName: string;
+  arrivalTime?: string | null;
+  departureTime?: string | null;
+  dayCount?: number | string;
+};
+
+export type TrainScheduleResponse = {
+  trainNumber: string;
+  trainName: string;
+  stationFrom: string;
+  stationTo: string;
+  stationList: TrainScheduleStation[];
+};
+
 export type AlternateClassOption = {
   travelClass: string;
+  /** Authoritative result of the class chooser's most recent live check. */
+  isConfirmed?: boolean;
   railDataStatus: string | null;
   availablityStatus: string | null;
   predictionPercentage: string | null;
@@ -60,6 +78,8 @@ export type AlternateLeg = {
   from: string;
   to: string;
   segmentKind: "confirmed" | "check_realtime";
+  trainNumber?: string | null;
+  trainName?: string | null;
   travelClass: string | null;
   railDataStatus: string | null;
   availablityStatus: string | null;

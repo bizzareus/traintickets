@@ -1,5 +1,6 @@
 "use client";
 
+import { adminPasswordHeaders, isAdminUser } from "@/lib/admin";
 import { apiClient } from "@/lib/api";
 import { getAccessToken } from "@auth0/nextjs-auth0/client";
 
@@ -13,6 +14,15 @@ export type CreditBalance = {
   freeUsed: number;
   freeRemaining: number;
   paidBalance: number;
+  totalPurchased?: number;
+  enforced?: boolean;
+  adminBypass?: boolean;
+  user?: {
+    id: string;
+    email: string | null;
+    phone: string | null;
+    name: string | null;
+  } | null;
 };
 
 export type ExhaustionInfo = {
@@ -20,9 +30,65 @@ export type ExhaustionInfo = {
   paidBalance: number;
 };
 
+export type Auth0ProfileSummary = {
+  sub?: string;
+  name?: string;
+  email?: string;
+  phone_number?: string;
+};
+
+export type Auth0ProfileState = {
+  authConfigured: boolean;
+  profile: Auth0ProfileSummary | null;
+};
+
+let inflightProfileProbe: Promise<Auth0ProfileState> | null = null;
+
+/**
+ * Probes `/auth/profile` with `cache: "no-store"` (coalescing concurrent calls).
+ * Distinguishes between "Auth0 active, guest user" (204 without `X-Auth0-Configured: false`)
+ * vs "Auth0 unconfigured/unmocked" (`X-Auth0-Configured: false` or 404/network error).
+ */
+export async function fetchAuth0ProfileState(): Promise<Auth0ProfileState> {
+  if (typeof window === "undefined") {
+    return { authConfigured: false, profile: null };
+  }
+  if (!inflightProfileProbe) {
+    inflightProfileProbe = fetch("/auth/profile", {
+      cache: "no-store",
+      credentials: "same-origin",
+    })
+      .then(async (resp): Promise<Auth0ProfileState> => {
+        if (resp.status === 200) {
+          const profile = (await resp
+            .json()
+            .catch(() => null)) as Auth0ProfileSummary | null;
+          return { authConfigured: true, profile };
+        }
+        if (resp.status === 204) {
+          const configured = resp.headers.get("x-auth0-configured") !== "false";
+          return { authConfigured: configured, profile: null };
+        }
+        return { authConfigured: false, profile: null };
+      })
+      .catch(() => ({ authConfigured: false, profile: null }))
+      .finally(() => {
+        inflightProfileProbe = null;
+      });
+  }
+  return inflightProfileProbe;
+}
+
+export async function fetchAuth0ProfileSafe(): Promise<Auth0ProfileSummary | null> {
+  const state = await fetchAuth0ProfileState();
+  return state.profile;
+}
+
 /** Null when signed out (or the session endpoint is unreachable). */
 export async function getAccessTokenSafe(): Promise<string | null> {
   try {
+    const profile = await fetchAuth0ProfileSafe();
+    if (!profile) return null;
     return await getAccessToken();
   } catch {
     return null;
@@ -45,7 +111,11 @@ export function newSearchRequestId(): string {
 export async function fetchCreditBalance(): Promise<CreditBalance> {
   const r = await apiClient.get<CreditBalance>("/api/search-credits/balance", {
     headers: await authHeaders(),
+    validateStatus: (s) => s < 500,
   });
+  if (r.status >= 400) {
+    throw new Error(`Failed to load credit balance (${r.status})`);
+  }
   return r.data;
 }
 
@@ -76,8 +146,14 @@ export async function admitCachedPreview(args: {
         ...(args.quota ? { quota: args.quota } : {}),
         markCompleted: true,
       },
-      { headers: await authHeaders() },
+      {
+        headers: await authHeaders(),
+        validateStatus: (s) => s === 402 || (s >= 200 && s < 300),
+      },
     );
+    if (r.status === 402) {
+      throw normalizeCreditsError({ response: { status: 402, data: r.data } });
+    }
     return r.data;
   } catch (err) {
     throw normalizeCreditsError(err);
@@ -99,8 +175,7 @@ export class ExhaustedError extends Error {
 export function normalizeCreditsError(err: unknown): unknown {
   const status = (err as { response?: { status?: number } })?.response?.status;
   const data = (err as { response?: { data?: unknown } })?.response?.data as
-    | { code?: string; freeRemaining?: number; paidBalance?: number }
-    | undefined;
+    { code?: string; freeRemaining?: number; paidBalance?: number } | undefined;
   if (status === 402 && data?.code === SEARCH_CREDITS_EXHAUSTED_CODE) {
     return new ExhaustedError({
       freeRemaining: data.freeRemaining ?? 0,
@@ -146,7 +221,12 @@ export type PurchaseStatus = {
 export async function createCreditPurchase(args: {
   contactEmail?: string;
   contactMobile?: string;
-}): Promise<{ purchaseRef: string; payUrl: string; amount: number; credits: number }> {
+}): Promise<{
+  purchaseRef: string;
+  payUrl: string;
+  amount: number;
+  credits: number;
+}> {
   const r = await apiClient.post(
     "/api/search-credits/purchases",
     {
@@ -175,6 +255,306 @@ export async function verifyPurchase(
     `/api/search-credits/purchases/${encodeURIComponent(purchaseRef)}/verify`,
     {},
     { headers: await authHeaders() },
+  );
+  return r.data;
+}
+
+/** Include cookies for streaming fetch() calls only when an admin session exists. */
+export function creditsFetchCredentials(): RequestCredentials {
+  return isAdminUser() ? "include" : "same-origin";
+}
+
+export type PendingCreditResume =
+  | {
+      kind: "train_scan";
+      trainNumber: string;
+      from: string;
+      to: string;
+      date: string;
+      fromName?: string;
+      toName?: string;
+      classes?: string[];
+      createdAt: number;
+    }
+  | {
+      kind: "cached_preview";
+      trainNumber: string;
+      from: string;
+      to: string;
+      date: string;
+      fromName?: string;
+      toName?: string;
+      classes?: string[];
+      createdAt: number;
+    }
+  | {
+      kind: "best_trains";
+      from: string;
+      to: string;
+      date: string;
+      fromName?: string;
+      toName?: string;
+      classes?: string[];
+      createdAt: number;
+    }
+  | {
+      kind: "auto_search_card";
+      trainNumber: string;
+      from: string;
+      to: string;
+      date: string;
+      createdAt: number;
+    }
+  | {
+      kind: "pnr_alt";
+      pnr: string;
+      trainNumber: string;
+      from: string;
+      to: string;
+      date: string;
+      createdAt: number;
+    };
+
+export type PendingCreditResumeInput =
+  | Omit<Extract<PendingCreditResume, { kind: "train_scan" }>, "createdAt">
+  | Omit<Extract<PendingCreditResume, { kind: "cached_preview" }>, "createdAt">
+  | Omit<Extract<PendingCreditResume, { kind: "best_trains" }>, "createdAt">
+  | Omit<
+      Extract<PendingCreditResume, { kind: "auto_search_card" }>,
+      "createdAt"
+    >
+  | Omit<Extract<PendingCreditResume, { kind: "pnr_alt" }>, "createdAt">;
+
+const PENDING_RESUME_KEY = "lastberth_pending_credit_action";
+const LAST_RETURN_URL_KEY = "lastberth_search_credits_return_to";
+const RESUME_TTL_MS = 30 * 60 * 1000;
+
+export function savePendingCreditResume(
+  action: PendingCreditResumeInput,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const payload: PendingCreditResume = { ...action, createdAt: Date.now() };
+    window.sessionStorage.setItem(PENDING_RESUME_KEY, JSON.stringify(payload));
+  } catch {
+    /* ignore storage failures */
+  }
+}
+
+export function peekPendingCreditResume(): PendingCreditResume | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_RESUME_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PendingCreditResume | null;
+    if (!parsed || typeof parsed.createdAt !== "number") {
+      window.sessionStorage.removeItem(PENDING_RESUME_KEY);
+      return null;
+    }
+    if (Date.now() - parsed.createdAt > RESUME_TTL_MS) {
+      window.sessionStorage.removeItem(PENDING_RESUME_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function consumePendingCreditResume(): PendingCreditResume | null {
+  const item = peekPendingCreditResume();
+  clearPendingCreditResume();
+  return item;
+}
+
+export function clearPendingCreditResume(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(PENDING_RESUME_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function saveLastReturnToUrl(url?: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const target =
+      url ?? `${window.location.pathname}${window.location.search}`;
+    if (!target.startsWith("/") || target.startsWith("//")) return;
+    window.sessionStorage.setItem(
+      LAST_RETURN_URL_KEY,
+      JSON.stringify({ url: target, createdAt: Date.now() }),
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
+export function peekLastReturnToUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(LAST_RETURN_URL_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { url?: string; createdAt?: number };
+    if (
+      !parsed?.url ||
+      !parsed.url.startsWith("/") ||
+      parsed.url.startsWith("//") ||
+      typeof parsed.createdAt !== "number" ||
+      Date.now() - parsed.createdAt > RESUME_TTL_MS
+    ) {
+      window.sessionStorage.removeItem(LAST_RETURN_URL_KEY);
+      return null;
+    }
+    return parsed.url;
+  } catch {
+    return null;
+  }
+}
+
+export type CreditHistoryPurchase = {
+  purchaseRef: string;
+  amount: number;
+  creditQuantity: number;
+  currency: string;
+  status: "PENDING" | "PAID" | "FAILED";
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type CreditHistorySearch = {
+  requestId: string;
+  trainNumber: string;
+  fromStation: string;
+  toStation: string;
+  journeyDate: string;
+  source: "FREE" | "PAID";
+  outcome: "PENDING" | "SUCCESS" | "FAILED";
+  debitStatus: "PENDING_DEBIT" | "SETTLED" | "SKIPPED" | "OVER_LIMIT_UNCHARGED";
+  createdAt: string;
+};
+
+export type SearchCreditsHistoryResponse = {
+  balance: number;
+  totalPurchased: number;
+  user: { phone: string | null; email: string | null } | null;
+  purchases: CreditHistoryPurchase[];
+  searches: CreditHistorySearch[];
+};
+
+export async function fetchSearchCreditsHistory(): Promise<SearchCreditsHistoryResponse> {
+  const r = await apiClient.get<SearchCreditsHistoryResponse>(
+    "/api/search-credits/history",
+    { headers: await authHeaders() },
+  );
+  return r.data;
+}
+
+export type AdminSearchCreditsOverview = {
+  enforced: boolean;
+  summary: {
+    walletsCount: number;
+    totalCreditsRemaining: number;
+    totalCreditsPurchased: number;
+    paidPurchases: number;
+    pendingPurchases: number;
+    usageBreakdown: Array<{
+      source: string;
+      outcome: string;
+      count: number;
+    }>;
+  };
+  wallets: Array<{
+    id: string;
+    userId: string;
+    balance: number;
+    totalPurchased: number;
+    updatedAt: string;
+    user: {
+      id: string;
+      phone: string | null;
+      email: string | null;
+      name: string | null;
+    };
+  }>;
+  purchases: Array<{
+    id: string;
+    purchaseRef: string;
+    userId: string;
+    amount: number;
+    creditQuantity: number;
+    currency: string;
+    status: string;
+    paidAt: string | null;
+    createdAt: string;
+    user: { phone: string | null; email: string | null } | null;
+  }>;
+  ipQuotas: Array<{
+    id: string;
+    ipHash: string;
+    freeUsed: number;
+    updatedAt: string;
+  }>;
+  recentSearches: Array<{
+    id: string;
+    requestId: string;
+    userId: string | null;
+    ipHash: string;
+    trainNumber: string;
+    fromStation: string;
+    toStation: string;
+    journeyDate: string;
+    source: string;
+    outcome: string;
+    debitStatus: string;
+    error: string | null;
+    createdAt: string;
+  }>;
+};
+
+export async function fetchAdminSearchCreditsOverview(): Promise<AdminSearchCreditsOverview> {
+  const r = await apiClient.get<AdminSearchCreditsOverview>(
+    "/api/search-credits/admin/overview",
+    { headers: adminPasswordHeaders() },
+  );
+  return r.data;
+}
+
+export async function grantAdminSearchCredits(
+  userId: string,
+  credits: number,
+): Promise<{ userId: string; balance: number; totalPurchased: number }> {
+  const r = await apiClient.post(
+    `/api/search-credits/admin/wallets/${encodeURIComponent(userId)}/grant`,
+    { credits },
+    { headers: adminPasswordHeaders() },
+  );
+  return r.data;
+}
+
+export const SEARCH_CREDITS_UPDATED_EVENT = "lastberth:search-credits-updated";
+
+export function notifySearchCreditsUpdated(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(SEARCH_CREDITS_UPDATED_EVENT));
+}
+
+export function buildAuthLoginUrl(returnTo: string): string {
+  return `/auth/${"login"}?returnTo=${encodeURIComponent(returnTo || "/")}`;
+}
+
+export function buildAuthLogoutUrl(): string {
+  return `/auth/${"logout"}`;
+}
+
+export async function resetAdminIpQuota(
+  ipHash: string,
+): Promise<{ id: string; ipHash: string; freeUsed: number }> {
+  const r = await apiClient.post(
+    `/api/search-credits/admin/ip-quotas/${encodeURIComponent(ipHash)}/reset`,
+    {},
+    { headers: adminPasswordHeaders() },
   );
   return r.data;
 }
