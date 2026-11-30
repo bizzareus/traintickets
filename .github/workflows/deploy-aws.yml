@@ -147,6 +147,35 @@ jobs:
             chmod 600 ~/.ssh/config
           fi
 
+      - name: Sync Auth0 env into .env.frontend (when configured)
+        env:
+          TARGET_HOST: ${{ secrets.FRONTEND_EC2_HOST || '13.202.107.176' }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          AUTH0_SECRET: ${{ secrets.AUTH0_SECRET }}
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL || 'https://lastberth.com' }}
+        run: |
+          # Auth0 sign-in (/auth/login) only exists when the frontend has
+          # AUTH0_* env vars; without them the route 404s. Merge them into the
+          # host-maintained .env.frontend without touching unrelated keys.
+          if [ -z "$AUTH0_DOMAIN" ] || [ -z "$AUTH0_CLIENT_ID" ] || [ -z "$AUTH0_CLIENT_SECRET" ] || [ -z "$AUTH0_SECRET" ]; then
+            echo "AUTH0_* repo secrets not set; leaving .env.frontend unchanged."
+            exit 0
+          fi
+          umask 077
+          {
+            printf 'AUTH0_DOMAIN=%s\n' "$AUTH0_DOMAIN"
+            printf 'AUTH0_CLIENT_ID=%s\n' "$AUTH0_CLIENT_ID"
+            printf 'AUTH0_CLIENT_SECRET=%s\n' "$AUTH0_CLIENT_SECRET"
+            printf 'AUTH0_SECRET=%s\n' "$AUTH0_SECRET"
+            printf 'APP_BASE_URL=%s\n' "$APP_BASE_URL"
+          } > "$RUNNER_TEMP/frontend.auth0.env"
+          ssh ubuntu@$TARGET_HOST "mkdir -p /home/ubuntu/app && touch /home/ubuntu/app/.env.frontend"
+          scp "$RUNNER_TEMP/frontend.auth0.env" ubuntu@$TARGET_HOST:/tmp/frontend.auth0.env
+          ssh ubuntu@$TARGET_HOST "chmod 600 /tmp/frontend.auth0.env; cd /home/ubuntu/app && grep -vE '^(AUTH0_DOMAIN|AUTH0_CLIENT_ID|AUTH0_CLIENT_SECRET|AUTH0_SECRET|APP_BASE_URL)=' .env.frontend > .env.frontend.next || true; cat /tmp/frontend.auth0.env >> .env.frontend.next; chmod 600 .env.frontend.next; mv .env.frontend.next .env.frontend; rm -f /tmp/frontend.auth0.env"
+          echo "Auth0 env synced to $TARGET_HOST:/home/ubuntu/app/.env.frontend"
+
       - name: Pull & Deploy Frontend on EC2
         env:
           TARGET_HOST: ${{ secrets.FRONTEND_EC2_HOST || '13.202.107.176' }}
@@ -293,6 +322,26 @@ jobs:
           EOF_SSH
             chmod 600 ~/.ssh/config
           fi
+
+      - name: Sync Auth0 env into backend .env (when configured)
+        env:
+          TARGET_HOST: ${{ secrets.EC2_HOST || '13.207.130.42' }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_AUDIENCE: ${{ secrets.AUTH0_AUDIENCE || 'https://api.lastberth.com' }}
+        run: |
+          # Credit purchases and paid balances require the API to verify Auth0
+          # JWTs, which needs AUTH0_DOMAIN + AUTH0_AUDIENCE. Preserve the rest
+          # of the host-maintained env file.
+          if [ -z "$AUTH0_DOMAIN" ]; then
+            echo "AUTH0_DOMAIN repo secret not set; leaving backend .env unchanged."
+            exit 0
+          fi
+          umask 077
+          printf 'AUTH0_DOMAIN=%s\nAUTH0_AUDIENCE=%s\n' "$AUTH0_DOMAIN" "$AUTH0_AUDIENCE" > "$RUNNER_TEMP/backend.auth0.env"
+          ssh ubuntu@$TARGET_HOST "mkdir -p /home/ubuntu/app/backend && touch /home/ubuntu/app/backend/.env"
+          scp "$RUNNER_TEMP/backend.auth0.env" ubuntu@$TARGET_HOST:/tmp/backend.auth0.env
+          ssh ubuntu@$TARGET_HOST "chmod 600 /tmp/backend.auth0.env; cd /home/ubuntu/app/backend && grep -vE '^(AUTH0_DOMAIN|AUTH0_AUDIENCE)=' .env > .env.next || true; cat /tmp/backend.auth0.env >> .env.next; chmod 600 .env.next; mv .env.next .env; rm -f /tmp/backend.auth0.env"
+          echo "Auth0 env synced to $TARGET_HOST:/home/ubuntu/app/backend/.env"
 
       - name: Pull & Deploy Backend on EC2
         env:

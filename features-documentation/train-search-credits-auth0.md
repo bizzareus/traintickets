@@ -68,8 +68,9 @@ Click Find Tickets
 ## 6. Env (no secrets in repo)
 
 Backend: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `SEARCH_CREDITS_ENABLED` (optional, default enabled), `SEARCH_CREDITS_IP_SALT` (optional), existing `MUZOBOX_*`.
-Frontend: `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL` (loaded via `infra/docker-compose.frontend.yml` `env_file: ../.env.frontend`).
+Frontend: `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL` (loaded via `infra/docker-compose.frontend.yml` `env_file: ../.env.frontend`). `.github/workflows/deploy-aws.yml` merges these keys from the matching repo secrets into `.env.frontend` on each deploy when all four `AUTH0_*` secrets exist; it likewise merges `AUTH0_DOMAIN` + `AUTH0_AUDIENCE` (default `https://api.lastberth.com`) into the backend `.env`.
 Auth0 dashboard: allow `http://localhost:3010/callback`, `https://lastberth.com/callback`, `https://v2.lastberth.com/callback` (+ logout URLs).
+When the frontend has no `AUTH0_*` env vars, `proxy.ts` skips Auth0, so `/auth/login` does not exist. The paywall and wallet then show a "sign-in temporarily unavailable" notice instead of rendering a link that would 404.
 
 ## 7. Tests
 

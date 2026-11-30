@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
+import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
+import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
@@ -35,6 +37,7 @@ function statusPillClass(status: string): string {
 export function SearchCreditsDashboardClient() {
   const purchasesHeadingId = useId();
   const searchesHeadingId = useId();
+  const authConfigured = useAuth0Configured();
 
   const [balance, setBalance] = useState<CreditBalance | null>(null);
   const [history, setHistory] = useState<SearchCreditsHistoryResponse | null>(
@@ -175,12 +178,16 @@ export function SearchCreditsDashboardClient() {
             {CREDIT_PACK_QUANTITY}-credit pack across any device.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <a
-              href={buildAuthLoginUrl("/search-credits")}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Sign in with Mobile / Google
-            </a>
+            {authConfigured === false ? (
+              <SignInUnavailable className="max-w-md" />
+            ) : (
+              <a
+                href={buildAuthLoginUrl("/search-credits")}
+                className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                Sign in with Mobile / Google
+              </a>
+            )}
             <Link
               href="/"
               className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"

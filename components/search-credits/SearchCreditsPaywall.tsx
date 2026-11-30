@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
+import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
+import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
@@ -51,6 +53,7 @@ export function SearchCreditsPaywall({
   onUnlocked,
 }: SearchCreditsPaywallProps) {
   const pathname = usePathname();
+  const authConfigured = useAuth0Configured();
   const titleId = useId();
   const mobileId = useId();
   const emailId = useId();
@@ -398,17 +401,23 @@ export function SearchCreditsPaywall({
 
         {!authenticated ? (
           <div className="mt-5 space-y-3">
-            <a
-              href={loginHref}
-              onClick={handleLoginClick}
-              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            >
-              Sign in with Mobile / Google to buy credits
-            </a>
-            <p className="text-center text-xs text-slate-500">
-              Already purchased on another phone? Sign in with the same mobile
-              or Google account to restore your balance.
-            </p>
+            {authConfigured === false ? (
+              <SignInUnavailable />
+            ) : (
+              <>
+                <a
+                  href={loginHref}
+                  onClick={handleLoginClick}
+                  className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Sign in with Mobile / Google to buy credits
+                </a>
+                <p className="text-center text-xs text-slate-500">
+                  Already purchased on another phone? Sign in with the same
+                  mobile or Google account to restore your balance.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <div className="mt-5 space-y-4">

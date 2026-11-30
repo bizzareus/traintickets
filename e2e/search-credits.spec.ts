@@ -97,6 +97,58 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("paywall omits Auth0 sign-in when the deployment has no AUTH0_* env", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+
+    // Mirrors proxy.ts when AUTH0_* env vars are absent: the Auth0 routes do
+    // not exist, so /auth/login would 404.
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({
+        status: 204,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Auth0-Configured": "false",
+        },
+      }),
+    );
+
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: false,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Sign-in is temporarily unavailable");
+    await expect(
+      dialog.getByRole("link", { name: /Sign in with Mobile \/ Google/i }),
+    ).toHaveCount(0);
+  });
+
   test("cached waitlisted card gates modal via /api/search-credits/admit", async ({
     page,
   }) => {
