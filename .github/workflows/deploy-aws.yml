@@ -157,11 +157,11 @@ jobs:
           APP_BASE_URL: ${{ secrets.APP_BASE_URL || 'https://lastberth.com' }}
         run: |
           # Auth0 sign-in (/auth/login) only exists when the frontend has
-          # AUTH0_* env vars; without them the route 404s. Merge them into the
-          # host-maintained .env.frontend without touching unrelated keys.
+          # AUTH0_* env vars; without them the route 404s. Do not allow a
+          # production deploy to silently leave sign-in disabled.
           if [ -z "$AUTH0_DOMAIN" ] || [ -z "$AUTH0_CLIENT_ID" ] || [ -z "$AUTH0_CLIENT_SECRET" ] || [ -z "$AUTH0_SECRET" ]; then
-            echo "AUTH0_* repo secrets not set; leaving .env.frontend unchanged."
-            exit 0
+            echo "ERROR: AUTH0_* repo secrets are incomplete; refusing to deploy a frontend with sign-in disabled."
+            exit 1
           fi
           umask 077
           {
