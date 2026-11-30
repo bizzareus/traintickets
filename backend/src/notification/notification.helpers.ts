@@ -336,7 +336,7 @@ export function resolveLegScheduleTimes(
   };
 }
 
-/** Format "Boarding: 8:30 PM · Destination: 12:15 AM" from raw schedule times. */
+/** Format "Departure: 8:30 PM · Arrival: 12:15 AM" from raw schedule times. */
 export function formatLegBoardingDestinationTimes(
   depTime?: string | null,
   arrTime?: string | null,
@@ -344,8 +344,8 @@ export function formatLegBoardingDestinationTimes(
   const dep = normalizeIrctcTimeDisplay(depTime);
   const arr = normalizeIrctcTimeDisplay(arrTime);
   return [
-    dep ? `Boarding: ${to12HourTime(dep)}` : '',
-    arr ? `Destination: ${to12HourTime(arr)}` : '',
+    dep ? `Departure: ${to12HourTime(dep)}` : '',
+    arr ? `Arrival: ${to12HourTime(arr)}` : '',
   ]
     .filter(Boolean)
     .join(' · ');

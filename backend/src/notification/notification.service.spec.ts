@@ -929,14 +929,14 @@ describe('NotificationService', () => {
     expect(html).toContain(
       'FBD - Farrukhabad (17:45) → MTJ - Mathura Jn (21:30)',
     );
-    expect(html).toContain('Boarding: 5:45 PM · Destination: 9:30 PM');
+    expect(html).toContain('Departure: 5:45 PM · Arrival: 9:30 PM');
     expect(html).toContain('Chart released for Farrukhabad');
 
     // Leg 2 (no ticket) boarding + destination time + chart released for Mathura Jn
     expect(html).toContain(
       'MTJ - Mathura Jn (21:40) → BRC - Vadodara Jn (08:30)',
     );
-    expect(html).toContain('Boarding: 9:40 PM · Destination: 8:30 AM');
+    expect(html).toContain('Departure: 9:40 PM · Arrival: 8:30 AM');
     expect(html).toContain('Chart released for Mathura Jn');
   });
 
@@ -1034,8 +1034,8 @@ describe('NotificationService', () => {
         sourceStation: 'AGC',
       }),
     );
-    expect(html).toContain('Boarding: 4:55 PM · Destination: 7:00 PM');
-    expect(html).toContain('Boarding: 7:05 PM · Destination: 1:15 AM');
+    expect(html).toContain('Departure: 4:55 PM · Arrival: 7:00 PM');
+    expect(html).toContain('Departure: 7:05 PM · Arrival: 1:15 AM');
     expect(html).toContain('Chart released for New Delhi');
     expect(html).toContain('Chart released for Agra Cantt');
   });

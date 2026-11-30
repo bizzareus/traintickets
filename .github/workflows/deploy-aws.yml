@@ -221,7 +221,10 @@ jobs:
               echo \"docker pull attempt \$i failed, retrying in \$((\$i*10))s...\"
               sleep \$((\$i*10))
             done
-            cd /home/ubuntu/app/infra && docker compose -f docker-compose.yml up -d
+            # Auth0 values come from .env.frontend and must be copied into a
+            # newly created container; restarting an existing container does
+            # not refresh its environment.
+            cd /home/ubuntu/app/infra && docker compose -f docker-compose.yml up -d --force-recreate frontend
             docker image prune -af || true
             docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'"
 

@@ -135,7 +135,7 @@ describe('notification.helpers', () => {
   describe('formatLegBoardingDestinationTimes', () => {
     it('formats 24h boarding and destination times to 12h display', () => {
       expect(formatLegBoardingDestinationTimes('17:45', '00:15')).toBe(
-        'Boarding: 5:45 PM · Destination: 12:15 AM',
+        'Departure: 5:45 PM · Arrival: 12:15 AM',
       );
     });
 

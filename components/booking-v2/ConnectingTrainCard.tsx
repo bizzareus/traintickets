@@ -579,8 +579,8 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
         <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
           {/* Left Section: Train Info, Stopover Badges, Timing, Route Stations */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2 pb-2">
-              <h2 className="min-w-0 flex-1 truncate text-base font-bold text-slate-900 transition-colors group-hover:text-blue-600 sm:text-lg">
+            <div className="flex flex-col gap-1.5 pb-2 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
+              <h2 className="w-full min-w-0 truncate whitespace-nowrap text-sm font-bold text-slate-900 transition-colors group-hover:text-blue-600 sm:flex-1 sm:text-lg">
                 <span className="font-mono text-slate-800">
                   {leg1.trainNumber}
                 </span>{" "}
@@ -596,14 +596,14 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </span>
               </h2>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex w-full shrink-0 items-center gap-1.5 sm:w-auto">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsExpanded((prev) => !prev);
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600 sm:text-xs"
                 >
                   <span>{isExpanded ? "Hide" : "Route"} Details</span>
                   {isExpanded ? (
@@ -614,11 +614,11 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </button>
 
                 {isBothConfirmed ? (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 sm:text-xs">
                     Both Confirmed
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 sm:text-xs">
                     1 Stop · via {journey.intermediateStation}
                   </span>
                 )}
@@ -629,11 +629,11 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
             <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
               {/* Departure */}
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                <span className="text-sm font-bold leading-tight text-slate-900 sm:text-xl">
                   {formatTimeAmPm(journey.departureTime) ?? "—"}
                 </span>
                 <span
-                  className="mt-0.5 truncate text-xs font-semibold text-slate-600"
+                  className="mt-0.5 truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
                   title={`${fromCode}${fromName ? ` - ${fromName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{fromCode}</span>
@@ -667,7 +667,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
               {/* Arrival */}
               <div className="flex min-w-0 flex-1 flex-col items-end text-right">
                 <div className="flex items-center gap-1">
-                  <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                  <span className="text-sm font-bold leading-tight text-slate-900 sm:text-xl">
                     {formatTimeAmPm(journey.arrivalTime) ?? "—"}
                   </span>
                   {arrivalDayOffset > 0 && (
@@ -677,7 +677,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                   )}
                 </div>
                 <span
-                  className="mt-0.5 max-w-full truncate text-xs font-semibold text-slate-600"
+                  className="mt-0.5 max-w-full truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
                   title={`${toCode}${toName ? ` - ${toName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{toCode}</span>
