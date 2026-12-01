@@ -212,7 +212,7 @@ export function buildOpenApiSpec(origin?: string) {
             },
             "402": {
               description:
-                "Free lifetime IP quota exhausted and paid credit balance is 0",
+                "Free IP quota for the current 24h window exhausted and paid credit balance is 0",
             },
           },
         },
@@ -276,7 +276,7 @@ export function buildOpenApiSpec(origin?: string) {
         get: {
           summary: "Get Search Credit Balance",
           description:
-            "Returns the caller's remaining lifetime free IP quota and authenticated wallet balance.",
+            "Returns the caller's remaining free IP quota (refreshes every 24 hours; `freeResetsAt` is the window end) and authenticated wallet balance.",
           operationId: "getSearchCreditBalance",
           security: [{ BearerAuth: [] }, {}],
           responses: {

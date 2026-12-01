@@ -6,9 +6,11 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
+import { parseSearchCreditBonus } from './search-credits-bonus';
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
+  SEARCH_CREDITS_BONUS_FLAG_KEY,
 } from './search-credits.constants';
 
 const mockReq = (ip = '1.2.3.4'): Request =>
@@ -51,13 +53,21 @@ function makeDeps() {
     resolveUser: jest.fn().mockResolvedValue({ userId: 'u1' }),
   };
 
-  const analytics = { capture: jest.fn() };
+  const analytics = {
+    capture: jest.fn(),
+    getFeatureFlagPayload: jest.fn().mockResolvedValue(null),
+  };
+  const notifications = {
+    sendEmail: jest.fn().mockResolvedValue(true),
+    monitoringAdminEmail: 'me@kartikarora.in',
+  };
 
   const service = new SearchCreditPurchasesService(
     prisma as never,
     config as never,
     credits as never,
     analytics as never,
+    notifications as never,
   );
 
   const muzobox = {
@@ -66,8 +76,56 @@ function makeDeps() {
   };
   (service as unknown as { muzobox: typeof muzobox }).muzobox = muzobox;
 
-  return { prisma, config, credits, analytics, service, muzobox };
+  return {
+    prisma,
+    config,
+    credits,
+    analytics,
+    notifications,
+    service,
+    muzobox,
+  };
 }
+
+describe('parseSearchCreditBonus', () => {
+  it('reads bonus and reason, and treats 0 as no bonus', () => {
+    expect(
+      parseSearchCreditBonus({
+        price: 150,
+        credits: 80,
+        bonus: 100,
+        reason: 'Diwali Sale',
+      }),
+    ).toEqual({
+      price: 150,
+      credits: 80,
+      bonus: 100,
+      reason: 'Diwali Sale',
+    });
+    expect(parseSearchCreditBonus({ bonus: 0, reason: 'Diwali Sale' })).toEqual(
+      {
+        price: CREDIT_PACK_PRICE_INR,
+        credits: CREDIT_PACK_QUANTITY,
+        bonus: 0,
+        reason: '',
+      },
+    );
+    expect(
+      parseSearchCreditBonus('{"bonus": 25, "reason": "Black Friday Sale"}'),
+    ).toEqual({
+      price: CREDIT_PACK_PRICE_INR,
+      credits: CREDIT_PACK_QUANTITY,
+      bonus: 25,
+      reason: 'Black Friday Sale',
+    });
+    expect(parseSearchCreditBonus(null)).toEqual({
+      price: CREDIT_PACK_PRICE_INR,
+      credits: CREDIT_PACK_QUANTITY,
+      bonus: 0,
+      reason: '',
+    });
+  });
+});
 
 describe('SearchCreditPurchasesService', () => {
   it('reuses a fresh pending purchase link idempotently instead of creating duplicates', async () => {
@@ -75,6 +133,7 @@ describe('SearchCreditPurchasesService', () => {
     prisma.searchCreditPurchase.findFirst.mockResolvedValue({
       purchaseRef: 'SC-REUSE',
       payUrl: 'https://muzobox.test/pay/reuse',
+      creditQuantity: CREDIT_PACK_QUANTITY,
     });
 
     const res = await service.createPurchase(mockReq(), {
@@ -85,6 +144,8 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/reuse',
       amount: CREDIT_PACK_PRICE_INR,
       credits: CREDIT_PACK_QUANTITY,
+      bonusCredits: 0,
+      bonusReason: null,
       currency: 'INR',
     });
     expect(muzobox.post).not.toHaveBeenCalled();
@@ -100,6 +161,41 @@ describe('SearchCreditPurchasesService', () => {
     await expect(
       service.createPurchase(mockReq(), { contactEmail: 'a@b.com' }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('locks a PostHog bonus payload into the checkout and skips a zero bonus', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagPayload.mockResolvedValue({
+      price: 100,
+      credits: 100,
+      bonus: 100,
+      reason: 'Diwali Sale',
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-bonus',
+      purchaseRef: 'SC-BONUS',
+      amount: CREDIT_PACK_PRICE_INR,
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockRejectedValueOnce(new Error('timeout'));
+
+    await expect(service.createPurchase(mockReq(), {})).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(analytics.getFeatureFlagPayload).toHaveBeenCalledWith(
+      SEARCH_CREDITS_BONUS_FLAG_KEY,
+    );
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: 100,
+          creditQuantity: 200,
+          bonusCredits: 100,
+          bonusReason: 'Diwali Sale',
+        }),
+      }),
+    );
   });
 
   it('creates a new purchase via Muzobox and marks FAILED if Muzobox fails', async () => {
@@ -124,10 +220,19 @@ describe('SearchCreditPurchasesService', () => {
       where: { id: 'p1' },
       data: { status: 'FAILED' },
     });
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: CREDIT_PACK_PRICE_INR,
+          creditQuantity: CREDIT_PACK_QUANTITY,
+          bonusCredits: 0,
+        }),
+      }),
+    );
   });
 
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {
-    const { prisma, service, muzobox, analytics } = makeDeps();
+    const { prisma, service, muzobox, analytics, notifications } = makeDeps();
     const pendingRow = {
       id: 'p1',
       purchaseRef: 'SC-100',
@@ -155,6 +260,10 @@ describe('SearchCreditPurchasesService', () => {
       balance: 100,
     });
     prisma.searchCreditPurchase.findUniqueOrThrow.mockResolvedValue(paidRow);
+    prisma.user.findUnique.mockResolvedValue({
+      email: 'rider@lastberth.com',
+      name: 'Rider',
+    });
     prisma.searchCreditWallet.findUnique.mockResolvedValue({ balance: 100 });
     muzobox.get.mockResolvedValue({
       data: {
@@ -173,6 +282,11 @@ describe('SearchCreditPurchasesService', () => {
     });
     expect(prisma.searchCreditWallet.upsert).toHaveBeenCalledTimes(1);
     expect(analytics.capture).toHaveBeenCalledTimes(1);
+    expect(notifications.sendEmail).toHaveBeenCalledWith(
+      'rider@lastberth.com',
+      expect.stringMatching(/purchase/i),
+      expect.stringMatching(/successfully/i),
+    );
 
     // Duplicate callback against already-PAID purchase does not grant again.
     prisma.searchCreditPurchase.findUnique.mockResolvedValueOnce(paidRow);
@@ -180,6 +294,33 @@ describe('SearchCreditPurchasesService', () => {
       service.handleMuzoboxCallback('mz-1', 'SC-100'),
     ).resolves.toEqual({ received: true });
     expect(prisma.searchCreditWallet.upsert).toHaveBeenCalledTimes(1);
+    expect(notifications.sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the receipt to the owner when the buyer has no email', async () => {
+    const { prisma, service, notifications } = makeDeps();
+    prisma.user.findUnique.mockResolvedValue({ email: null, name: null });
+
+    await (
+      service as unknown as {
+        sendPurchaseEmail: (p: object) => Promise<void>;
+      }
+    ).sendPurchaseEmail({
+      userId: 'u1',
+      contactEmail: null,
+      contactMobile: '+919876543210',
+      creditQuantity: 200,
+      bonusCredits: 100,
+      bonusReason: 'Year End Sale',
+      amount: 100,
+      purchaseRef: 'SC-1',
+    });
+
+    expect(notifications.sendEmail).toHaveBeenCalledWith(
+      'me@kartikarora.in',
+      expect.stringMatching(/purchase/i),
+      expect.stringContaining('+919876543210'),
+    );
   });
 
   it('rejects verify from a non-owner and handles mismatched callback', async () => {

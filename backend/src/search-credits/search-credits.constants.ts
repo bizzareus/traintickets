@@ -1,10 +1,21 @@
-/** Lifetime free ticket searches per client IP. */
+/** Free ticket searches per client IP in each 24h window. */
 export const FREE_SEARCHES_PER_IP = 3;
+
+/** Free searches refresh lazily on the first request after this window. */
+export const FREE_SEARCH_WINDOW_MS = 24 * 60 * 60_000;
 
 /** Introductory pack: ₹100 buys 100 non-expiring search credits. */
 export const CREDIT_PACK_PRICE_INR = 100;
 export const CREDIT_PACK_QUANTITY = 100;
 export const CREDIT_PACK_CURRENCY = 'INR';
+
+/**
+ * PostHog payload flag.
+ * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
+ */
+export const SEARCH_CREDITS_BONUS_FLAG_KEY = 'search-credits-bonus';
+export const MAX_SEARCH_CREDIT_BONUS = 10_000;
+export const MAX_SEARCH_CREDIT_PACK_PRICE_INR = 100_000;
 
 /** 402 body code the frontend paywall listens for. */
 export const SEARCH_CREDITS_EXHAUSTED_CODE = 'SEARCH_CREDITS_EXHAUSTED';

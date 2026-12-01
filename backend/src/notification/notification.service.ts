@@ -100,7 +100,7 @@ export class NotificationService {
   private readonly resendKey: string | undefined;
   private readonly resend: Resend | null;
   /** Receives a one-off email when POST /api/availability/journey creates monitoring tasks. */
-  private readonly monitoringAdminEmail: string;
+  readonly monitoringAdminEmail: string;
 
   constructor(
     private config: ConfigService,

@@ -80,7 +80,13 @@ export default function AdminSearchCreditsPage() {
     setNotice(null);
     try {
       const res = await grantAdminSearchCredits(userId, credits);
-      setNotice(`Granted +${credits} credits (new balance: ${res.balance}).`);
+      setNotice(
+        `Granted +${credits} credits (new balance: ${res.balance}). ${
+          res.emailed
+            ? "Bonus email sent."
+            : "No email on file. They will see a one-time banner when they sign in."
+        }`,
+      );
       await load();
     } catch (err) {
       setError(extractErr(err, "Failed to grant credits."));
@@ -110,7 +116,7 @@ export default function AdminSearchCreditsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Search Credits</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Wallets, Muzobox pack purchases, lifetime IP quotas, and recent
+            Wallets, Muzobox pack purchases, IP free quotas, and recent
             alternate-seat search ledger entries.
           </p>
         </div>
@@ -392,7 +398,7 @@ export default function AdminSearchCreditsPage() {
               id={ipCaptionId}
               className="mb-3 text-base font-bold text-slate-900"
             >
-              IP Lifetime Free Quotas
+              IP Free Quotas (reset every 24h)
             </h2>
             <div
               tabIndex={0}

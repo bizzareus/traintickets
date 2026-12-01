@@ -18,9 +18,14 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { NotificationService } from '../notification/notification.service';
+import { renderSearchCreditsBonusEmail } from './search-credits-email';
 import { Auth0Service } from './auth0.service';
 import { hashIp, ipDisplay, resolveClientIp } from './ip.util';
 import {
+  CREDIT_PACK_PRICE_INR,
+  CREDIT_PACK_QUANTITY,
+  FREE_SEARCH_WINDOW_MS,
   FREE_SEARCHES_PER_IP,
   INFLIGHT_RESERVATION_TTL_MS,
   SEARCH_CREDITS_EXHAUSTED_CODE,
@@ -41,8 +46,11 @@ export type CreditUserProfile = {
 export type CreditBalance = SearchIdentity & {
   freeUsed: number;
   freeRemaining: number;
+  /** ISO time the current free window ends; null when no free search is counted. */
+  freeResetsAt: string | null;
   paidBalance: number;
   totalPurchased: number;
+  pendingBonusCredits: number;
   enforced: boolean;
   adminBypass: boolean;
   user: CreditUserProfile | null;
@@ -113,6 +121,7 @@ export class SearchCreditsService {
     private readonly prisma: PrismaService,
     private readonly auth0: Auth0Service,
     @Optional() private readonly config?: ConfigService,
+    @Optional() private readonly notifications?: NotificationService,
   ) {}
 
   isEnforcementEnabled(): boolean {
@@ -283,14 +292,30 @@ export class SearchCreditsService {
     return { userId: user?.userId ?? null, ip, ipHash: hashIp(ip) };
   }
 
-  async getBalance(req: Request): Promise<CreditBalance> {
+  /** `withProfile: false` skips the user-row lookup (admission doesn't need it). */
+  async getBalance(req: Request, withProfile = true): Promise<CreditBalance> {
     const identity = await this.identityFor(req);
-    return this.balanceFor(identity, req);
+    return this.balanceFor(identity, req, withProfile);
+  }
+
+  /**
+   * Lazy 24h refresh, run on the request that observes an expired window (no cron).
+   * One conditional write per IP per window; the guard makes concurrent resets safe.
+   */
+  private async refreshExpiredFreeWindow(ipHash: string): Promise<void> {
+    await this.prisma.searchIpQuota.updateMany({
+      where: {
+        ipHash,
+        windowStartedAt: { lte: new Date(Date.now() - FREE_SEARCH_WINDOW_MS) },
+      },
+      data: { freeUsed: 0, windowStartedAt: null },
+    });
   }
 
   private async balanceFor(
     identity: SearchIdentity,
     req?: Request,
+    withProfile = true,
   ): Promise<CreditBalance> {
     const staleCutoff = new Date(Date.now() - INFLIGHT_RESERVATION_TTL_MS);
     const activeReservationWhere = {
@@ -308,15 +333,19 @@ export class SearchCreditsService {
       await Promise.all([
         this.prisma.searchIpQuota.findUnique({
           where: { ipHash: identity.ipHash },
-          select: { freeUsed: true },
+          select: { freeUsed: true, windowStartedAt: true },
         }),
         identity.userId
           ? this.prisma.searchCreditWallet.findUnique({
               where: { userId: identity.userId },
-              select: { balance: true, totalPurchased: true },
+              select: {
+                balance: true,
+                totalPurchased: true,
+                pendingBonusCredits: true,
+              },
             })
           : null,
-        identity.userId
+        identity.userId && withProfile
           ? this.prisma.user.findUnique({
               where: { id: identity.userId },
               select: { phone: true, email: true },
@@ -340,14 +369,31 @@ export class SearchCreditsService {
           : 0,
       ]);
 
-    const effectiveFreeUsed = (quota?.freeUsed ?? 0) + inflightFree;
+    let settledFreeUsed = quota?.freeUsed ?? 0;
+    let windowStartedAt = quota?.windowStartedAt ?? null;
+    if (
+      windowStartedAt &&
+      Date.now() - windowStartedAt.getTime() >= FREE_SEARCH_WINDOW_MS
+    ) {
+      await this.refreshExpiredFreeWindow(identity.ipHash);
+      settledFreeUsed = 0;
+      windowStartedAt = null;
+    }
+
+    const effectiveFreeUsed = settledFreeUsed + inflightFree;
     const paidBalance = Math.max(0, (wallet?.balance ?? 0) - inflightPaid);
     return {
       ...identity,
       freeUsed: Math.min(FREE_SEARCHES_PER_IP, effectiveFreeUsed),
       freeRemaining: Math.max(0, FREE_SEARCHES_PER_IP - effectiveFreeUsed),
+      freeResetsAt: windowStartedAt
+        ? new Date(
+            windowStartedAt.getTime() + FREE_SEARCH_WINDOW_MS,
+          ).toISOString()
+        : null,
       paidBalance,
       totalPurchased: wallet?.totalPurchased ?? 0,
+      pendingBonusCredits: wallet?.pendingBonusCredits ?? 0,
       enforced: this.isEnforcementEnabled(),
       adminBypass: this.isAdminBypass(req),
       user: userRow
@@ -381,8 +427,10 @@ export class SearchCreditsService {
         ipHash: hashIp(ip),
         freeUsed: 0,
         freeRemaining: FREE_SEARCHES_PER_IP,
+        freeResetsAt: null,
         paidBalance: 0,
         totalPurchased: 0,
+        pendingBonusCredits: 0,
         enforced: this.isEnforcementEnabled(),
         adminBypass: this.isAdminBypass(input.req),
         user: null,
@@ -402,19 +450,31 @@ export class SearchCreditsService {
       quota,
     });
 
-    const balance = await this.getBalance(input.req);
-    const replayed = await this.replayIfExists(requestId, fingerprint, balance);
+    // Independent lookups run together: balance (identity + quota + wallet) and
+    // the idempotency check. Admission skips the profile row it never uses.
+    const [balance, existing] = await Promise.all([
+      this.getBalance(input.req, false),
+      this.prisma.searchUsageLog.findUnique({ where: { requestId } }),
+    ]);
+    const replayed = this.replayOf(existing, requestId, fingerprint, balance);
     if (replayed) return replayed;
 
-    const source: SearchUsageSource =
-      balance.userId && balance.paidBalance > 0 ? 'PAID' : 'FREE';
-    if (source === 'FREE' && balance.freeRemaining <= 0) {
+    // A purchase adds credits on top of the free allowance.
+    // Remaining free searches are not taken from the paid wallet.
+    const source: SearchUsageSource | null =
+      balance.freeRemaining > 0
+        ? 'FREE'
+        : balance.userId && balance.paidBalance > 0
+          ? 'PAID'
+          : null;
+    if (!source) {
       throw new HttpException(
         {
           statusCode: 402,
           code: SEARCH_CREDITS_EXHAUSTED_CODE,
-          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches. Get 100 search credits for ₹100 — credits never expire.`,
+          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR} — credits never expire.`,
           freeRemaining: 0,
+          freeResetsAt: balance.freeResetsAt,
           paidBalance: balance.paidBalance,
         },
         402,
@@ -441,19 +501,17 @@ export class SearchCreditsService {
       });
     } catch (err) {
       if (!isPrismaUniqueViolation(err)) throw err;
-      const raced = await this.replayIfExists(requestId, fingerprint, balance);
+      const raced = this.replayOf(
+        await this.prisma.searchUsageLog.findUnique({ where: { requestId } }),
+        requestId,
+        fingerprint,
+        balance,
+      );
       if (raced) return raced;
       throw err;
     }
-    await this.prisma.searchIpQuota.upsert({
-      where: { ipHash: balance.ipHash },
-      create: {
-        ipHash: balance.ipHash,
-        ipDisplay: ipDisplay(balance.ip),
-        freeUsed: 0,
-      },
-      update: {},
-    });
+    // Off the hot path: record the IP label once, until its first window opens.
+    if (!balance.freeResetsAt) void this.ensureQuotaRow(balance);
     return {
       ...balance,
       requestId,
@@ -677,21 +735,44 @@ export class SearchCreditsService {
   async adminGrantCredits(userId: string, credits: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true },
+      select: { id: true, email: true, name: true },
     });
     if (!user) throw new NotFoundException('User not found');
 
-    return this.prisma.searchCreditWallet.upsert({
+    const wallet = await this.prisma.searchCreditWallet.upsert({
       where: { userId },
       create: {
         userId,
         totalPurchased: credits,
         balance: credits,
+        pendingBonusCredits: credits,
       },
       update: {
         totalPurchased: { increment: credits },
         balance: { increment: credits },
+        pendingBonusCredits: { increment: credits },
       },
+    });
+
+    const email = user.email?.trim();
+    let emailed = false;
+    if (email && this.notifications) {
+      const { subject, html } = renderSearchCreditsBonusEmail({
+        name: user.name,
+        credits,
+      });
+      emailed = await this.notifications.sendEmail(email, subject, html);
+    }
+    return { ...wallet, emailed };
+  }
+
+  /** Clears the one-time bonus banner after the signed-in user has seen it. */
+  async dismissBonusNotice(req: Request): Promise<void> {
+    const user = await this.resolveUser(req);
+    if (!user) throw new UnauthorizedException('Sign in is required');
+    await this.prisma.searchCreditWallet.updateMany({
+      where: { userId: user.userId },
+      data: { pendingBonusCredits: 0 },
     });
   }
 
@@ -703,18 +784,30 @@ export class SearchCreditsService {
     if (!quota) throw new NotFoundException('IP quota record not found');
     return this.prisma.searchIpQuota.update({
       where: { ipHash },
-      data: { freeUsed: 0 },
+      data: { freeUsed: 0, windowStartedAt: null },
     });
   }
 
-  private async replayIfExists(
+  private async ensureQuotaRow(balance: SearchIdentity): Promise<void> {
+    try {
+      await this.prisma.searchIpQuota.upsert({
+        where: { ipHash: balance.ipHash },
+        create: { ipHash: balance.ipHash, ipDisplay: ipDisplay(balance.ip) },
+        update: {},
+      });
+    } catch (err) {
+      this.logger.warn(
+        `ensureQuotaRow failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
+  private replayOf(
+    existing: { fingerprint: string; source: SearchUsageSource } | null,
     requestId: string,
     fingerprint: string,
     balance: CreditBalance,
-  ): Promise<Admission | null> {
-    const existing = await this.prisma.searchUsageLog.findUnique({
-      where: { requestId },
-    });
+  ): Admission | null {
     if (!existing) return null;
     if (existing.fingerprint !== fingerprint) {
       throw new ConflictException(
@@ -747,10 +840,20 @@ export class SearchCreditsService {
         data: { debitStatus: 'SETTLED' },
       });
       if (updated.count === 0) return 'SKIPPED';
+      const now = new Date();
       await this.prisma.searchIpQuota.upsert({
         where: { ipHash: log.ipHash },
-        create: { ipHash: log.ipHash, freeUsed: 1 },
+        create: {
+          ipHash: log.ipHash,
+          freeUsed: 1,
+          windowStartedAt: now,
+        },
         update: { freeUsed: { increment: 1 } },
+      });
+      // Open the 24h window on the first settled search only.
+      await this.prisma.searchIpQuota.updateMany({
+        where: { ipHash: log.ipHash, windowStartedAt: null },
+        data: { windowStartedAt: now },
       });
       return 'SETTLED';
     }

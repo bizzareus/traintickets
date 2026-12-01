@@ -6,12 +6,13 @@ import { usePathname } from "next/navigation";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
+import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
+import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import {
-  CREDIT_PACK_PRICE_INR,
-  CREDIT_PACK_QUANTITY,
   FREE_SEARCHES_PER_IP,
   buildAuthLoginUrl,
   createCreditPurchase,
+  describeFreeReset,
   fetchPurchaseStatus,
   notifySearchCreditsUpdated,
   saveLastReturnToUrl,
@@ -40,7 +41,7 @@ export type SearchCreditsPaywallProps = {
 
 /**
  * Native top-layer modal paywall shown when a visitor exhausts their
- * lifetime free searches (HTTP 402) or manually tops up from their wallet.
+ * free searches for the current 24h window (HTTP 402) or manually tops up from their wallet.
  */
 export function SearchCreditsPaywall({
   open,
@@ -199,6 +200,10 @@ export function SearchCreditsPaywall({
     };
   }, []);
 
+  const creditOffer = useSearchCreditBonus();
+  const packCredits = creditOffer.credits + creditOffer.bonus;
+  const packPrice = creditOffer.price;
+
   const finishPaidPurchase = useCallback(
     (ref: string, credits: number, verificationSource: string) => {
       stopPolling();
@@ -206,7 +211,7 @@ export function SearchCreditsPaywall({
       trackAnalyticsEvent({
         name: "search_credits_checkout_completed",
         properties: {
-          revenue: CREDIT_PACK_PRICE_INR,
+          revenue: packPrice,
           purchase_ref: ref,
           credits,
           verification_source: verificationSource,
@@ -215,7 +220,7 @@ export function SearchCreditsPaywall({
       notifySearchCreditsUpdated();
       onUnlocked();
     },
-    [onUnlocked, stopPolling],
+    [onUnlocked, packPrice, stopPolling],
   );
 
   const pollUntilPaid = useCallback(
@@ -280,7 +285,6 @@ export function SearchCreditsPaywall({
   const effectiveMobile = mobile.trim() || balance?.user?.phone || "";
   const effectiveEmail = email.trim() || balance?.user?.email || "";
   const hasSavedContact = Boolean(balance?.user?.phone || balance?.user?.email);
-
   const startPurchase = useCallback(async () => {
     if (!effectiveMobile && !effectiveEmail) {
       setPhase("error");
@@ -296,8 +300,8 @@ export function SearchCreditsPaywall({
     trackAnalyticsEvent({
       name: "search_credits_checkout_started",
       properties: {
-        amount: CREDIT_PACK_PRICE_INR,
-        credits: CREDIT_PACK_QUANTITY,
+        amount: packPrice,
+        credits: packCredits,
         has_email: Boolean(effectiveEmail),
         has_mobile: Boolean(effectiveMobile),
         authenticated: balance?.authenticated ?? false,
@@ -328,6 +332,8 @@ export function SearchCreditsPaywall({
     currentReturnTo,
     effectiveEmail,
     effectiveMobile,
+    packCredits,
+    packPrice,
     pendingResume,
     pollUntilPaid,
   ]);
@@ -360,11 +366,11 @@ export function SearchCreditsPaywall({
             <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
               LastBerth Search Credits
             </p>
-            <h1 id={titleId} className="mt-1 text-lg font-bold text-slate-900">
+            <h2 id={titleId} className="mt-1 text-lg font-bold text-slate-900">
               {authenticated
-                ? `Unlock ${CREDIT_PACK_QUANTITY} confirmed-seat searches`
+                ? `Unlock ${packCredits} confirmed-seat searches`
                 : `Your ${FREE_SEARCHES_PER_IP} free searches are used`}
-            </h1>
+            </h2>
           </div>
           <button
             type="button"
@@ -383,19 +389,32 @@ export function SearchCreditsPaywall({
               : "Every train search across alternate dates and stations takes live upstream calls."
             : `Free accounts include ${FREE_SEARCHES_PER_IP} free alternate-seat searches. Sign in to attach credits to your phone/account so they never disappear across devices.`}
         </p>
+        <p className="mt-1 text-xs text-slate-500">
+          {describeFreeReset(exhaustion?.freeResetsAt ?? balance?.freeResetsAt)}
+        </p>
+
+        <CreditBonusOffer className="mt-4" />
 
         <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-sm font-semibold text-slate-900">
-              {CREDIT_PACK_QUANTITY} Search Credits Pack
+              {packCredits} Search Credits Pack
             </span>
             <span className="text-xl font-bold text-blue-700">
-              ₹{CREDIT_PACK_PRICE_INR}
+              ₹{packPrice}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-600">
             1 credit = 1 successful confirmed-seat search. Failed or unavailable
-            searches are never deducted. Credits never expire.
+            searches are never deducted. Credits never expire. Your free trial
+            searches stay free when you buy this pack.
+          </p>
+          <p className="mt-2 text-xs text-slate-700">
+            {`₹${packPrice} for ${creditOffer.credits} credits${
+              creditOffer.bonus > 0
+                ? `, plus ${creditOffer.bonus} bonus credits${creditOffer.reason ? ` (${creditOffer.reason})` : ""}`
+                : ""
+            }.`}
           </p>
         </div>
 
@@ -434,7 +453,7 @@ export function SearchCreditsPaywall({
             {phase === "verifying" && payUrl ? (
               <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
                 <p className="font-semibold">
-                  Waiting for ₹{CREDIT_PACK_PRICE_INR} UPI / card payment…
+                  Waiting for ₹{packPrice} UPI / card payment…
                 </p>
                 <p className="text-xs text-amber-900">
                   Complete checkout in the opened payment tab. We check status
@@ -525,7 +544,7 @@ export function SearchCreditsPaywall({
                 >
                   {phase === "paying"
                     ? "Starting checkout…"
-                    : `Pay ₹${CREDIT_PACK_PRICE_INR} for ${CREDIT_PACK_QUANTITY} credits`}
+                    : `Pay ₹${packPrice} for ${packCredits} credits`}
                 </button>
               </>
             )}

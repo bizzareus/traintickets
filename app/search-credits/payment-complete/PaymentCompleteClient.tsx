@@ -89,7 +89,11 @@ export function PaymentCompleteClient({
       )}
       <p role="status" className="text-sm text-slate-600">
         {paid
-          ? `${CREDIT_PACK_QUANTITY} search credits are now on your account${status?.balance != null ? ` (${status.balance} available)` : ""}. Credits never expire.`
+          ? `${status?.credits ?? CREDIT_PACK_QUANTITY} search credits are now on your account${
+              status?.bonusCredits
+                ? `, including ${status.bonusCredits} bonus credits${status.bonusReason ? ` (${status.bonusReason})` : ""}`
+                : ""
+            }${status?.balance != null ? ` (${status.balance} available)` : ""}. We emailed your receipt. Credits never expire.`
           : failed
             ? "No credits were added. Return to LastBerth to try again."
             : (error ?? "Waiting for confirmation from the payment provider…")}

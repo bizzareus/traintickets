@@ -303,7 +303,7 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Signed in as +919876543210");
     await dialog
-      .getByRole("button", { name: /Pay ₹100 for 100 credits/i })
+      .getByRole("button", { name: /Pay ₹100 for \d+ credits/i })
       .click();
 
     // After poll completes PAID, paywall closes and scan retries automatically.

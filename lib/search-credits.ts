@@ -9,12 +9,86 @@ export const FREE_SEARCHES_PER_IP = 3;
 export const CREDIT_PACK_PRICE_INR = 100;
 export const CREDIT_PACK_QUANTITY = 100;
 
+/**
+ * PostHog payload flag.
+ * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
+ */
+export const SEARCH_CREDITS_BONUS_FLAG_KEY = "search-credits-bonus";
+const MAX_SEARCH_CREDIT_BONUS = 10_000;
+const MAX_SEARCH_CREDIT_PACK_PRICE_INR = 100_000;
+
+export type SearchCreditOffer = {
+  price: number;
+  credits: number;
+  bonus: number;
+  reason: string;
+};
+
+const DEFAULT_SEARCH_CREDIT_OFFER: SearchCreditOffer = {
+  price: CREDIT_PACK_PRICE_INR,
+  credits: CREDIT_PACK_QUANTITY,
+  bonus: 0,
+  reason: "",
+};
+
+const positiveInt = (value: unknown, fallback: number, max: number): number => {
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
+  return Math.min(Math.floor(parsed), max);
+};
+
+/**
+ * Pack price, base credits, and optional bonus from the PostHog payload.
+ * Missing or invalid price/credits stay at ₹100 for 100 credits.
+ * `bonus: 0` adds nothing extra.
+ */
+export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
+  let raw = payload;
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw) as unknown;
+    } catch {
+      return DEFAULT_SEARCH_CREDIT_OFFER;
+    }
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return DEFAULT_SEARCH_CREDIT_OFFER;
+  }
+  const record = raw as Record<string, unknown>;
+  const bonus = positiveInt(record.bonus, 0, MAX_SEARCH_CREDIT_BONUS);
+  const reason =
+    bonus > 0 && typeof record.reason === "string"
+      ? record.reason.trim().replace(/\s+/g, " ").slice(0, 80)
+      : "";
+  return {
+    price: positiveInt(
+      record.price,
+      CREDIT_PACK_PRICE_INR,
+      MAX_SEARCH_CREDIT_PACK_PRICE_INR,
+    ),
+    credits: positiveInt(
+      record.credits,
+      CREDIT_PACK_QUANTITY,
+      MAX_SEARCH_CREDIT_BONUS,
+    ),
+    bonus,
+    reason,
+  };
+}
+
 export type CreditBalance = {
   authenticated: boolean;
   freeUsed: number;
   freeRemaining: number;
+  freeResetsAt?: string | null;
   paidBalance: number;
   totalPurchased?: number;
+  pendingBonusCredits?: number;
   enforced?: boolean;
   adminBypass?: boolean;
   user?: {
@@ -27,8 +101,31 @@ export type CreditBalance = {
 
 export type ExhaustionInfo = {
   freeRemaining: number;
+  freeResetsAt?: string | null;
   paidBalance: number;
 };
+
+/** User-facing note about the 24h free refresh, with the next reset time when known. */
+export function describeFreeReset(freeResetsAt?: string | null): string {
+  const base = "Free searches reset every 24 hours";
+  const resetsAt = freeResetsAt ? new Date(freeResetsAt) : null;
+  if (!resetsAt || Number.isNaN(resetsAt.getTime())) return `${base}.`;
+  const when = resetsAt.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${base}. Next reset: ${when}.`;
+}
+
+type ExhaustionBody = Partial<ExhaustionInfo> & { code?: string };
+
+const toExhaustionInfo = (d: ExhaustionBody | undefined): ExhaustionInfo => ({
+  freeRemaining: d?.freeRemaining ?? 0,
+  freeResetsAt: d?.freeResetsAt ?? null,
+  paidBalance: d?.paidBalance ?? 0,
+});
 
 export type Auth0ProfileSummary = {
   sub?: string;
@@ -164,7 +261,7 @@ export class ExhaustedError extends Error {
   info: ExhaustionInfo;
   constructor(info: ExhaustionInfo) {
     super(
-      `You've used your ${FREE_SEARCHES_PER_IP} free searches. Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
+      `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
     );
     this.name = "ExhaustedError";
     this.info = info;
@@ -175,12 +272,9 @@ export class ExhaustedError extends Error {
 export function normalizeCreditsError(err: unknown): unknown {
   const status = (err as { response?: { status?: number } })?.response?.status;
   const data = (err as { response?: { data?: unknown } })?.response?.data as
-    { code?: string; freeRemaining?: number; paidBalance?: number } | undefined;
+    ExhaustionBody | undefined;
   if (status === 402 && data?.code === SEARCH_CREDITS_EXHAUSTED_CODE) {
-    return new ExhaustedError({
-      freeRemaining: data.freeRemaining ?? 0,
-      paidBalance: data.paidBalance ?? 0,
-    });
+    return new ExhaustedError(toExhaustionInfo(data));
   }
   if (err instanceof Response) return err;
   return err;
@@ -189,19 +283,10 @@ export function normalizeCreditsError(err: unknown): unknown {
 /** Read a 402 JSON denial from a raw fetch() stream call. */
 export async function throwIfExhaustedResponse(resp: Response): Promise<void> {
   if (resp.status !== 402) return;
-  let info: ExhaustionInfo = { freeRemaining: 0, paidBalance: 0 };
+  let info = toExhaustionInfo(undefined);
   try {
-    const j = (await resp.json()) as {
-      code?: string;
-      freeRemaining?: number;
-      paidBalance?: number;
-    };
-    if (j.code === SEARCH_CREDITS_EXHAUSTED_CODE) {
-      info = {
-        freeRemaining: j.freeRemaining ?? 0,
-        paidBalance: j.paidBalance ?? 0,
-      };
-    }
+    const j = (await resp.json()) as ExhaustionBody;
+    if (j.code === SEARCH_CREDITS_EXHAUSTED_CODE) info = toExhaustionInfo(j);
   } catch {
     /* non-JSON 402 — still exhausted */
   }
@@ -213,6 +298,8 @@ export type PurchaseStatus = {
   status: "PENDING" | "PAID" | "FAILED";
   amount: number;
   credits: number;
+  bonusCredits?: number;
+  bonusReason?: string | null;
   paidAt: string | null;
   balance: number;
   totalPurchased: number;
@@ -226,6 +313,8 @@ export async function createCreditPurchase(args: {
   payUrl: string;
   amount: number;
   credits: number;
+  bonusCredits?: number;
+  bonusReason?: string | null;
 }> {
   const r = await apiClient.post(
     "/api/search-credits/purchases",
@@ -524,7 +613,12 @@ export async function fetchAdminSearchCreditsOverview(): Promise<AdminSearchCred
 export async function grantAdminSearchCredits(
   userId: string,
   credits: number,
-): Promise<{ userId: string; balance: number; totalPurchased: number }> {
+): Promise<{
+  userId: string;
+  balance: number;
+  totalPurchased: number;
+  emailed?: boolean;
+}> {
   const r = await apiClient.post(
     `/api/search-credits/admin/wallets/${encodeURIComponent(userId)}/grant`,
     { credits },
@@ -546,6 +640,14 @@ export function buildAuthLoginUrl(returnTo: string): string {
 
 export function buildAuthLogoutUrl(): string {
   return `/auth/${"logout"}`;
+}
+
+export async function dismissBonusCreditsNotice(): Promise<void> {
+  await apiClient.post(
+    "/api/search-credits/bonus-notice/dismiss",
+    {},
+    { headers: await authHeaders() },
+  );
 }
 
 export async function resetAdminIpQuota(
