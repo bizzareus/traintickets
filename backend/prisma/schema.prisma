@@ -704,15 +704,18 @@ enum SearchUsageDebitStatus {
   OVER_LIMIT_UNCHARGED
 }
 
-/// Lifetime free ticket-search allowance per client IP (3 free searches).
+/// Free ticket-search allowance per client IP (3 free searches, refreshed lazily
+/// on the next request once 24h have passed since `windowStartedAt`).
 /// `ipHash` is the sha256 of the canonical client IP + optional salt.
 model SearchIpQuota {
-  id         String   @id @default(cuid())
-  ipHash     String   @unique @map("ip_hash")
-  ipDisplay  String?  @map("ip_display")
-  freeUsed   Int      @default(0) @map("free_used")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id              String    @id @default(cuid())
+  ipHash          String    @unique @map("ip_hash")
+  ipDisplay       String?   @map("ip_display")
+  freeUsed        Int       @default(0) @map("free_used")
+  /// First settled free search of the current 24h window; null = no window open.
+  windowStartedAt DateTime? @map("window_started_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   @@index([freeUsed])
   @@map("search_ip_quota")
@@ -720,13 +723,15 @@ model SearchIpQuota {
 
 /// One wallet row per user holding non-expiring purchased search credits.
 model SearchCreditWallet {
-  id             String   @id @default(cuid())
-  userId         String   @unique @map("user_id")
-  totalPurchased Int      @default(0) @map("total_purchased")
-  balance        Int      @default(0)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String   @id @default(cuid())
+  userId               String   @unique @map("user_id")
+  totalPurchased       Int      @default(0) @map("total_purchased")
+  balance              Int      @default(0)
+  /// Unacknowledged admin bonus. Cleared when the user dismisses the banner.
+  pendingBonusCredits  Int      @default(0) @map("pending_bonus_credits")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("search_credit_wallet")
 }
@@ -740,6 +745,9 @@ model SearchCreditPurchase {
   originIpHash     String?                     @map("origin_ip_hash")
   amount           Int                         @map("amount")
   creditQuantity   Int                         @map("credit_quantity")
+  /// Extra credits from the PostHog `search-credits-bonus` payload. 0 means none.
+  bonusCredits     Int                         @default(0) @map("bonus_credits")
+  bonusReason      String?                     @map("bonus_reason")
   currency         String                      @default("INR")
   status           SearchCreditPurchaseStatus  @default(PENDING)
   muzoboxPaymentId String?                     @unique @map("muzobox_payment_id")

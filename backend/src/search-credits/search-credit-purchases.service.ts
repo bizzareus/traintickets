@@ -19,15 +19,21 @@ import {
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
+import { NotificationService } from '../notification/notification.service';
 import { SearchCreditsService, normalizePhone } from './search-credits.service';
 import { hashIp, resolveClientIp } from './ip.util';
+import { renderSearchCreditsPurchaseEmail } from './search-credits-email';
+import {
+  parseSearchCreditBonus,
+  type SearchCreditOffer,
+} from './search-credits-bonus';
 import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
-  CREDIT_PACK_QUANTITY,
-  discountedPackPrice,
+  discountedPrice,
   PURCHASE_RECONCILE_MAX_AGE_MS,
   PURCHASE_RECONCILE_MIN_AGE_MS,
+  SEARCH_CREDITS_BONUS_FLAG_KEY,
 } from './search-credits.constants';
 
 const newPurchaseRef = (): string =>
@@ -48,6 +54,7 @@ export class SearchCreditPurchasesService {
     private readonly config: ConfigService,
     private readonly credits: SearchCreditsService,
     @Optional() private readonly analytics?: PostHogAnalyticsService,
+    @Optional() private readonly notifications?: NotificationService,
   ) {
     this.muzobox = createMuzoboxClient(config);
   }
@@ -78,32 +85,55 @@ export class SearchCreditPurchasesService {
       },
       orderBy: { createdAt: 'desc' },
     });
-    if (recent?.payUrl) return this.toResponse(recent);
+    if (recent?.payUrl) {
+      return this.toResponse({
+        payUrl: recent.payUrl,
+        purchaseRef: recent.purchaseRef,
+        amount: recent.amount,
+        creditQuantity: recent.creditQuantity,
+        bonusCredits: recent.bonusCredits,
+        bonusReason: recent.bonusReason,
+      });
+    }
 
+    const offer = parseSearchCreditBonus(
+      await this.analytics?.getFeatureFlagPayload(
+        SEARCH_CREDITS_BONUS_FLAG_KEY,
+      ),
+    );
     return this.toResponse(
       await this.startCheckout({
         userId,
         originIpHash: hashIp(resolveClientIp(req)),
         email,
         mobile,
-        amount: CREDIT_PACK_PRICE_INR,
+        offer,
       }),
     );
   }
 
-  /** One-time discounted pack for a retargeted user, created server-side. */
-  async createDiscountedOffer(anchor: {
+  /** One-time discounted copy of an abandoned purchase, created server-side. */
+  createDiscountedOffer(anchor: {
     userId: string;
     originIpHash: string | null;
     contactEmail: string | null;
     contactMobile: string | null;
+    amount: number;
+    creditQuantity: number;
+    bonusCredits: number;
+    bonusReason: string | null;
   }) {
     return this.startCheckout({
       userId: anchor.userId,
       originIpHash: anchor.originIpHash,
       email: anchor.contactEmail,
       mobile: anchor.contactMobile,
-      amount: discountedPackPrice(),
+      offer: {
+        price: discountedPrice(anchor.amount),
+        credits: anchor.creditQuantity - anchor.bonusCredits,
+        bonus: anchor.bonusCredits,
+        reason: anchor.bonusReason ?? '',
+      },
     });
   }
 
@@ -112,17 +142,20 @@ export class SearchCreditPurchasesService {
     originIpHash: string | null;
     email: string | null;
     mobile: string | null;
-    amount: number;
+    offer: SearchCreditOffer;
   }) {
-    const { userId, email, mobile, amount } = input;
+    const { userId, email, mobile, offer } = input;
+    const credits = offer.credits + offer.bonus;
     const purchaseRef = newPurchaseRef();
     const purchase = await this.prisma.searchCreditPurchase.create({
       data: {
         purchaseRef,
         userId,
         originIpHash: input.originIpHash,
-        amount,
-        creditQuantity: CREDIT_PACK_QUANTITY,
+        amount: offer.price,
+        creditQuantity: credits,
+        bonusCredits: offer.bonus,
+        bonusReason: offer.reason || null,
         currency: CREDIT_PACK_CURRENCY,
         status: 'PENDING',
         contactEmail: email,
@@ -142,13 +175,15 @@ export class SearchCreditPurchasesService {
       const { data } = await this.muzobox.post<MuzoboxPaymentLink>(
         'proxy-payments/create-link',
         {
-          amount,
+          amount: offer.price,
           referenceId: purchaseRef,
           redirectUri: `search-credits/payment-complete?ref=${encodeURIComponent(purchaseRef)}`,
           callbackUrl: isURL(apiUrl ?? '', { require_protocol: true })
             ? `${apiUrl}/api/search-credits/muzobox-callback`
             : undefined,
-          description: `LastBerth ${CREDIT_PACK_QUANTITY} search credits (introductory pack)`,
+          description: offer.reason
+            ? `LastBerth ${credits} search credits (${offer.reason})`
+            : `LastBerth ${credits} search credits`,
           customerName: user?.name?.trim() || 'LastBerth User',
           customerEmail: email ?? user?.email ?? undefined,
           customerMobile: mobile ?? user?.phone ?? undefined,
@@ -158,7 +193,7 @@ export class SearchCreditPurchasesService {
       if (
         !data?.id ||
         !data.payUrl ||
-        data.amount !== amount ||
+        data.amount !== offer.price ||
         data.referenceId !== purchaseRef
       ) {
         throw new Error('Muzobox returned an invalid payment link');
@@ -167,7 +202,7 @@ export class SearchCreditPurchasesService {
       if (!['https:', 'http:'].includes(payUrl.protocol)) {
         throw new Error('Muzobox returned an invalid payment URL');
       }
-      return await this.prisma.searchCreditPurchase.update({
+      await this.prisma.searchCreditPurchase.update({
         where: { id: purchase.id },
         data: {
           muzoboxPaymentId: data.id,
@@ -175,6 +210,15 @@ export class SearchCreditPurchasesService {
           razorpayOrderId: data.razorpayOrderId ?? null,
         },
       });
+      return {
+        id: purchase.id,
+        payUrl: payUrl.href,
+        purchaseRef,
+        amount: offer.price,
+        creditQuantity: credits,
+        bonusCredits: offer.bonus,
+        bonusReason: offer.reason || null,
+      };
     } catch (error) {
       await this.prisma.searchCreditPurchase.update({
         where: { id: purchase.id },
@@ -362,28 +406,66 @@ export class SearchCreditPurchasesService {
           amount: result.purchase.amount,
           currency: result.purchase.currency,
           credits: result.purchase.creditQuantity,
+          bonus_credits: result.purchase.bonusCredits,
+          bonus_reason: result.purchase.bonusReason,
           product: 'search_credits_pack',
         },
         result.purchase.userId,
       );
+      await this.sendPurchaseEmail(result.purchase);
     }
 
     return this.toStatus(result.purchase);
   }
 
+  private async sendPurchaseEmail(
+    purchase: Awaited<ReturnType<typeof this.findPurchase>>,
+  ) {
+    if (!this.notifications) return;
+    const user = await this.prisma.user.findUnique({
+      where: { id: purchase.userId },
+      select: { email: true, name: true },
+    });
+    // Buyers who gave only a mobile number have no email: the owner still
+    // gets the receipt (sendEmail Bcc's the owner on every buyer email).
+    const to =
+      purchase.contactEmail?.trim() ||
+      user?.email?.trim() ||
+      this.notifications.monitoringAdminEmail;
+    if (!to) return;
+    const { subject, html } = renderSearchCreditsPurchaseEmail({
+      name: user?.name ?? purchase.contactMobile,
+      credits: purchase.creditQuantity,
+      bonusCredits: purchase.bonusCredits,
+      bonusReason: purchase.bonusReason,
+      amountInr: purchase.amount,
+      purchaseRef: purchase.purchaseRef,
+    });
+    const sent = await this.notifications.sendEmail(to, subject, html);
+    if (!sent) {
+      this.logger.warn(
+        `Purchase receipt email was not sent for ${purchase.purchaseRef}`,
+      );
+    }
+  }
+
   private toResponse(purchase: {
-    payUrl: string | null;
+    payUrl: string;
     purchaseRef: string;
-    amount: number;
+    amount?: number;
     creditQuantity: number;
-    currency: string;
+    bonusCredits?: number | null;
+    bonusReason?: string | null;
   }) {
+    const bonusCredits = purchase.bonusCredits ?? 0;
     return {
       purchaseRef: purchase.purchaseRef,
       payUrl: purchase.payUrl,
-      amount: purchase.amount,
+      amount: purchase.amount ?? CREDIT_PACK_PRICE_INR,
       credits: purchase.creditQuantity,
-      currency: purchase.currency,
+      bonusCredits,
+      bonusReason: bonusCredits > 0 ? (purchase.bonusReason ?? null) : null,
+      currency: CREDIT_PACK_CURRENCY,
     };
   }
 
@@ -399,6 +481,8 @@ export class SearchCreditPurchasesService {
       status: purchase.status,
       amount: purchase.amount,
       credits: purchase.creditQuantity,
+      bonusCredits: purchase.bonusCredits ?? 0,
+      bonusReason: purchase.bonusReason ?? null,
       paidAt: purchase.paidAt?.toISOString() ?? null,
       balance: wallet?.balance ?? 0,
       totalPurchased: wallet?.totalPurchased ?? 0,

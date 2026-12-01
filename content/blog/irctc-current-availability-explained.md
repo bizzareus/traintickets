@@ -1,8 +1,8 @@
 ---
 title: "Curr Available in Train (CURR_AVBL): Time, 10% Off & Rules"
-description: "Curr available (CURR_AVBL) means confirmed berths released ~8–10h pre-departure with a 10% base fare discount. Check exact opening times, CUR BKG & rules."
+description: "Curr available (CURR_AVBL) means confirmed berths released ~8h pre-departure with a 10% base fare discount. Check exact opening times, CUR BKG & rules."
 date: "2026-06-11"
-updated: "2026-11-26"
+updated: "2026-12-01"
 tags:
   - train booking
   - irctc
@@ -18,7 +18,7 @@ tags:
 
 ## TL;DR
 
-**Curr available (`CURR_AVBL` or `CURR AVL`) in train booking** means **100% confirmed vacant berths** released for public booking immediately after the first reservation chart is prepared, roughly **8 to 10 hours before scheduled departure** (or **20:00 to 21:00 IST** the previous evening for trains departing before 14:00). Every current available ticket assigns a confirmed coach and berth number right at checkout, carries zero Waiting List (`WL`) or `RAC` risk, and includes a flat **10% discount on the basic fare** with no Tatkal surcharge. Bookings stay open online and at station PRS counters until **30 minutes before departure**, and if `CURR_AVBL` shows Regret, LastBerth [Smart Seats](/) finds confirmed split-seat combinations on the exact same train.
+**Curr available (`CURR_AVBL` or `CURR AVL`) in train booking** means **100% confirmed vacant berths** released for public booking immediately after the first reservation chart is prepared, roughly **8 hours before scheduled departure** (or **21:00 IST / 9:00 PM** the previous evening for trains departing before 14:00). Every current available ticket assigns a confirmed coach and berth number right at checkout, carries zero Waiting List (`WL`) or `RAC` risk, and includes a flat **10% discount on the basic fare** with no Tatkal surcharge. Bookings stay open online and at station PRS counters until **30 minutes before departure**, and if `CURR_AVBL` shows Regret, LastBerth [Smart Seats](/) finds confirmed split-seat combinations on the exact same train.
 
 > **Need a Confirmed Train Berth Today?**
 > When direct train tickets show Waitlist (WL) or Regret, LastBerth scans contiguous confirmed berth combinations on the same train so you travel confirmed without deboarding:
@@ -36,7 +36,7 @@ tags:
 
 ## What Does Curr Available Mean in Train (`CURR_AVBL` / `CURR AVL`)?
 
-**Curr available (`CURR_AVBL` or `CURR AVL`) in train booking means real-time vacant berths released for public reservation immediately after the first chart is prepared, roughly 8 to 10 hours before departure. Every ticket booked under this status is a 100% confirmed berth with an assigned coach and seat number, carrying zero waitlist risk.**
+**Curr available (`CURR_AVBL` or `CURR AVL`) in train booking means real-time vacant berths released for public reservation immediately after the first chart is prepared, roughly 8 hours before departure. Every ticket booked under this status is a 100% confirmed berth with an assigned coach and seat number, carrying zero waitlist risk.**
 
 When you check train availability on the IRCTC website, the Rail Connect app, or partner enquiry portals on the day of travel, green status tags like `CURR_AVBL-0014`, `CURR_AVBL-0002`, or `CURR AVL` indicate unsold reserved inventory. Once IRCTC finalizes the primary passenger manifest and clears eligible Waiting List and RAC passengers, any leftover seats enter the Current Reservation pool.
 
@@ -93,16 +93,16 @@ A `CURR_AVBL` ticket skips that queue completely and lands straight in `CNF`.
 
 ## When Does Current Availability Open in IRCTC? (Charting Schedule)
 
-**Current availability opens on IRCTC immediately after the first reservation chart is finalized, which happens roughly 8 to 10 hours before scheduled departure. For trains departing before 14:00 (2:00 PM), Indian Railways prepares the first chart the previous evening between 20:00 and 21:00 IST, opening current booking overnight.**
+**Current availability opens on IRCTC immediately after the first reservation chart is finalized, which happens roughly 8 hours before scheduled departure. For trains departing before 14:00 (2:00 PM), Indian Railways prepares the first chart the previous evening at 21:00 IST (9:00 PM), opening current booking overnight.**
 
 The exact minute `CURR_AVBL` goes live depends on your train's scheduled departure slot and whether your boarding station has a remote charting location:
 
-| Train Scheduled Departure Window              | First Chart Preparation Timing                      | When `CURR_AVBL` Opens Online & at PRS              |
-| :-------------------------------------------- | :-------------------------------------------------- | :-------------------------------------------------- |
-| **Morning & Early Afternoon (00:00 – 13:59)** | **20:00 to 21:00 IST** the previous evening         | Immediately after **8:00–9:00 PM** the night before |
-| **Afternoon Departures (14:00 – 17:59)**      | **~8 to 10 hours** before departure (early morning) | Early morning on the day of travel                  |
-| **Evening & Late Night (18:00 – 23:59)**      | **~8 to 10 hours** before departure (morning/noon)  | Late morning to afternoon on travel day             |
-| **Remote Location (`RLWL`) Stations**         | **~8 to 10 hours** before departure from remote hub | Once the remote charting terminal locks             |
+| Train Scheduled Departure Window              | First Chart Preparation Timing                | When `CURR_AVBL` Opens Online & at PRS         |
+| :-------------------------------------------- | :-------------------------------------------- | :--------------------------------------------- |
+| **Morning & Early Afternoon (00:00 – 13:59)** | **21:00 IST** the previous evening            | Immediately after **9:00 PM** the night before |
+| **Afternoon Departures (14:00 – 17:59)**      | **~8 hours** before departure (early morning) | Early morning on the day of travel             |
+| **Evening & Late Night (18:00 – 23:59)**      | **~8 hours** before departure (morning/noon)  | Late morning to afternoon on travel day        |
+| **Remote Location (`RLWL`) Stations**         | **~8 hours** before departure from remote hub | Once the remote charting terminal locks        |
 
 Keep the daily CRIS server blackout in mind: IRCTC servers undergo scheduled maintenance every night from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**. No `CURR_AVBL` searches, bookings, or PNR checks can run during those 35 minutes.
 
@@ -137,7 +137,7 @@ Follow these four steps to book a `CURR_AVBL` berth online:
 
 **Booking Offline at Station Counters:** If you are already at the railway junction, visit the **Current Reservation Counter** or standard PRS window with a filled requisition slip. The clerk prints a physical confirmed ticket showing your coach and berth until 30 minutes before departure.
 
-> **Pro-Tip:** Check `CURR_AVBL` right around **20:30 IST** the night before for trains departing before 14:00, and check both **3E Economy** and **2A** alongside **3A**. Unclaimed VIP and Emergency Quota berths release at first charting and often show up in `3E` or `2A` minutes before disappearing.
+> **Pro-Tip:** Check `CURR_AVBL` right after **21:00 IST** the night before for trains departing before 14:00, and check both **3E Economy** and **2A** alongside **3A**. Unclaimed VIP and Emergency Quota berths release at first charting and often show up in `3E` or `2A` minutes before disappearing.
 
 ---
 
@@ -175,18 +175,18 @@ Because you are purchasing an already-charted berth, standard 48-hour or 12-hour
 
 ## What Is the Difference Between Current Availability and Tatkal?
 
-**The main difference is timing and cost: Tatkal opens one day before departure with steep surcharges and waitlist risk (`TQWL`), whereas Current Availability opens ~8 to 10 hours before departure post-charting with zero surcharge, a 10% base fare discount, and 100% confirmed berths only.**
+**The main difference is timing and cost: Tatkal opens one day before departure with steep surcharges and waitlist risk (`TQWL`), whereas Current Availability opens ~8 hours before departure post-charting with zero surcharge, a 10% base fare discount, and 100% confirmed berths only.**
 
 Both options serve last-minute travellers, yet they work very differently in practice:
 
-| Comparison Factor          | Tatkal Quota (`CK`)                             | Current Availability (`CURR_AVBL`)                   |
-| :------------------------- | :---------------------------------------------- | :--------------------------------------------------- |
-| **Opening Time**           | 10:00 AM (AC) / 11:00 AM (Non-AC) 1 day prior   | **~8 to 10 hours before departure** (post 1st chart) |
-| **Closing Cutoff**         | Until Tatkal quota fills / 1st chart prep       | **30 minutes before departure** (2nd chart)          |
-| **Pricing Structure**      | Base Fare + Heavy Tatkal Surcharge (up to ₹500) | Base Fare **minus 10% Discount**                     |
-| **Confirmation Guarantee** | Can drop to Tatkal Waiting List (`TQWL`)        | **100% Guaranteed Confirmed Berth Only**             |
-| **Passenger & PNR Caps**   | Max 4 passengers/PNR, max 2 Tatkal PNRs/day     | Standard 6 passengers/PNR, account monthly limits    |
-| **Voluntary Refund**       | Zero refund on confirmed Tatkal                 | Zero refund on confirmed `CURR_AVBL`                 |
+| Comparison Factor          | Tatkal Quota (`CK`)                             | Current Availability (`CURR_AVBL`)                |
+| :------------------------- | :---------------------------------------------- | :------------------------------------------------ |
+| **Opening Time**           | 10:00 AM (AC) / 11:00 AM (Non-AC) 1 day prior   | **~8 hours before departure** (post 1st chart)    |
+| **Closing Cutoff**         | Until Tatkal quota fills / 1st chart prep       | **30 minutes before departure** (2nd chart)       |
+| **Pricing Structure**      | Base Fare + Heavy Tatkal Surcharge (up to ₹500) | Base Fare **minus 10% Discount**                  |
+| **Confirmation Guarantee** | Can drop to Tatkal Waiting List (`TQWL`)        | **100% Guaranteed Confirmed Berth Only**          |
+| **Passenger & PNR Caps**   | Max 4 passengers/PNR, max 2 Tatkal PNRs/day     | Standard 6 passengers/PNR, account monthly limits |
+| **Voluntary Refund**       | Zero refund on confirmed Tatkal                 | Zero refund on confirmed `CURR_AVBL`              |
 
 ---
 
@@ -207,7 +207,7 @@ Sold-out direct routes often still have open intermediate segments hiding inside
 
 ### What does curr available mean in train tickets?
 
-Curr available (`CURR_AVBL` or `CURR AVL`) means empty physical berths released for public booking after the first reservation chart is prepared, roughly 8 to 10 hours before train departure. Every ticket booked under this status is 100% confirmed with an assigned coach and berth number.
+Curr available (`CURR_AVBL` or `CURR AVL`) means empty physical berths released for public booking after the first reservation chart is prepared, roughly 8 hours before train departure. Every ticket booked under this status is 100% confirmed with an assigned coach and berth number.
 
 ### What does CUR BKG ENABLED mean on IRCTC or NTES?
 
@@ -219,7 +219,7 @@ Yes, a current available ticket is 100% confirmed. The moment payment succeeds, 
 
 ### When does current availability open in IRCTC?
 
-Current availability opens immediately after the first reservation chart is finalized, approximately 8 to 10 hours before scheduled departure. For trains departing before 14:00 (2:00 PM), charting completes the previous night between 20:00 and 21:00 IST.
+Current availability opens immediately after the first reservation chart is finalized, approximately 8 hours before scheduled departure. For trains departing before 14:00 (2:00 PM), charting completes the previous night at 21:00 IST (9:00 PM).
 
 ### What time does IRCTC current booking close?
 
@@ -235,7 +235,7 @@ No voluntary refund is granted if you cancel a confirmed current available ticke
 
 ### What is the difference between AVL and CURR_AVBL in IRCTC?
 
-`AVL` (`AVAILABLE`) means standard confirmed seats available before chart preparation at full regular fare. `CURR_AVBL` means post-chart vacant berths released roughly 8 to 10 hours before departure with a 10% base fare discount and no voluntary cancellation refund.
+`AVL` (`AVAILABLE`) means standard confirmed seats available before chart preparation at full regular fare. `CURR_AVBL` means post-chart vacant berths released roughly 8 hours before departure with a 10% base fare discount and no voluntary cancellation refund.
 
 ### Can I book current availability tickets at railway station PRS counters?
 
@@ -249,6 +249,6 @@ If `CURR_AVBL` shows Regret, use LastBerth [Smart Seats](/) to check confirmed c
 
 ## Bottom line
 
-Current availability (`CURR_AVBL`) is the fastest, lowest-cost way to lock in a **100% confirmed train berth** on travel day without paying Tatkal surcharges. Watch for chart completion **8 to 10 hours before departure** (or **8:00 to 9:00 PM** the night before for morning and early-afternoon trains) to claim empty seats at a **10% base fare discount** before the 30-minute cutoff.
+Current availability (`CURR_AVBL`) is the fastest, lowest-cost way to lock in a **100% confirmed train berth** on travel day without paying Tatkal surcharges. Watch for chart completion **~8 hours before departure** (or **9:00 PM / 21:00 IST** the night before for morning and early-afternoon trains) to claim empty seats at a **10% base fare discount** before the 30-minute cutoff.
 
 If direct `CURR_AVBL` seats are already gone, search contiguous split-berth combinations on **[Smart Seats](/)**, inspect open coach legs on **[Chart Vacancy](/chart-vacancy)**, or set charting alerts on **[Chart Times](/chart-times)**.

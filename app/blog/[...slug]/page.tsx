@@ -23,6 +23,7 @@ import {
   buildOpenGraph,
   buildTwitterCard,
   truncateMetaDescription,
+  truncateTitle,
 } from "@/lib/seo/metadata";
 import { BlogSearchCta } from "@/components/blog/BlogSearchCta";
 import { BlogStickyMobileCta } from "@/components/blog/BlogStickyMobileCta";
@@ -142,9 +143,17 @@ export async function generateMetadata({
   const description = post.description
     ? truncateMetaDescription(post.description)
     : undefined;
+  const resolvedTitle =
+    post.title.length <= 48
+      ? post.title
+      : { absolute: truncateTitle(post.title, 60) };
+  const socialTitle =
+    post.title.length <= 48
+      ? `${post.title} | LastBerth`
+      : truncateTitle(post.title, 60);
 
   return {
-    title: post.title,
+    title: resolvedTitle,
     description,
     ...(lowQuality ? { robots: { index: false, follow: true } } : {}),
     alternates: {
@@ -152,15 +161,15 @@ export async function generateMetadata({
       languages,
     },
     openGraph: buildOpenGraph({
-      title: post.title,
-      description: description ?? post.title,
+      title: socialTitle,
+      description: description ?? socialTitle,
       url: canonicalUrl,
       type: "article",
       lang,
     }),
     twitter: buildTwitterCard({
-      title: post.title,
-      description: description ?? post.title,
+      title: socialTitle,
+      description: description ?? socialTitle,
     }),
   };
 }

@@ -2,7 +2,7 @@
 
 ## 1. Agreed product rules
 
-- **3 lifetime free ticket searches per IP address.** No login required.
+- **3 free ticket searches per IP address, refreshed every 24 hours.** No login required. The refresh happens lazily on the first request after the window (opened by the IP's first settled free search) expires; there is no cron.
 - **4th search opens a payment popup**: ₹100 (introductory) for **100 search credits**.
 - Credits **never expire**. No monthly cap, no automatic billing. Buy another pack after exhaustion.
 - Paid credits belong to the **authenticated account** (Auth0 passwordless SMS), work across devices/IPs after sign-in.

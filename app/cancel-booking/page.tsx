@@ -21,7 +21,7 @@ export default function CancelBookingPage() {
   ]);
 
   return (
-    <main className="min-h-[80vh] bg-slate-50 px-4 py-10 sm:px-6">
+    <div className="min-h-[80vh] bg-slate-50 px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -83,6 +83,6 @@ export default function CancelBookingPage() {
           </p>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

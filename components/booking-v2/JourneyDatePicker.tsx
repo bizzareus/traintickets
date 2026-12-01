@@ -31,6 +31,10 @@ export type JourneyDatePickerProps = {
   id: string;
   value: string | null;
   onChange: (ymd: string) => void;
+  /** Form field name for browser/WebMCP parameter binding. */
+  name?: string;
+  /** WebMCP parameter description for declarative agent form tools. */
+  toolParamDescription?: string;
   /** Accessible label for screen readers and browsing agents. */
   ariaLabel?: string;
   /** Days relative to today for the earliest selectable date (e.g. -1 allows yesterday). Default 0 (today). */
@@ -50,6 +54,8 @@ export function JourneyDatePicker({
   id,
   value,
   onChange,
+  name,
+  toolParamDescription,
   ariaLabel = "Departure date",
   minOffsetDays = 0,
   restrictToBookingWindow = false,
@@ -164,6 +170,13 @@ export function JourneyDatePicker({
       <input
         ref={inputRef}
         id={id}
+        name={name}
+        {...(toolParamDescription
+          ? ({ toolparamdescription: toolParamDescription } as Record<
+              string,
+              unknown
+            >)
+          : {})}
         type="text"
         readOnly
         className={cn(

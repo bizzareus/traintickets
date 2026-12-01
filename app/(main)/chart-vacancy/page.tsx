@@ -101,7 +101,7 @@ export default function ChartVacancyPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-8 text-center">
           <h1 className="text-balance text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
             Train Chart Vacancy
@@ -169,7 +169,7 @@ export default function ChartVacancyPage() {
             <Link href="/pnr-status">PNR status check</Link>
           </p>
         </article>
-      </main>
+      </div>
     </div>
   );
 }

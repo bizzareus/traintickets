@@ -36,6 +36,7 @@ function mockPrisma() {
       findUnique: jest.fn(),
       upsert: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       findMany: jest.fn().mockResolvedValue([]),
     },
     searchCreditWallet: {
@@ -121,13 +122,107 @@ describe('SearchCreditsService', () => {
       expect(prisma.searchUsageLog.create).not.toHaveBeenCalled();
     });
 
-    it('uses PAID source for signed-in users with balance', async () => {
+    describe('24h free window', () => {
+      const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+
+      it('keeps rejecting inside the window and reports when it resets', async () => {
+        const windowStartedAt = hoursAgo(23);
+        prisma.searchIpQuota.findUnique.mockResolvedValue({
+          freeUsed: 3,
+          windowStartedAt,
+        });
+
+        const err = await service
+          .admitSearch({ req: anonReq(), ...searchInput() })
+          .catch((e: unknown) => e);
+
+        expect((err as HttpException).getStatus()).toBe(402);
+        expect((err as HttpException).getResponse()).toMatchObject({
+          freeResetsAt: new Date(
+            windowStartedAt.getTime() + 24 * 3_600_000,
+          ).toISOString(),
+        });
+        expect(prisma.searchIpQuota.updateMany).not.toHaveBeenCalled();
+      });
+
+      it('refreshes the limit on the request after 24h and admits as FREE', async () => {
+        prisma.searchIpQuota.findUnique.mockResolvedValue({
+          freeUsed: 3,
+          windowStartedAt: hoursAgo(25),
+        });
+
+        const admission = await service.admitSearch({
+          req: anonReq(),
+          ...searchInput(),
+        });
+
+        expect(admission.source).toBe('FREE');
+        expect(admission.freeRemaining).toBe(3);
+        expect(admission.freeResetsAt).toBeNull();
+        expect(prisma.searchIpQuota.updateMany).toHaveBeenCalledWith({
+          where: {
+            ipHash: hashIp('1.2.3.4'),
+            windowStartedAt: { lte: expect.any(Date) },
+          },
+          data: { freeUsed: 0, windowStartedAt: null },
+        });
+      });
+
+      it('does not write when the window is still open on a balance read', async () => {
+        prisma.searchIpQuota.findUnique.mockResolvedValue({
+          freeUsed: 1,
+          windowStartedAt: hoursAgo(1),
+        });
+
+        const balance = await service.getBalance(anonReq());
+
+        expect(balance.freeRemaining).toBe(2);
+        expect(prisma.searchIpQuota.updateMany).not.toHaveBeenCalled();
+      });
+
+      it('skips the user-profile lookup during admission', async () => {
+        auth0.verifyAccessToken.mockResolvedValue({
+          sub: 'sms|+919876543210',
+          phoneNumber: null,
+          email: null,
+        });
+        prisma.user.findUnique.mockResolvedValue({ id: 'u1', phone: 'x' });
+
+        await service.admitSearch({ req: authedReq(), ...searchInput() });
+
+        // Only the auth0Sub resolution; no second balance profile read.
+        expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('keeps remaining free searches free after a paid upgrade', async () => {
       auth0.verifyAccessToken.mockResolvedValue({
         sub: 'sms|+919876543210',
         phoneNumber: null,
         email: null,
       });
       prisma.user.findUnique.mockResolvedValue({ id: 'u1', phone: null });
+      prisma.searchIpQuota.findUnique.mockResolvedValue({ freeUsed: 1 });
+      prisma.searchCreditWallet.findUnique.mockResolvedValue({ balance: 200 });
+
+      const admission = await service.admitSearch({
+        req: authedReq(),
+        ...searchInput(),
+      });
+
+      expect(admission.source).toBe('FREE');
+      expect(admission.freeRemaining).toBe(2);
+      expect(admission.paidBalance).toBe(200);
+    });
+
+    it('uses PAID source only after the free allowance is gone', async () => {
+      auth0.verifyAccessToken.mockResolvedValue({
+        sub: 'sms|+919876543210',
+        phoneNumber: null,
+        email: null,
+      });
+      prisma.user.findUnique.mockResolvedValue({ id: 'u1', phone: null });
+      prisma.searchIpQuota.findUnique.mockResolvedValue({ freeUsed: 3 });
       prisma.searchCreditWallet.findUnique.mockResolvedValue({ balance: 42 });
 
       const admission = await service.admitSearch({
@@ -222,6 +317,10 @@ describe('SearchCreditsService', () => {
           update: { freeUsed: { increment: 1 } },
         }),
       );
+      expect(prisma.searchIpQuota.updateMany).toHaveBeenCalledWith({
+        where: { ipHash: hashIp('1.2.3.4'), windowStartedAt: null },
+        data: { windowStartedAt: expect.any(Date) },
+      });
       expect(prisma.searchUsageLog.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           data: { debitStatus: 'SETTLED' },
@@ -371,14 +470,39 @@ describe('SearchCreditsService', () => {
     });
 
     it('grants credits and resets IP quota via admin helpers', async () => {
-      prisma.user.findUnique.mockResolvedValue({ id: 'u1' });
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'u1',
+        email: 'rider@lastberth.com',
+        name: 'Rider',
+      });
       prisma.searchCreditWallet.upsert.mockResolvedValue({
         userId: 'u1',
         balance: 150,
         totalPurchased: 150,
       });
-      const granted = await service.adminGrantCredits('u1', 50);
+      const notifications = { sendEmail: jest.fn().mockResolvedValue(true) };
+      const granting = new SearchCreditsService(
+        prisma as never,
+        auth0 as never,
+        undefined,
+        notifications as never,
+      );
+      const granted = await granting.adminGrantCredits('u1', 50);
       expect(granted.balance).toBe(150);
+      expect(granted.emailed).toBe(true);
+      expect(prisma.searchCreditWallet.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          update: expect.objectContaining({
+            balance: { increment: 50 },
+            pendingBonusCredits: { increment: 50 },
+          }),
+        }),
+      );
+      expect(notifications.sendEmail).toHaveBeenCalledWith(
+        'rider@lastberth.com',
+        expect.any(String),
+        expect.stringMatching(/We love people like you/),
+      );
 
       prisma.searchIpQuota.findUnique.mockResolvedValue({ id: 'q1' });
       prisma.searchIpQuota.update.mockResolvedValue({

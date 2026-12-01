@@ -2,7 +2,7 @@
 title: "Train Half Ticket Age: Child Ticket Rules & Fares (2026)"
 description: "Train half ticket age in India is 5–11 years (50% base fare, no berth). Under 5 travel free; 12+ pay full fare. Check 2026 IRCTC child ticket rules & age proof."
 date: "2026-06-21"
-updated: "2026-11-25"
+updated: "2026-12-01"
 tags:
   - train half ticket age
   - child ticket in train
@@ -154,9 +154,9 @@ Under **Section 138 of the Railways Act (amended by the Jan Vishwas Act 2026)**,
 If your family booking is stuck on a high waitlist (`WL 20+`) or shows `REGRET`, use these four legal strategies to secure confirmed seats:
 
 1. **Split-Seat Booking via LastBerth:** Even when direct trains show Waitlist, contiguous legs on the same train often hold confirmed seats (e.g., Delhi to Kanpur in B2, then Kanpur to Patna in B4). Use [Finding Smart Seats](/) to uncover confirmed same-train combinations for your family.
-2. **Current Availability (`CURR_AVBL`) Post-Charting:** Indian Railways finalizes the **First Chart ~8 to 10 hours before departure** (and the previous evening around 20:00–21:00 IST for morning trains before 14:00). Unallocated quotas are released as `CURR_AVBL` at a **10% base fare discount**, bookable up to 30 minutes before departure.
+2. **Current Availability (`CURR_AVBL`) Post-Charting:** Indian Railways finalizes the **First Chart ~8 hours before departure** (and at **21:00 IST / 9:00 PM** the previous evening for morning trains before 14:00). Unallocated quotas are released as `CURR_AVBL` at a **10% base fare discount**, bookable up to 30 minutes before departure.
 3. **Live Coach Map on Chart Vacancy:** Check empty berths coach-by-coach immediately after charting on the [Chart Vacancy Map](/chart-vacancy) so your family can book adjacent vacant seats directly.
-4. **Origin-Station Quota Trick:** If intermediate station quotas (`RLWL`/`PQWL`) are full, check `GNWL` availability from the train's origin and modify your boarding point online up to 4 hours before departure.
+4. **Origin-Station Quota Trick:** If intermediate station quotas (`RLWL`/`PQWL`) are full, check `GNWL` availability from the train's origin and modify your boarding point online up to the preparation of the second reservation chart (~30 minutes before departure).
 
 ---
 

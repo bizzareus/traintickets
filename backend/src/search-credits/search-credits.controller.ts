@@ -35,12 +35,21 @@ export class SearchCreditsController {
       authenticated: balance.userId != null,
       freeUsed: balance.freeUsed,
       freeRemaining: balance.freeRemaining,
+      freeResetsAt: balance.freeResetsAt,
       paidBalance: balance.paidBalance,
       totalPurchased: balance.totalPurchased,
+      pendingBonusCredits: balance.pendingBonusCredits,
       enforced: balance.enforced,
       adminBypass: balance.adminBypass,
       user: balance.user,
     };
+  }
+
+  @Post('bonus-notice/dismiss')
+  @Throttle({ global: { limit: 20, ttl: 60_000 } })
+  async dismissBonusNotice(@Req() req: Request) {
+    await this.credits.dismissBonusNotice(req);
+    return { ok: true as const };
   }
 
   @Get('history')

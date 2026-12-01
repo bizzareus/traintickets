@@ -73,6 +73,12 @@ export default async function RoutePage({ params }: Props) {
             {
               "@type": "ListItem",
               position: 2,
+              name: "Routes",
+              item: `${baseUrl}/routes`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
               name: `${data.originCity} to ${data.destinationCity}`,
               item: canonicalUrl,
             },
@@ -117,6 +123,10 @@ export default async function RoutePage({ params }: Props) {
       <nav className="mb-6 flex text-xs font-medium text-slate-500 sm:text-sm">
         <Link href="/" className="hover:text-blue-600 hover:underline">
           Home
+        </Link>
+        <span className="mx-2 text-slate-400">/</span>
+        <Link href="/routes" className="hover:text-blue-600 hover:underline">
+          Routes
         </Link>
         <span className="mx-2 text-slate-400">/</span>
         <span className="max-w-[250px] truncate font-semibold text-slate-900">

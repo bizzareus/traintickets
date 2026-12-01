@@ -111,7 +111,7 @@ export default function ShatabdiTrainsPage() {
       />
       <Header />
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         {/* Breadcrumb */}
         <nav
           className="flex items-center text-xs font-medium text-slate-500 sm:text-sm"
@@ -206,7 +206,7 @@ export default function ShatabdiTrainsPage() {
             ))}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

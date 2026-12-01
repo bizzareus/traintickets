@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { HomeStrings } from "@/lib/home/home-langs";
 import { MobileNav, type NavLink } from "@/components/MobileNav";
 import { HomeLanguageDropdown } from "@/components/home/HomeLanguageDropdown";
+import { BonusCreditsBanner } from "@/components/search-credits/BonusCreditsBanner";
 import { HeaderCreditsBadge } from "@/components/search-credits/HeaderCreditsBadge";
 
 const DEFAULT_NAV: HomeStrings["nav"] = {
@@ -40,10 +41,7 @@ export function Header({
 
   return (
     <div className="sticky top-0 z-20">
-      <header
-        className="relative border-b border-slate-100 bg-white/95 backdrop-blur-sm"
-        role="banner"
-      >
+      <header className="relative border-b border-slate-100 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-1">
             <Link
@@ -76,6 +74,7 @@ export function Header({
           <MobileNav links={links} />
         </div>
       </header>
+      <BonusCreditsBanner />
     </div>
   );
 }

@@ -22,6 +22,8 @@ export function StationFieldSimple(props: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   suggestError: string | null;
+  name?: string;
+  toolParamDescription?: string;
   className?: string;
   compact?: boolean;
 }) {
@@ -38,6 +40,8 @@ export function StationFieldSimple(props: {
     open,
     onOpenChange,
     suggestError,
+    name,
+    toolParamDescription,
     className,
     compact = false,
   } = props;
@@ -116,8 +120,15 @@ export function StationFieldSimple(props: {
         <input
           id={inputId}
           name={
-            label.toLowerCase().includes("from") ? "fromStation" : "toStation"
+            name ??
+            (label.toLowerCase().includes("from") ? "fromStation" : "toStation")
           }
+          {...(toolParamDescription
+            ? ({ toolparamdescription: toolParamDescription } as Record<
+                string,
+                unknown
+              >)
+            : {})}
           aria-label={label}
           type="text"
           className={cn(

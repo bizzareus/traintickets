@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
+import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
 import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import {
-  CREDIT_PACK_PRICE_INR,
-  CREDIT_PACK_QUANTITY,
   FREE_SEARCHES_PER_IP,
   SEARCH_CREDITS_UPDATED_EVENT,
   buildAuthLoginUrl,
   buildAuthLogoutUrl,
+  describeFreeReset,
   fetchCreditBalance,
   fetchSearchCreditsHistory,
   notifySearchCreditsUpdated,
@@ -121,6 +122,8 @@ export function SearchCreditsDashboardClient() {
   };
 
   const authenticated = balance?.authenticated ?? false;
+  const creditOffer = useSearchCreditBonus();
+  const packCredits = creditOffer.credits + creditOffer.bonus;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -147,7 +150,7 @@ export function SearchCreditsDashboardClient() {
               onClick={() => setPaywallOpen(true)}
               className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
-              Buy {CREDIT_PACK_QUANTITY} credits (₹{CREDIT_PACK_PRICE_INR})
+              Buy {packCredits} credits (₹{creditOffer.price})
             </button>
           )}
         </div>
@@ -171,11 +174,12 @@ export function SearchCreditsDashboardClient() {
           <h2 className="text-lg font-bold text-slate-900">
             Sign in to view your credits &amp; purchase packs
           </h2>
+          <CreditBonusOffer className="mt-4" />
           <p className="mt-2 text-sm text-slate-600">
             Guest visitors get {FREE_SEARCHES_PER_IP} free searches (
             {balance?.freeRemaining ?? FREE_SEARCHES_PER_IP} remaining on this
             network). Sign in with mobile OTP or Google to buy or restore your{" "}
-            {CREDIT_PACK_QUANTITY}-credit pack across any device.
+            {packCredits}-credit pack across any device.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {authConfigured === false ? (
@@ -198,6 +202,7 @@ export function SearchCreditsDashboardClient() {
         </section>
       ) : (
         <div className="space-y-8">
+          <CreditBonusOffer />
           <section className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
@@ -241,7 +246,7 @@ export function SearchCreditsDashboardClient() {
                   ? "Search paywall currently bypassed"
                   : balance?.adminBypass
                     ? "Admin bypass active"
-                    : "Lifetime per network"}
+                    : describeFreeReset(balance?.freeResetsAt)}
               </p>
             </div>
           </section>
