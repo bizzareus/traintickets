@@ -12,7 +12,6 @@ import {
   FREE_SEARCHES_PER_IP,
   buildAuthLoginUrl,
   createCreditPurchase,
-  describeFreeReset,
   fetchPurchaseStatus,
   notifySearchCreditsUpdated,
   saveLastReturnToUrl,
@@ -364,7 +363,7 @@ export function SearchCreditsPaywall({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-              LastBerth Search Credits
+              LastBerth Credits
             </p>
             <h2 id={titleId} className="mt-1 text-lg font-bold text-slate-900">
               {authenticated
@@ -387,10 +386,7 @@ export function SearchCreditsPaywall({
             ? paidBalance > 0
               ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
               : "Every train search across alternate dates and stations takes live upstream calls."
-            : `Free accounts include ${FREE_SEARCHES_PER_IP} free alternate-seat searches. Sign in to attach credits to your phone/account so they never disappear across devices.`}
-        </p>
-        <p className="mt-1 text-xs text-slate-500">
-          {describeFreeReset(exhaustion?.freeResetsAt ?? balance?.freeResetsAt)}
+            : `Free accounts include ${FREE_SEARCHES_PER_IP} searches. Sign in to attach credits to your phone/account so they never disappear across devices.`}
         </p>
 
         <CreditBonusOffer className="mt-4" />
@@ -404,10 +400,8 @@ export function SearchCreditsPaywall({
               ₹{packPrice}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-600">
-            1 credit = 1 successful confirmed-seat search. Failed or unavailable
-            searches are never deducted. Credits never expire. Your free trial
-            searches stay free when you buy this pack.
+          <p className="text-bold mt-1 text-xs text-slate-600">
+            1 credit = 1 train search. Credits never expire.
           </p>
           <p className="mt-2 text-xs text-slate-700">
             {`₹${packPrice} for ${creditOffer.credits} credits${
@@ -429,7 +423,7 @@ export function SearchCreditsPaywall({
                   onClick={handleLoginClick}
                   className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Sign in with Mobile / Google to buy credits
+                  Sign in to buy credits
                 </a>
                 <p className="text-center text-xs text-slate-500">
                   Already purchased on another phone? Sign in with the same
