@@ -6,6 +6,13 @@ export const CREDIT_PACK_PRICE_INR = 100;
 export const CREDIT_PACK_QUANTITY = 100;
 export const CREDIT_PACK_CURRENCY = 'INR';
 
+/** Retargeting offer: percentage taken off the pack price. */
+export const CREDIT_PACK_DISCOUNT_PERCENT = 20;
+export const discountedPackPrice = (): number =>
+  Math.round(
+    (CREDIT_PACK_PRICE_INR * (100 - CREDIT_PACK_DISCOUNT_PERCENT)) / 100,
+  );
+
 /** 402 body code the frontend paywall listens for. */
 export const SEARCH_CREDITS_EXHAUSTED_CODE = 'SEARCH_CREDITS_EXHAUSTED';
 

@@ -25,6 +25,7 @@ import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
+  discountedPackPrice,
   PURCHASE_RECONCILE_MAX_AGE_MS,
   PURCHASE_RECONCILE_MIN_AGE_MS,
 } from './search-credits.constants';
@@ -77,17 +78,50 @@ export class SearchCreditPurchasesService {
       },
       orderBy: { createdAt: 'desc' },
     });
-    if (recent?.payUrl) {
-      return this.toResponse(recent.payUrl, recent.purchaseRef);
-    }
+    if (recent?.payUrl) return this.toResponse(recent);
 
+    return this.toResponse(
+      await this.startCheckout({
+        userId,
+        originIpHash: hashIp(resolveClientIp(req)),
+        email,
+        mobile,
+        amount: CREDIT_PACK_PRICE_INR,
+      }),
+    );
+  }
+
+  /** One-time discounted pack for a retargeted user, created server-side. */
+  async createDiscountedOffer(anchor: {
+    userId: string;
+    originIpHash: string | null;
+    contactEmail: string | null;
+    contactMobile: string | null;
+  }) {
+    return this.startCheckout({
+      userId: anchor.userId,
+      originIpHash: anchor.originIpHash,
+      email: anchor.contactEmail,
+      mobile: anchor.contactMobile,
+      amount: discountedPackPrice(),
+    });
+  }
+
+  private async startCheckout(input: {
+    userId: string;
+    originIpHash: string | null;
+    email: string | null;
+    mobile: string | null;
+    amount: number;
+  }) {
+    const { userId, email, mobile, amount } = input;
     const purchaseRef = newPurchaseRef();
     const purchase = await this.prisma.searchCreditPurchase.create({
       data: {
         purchaseRef,
         userId,
-        originIpHash: hashIp(resolveClientIp(req)),
-        amount: CREDIT_PACK_PRICE_INR,
+        originIpHash: input.originIpHash,
+        amount,
         creditQuantity: CREDIT_PACK_QUANTITY,
         currency: CREDIT_PACK_CURRENCY,
         status: 'PENDING',
@@ -108,7 +142,7 @@ export class SearchCreditPurchasesService {
       const { data } = await this.muzobox.post<MuzoboxPaymentLink>(
         'proxy-payments/create-link',
         {
-          amount: CREDIT_PACK_PRICE_INR,
+          amount,
           referenceId: purchaseRef,
           redirectUri: `search-credits/payment-complete?ref=${encodeURIComponent(purchaseRef)}`,
           callbackUrl: isURL(apiUrl ?? '', { require_protocol: true })
@@ -124,7 +158,7 @@ export class SearchCreditPurchasesService {
       if (
         !data?.id ||
         !data.payUrl ||
-        data.amount !== CREDIT_PACK_PRICE_INR ||
+        data.amount !== amount ||
         data.referenceId !== purchaseRef
       ) {
         throw new Error('Muzobox returned an invalid payment link');
@@ -133,7 +167,7 @@ export class SearchCreditPurchasesService {
       if (!['https:', 'http:'].includes(payUrl.protocol)) {
         throw new Error('Muzobox returned an invalid payment URL');
       }
-      await this.prisma.searchCreditPurchase.update({
+      return await this.prisma.searchCreditPurchase.update({
         where: { id: purchase.id },
         data: {
           muzoboxPaymentId: data.id,
@@ -141,7 +175,6 @@ export class SearchCreditPurchasesService {
           razorpayOrderId: data.razorpayOrderId ?? null,
         },
       });
-      return this.toResponse(payUrl.href, purchaseRef);
     } catch (error) {
       await this.prisma.searchCreditPurchase.update({
         where: { id: purchase.id },
@@ -338,13 +371,19 @@ export class SearchCreditPurchasesService {
     return this.toStatus(result.purchase);
   }
 
-  private toResponse(payUrl: string, purchaseRef: string) {
+  private toResponse(purchase: {
+    payUrl: string | null;
+    purchaseRef: string;
+    amount: number;
+    creditQuantity: number;
+    currency: string;
+  }) {
     return {
-      purchaseRef,
-      payUrl,
-      amount: CREDIT_PACK_PRICE_INR,
-      credits: CREDIT_PACK_QUANTITY,
-      currency: CREDIT_PACK_CURRENCY,
+      purchaseRef: purchase.purchaseRef,
+      payUrl: purchase.payUrl,
+      amount: purchase.amount,
+      credits: purchase.creditQuantity,
+      currency: purchase.currency,
     };
   }
 

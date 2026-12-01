@@ -75,6 +75,9 @@ describe('SearchCreditPurchasesService', () => {
     prisma.searchCreditPurchase.findFirst.mockResolvedValue({
       purchaseRef: 'SC-REUSE',
       payUrl: 'https://muzobox.test/pay/reuse',
+      amount: CREDIT_PACK_PRICE_INR,
+      creditQuantity: CREDIT_PACK_QUANTITY,
+      currency: 'INR',
     });
 
     const res = await service.createPurchase(mockReq(), {
@@ -124,6 +127,55 @@ describe('SearchCreditPurchasesService', () => {
       where: { id: 'p1' },
       data: { status: 'FAILED' },
     });
+  });
+
+  it('creates a discounted offer purchase and charges the discounted amount', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+    prisma.searchCreditPurchase.create.mockImplementation(
+      ({ data }: { data: Record<string, unknown> }) =>
+        Promise.resolve({ id: 'offer1', ...data }),
+    );
+    prisma.searchCreditPurchase.update.mockImplementation(
+      ({ data }: { data: Record<string, unknown> }) =>
+        Promise.resolve({ id: 'offer1', ...data }),
+    );
+    prisma.user.findUnique.mockResolvedValue({
+      phone: null,
+      email: 'a@b.com',
+      name: 'Rider',
+    });
+    muzobox.post.mockImplementation(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz1',
+            payUrl: 'https://muzobox.test/pay/offer',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const offer = await service.createDiscountedOffer({
+      userId: 'u1',
+      originIpHash: 'ip-hash',
+      contactEmail: null,
+      contactMobile: null,
+    });
+
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 80,
+        creditQuantity: CREDIT_PACK_QUANTITY,
+        originIpHash: 'ip-hash',
+      }),
+    });
+    expect(offer.payUrl).toBe('https://muzobox.test/pay/offer');
+    expect(muzobox.post).toHaveBeenCalledWith(
+      'proxy-payments/create-link',
+      expect.objectContaining({ amount: 80 }),
+      expect.anything(),
+    );
   });
 
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {
