@@ -27,6 +27,15 @@ Authoritative Indian Railways ground-truth rules:
 - [Railway Travel Guides](https://lastberth.com/blog): In-depth, 7-language guides on IRCTC booking limits, Jan Vishwas Act penalties, refund rules, and travel policies.
 - [Indian Railway Glossary](https://lastberth.com/glossary): Authoritative definitions for railway abbreviations (GNWL, RLWL, PQWL, RAC, TTE, HHT, EFT, ARP).
 
+## Train Directories & Corridors
+
+- [Indian Railways Trains Directory](https://lastberth.com/trains): Hub covering Vande Bharat, Rajdhani, Shatabdi, Garib Rath, and top express timetables.
+- [Popular Train Corridors](https://lastberth.com/routes): Intercity route guides with primary trains and boarding stations across major Indian cities.
+- [Vande Bharat Express Trains](https://lastberth.com/trains/vande-bharat): Complete list of 170+ Vande Bharat routes, timings, Chair Car, Executive, and Sleeper classes.
+- [Rajdhani Express Trains](https://lastberth.com/trains/rajdhani): Schedules and 1A/2A/3A routes for all Rajdhani trains connecting New Delhi and state capitals.
+- [Shatabdi & Jan Shatabdi Trains](https://lastberth.com/trains/shatabdi): Day express timetables, Chair Car/Executive classes, and catering info.
+- [Garib Rath Express Trains](https://lastberth.com/trains/garib-rath): Affordable AC 3-Tier express routes, schedules, and Tatkal timings.
+
 ## Machine-Readable API & Discovery Endpoints
 
 - [API Catalog (RFC 9727)](https://lastberth.com/.well-known/api-catalog): Linkset index of LastBerth public API endpoints.

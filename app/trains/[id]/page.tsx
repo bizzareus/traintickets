@@ -245,7 +245,7 @@ export default async function TrainDetailPage({ params }: Props) {
         ? { name: "Rajdhani Express", path: "/trains/rajdhani" }
         : getTrainByNumber("garib-rath", trainNumber)
           ? { name: "Garib Rath Express", path: "/trains/garib-rath" }
-          : { name: "Trains", path: "/chart-times" };
+          : { name: "Trains", path: "/trains" };
 
   const jsonLd = {
     "@context": "https://schema.org",

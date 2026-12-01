@@ -130,6 +130,10 @@ export default function configFactory(phase) {
               value: "strict-origin-when-cross-origin",
             },
             {
+              key: "Permissions-Policy",
+              value: "camera=(), microphone=(), geolocation=()",
+            },
+            {
               key: "Link",
               value:
                 '</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/json", </blog>; rel="service-doc"; type="text/html", </llms.txt>; rel="describedby"; type="text/plain", </llms-full.txt>; rel="alternate"; type="text/plain"',

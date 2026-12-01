@@ -4,8 +4,8 @@ import { DEFAULT_OG_IMAGE, DEFAULT_TWITTER_IMAGE } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
   title: {
-    default: "Train Travel Guides & IRCTC Tips",
-    absolute: "Train Travel Guides & IRCTC Tips | LastBerth",
+    default: "Train Travel Guides & IRCTC Tips | LastBerth",
+    template: "%s | LastBerth",
   },
   description:
     "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.",
@@ -44,9 +44,9 @@ export default function BlogLayout({
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-gray-900 antialiased">
       <Header />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <main className="mx-auto w-full min-w-0 max-w-3xl lg:max-w-4xl">
+        <div className="mx-auto w-full min-w-0 max-w-3xl lg:max-w-4xl">
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

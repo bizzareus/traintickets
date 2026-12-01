@@ -1635,6 +1635,8 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                       >
                         <StationFieldSimple
                           className="rounded-t-xl sm:rounded-l-xl sm:rounded-tr-none"
+                          name="fromStation"
+                          toolParamDescription="Origin Indian Railways station code or name (e.g., NDLS, New Delhi)"
                           label={t.form.from}
                           placeholder={t.form.stationPlaceholder}
                           query={fromQ}
@@ -1661,6 +1663,8 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                           suggestError={fromSuggestError}
                         />
                         <StationFieldSimple
+                          name="toStation"
+                          toolParamDescription="Destination Indian Railways station code or name (e.g., MMCT, Mumbai Central)"
                           label={t.form.to}
                           placeholder={t.form.stationPlaceholder}
                           query={toQ}
@@ -1710,6 +1714,8 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                               </label>
                               <JourneyDatePicker
                                 id={journeyDateInputId}
+                                name="journeyDate"
+                                toolParamDescription="Departure date in YYYY-MM-DD or readable date format within the 60-day IRCTC advance booking window"
                                 ariaLabel={t.form.date}
                                 restrictToBookingWindow
                                 value={journeyDate}
