@@ -35,6 +35,7 @@ function mockPrisma() {
     searchIpQuota: {
       findUnique: jest.fn(),
       upsert: jest.fn(),
+      createMany: jest.fn().mockResolvedValue({ count: 1 }),
       update: jest.fn(),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       findMany: jest.fn().mockResolvedValue([]),
@@ -104,7 +105,15 @@ describe('SearchCreditsService', () => {
           }),
         }),
       );
-      expect(prisma.searchIpQuota.upsert).toHaveBeenCalled();
+      expect(prisma.searchIpQuota.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            ipHash: hashIp('1.2.3.4'),
+            ipDisplay: '1.2.3.*',
+          },
+        ],
+        skipDuplicates: true,
+      });
     });
 
     it('rejects the 4th anonymous search with HTTP 402', async () => {
@@ -326,6 +335,36 @@ describe('SearchCreditsService', () => {
           data: { debitStatus: 'SETTLED' },
         }),
       );
+    });
+
+    it('increments the existing IP row when the first upsert loses the insert race', async () => {
+      prisma.searchUsageLog.findUnique.mockResolvedValue(settledLog());
+      prisma.searchUsageLog.updateMany.mockResolvedValue({ count: 1 });
+      prisma.searchIpQuota.upsert.mockRejectedValueOnce({ code: 'P2002' });
+
+      await service.completeSearch('req-1', 'SUCCESS');
+      await flush();
+
+      expect(prisma.searchIpQuota.update).toHaveBeenCalledWith({
+        where: { ipHash: hashIp('1.2.3.4') },
+        data: { freeUsed: { increment: 1 } },
+      });
+      expect(prisma.searchIpQuota.updateMany).toHaveBeenCalledWith({
+        where: { ipHash: hashIp('1.2.3.4'), windowStartedAt: null },
+        data: { windowStartedAt: expect.any(Date) },
+      });
+    });
+
+    it('still fails settlement when the quota write is not a unique conflict', async () => {
+      prisma.searchUsageLog.findMany.mockResolvedValue([
+        { requestId: 'req-1' },
+      ]);
+      prisma.searchUsageLog.findUnique.mockResolvedValue(settledLog());
+      prisma.searchUsageLog.updateMany.mockResolvedValue({ count: 1 });
+      prisma.searchIpQuota.upsert.mockRejectedValueOnce(new Error('db down'));
+
+      await expect(service.settlePendingLogs()).rejects.toThrow('db down');
+      expect(prisma.searchIpQuota.update).not.toHaveBeenCalled();
     });
 
     it('settles a PAID search by decrementing the wallet', async () => {

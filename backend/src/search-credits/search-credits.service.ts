@@ -790,15 +790,33 @@ export class SearchCreditsService {
 
   private async ensureQuotaRow(balance: SearchIdentity): Promise<void> {
     try {
-      await this.prisma.searchIpQuota.upsert({
-        where: { ipHash: balance.ipHash },
-        create: { ipHash: balance.ipHash, ipDisplay: ipDisplay(balance.ip) },
-        update: {},
+      // ON CONFLICT DO NOTHING. Prisma upsert is SELECT-then-INSERT and throws
+      // P2002 when two first searches for the same IP insert together.
+      await this.prisma.searchIpQuota.createMany({
+        data: [{ ipHash: balance.ipHash, ipDisplay: ipDisplay(balance.ip) }],
+        skipDuplicates: true,
       });
     } catch (err) {
       this.logger.warn(
         `ensureQuotaRow failed: ${err instanceof Error ? err.message : String(err)}`,
       );
+    }
+  }
+
+  /** Count one settled free search. A lost insert race still increments the winner's row. */
+  private async incrementFreeUsed(ipHash: string, now: Date): Promise<void> {
+    try {
+      await this.prisma.searchIpQuota.upsert({
+        where: { ipHash },
+        create: { ipHash, freeUsed: 1, windowStartedAt: now },
+        update: { freeUsed: { increment: 1 } },
+      });
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err)) throw err;
+      await this.prisma.searchIpQuota.update({
+        where: { ipHash },
+        data: { freeUsed: { increment: 1 } },
+      });
     }
   }
 
@@ -841,15 +859,7 @@ export class SearchCreditsService {
       });
       if (updated.count === 0) return 'SKIPPED';
       const now = new Date();
-      await this.prisma.searchIpQuota.upsert({
-        where: { ipHash: log.ipHash },
-        create: {
-          ipHash: log.ipHash,
-          freeUsed: 1,
-          windowStartedAt: now,
-        },
-        update: { freeUsed: { increment: 1 } },
-      });
+      await this.incrementFreeUsed(log.ipHash, now);
       // Open the 24h window on the first settled search only.
       await this.prisma.searchIpQuota.updateMany({
         where: { ipHash: log.ipHash, windowStartedAt: null },
