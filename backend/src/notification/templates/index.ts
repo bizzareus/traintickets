@@ -7,4 +7,5 @@ export * from './refund-request.template';
 export * from './automatic-refund.template';
 export * from './chart-alert-confirmation.template';
 export * from './abandoned-booking-reminder.template';
+export * from './credit-retargeting.template';
 export * from './manual-refund-processed.template';

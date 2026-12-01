@@ -45,3 +45,9 @@ export function verifyUnsubscribeToken(
   if (!normalized || !provided) return false;
   return safeCompareStrings(signUnsubscribeToken(normalized), provided);
 }
+
+/** Frontend unsubscribe page URL carrying the signed token for `recipient`. */
+export function buildUnsubscribeUrl(recipient: string): string {
+  const baseUrl = process.env.FRONTEND_URL || 'https://lastberth.com';
+  return `${baseUrl}/unsubscribe?r=${encodeURIComponent(recipient)}&t=${signUnsubscribeToken(recipient)}`;
+}

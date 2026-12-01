@@ -16,7 +16,7 @@ import { WasenderProvider } from './whatsapp-providers/wasender.provider';
 import { Msg91Provider } from './whatsapp-providers/msg91.provider';
 import { WhatsAppProviderFactory } from './whatsapp-providers/whatsapp.provider-factory';
 import type { SendWhatsAppPayload } from './whatsapp-providers/whatsapp-provider.interface';
-import { signUnsubscribeToken } from './unsubscribe-token';
+import { buildUnsubscribeUrl } from './unsubscribe-token';
 import {
   escapeHtml,
   formatChartTimeIst,
@@ -49,6 +49,9 @@ import {
   renderAlternativeTrainsEmailHtml,
   renderChartPreparedNoDestinationEmailHtml,
   renderAbandonedBookingReminderHtml,
+  renderCreditRetargetingHtml,
+  getCreditRetargetingSubject,
+  type CreditRetargetingTemplateParams,
   type AbandonedBookingReminderTemplateParams,
   renderAlertFailureEmailHtml,
   renderAdminMonitoringEmailHtml,
@@ -532,6 +535,24 @@ export class NotificationService {
     return this.sendEmail(params.to, subject, html, { skipBcc: true });
   }
 
+  /** Credit-purchase retargeting email (reminder, quota extension, discount). */
+  async sendCreditRetargetingEmail(
+    params: Omit<CreditRetargetingTemplateParams, 'unsubscribeUrl'> & {
+      to: string;
+    },
+  ): Promise<boolean> {
+    const template = {
+      ...params,
+      unsubscribeUrl: buildUnsubscribeUrl(params.to),
+    };
+    return this.sendEmail(
+      params.to,
+      getCreditRetargetingSubject(template),
+      renderCreditRetargetingHtml(template),
+      { skipBcc: true },
+    );
+  }
+
   private async getStationChartOpenTimeLabel(params: {
     trainNumber: string;
     stationCode: string;
@@ -741,9 +762,8 @@ export class NotificationService {
     const trimmed = recipient?.trim();
     if (!trimmed) return undefined;
     try {
-      const baseUrl = process.env.FRONTEND_URL || 'https://lastberth.com';
       return await this.shortLinkService.findOrCreateShortLink({
-        url: `${baseUrl}/unsubscribe?r=${encodeURIComponent(trimmed)}&t=${signUnsubscribeToken(trimmed)}`,
+        url: buildUnsubscribeUrl(trimmed),
         payload: {
           type: 'unsubscribe_link',
           recipient: trimmed,
