@@ -2,7 +2,7 @@
 title: "3A in Train: Fares, Coach Layout, Bedding & 3E Diff (2026)"
 description: "3A in train means AC 3-Tier (B1-B12, 72 berths) with free bedding and 22°C AC. Compare 3A vs 3E vs 2A fares, berth codes (LB, MB, UB, SL, SU) & 2026 rules."
 date: "2026-07-06"
-updated: "2026-11-27"
+updated: "2026-12-01"
 tags:
   - train booking
   - 3a in train
@@ -161,10 +161,10 @@ Reserved daytime non-airconditioned bench seating for short-distance intercity c
 
 | Class Code | Class Name          | Climate Control  | Accommodation Type     | Coach Capacity | Free Linen Kit?    | Fare Multiplier (vs SL) | Best Suited For                                            |
 | :--------- | :------------------ | :--------------- | :--------------------- | :------------- | :----------------- | :---------------------- | :--------------------------------------------------------- |
-| **1A**     | AC First Class      | Yes (21°C–24°C)  | Lockable Coupe / Cabin | 18 – 24        | Premium Linen Pack | 3.5× – 4.5×             | Maximum privacy, luxury business travel, family couples    |
-| **2A**     | AC 2-Tier           | Yes (21°C–24°C)  | Open Bay (No Middle)   | 46 – 54        | Full Linen Pack    | 2.0× – 2.5×             | Tall travellers, light sleepers, elderly seeking privacy   |
-| **3A**     | AC 3-Tier           | Yes (21°C–24°C)  | 3-Tier Sleeper Bay     | 64 – 72        | Full Linen Pack    | 1.5× – 1.8×             | Families, budget AC travellers, overnight express journeys |
-| **3E**     | AC 3-Tier Economy   | Yes (21°C–24°C)  | High-Density Sleeper   | 83             | Full Linen Pack    | 1.4× – 1.6×             | Budget travellers wanting AC comfort at lower fares        |
+| **1A**     | AC First Class      | Yes (21°C–24°C)  | Lockable Coupe / Cabin | 18 – 24        | Premium Linen Pack | ~6.0× – 7.5×            | Maximum privacy, luxury business travel, family couples    |
+| **2A**     | AC 2-Tier           | Yes (21°C–24°C)  | Open Bay (No Middle)   | 46 – 54        | Full Linen Pack    | ~3.8× – 4.5×            | Tall travellers, light sleepers, elderly seeking privacy   |
+| **3A**     | AC 3-Tier           | Yes (21°C–24°C)  | 3-Tier Sleeper Bay     | 64 – 72        | Full Linen Pack    | ~2.5× – 3.0×            | Families, budget AC travellers, overnight express journeys |
+| **3E**     | AC 3-Tier Economy   | Yes (21°C–24°C)  | High-Density Sleeper   | 83             | Full Linen Pack    | ~2.3× – 2.8×            | Budget travellers wanting AC comfort at lower fares        |
 | **CC**     | AC Chair Car        | Yes (21°C–24°C)  | Reclining Seat (3+2)   | 73 – 78        | None               | 1.3× – 1.6×             | Daytime business and intercity trips under 7 hours         |
 | **EC**     | Executive Chair Car | Yes (21°C–24°C)  | Reclining Seat (2+2)   | 46 – 56        | None               | 2.5× – 3.2×             | Premium daytime comfort on Vande Bharat and Shatabdi       |
 | **SL**     | Sleeper Class       | No (Open Window) | 3-Tier Non-AC Bunk     | 72 – 80        | None (BYO linen)   | 1.0× (Base Fare)        | Budget travel, students, cooler winter and monsoon months  |
@@ -206,7 +206,7 @@ Follow this tactical sequence to secure confirmed AC berths:
 
 1. **Check 3E Economy on the Same Train:** Most travellers automatically search for 3A and overlook 3E. Because 3E rakes fit 83 berths per coach (compared to 72 in 3A), waitlist queues are often shorter, and open seats remain bookable hours after 3A sells out.
 2. **Use LastBerth Smart Seats for Contiguous Splits:** Trains frequently have vacant berths across intermediate route segments. A passenger might occupy berth B3-24 from Delhi to Kanpur, while another books Kanpur to Patna. **[LastBerth Smart Seats](/)** automatically scans contiguous vacant stretches on the same train, allowing you to travel confirmed by switching berths midway without deboarding.
-3. **Book Current Availability (`CURR_AVBL`) Post-Charting:** After first reservation charts are prepared (**~8 to 10 hours before scheduled departure**, or **20:00 to 21:00 IST** the previous evening for trains departing before 14:00), unallocated quotas (VIP, Defence, Foreign Tourist) are pooled and released online as **Current Available tickets**. A `CURR_AVBL` ticket is a **100% fully confirmed seat** sold at a 10% base fare discount, bookable online (outside the 11:45 PM to 12:20 AM IST nightly maintenance blackout) or at station PRS counters until second chart preparation (~30 to 45 minutes before departure).
+3. **Book Current Availability (`CURR_AVBL`) Post-Charting:** After first reservation charts are prepared (**~8 hours before scheduled departure**, or **21:00 IST / 9:00 PM** the previous evening for trains departing before 14:00), unallocated quotas (VIP, Defence, Foreign Tourist) are pooled and released online as **Current Available tickets**. A `CURR_AVBL` ticket is a **100% fully confirmed seat** sold at a 10% base fare discount, bookable online (outside the 11:45 PM to 12:20 AM IST nightly maintenance blackout) or at station PRS counters until second chart preparation (~30 minutes before departure).
 4. **Set Chart Preparation Alerts:** Chart preparation schedules vary widely depending on train originating times. Use **[Chart Times](/chart-times)** to look up your train's exact charting history and set free alerts the moment charting completes.
 5. **Inspect Live Vacant Berths with Chart Vacancy:** Once the final chart is finalized, open **[Chart Vacancy](/chart-vacancy)** to view physical coach-by-coach empty berths and request official on-train allotment directly from the TTE.
 
@@ -252,7 +252,7 @@ Travelling in 3A with a Sleeper ticket is penalized under Section 138 of the Rai
 
 ### How can I get a confirmed 3A ticket when direct booking shows waitlist?
 
-When 3A shows waitlist, check 3E Economy availability on the same train, search for split contiguous berths using LastBerth Smart Seats, or book a 100% confirmed Current Available (CURR_AVBL) ticket on IRCTC after first chart preparation (~8 to 10 hours before departure, or 20:00 to 21:00 IST the previous evening for pre-14:00 departures).
+When 3A shows waitlist, check 3E Economy availability on the same train, search for split contiguous berths using LastBerth Smart Seats, or book a 100% confirmed Current Available (CURR_AVBL) ticket on IRCTC after first chart preparation (~8 hours before departure, or 21:00 IST / 9:00 PM the previous evening for pre-14:00 departures).
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Saryu-Kamala Express (15595/15596): Timings, Route & Rules"
 description: "Saryu-Kamala Express (15595/15596) connects Ayodhya to Janakpur Dham, Nepal. Check Monday/Saturday timings, 10 halts, LHB coaches, ID rules & IRCTC booking."
 date: "2026-11-26"
-updated: "2026-11-26"
+updated: "2026-12-01"
 tags:
   - saryu kamala express
   - ayodhya to janakpur train
@@ -127,9 +127,9 @@ Understanding these booking restrictions prevents last-minute surprises during p
 
 ## What Are the Chart Preparation Times and Penalty Rules?
 
-**The first reservation chart for the Saryu-Kamala Express is prepared roughly 8 to 10 hours before scheduled departure, with the second and final chart locked 30 to 45 minutes prior to departure. Under the Jan Vishwas Act 2026, boarding reserved coaches with an unconfirmed e-ticket incurs a flat ₹500 Section 138 penalty.**
+**The first reservation chart for the Saryu-Kamala Express is prepared roughly 8 hours before scheduled departure, with the second and final chart locked 30 to 45 minutes prior to departure. Under the Jan Vishwas Act 2026, boarding reserved coaches with an unconfirmed e-ticket incurs a flat ₹500 Section 138 penalty.**
 
-For Monday evening departures from Ayodhya Cantt (5:50 PM IST), expect the first reservation chart to finalize around 8:00 AM to 10:00 AM on Monday morning. For Saturday afternoon departures from Janakpur (1:10 PM NST), the first chart prepares the previous evening between 8:00 PM and 9:00 PM.
+For Monday evening departures from Ayodhya Cantt (5:50 PM IST), expect the first reservation chart to finalize around 9:50 AM IST on Monday morning. For Saturday afternoon departures from Janakpur (1:10 PM NST, i.e., before 14:00), the first chart prepares the previous evening at 9:00 PM (21:00 hrs).
 
 Follow these compliance rules on travel day:
 
@@ -147,7 +147,7 @@ Because Trains 15595 and 15596 run only once a week, seats for auspicious Ramaya
 
 1. **Domestic Rail + Jaynagar–Janakpur Broad-Gauge Link:** Take a daily express train to **Jaynagar (JYG)** or **Darbhanga (DBG)** from Delhi, Patna, or Lucknow, then board the frequent Nepal Railway DEMU passenger train running directly between Jaynagar and Janakpur Dham.
 2. **Smart Seats Split Ticketing:** When direct tickets to Ayodhya Cantt (AYC) or Gorakhpur (GKP) show Waitlist or Regret, [Finding Smart Seats](/) checks intermediate station pairs on the same train to piece together confirmed berths.
-3. **Post-Chart Live Vacancies:** Monitor the [Chart Vacancy Map](/chart-vacancy) 8 to 10 hours before departure to spot newly released emergency quota berths along the Ayodhya–Gorakhpur–Jaynagar corridor.
+3. **Post-Chart Live Vacancies:** Monitor the [Chart Vacancy Map](/chart-vacancy) ~8 hours before departure to spot newly released emergency quota berths along the Ayodhya–Gorakhpur–Jaynagar corridor.
 
 ---
 

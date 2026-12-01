@@ -2,7 +2,7 @@
 title: "Delhi Varanasi Vande Bharat Sleeper: Timings & Fare (2026)"
 description: "Complete guide to New Delhi-Varanasi Vande Bharat Sleeper (27421/27422): timings, 4 halts, 3A/2A/1A fares, IRCTC dinner menu, no-RAC rules & booking."
 date: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-01"
 tags:
   - train booking
   - irctc
@@ -126,16 +126,16 @@ _Note: Slash-separated dishes represent menu alternatives rather than multiple i
 
 ## What Are the Booking, Cancellation, Tatkal and Charting Rules?
 
-**Bookings open 60 days ahead under the Advance Reservation Period (ARP), and Railway Board Vande Bharat Sleeper rules exclude RAC, Tatkal, and Premium Tatkal quotas while limiting boarding strictly to confirmed tickets. First reservation charts finalize 8 to 10 hours before departure, followed by a second chart 30 to 45 minutes prior.**
+**Bookings open 60 days ahead under the Advance Reservation Period (ARP), and Railway Board Vande Bharat Sleeper rules exclude RAC, Tatkal, and Premium Tatkal quotas while limiting boarding strictly to confirmed tickets. First reservation charts finalize roughly 8 hours before departure, followed by a second chart 30 to 45 minutes prior.**
 
 Unlike conventional mail/express trains that rely heavily on 10:00 AM Tatkal quotas and RAC side-lower sharing, Vande Bharat Sleeper operations follow stricter confirmed-seat rules:
 
 1. **60-Day ARP & Quota Rules:** Tickets open 60 days in advance (excluding journey date) at 08:00 AM IST, with Aadhaar-authenticated IRCTC accounts prioritized on opening day. Only General, Ladies, Senior Citizen, Divyangjan, and Duty Pass quotas apply; **no Tatkal, Premium Tatkal, or RAC** is offered under Railway Board guidelines.
-2. **Confirmed-Only Boarding & Cancellation Slabs:** Unconfirmed passengers cannot board. Reported voluntary cancellation deductions for confirmed Vande Bharat Sleeper tickets are **25% more than 72 hours before departure**, **50% between 72 hours and 8 hours**, and **zero refund within 8 hours** of scheduled departure (verify exact deduction slabs on IRCTC before cancelling).
-3. **Chart Preparation & `CURR_AVBL`:** Because both 27421 (20:50 IST) and 27422 (21:40 IST) depart after 14:00, their first charts are prepared **~8 to 10 hours prior** (roughly **10:50 to 13:40 IST** on departure day). Any unallocated quota berths release under Current Availability (`CURR_AVBL`) until the final chart closes 30 to 45 minutes prior (with live current booking cutoffs extending up to 15 minutes before departure on select Vande Bharat rakes).
+2. **Confirmed-Only Boarding & Cancellation Slabs:** Unconfirmed passengers cannot board. Under Ministry of Railways Notification G.S.R. 41(E) (effective January 16, 2026), voluntary cancellation deductions for confirmed Vande Bharat Sleeper tickets are **25% more than 72 hours before departure**, **50% between 72 hours and 8 hours**, and **zero refund within 8 hours** of scheduled departure.
+3. **Chart Preparation & `CURR_AVBL`:** Because both 27421 (20:50 IST) and 27422 (21:40 IST) depart after 14:00, their first charts are prepared **~8 hours prior** (roughly **12:50 to 13:40 IST** on departure day). Any unallocated quota berths release under Current Availability (`CURR_AVBL`) until the final chart closes 30 to 45 minutes prior (with live current booking cutoffs extending up to 15 minutes before departure on select Vande Bharat rakes).
 4. **Nighttime Server Blackout:** IRCTC conducts daily maintenance from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**. Avoid attempting bookings or cancellations during this 35-minute window.
 
-> **Pro-Tip on Early Evening Boarding:** Since Train 27421 departs Varanasi at 20:50 IST, its first chart normally drops around midday (10:50 to 12:50 IST). Set a departure-day reminder on [Chart Times](/chart-times) to catch newly freed `CURR_AVBL` berths right when midday quotas unlock.
+> **Pro-Tip on Early Evening Boarding:** Since Train 27421 departs Varanasi at 20:50 IST, its first chart normally drops around midday (~12:50 IST). Set a departure-day reminder on [Chart Times](/chart-times) to catch newly freed `CURR_AVBL` berths right when midday quotas unlock.
 
 ---
 
@@ -194,7 +194,7 @@ The official IRCTC menu PDF for pair 27421–22 lists a common AC sleeper Dinner
 
 ### When is the reservation chart prepared for Delhi Varanasi Vande Bharat Sleeper?
 
-First reservation charts finalize roughly 8 to 10 hours before scheduled departure (typically late morning to early afternoon on the day of travel for evening departures). The second and final chart closes 30 to 45 minutes prior to departure.
+First reservation charts finalize roughly 8 hours before scheduled departure (typically around midday to early afternoon on the day of travel for evening departures). The second and final chart closes 30 to 45 minutes prior to departure.
 
 ### Does the First AC coach on Train 27421 / 27422 have a shower?
 

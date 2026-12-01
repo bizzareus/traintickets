@@ -2,7 +2,7 @@
 title: "Vande Bharat Sleeper Trains List: Running Routes & Fares 2026"
 description: "Complete Vande Bharat Sleeper trains list: Delhi–Varanasi, Mumbai–Bengaluru & Howrah–Kamakhya. Check operating train numbers, upcoming routes, fares & timings."
 date: "2026-07-31"
-updated: "2026-11-16"
+updated: "2026-12-01"
 tags:
   - train booking
   - irctc
@@ -147,15 +147,14 @@ All coaches feature **bio-vacuum toilets with touchless sensor fittings**, seale
 
 ## Does Vande Bharat Sleeper Have Tatkal Booking and What Are the Rules?
 
-**Yes, Tatkal quota is available on Vande Bharat Sleeper trains for AC 3-Tier (3A) and AC 2-Tier (2A) classes, opening daily at 10:00 AM IST one day prior to origin train departure. However, First AC (1A) does not offer a Tatkal quota, in accordance with standard Indian Railways commercial rules.**
+**No, Tatkal and Premium Tatkal quotas are not available on Vande Bharat Sleeper trains under Railway Board commercial rules. All available berths open under the General and select statutory quotas within the 60-day Advance Reservation Period (ARP), and only passengers with confirmed tickets may board.**
 
-Because Vande Bharat Sleeper rakes operate under premium classification, specific ticketing restrictions apply:
+Because Vande Bharat Sleeper rakes operate under confirmed-only booking guidelines, specific ticketing restrictions apply:
 
-1. **Opening Time:** AC Tatkal opens strictly at **10:00 AM IST** on the day prior to departure from the train's originating terminal.
-2. **Dynamic Premium Tatkal Pricing:** On routes with high seasonal demand, select berths are sold under the Premium Tatkal (PT) quota, where fares escalate dynamically in 10% slabs.
-3. **Confirmed-Only Boarding Requirement:** Indian Railways enforces a strict confirmed-boarding mandate on Vande Bharat Sleeper trains. Passengers holding **Waitlisted (WL)**, **RAC**, or **partially confirmed e-tickets cannot board** reserved coaches under any circumstances.
-4. **Auto-Cancellation of Waitlists:** Waitlisted online e-tickets that fail to confirm after final chart preparation (~30 minutes before departure) auto-cancel with a 100% refund credited back to the source bank account.
-5. **Penalties for Unauthorized Travel:** Boarding a Vande Bharat Sleeper with an unconfirmed waiting ticket attracts a flat **₹500 penalty under Section 138 of the Railways Act** (amended by the Jan Vishwas Act 2026), plus the single fare difference to the boarded class.
+1. **No Tatkal or Premium Tatkal Quota:** Unlike conventional Mail/Express trains, Vande Bharat Sleeper trains do not offer 10:00 AM AC Tatkal or dynamic Premium Tatkal quotas. All berths are released upfront during the 60-day ARP.
+2. **Confirmed-Only Boarding & No RAC:** Indian Railways enforces a strict confirmed-boarding mandate on Vande Bharat Sleeper trains. Passengers holding **Waitlisted (WL)**, **RAC**, or **partially confirmed e-tickets cannot board** reserved coaches under any circumstances.
+3. **Auto-Cancellation of Waitlists:** Waitlisted online e-tickets that fail to confirm after final chart preparation (~30 minutes before departure) auto-cancel with a 100% full refund credited back to the source bank account with zero clerkage deducted.
+4. **Penalties for Unauthorized Travel:** Boarding a Vande Bharat Sleeper with an unconfirmed ticket attracts a flat **₹500 penalty under Section 138 of the Railways Act** (amended by the Jan Vishwas Act 2026), plus the single fare difference to the boarded class.
 
 If your direct booking is waitlisted, monitor released berths on the [Chart Vacancy Map](/chart-vacancy) or explore contiguous confirmed segments via [Smart Seats](/).
 
@@ -175,20 +174,19 @@ Review official dish lists in our [IRCTC Train Food Menu Directory](/irctc-train
 
 ---
 
-## What Cancellation Rules and Refund Slabs Apply to Sleeper Trains?
+## What Cancellation Rules and Refund Slabs Apply to Vande Bharat Sleeper Trains?
 
-**Vande Bharat Sleeper tickets follow standard Indian Railways confirmed ticket cancellation rules: cancelling more than 48 hours prior incurs a flat fee (₹240 for 1A, ₹200 for 2A, ₹180 for 3A + GST), cancelling between 48 and 12 hours incurs a 25% deduction, between 12 and 4 hours incurs a 50% deduction, and no refund is granted within 4 hours of departure or after chart preparation.**
+**Under the Ministry of Railways' Railway Passengers (Cancellation of Ticket and Refund of Fare) Amendment Rules, 2026 (Notification G.S.R. 41(E), effective January 16, 2026), Vande Bharat Sleeper trains carry stricter cancellation charges than regular trains: cancelling more than 72 hours prior incurs a 25% deduction, cancelling between 72 hours and 8 hours incurs a 50% deduction, and no refund is granted within 8 hours of scheduled departure.**
 
-The official IRCTC cancellation and refund slabs for confirmed tickets are:
+The official cancellation and refund slabs for confirmed Vande Bharat Sleeper tickets are:
 
-| Time Frame Before Scheduled Train Departure     | Cancellation Fee Deducted                       | Refund Allowed        |
-| :---------------------------------------------- | :---------------------------------------------- | :-------------------- |
-| **More than 48 hours prior**                    | Flat fee: ₹240 (1A), ₹200 (2A), ₹180 (3A) + GST | Balance fare          |
-| **Between 48 hours and 12 hours prior**         | 25% of fare (subject to minimum flat fee) + GST | 75% of fare (approx.) |
-| **Between 12 hours and 4 hours prior**          | 50% of fare (subject to minimum flat fee) + GST | 50% of fare (approx.) |
-| **Less than 4 hours / after chart preparation** | 100% of fare (Zero refund)                      | 0% refund             |
+| Time Frame Before Scheduled Train Departure  | Cancellation Fee Deducted      | Refund Allowed  |
+| :------------------------------------------- | :----------------------------- | :-------------- |
+| **More than 72 hours prior**                 | **25% of fare**                | **75% of fare** |
+| **Between 72 hours and up to 8 hours prior** | **50% of fare**                | **50% of fare** |
+| **Less than 8 hours prior**                  | **100% of fare (Zero refund)** | **0% refund**   |
 
-**Exceptions and TDR Filing:** If a Vande Bharat Sleeper train is delayed by more than three hours, cancelled by Indian Railways, or experiences an AC system failure during transit, passengers are entitled to a 100% full refund by filing an online Ticket Deposit Receipt (TDR) through IRCTC prior to train departure.
+**Exceptions and TDR Filing:** No refund is admissible if a confirmed ticket is not cancelled or an online Ticket Deposit Receipt (TDR) is not filed at least **8 hours** before scheduled departure. If a Vande Bharat Sleeper train is cancelled by Indian Railways, delayed by more than three hours, or experiences an AC failure, passengers are entitled to a 100% full refund under standard TDR rules.
 
 ---
 
@@ -220,15 +218,15 @@ No, Indian Railways strictly prohibits passengers with waitlisted (WL), RAC, or 
 
 ### Is Tatkal booking available for Vande Bharat Sleeper?
 
-Yes, AC Tatkal booking opens at 10:00 AM IST one day prior to train origin departure for AC 3-Tier and AC 2-Tier berths. First AC (1A) has no Tatkal quota.
+No, there is no Tatkal or Premium Tatkal quota on Vande Bharat Sleeper trains under Railway Board commercial guidelines. All available berths are released under the General and select statutory quotas within the 60-day Advance Reservation Period (ARP).
 
 ### How many berths are there in a 16-coach Vande Bharat Sleeper rake?
 
 A 16-coach Vande Bharat Sleeper trainset has a total capacity of 823 passenger berths: 611 in AC 3-Tier (11 coaches), 188 in AC 2-Tier (4 coaches), and 24 in First AC (1 coach).
 
-### What is the cancellation charge for Vande Bharat Sleeper within 4 hours?
+### What is the cancellation charge for Vande Bharat Sleeper within 8 hours?
 
-Cancelling a confirmed Vande Bharat Sleeper ticket less than four hours before scheduled train departure (or after reservation chart preparation) results in zero refund (100% cancellation charge), unless the train is cancelled or delayed by over three hours.
+Under Gazette Notification G.S.R. 41(E) (effective January 16, 2026), cancelling a confirmed Vande Bharat Sleeper ticket less than eight hours before scheduled train departure results in zero refund (100% cancellation charge), unless the train is cancelled or delayed by over three hours. Cancellations more than 72 hours prior deduct 25%, and between 72 and 8 hours deduct 50%.
 
 ### Is catering food compulsory on Vande Bharat Sleeper?
 
