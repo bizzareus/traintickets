@@ -735,7 +735,7 @@ export class SearchCreditsService {
   async adminGrantCredits(userId: string, credits: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, name: true },
+      select: { id: true, email: true },
     });
     if (!user) throw new NotFoundException('User not found');
 
@@ -758,8 +758,8 @@ export class SearchCreditsService {
     let emailed = false;
     if (email && this.notifications) {
       const { subject, html } = renderSearchCreditsBonusEmail({
-        name: user.name,
         credits,
+        balance: wallet.balance,
       });
       emailed = await this.notifications.sendEmail(email, subject, html);
     }

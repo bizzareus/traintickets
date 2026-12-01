@@ -540,7 +540,9 @@ describe('SearchCreditsService', () => {
       expect(notifications.sendEmail).toHaveBeenCalledWith(
         'rider@lastberth.com',
         expect.any(String),
-        expect.stringMatching(/We love people like you/),
+        expect.stringMatching(
+          /^(?![\s\S]*\bHi\b)[\s\S]*We love people like you[\s\S]*Your balance is now <strong>150 search credits<\/strong>/,
+        ),
       );
 
       prisma.searchIpQuota.findUnique.mockResolvedValue({ id: 'q1' });

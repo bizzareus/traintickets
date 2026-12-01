@@ -3,40 +3,48 @@
 import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDown, Bell, Link2 } from "lucide-react";
+import { ChevronDown, Bell, Link2, Flame, Ticket } from "lucide-react";
 import AdminLockButton from "./AdminLockButton";
 
 function AdminNavContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<"analytics" | "marketing" | null>(
+    null,
+  );
+  const navRef = useRef<HTMLElement>(null);
 
   const isAnalytics =
     pathname?.startsWith("/admin/analytics") ||
     pathname?.startsWith("/admin/short-links");
+  const isCreditsRetargeting = pathname?.startsWith(
+    "/admin/marketing/credit-retargeting",
+  );
+  const isBookingRetargeting = pathname === "/admin/marketing";
+  const isMarketing = Boolean(pathname?.startsWith("/admin/marketing"));
   const currentTab = searchParams?.get("tab") || "notifications";
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen(false);
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setOpenMenu(null);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const closeMenu = () => setOpenMenu(null);
+  const toggleMenu = (menu: "analytics" | "marketing") =>
+    setOpenMenu((current) => (current === menu ? null : menu));
+
   return (
-    <nav className="flex flex-wrap items-center gap-4">
+    <nav ref={navRef} className="flex flex-wrap items-center gap-4">
       {/* Analytics Dropdown */}
-      <div className="relative" ref={dropdownRef}>
+      <div className="relative">
         <button
           type="button"
-          onClick={() => setDropdownOpen((prev) => !prev)}
+          onClick={() => toggleMenu("analytics")}
           className={`inline-flex items-center gap-1.5 text-sm font-medium transition ${
             isAnalytics
               ? "font-semibold text-indigo-600"
@@ -46,16 +54,18 @@ function AdminNavContent() {
           <span>Analytics</span>
           <ChevronDown
             className={`h-3.5 w-3.5 transition-transform duration-150 ${
-              dropdownOpen ? "rotate-180 text-indigo-600" : "text-slate-400"
+              openMenu === "analytics"
+                ? "rotate-180 text-indigo-600"
+                : "text-slate-400"
             }`}
           />
         </button>
 
-        {dropdownOpen && (
+        {openMenu === "analytics" && (
           <div className="absolute left-0 top-full z-50 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl transition">
             <Link
               href="/admin/analytics?tab=notifications"
-              onClick={() => setDropdownOpen(false)}
+              onClick={closeMenu}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
                 isAnalytics && currentTab !== "short-links"
                   ? "bg-indigo-50 text-indigo-700"
@@ -75,7 +85,7 @@ function AdminNavContent() {
 
             <Link
               href="/admin/analytics?tab=short-links"
-              onClick={() => setDropdownOpen(false)}
+              onClick={closeMenu}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
                 isAnalytics && currentTab === "short-links"
                   ? "bg-indigo-50 text-indigo-700"
@@ -156,16 +166,69 @@ function AdminNavContent() {
       >
         Cancellations
       </Link>
-      <Link
-        href="/admin/marketing"
-        className={`text-sm font-medium transition ${
-          pathname?.startsWith("/admin/marketing")
-            ? "font-semibold text-indigo-600"
-            : "text-slate-600 hover:text-slate-900"
-        }`}
-      >
-        Marketing
-      </Link>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => toggleMenu("marketing")}
+          className={`inline-flex items-center gap-1.5 text-sm font-medium transition ${
+            isMarketing
+              ? "font-semibold text-indigo-600"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          <span>Marketing</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-150 ${
+              openMenu === "marketing"
+                ? "rotate-180 text-indigo-600"
+                : "text-slate-400"
+            }`}
+          />
+        </button>
+
+        {openMenu === "marketing" && (
+          <div className="absolute left-0 top-full z-50 mt-2 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+            <Link
+              href="/admin/marketing/credit-retargeting"
+              onClick={closeMenu}
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                isCreditsRetargeting
+                  ? "bg-indigo-50 text-indigo-700"
+                  : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100/70 text-orange-600">
+                <Flame className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col">
+                <span>Credits Retargeting</span>
+                <span className="text-[10px] font-normal text-slate-400">
+                  Abandoned credit purchases
+                </span>
+              </div>
+            </Link>
+            <Link
+              href="/admin/marketing"
+              onClick={closeMenu}
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                isBookingRetargeting
+                  ? "bg-indigo-50 text-indigo-700"
+                  : "text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100/70 text-indigo-600">
+                <Ticket className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col">
+                <span>Booking Retargeting</span>
+                <span className="text-[10px] font-normal text-slate-400">
+                  Abandoned booking checkouts
+                </span>
+              </div>
+            </Link>
+          </div>
+        )}
+      </div>
       <Link
         href="/admin/search-credits"
         className={`text-sm font-medium transition ${

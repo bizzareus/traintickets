@@ -76,17 +76,17 @@ export function renderSearchCreditsPurchaseEmail(params: {
 }
 
 export function renderSearchCreditsBonusEmail(params: {
-  name?: string | null;
   credits: number;
+  balance: number;
 }): { subject: string; html: string } {
   return {
-    subject: 'We added bonus search credits to your LastBerth account',
+    subject: 'FREE BONUS CREDITS - LastBerth',
     html: shell(
       'Bonus search credits',
-      `We gave you ${params.credits} bonus search credits for free.`,
-      `<p style="margin:0 0 12px; font-size:14px; line-height:1.6; color:#334155;">${greeting(params.name)}</p>
-       <h1 style="margin:0 0 12px; font-size:24px; line-height:1.3; color:#0f172a;">Bonus credits, on us</h1>
+      `We gave you ${params.credits} bonus search credits for free. Your balance is ${params.balance}.`,
+      `<h1 style="margin:0 0 12px; font-size:24px; line-height:1.3; color:#0f172a;">Bonus credits, on us</h1>
        <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#334155;">We love people like you. We have given you <strong>${params.credits} bonus search credits</strong> for free. Congrats — they are already on your account and they never expire.</p>
+       <p style="margin:0 0 20px; font-size:14px; line-height:1.6; color:#334155;">Your balance is now <strong>${params.balance} search credits</strong>.</p>
        <a href="https://lastberth.com" style="display:inline-block; padding:12px 18px; border-radius:10px; background:#2563eb; color:#ffffff; font-size:14px; font-weight:700; text-decoration:none;">Search trains</a>`,
     ),
   };
