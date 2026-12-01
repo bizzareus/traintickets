@@ -1,0 +1,189 @@
+import { NotFoundException } from '@nestjs/common';
+import { CreditRetargetingService } from './credit-retargeting.service';
+
+const MINUTE = 60_000;
+const minutesAgo = (m: number) => new Date(Date.now() - m * MINUTE);
+
+const anchor = (overrides: Record<string, unknown> = {}) => ({
+  id: 'p1',
+  purchaseRef: 'SC-1',
+  userId: 'u1',
+  status: 'PENDING',
+  amount: 100,
+  creditQuantity: 100,
+  payUrl: 'https://pay/p1',
+  originIpHash: 'ip-hash',
+  contactEmail: 'user@example.com',
+  contactMobile: null,
+  createdAt: minutesAgo(20),
+  user: { email: 'user@example.com' },
+  ...overrides,
+});
+
+describe('CreditRetargetingService.runOnce', () => {
+  let prisma: any;
+  let notifications: { sendCreditRetargetingEmail: jest.Mock };
+  let unsubscribes: { isUnsubscribed: jest.Mock };
+  let credits: { adminResetIpQuota: jest.Mock };
+  let purchases: { createDiscountedOffer: jest.Mock };
+  let leader: { isLeader: jest.Mock };
+  let service: CreditRetargetingService;
+
+  beforeEach(() => {
+    prisma = {
+      creditRetargetingConfig: {
+        upsert: jest.fn().mockResolvedValue({ enabled: true }),
+      },
+      searchCreditPurchase: {
+        findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
+        findUniqueOrThrow: jest.fn(),
+      },
+      creditRetargeting: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockResolvedValue({}),
+        update: jest.fn().mockResolvedValue({}),
+      },
+      cronRunLog: { create: jest.fn().mockResolvedValue({}) },
+    };
+    notifications = {
+      sendCreditRetargetingEmail: jest.fn().mockResolvedValue(true),
+    };
+    unsubscribes = { isUnsubscribed: jest.fn().mockResolvedValue(false) };
+    credits = { adminResetIpQuota: jest.fn().mockResolvedValue({}) };
+    purchases = {
+      createDiscountedOffer: jest.fn().mockResolvedValue({
+        id: 'offer1',
+        payUrl: 'https://pay/offer',
+        amount: 80,
+        creditQuantity: 100,
+      }),
+    };
+    leader = { isLeader: jest.fn().mockResolvedValue(true) };
+    service = new CreditRetargetingService(
+      prisma,
+      notifications as any,
+      unsubscribes as any,
+      credits as any,
+      purchases as any,
+      leader as any,
+    );
+  });
+
+  const inProgress = (anchorOverrides = {}, journeyOverrides = {}) => [
+    {
+      id: 'j1',
+      userId: 'u1',
+      offerPurchaseId: null,
+      quotaExtendedAt: null,
+      discountOfferedAt: null,
+      anchorPurchase: anchor(anchorOverrides),
+      ...journeyOverrides,
+    },
+  ];
+
+  it('does nothing while disabled', async () => {
+    prisma.creditRetargetingConfig.upsert.mockResolvedValue({ enabled: false });
+    const result = await service.runOnce();
+    expect(result.errors).toEqual(['Credit retargeting is disabled']);
+    expect(prisma.searchCreditPurchase.findMany).not.toHaveBeenCalled();
+  });
+
+  it('sends the reminder with the existing pay link and records the journey', async () => {
+    prisma.searchCreditPurchase.findMany.mockResolvedValue([anchor()]);
+    const result = await service.runOnce();
+    expect(result.sent).toBe(1);
+    expect(notifications.sendCreditRetargetingEmail).toHaveBeenCalledWith({
+      to: 'user@example.com',
+      stage: 'REMINDER',
+      payUrl: 'https://pay/p1',
+      amount: 100,
+      credits: 100,
+    });
+    expect(prisma.creditRetargeting.create).toHaveBeenCalled();
+  });
+
+  it('does not email users who paid since the abandoned purchase', async () => {
+    prisma.searchCreditPurchase.findMany.mockResolvedValue([anchor()]);
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue({ id: 'paid' });
+    const result = await service.runOnce();
+    expect(result.sent).toBe(0);
+    expect(notifications.sendCreditRetargetingEmail).not.toHaveBeenCalled();
+  });
+
+  it('does not email unsubscribed recipients', async () => {
+    prisma.searchCreditPurchase.findMany.mockResolvedValue([anchor()]);
+    unsubscribes.isUnsubscribed.mockResolvedValue(true);
+    expect((await service.runOnce()).sent).toBe(0);
+  });
+
+  it('resets the IP quota before the 1 hour email', async () => {
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress({ createdAt: minutesAgo(65) }),
+    );
+    expect((await service.runOnce()).sent).toBe(1);
+    expect(credits.adminResetIpQuota).toHaveBeenCalledWith('ip-hash');
+    expect(notifications.sendCreditRetargetingEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ stage: 'QUOTA_EXTENSION' }),
+    );
+    expect(prisma.creditRetargeting.update).toHaveBeenCalledWith({
+      where: { id: 'j1' },
+      data: { quotaExtendedAt: expect.any(Date) },
+    });
+  });
+
+  it('sends nothing when there is no IP to reset', async () => {
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress({ createdAt: minutesAgo(65), originIpHash: null }),
+    );
+    expect((await service.runOnce()).sent).toBe(0);
+    expect(notifications.sendCreditRetargetingEmail).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the IP has no quota record', async () => {
+    credits.adminResetIpQuota.mockRejectedValue(new NotFoundException());
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress({ createdAt: minutesAgo(65) }),
+    );
+    expect((await service.runOnce()).sent).toBe(0);
+    expect(notifications.sendCreditRetargetingEmail).not.toHaveBeenCalled();
+  });
+
+  it('creates one discounted offer at 12 hours and emails its link', async () => {
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress({ createdAt: minutesAgo(12 * 60 + 5), status: 'FAILED' }),
+    );
+    expect((await service.runOnce()).sent).toBe(1);
+    expect(purchases.createDiscountedOffer).toHaveBeenCalledTimes(1);
+    expect(notifications.sendCreditRetargetingEmail).toHaveBeenCalledWith({
+      to: 'user@example.com',
+      stage: 'DISCOUNT_OFFER',
+      payUrl: 'https://pay/offer',
+      amount: 80,
+      credits: 100,
+    });
+  });
+
+  it('reuses the stored offer instead of creating another', async () => {
+    prisma.searchCreditPurchase.findUniqueOrThrow.mockResolvedValue({
+      id: 'offer1',
+      payUrl: 'https://pay/offer',
+      amount: 80,
+      creditQuantity: 100,
+    });
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress(
+        { createdAt: minutesAgo(12 * 60 + 5) },
+        { offerPurchaseId: 'offer1' },
+      ),
+    );
+    await service.runOnce();
+    expect(purchases.createDiscountedOffer).not.toHaveBeenCalled();
+  });
+
+  it('skips when not the leader unless forced', async () => {
+    leader.isLeader.mockResolvedValue(false);
+    expect((await service.runOnce()).errors).toEqual(['Not leader instance']);
+    expect((await service.runOnce({ force: true })).errors).toEqual([]);
+  });
+});

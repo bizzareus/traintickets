@@ -9,6 +9,11 @@ export const CREDIT_PACK_PRICE_INR = 100;
 export const CREDIT_PACK_QUANTITY = 100;
 export const CREDIT_PACK_CURRENCY = 'INR';
 
+/** Retargeting offer: percentage taken off the abandoned pack price. */
+export const CREDIT_PACK_DISCOUNT_PERCENT = 20;
+export const discountedPrice = (amount: number): number =>
+  Math.round((amount * (100 - CREDIT_PACK_DISCOUNT_PERCENT)) / 100);
+
 /**
  * PostHog payload flag.
  * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.

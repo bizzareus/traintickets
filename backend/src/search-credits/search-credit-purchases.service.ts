@@ -23,10 +23,14 @@ import { NotificationService } from '../notification/notification.service';
 import { SearchCreditsService, normalizePhone } from './search-credits.service';
 import { hashIp, resolveClientIp } from './ip.util';
 import { renderSearchCreditsPurchaseEmail } from './search-credits-email';
-import { parseSearchCreditBonus } from './search-credits-bonus';
+import {
+  parseSearchCreditBonus,
+  type SearchCreditOffer,
+} from './search-credits-bonus';
 import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
+  discountedPrice,
   PURCHASE_RECONCILE_MAX_AGE_MS,
   PURCHASE_RECONCILE_MIN_AGE_MS,
   SEARCH_CREDITS_BONUS_FLAG_KEY,
@@ -97,13 +101,57 @@ export class SearchCreditPurchasesService {
         SEARCH_CREDITS_BONUS_FLAG_KEY,
       ),
     );
+    return this.toResponse(
+      await this.startCheckout({
+        userId,
+        originIpHash: hashIp(resolveClientIp(req)),
+        email,
+        mobile,
+        offer,
+      }),
+    );
+  }
+
+  /** One-time discounted copy of an abandoned purchase, created server-side. */
+  createDiscountedOffer(anchor: {
+    userId: string;
+    originIpHash: string | null;
+    contactEmail: string | null;
+    contactMobile: string | null;
+    amount: number;
+    creditQuantity: number;
+    bonusCredits: number;
+    bonusReason: string | null;
+  }) {
+    return this.startCheckout({
+      userId: anchor.userId,
+      originIpHash: anchor.originIpHash,
+      email: anchor.contactEmail,
+      mobile: anchor.contactMobile,
+      offer: {
+        price: discountedPrice(anchor.amount),
+        credits: anchor.creditQuantity - anchor.bonusCredits,
+        bonus: anchor.bonusCredits,
+        reason: anchor.bonusReason ?? '',
+      },
+    });
+  }
+
+  private async startCheckout(input: {
+    userId: string;
+    originIpHash: string | null;
+    email: string | null;
+    mobile: string | null;
+    offer: SearchCreditOffer;
+  }) {
+    const { userId, email, mobile, offer } = input;
     const credits = offer.credits + offer.bonus;
     const purchaseRef = newPurchaseRef();
     const purchase = await this.prisma.searchCreditPurchase.create({
       data: {
         purchaseRef,
         userId,
-        originIpHash: hashIp(resolveClientIp(req)),
+        originIpHash: input.originIpHash,
         amount: offer.price,
         creditQuantity: credits,
         bonusCredits: offer.bonus,
@@ -162,14 +210,15 @@ export class SearchCreditPurchasesService {
           razorpayOrderId: data.razorpayOrderId ?? null,
         },
       });
-      return this.toResponse({
+      return {
+        id: purchase.id,
         payUrl: payUrl.href,
         purchaseRef,
         amount: offer.price,
         creditQuantity: credits,
         bonusCredits: offer.bonus,
         bonusReason: offer.reason || null,
-      });
+      };
     } catch (error) {
       await this.prisma.searchCreditPurchase.update({
         where: { id: purchase.id },

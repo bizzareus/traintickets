@@ -350,6 +350,12 @@ export default function AdminMarketingPage() {
               </>
             )}
           </button>
+          <Link
+            href="/admin/marketing/credit-retargeting"
+            className="shadow-xs inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            <Flame className="h-3.5 w-3.5 text-orange-500" /> Credit Retargeting
+          </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}

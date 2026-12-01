@@ -2,6 +2,7 @@ import { SchedulerRegistry } from '@nestjs/schedule';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppModule } from './app.module';
 import { ChartCronService } from './chart-cron/chart-cron.service';
+import { CreditRetargetingCronService } from './credit-retargeting/credit-retargeting.cron';
 import { MarketingCronService } from './marketing/marketing.cron';
 import { PrismaService } from './prisma/prisma.service';
 import { SearchCreditsSettlerService } from './search-credits/search-credits-settler.service';
@@ -53,7 +54,10 @@ describe('API / worker isolation', () => {
     expect(app.get(SearchCreditsSettlerService)).toBeInstanceOf(
       SearchCreditsSettlerService,
     );
-    expect(scheduler.getCronJobs().size).toBe(9);
+    expect(app.get(CreditRetargetingCronService)).toBeInstanceOf(
+      CreditRetargetingCronService,
+    );
+    expect(scheduler.getCronJobs().size).toBe(10);
     expect(scheduler.getTimeouts()).toEqual([]);
 
     await app.close();

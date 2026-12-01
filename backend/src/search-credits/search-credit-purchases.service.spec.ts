@@ -231,6 +231,53 @@ describe('SearchCreditPurchasesService', () => {
     );
   });
 
+  it('creates a discounted offer with the same credits and bonus at 20% off', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+    prisma.searchCreditPurchase.create.mockResolvedValue({ id: 'offer1' });
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockImplementation(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz1',
+            payUrl: 'https://muzobox.test/pay/offer',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const offer = await service.createDiscountedOffer({
+      userId: 'u1',
+      originIpHash: 'ip-hash',
+      contactEmail: null,
+      contactMobile: null,
+      amount: CREDIT_PACK_PRICE_INR,
+      creditQuantity: 200,
+      bonusCredits: 100,
+      bonusReason: 'Diwali Sale',
+    });
+
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 80,
+        creditQuantity: 200,
+        bonusCredits: 100,
+        originIpHash: 'ip-hash',
+      }),
+    });
+    expect(muzobox.post).toHaveBeenCalledWith(
+      'proxy-payments/create-link',
+      expect.objectContaining({ amount: 80 }),
+      expect.anything(),
+    );
+    expect(offer).toMatchObject({
+      id: 'offer1',
+      payUrl: 'https://muzobox.test/pay/offer',
+      amount: 80,
+    });
+  });
+
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {
     const { prisma, service, muzobox, analytics, notifications } = makeDeps();
     const pendingRow = {
