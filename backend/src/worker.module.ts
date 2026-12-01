@@ -8,6 +8,7 @@ import { CacheModule } from './cache/cache.module';
 import { ChartCronModule } from './chart-cron/chart-cron.module';
 import { IrctcModule } from './irctc/irctc.module';
 import { MarketingModule } from './marketing/marketing.module';
+import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { WhatsappModule } from './whatsapp/whatsapp.module';
@@ -33,6 +34,7 @@ import { ObserveModule } from './observe';
     SearchCreditsModule,
     IrctcModule,
     MarketingModule,
+    CreditRetargetingModule,
     WhatsappModule,
   ],
 })

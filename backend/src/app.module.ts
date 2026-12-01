@@ -30,6 +30,7 @@ import { ResendWebhookModule } from './resend-webhook/resend-webhook.module';
 import { SplitBookingModule } from './split-booking/split-booking.module';
 import { SearchCreditsModule } from './search-credits/search-credits.module';
 import { MarketingModule } from './marketing/marketing.module';
+import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { HealthModule } from './health/health.module';
 import { configModuleOptions } from './config/environment';
@@ -71,6 +72,7 @@ import { createValidationPipe } from './common/validation-pipe';
     SplitBookingModule,
     SearchCreditsModule,
     MarketingModule,
+    CreditRetargetingModule,
     HealthModule,
   ],
   controllers: [AppController],
