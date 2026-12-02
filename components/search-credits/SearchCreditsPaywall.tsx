@@ -205,13 +205,18 @@ export function SearchCreditsPaywall({
   const packPrice = creditOffer.price;
 
   const finishPaidPurchase = useCallback(
-    (ref: string, credits: number, verificationSource: string) => {
+    (
+      ref: string,
+      credits: number,
+      verificationSource: string,
+      amount?: number,
+    ) => {
       stopPolling();
       setPhase("done");
       trackAnalyticsEvent({
         name: "search_credits_checkout_completed",
         properties: {
-          revenue: packPrice,
+          revenue: amount ?? packPrice,
           purchase_ref: ref,
           credits,
           verification_source: verificationSource,
@@ -239,7 +244,12 @@ export function SearchCreditsPaywall({
         void fetchPurchaseStatus(ref)
           .then((status) => {
             if (status.status === "PAID") {
-              finishPaidPurchase(ref, status.credits, "paywall_poll");
+              finishPaidPurchase(
+                ref,
+                status.credits,
+                "paywall_poll",
+                status.amount,
+              );
             } else if (status.status === "FAILED") {
               stopPolling();
               setPhase("error");
@@ -265,6 +275,7 @@ export function SearchCreditsPaywall({
           purchaseRef,
           status.credits,
           "paywall_manual_verify",
+          status.amount,
         );
       } else if (status.status === "FAILED") {
         stopPolling();

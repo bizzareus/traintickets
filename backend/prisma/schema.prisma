@@ -756,6 +756,9 @@ model SearchCreditPurchase {
   razorpayPaymentId String?                    @map("razorpay_payment_id")
   contactEmail     String?                     @map("contact_email")
   contactMobile    String?                     @map("contact_mobile")
+  /// Browser id the paywall was priced for. Paid events use this, not the user id.
+  posthogDistinctId String?                    @map("posthog_distinct_id") @db.VarChar(200)
+  pricingVariant   String?                     @map("pricing_variant") @db.VarChar(64)
   paidAt           DateTime?                   @map("paid_at")
   createdAt        DateTime                    @default(now()) @map("created_at")
   updatedAt        DateTime                    @updatedAt @map("updated_at")

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
-  CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
   notifySearchCreditsUpdated,
   peekLastReturnToUrl,
@@ -48,7 +47,7 @@ export function PaymentCompleteClient({
           trackAnalyticsEvent({
             name: "search_credits_checkout_completed",
             properties: {
-              revenue: CREDIT_PACK_PRICE_INR,
+              revenue: next.amount,
               purchase_ref: next.purchaseRef,
               credits: next.credits,
               verification_source: "payment_complete_page",

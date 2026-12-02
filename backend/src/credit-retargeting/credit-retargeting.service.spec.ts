@@ -150,8 +150,19 @@ describe('CreditRetargetingService.runOnce', () => {
   });
 
   it('creates one discounted offer at 12 hours and emails its link', async () => {
+    purchases.createDiscountedOffer.mockResolvedValue({
+      id: 'offer1',
+      payUrl: 'https://pay/offer',
+      amount: 160,
+      creditQuantity: 50,
+    });
     prisma.creditRetargeting.findMany.mockResolvedValue(
-      inProgress({ createdAt: minutesAgo(12 * 60 + 5), status: 'FAILED' }),
+      inProgress({
+        createdAt: minutesAgo(12 * 60 + 5),
+        status: 'FAILED',
+        amount: 200,
+        creditQuantity: 50,
+      }),
     );
     expect((await service.runOnce()).sent).toBe(1);
     expect(purchases.createDiscountedOffer).toHaveBeenCalledTimes(1);
@@ -159,8 +170,9 @@ describe('CreditRetargetingService.runOnce', () => {
       to: 'user@example.com',
       stage: 'DISCOUNT_OFFER',
       payUrl: 'https://pay/offer',
-      amount: 80,
-      credits: 100,
+      amount: 160,
+      originalAmount: 200,
+      credits: 50,
     });
   });
 
