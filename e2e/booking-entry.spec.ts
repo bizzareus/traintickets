@@ -13,7 +13,7 @@ test("November 11 stays selected when the calendar input regains focus", async (
 }) => {
   await page.goto("/?date=2026-10-12");
   const input = page.getByRole("textbox", { name: /departure date/i });
-  await expect(input).toHaveValue("Monday, Oct 12");
+  await expect(input).toHaveValue("12th Oct, Mon");
   await input.click();
   const calendar = input.locator("..");
   await calendar.locator(".next-btn").click();
@@ -22,10 +22,10 @@ test("November 11 stays selected when the calendar input regains focus", async (
     new Date(2026, 10, 11).getTime(),
   );
   await calendar.locator(`[data-date="${november11}"]`).click();
-  await expect(input).toHaveValue("Wednesday, Nov 11");
+  await expect(input).toHaveValue("11th Nov, Wed");
   await page.getByRole("heading", { level: 1 }).click();
   await input.click();
-  await expect(input).toHaveValue("Wednesday, Nov 11");
+  await expect(input).toHaveValue("11th Nov, Wed");
   await expect(calendar.locator(".view-switch")).toHaveText("November 2026");
   expect(booking.state.requests).toHaveLength(0);
 });
@@ -37,7 +37,7 @@ test("the 60th day unlocks at 8 AM IST after refocusing the calendar", async ({
   await page.clock.setFixedTime(new Date("2026-10-12T02:29:00Z"));
   await page.goto("/?date=2026-12-10");
   const input = page.getByRole("textbox", { name: /departure date/i });
-  await expect(input).toHaveValue("Thursday, Dec 10");
+  await expect(input).toHaveValue("10th Dec, Thu");
   await input.click();
   const calendar = input.locator("..");
   const [december11, december12] = await page.evaluate(() => [
@@ -57,7 +57,7 @@ test("the 60th day unlocks at 8 AM IST after refocusing the calendar", async ({
     /disabled/,
   );
   await calendar.locator(`[data-date="${december11}"]`).click();
-  await expect(input).toHaveValue("Friday, Dec 11");
+  await expect(input).toHaveValue("11th Dec, Fri");
   expect(booking.state.requests).toHaveLength(0);
 });
 

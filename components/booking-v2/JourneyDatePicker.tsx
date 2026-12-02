@@ -8,6 +8,8 @@ import {
   getJourneyDateError,
 } from "@/lib/advanceReservation";
 
+const DISPLAY_FORMAT = "Do MMM, ddd";
+
 type DatepickerInstance = {
   destroy: () => void;
   setOptions: (options: Record<string, unknown>) => void;
@@ -82,7 +84,7 @@ export function JourneyDatePicker({
         const ymd = moment(d).format("YYYY-MM-DD");
         if (restrictToBookingWindow && getJourneyDateError(ymd)) return;
         if (ymd !== valueRef.current) onChangeRef.current(ymd);
-        // Input value is already refreshed by the picker using `format` (e.g. "Friday, Apr 03").
+        // Input value is already refreshed by the picker using `DISPLAY_FORMAT` (e.g. "3rd Apr, Fri").
       }
     };
 
@@ -126,7 +128,24 @@ export function JourneyDatePicker({
         const el = inputRef.current;
         const dp = new Datepicker(el, {
           autohide: true,
-          format: "DD, M dd",
+          format: {
+            toDisplay: (date: Date) => moment(date).format(DISPLAY_FORMAT),
+            toValue: (dateStr: string) => {
+              const current = moment(
+                valueRef.current ?? "",
+                "YYYY-MM-DD",
+                true,
+              );
+              if (
+                current.isValid() &&
+                current.format(DISPLAY_FORMAT) === dateStr
+              ) {
+                return current.toDate();
+              }
+              const parsed = moment(dateStr, DISPLAY_FORMAT, true);
+              return parsed.isValid() ? parsed.toDate() : new Date(NaN);
+            },
+          },
           orientation: "bottom",
           todayHighlight: true,
           container: `#dp-container-${id}`,

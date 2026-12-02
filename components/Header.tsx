@@ -70,8 +70,11 @@ export function Header({
             ))}
             <HeaderCreditsBadge variant="desktop" />
           </nav>
-          {/* Mobile hamburger menu (below md) */}
-          <MobileNav links={links} />
+          {/* Mobile credits pill + hamburger menu (below md) */}
+          <div className="flex items-center gap-2 md:hidden">
+            <HeaderCreditsBadge variant="desktop" hideSignIn />
+            <MobileNav links={links} />
+          </div>
         </div>
       </header>
       <BonusCreditsBanner />

@@ -402,7 +402,7 @@ test.describe("booking v2 (mocked API)", () => {
     );
   });
 
-  test("date picker displays in readable format (e.g. 'Friday, Apr 03') instead of YYYY-MM-DD", async ({
+  test("date picker displays in readable format (e.g. '3rd Apr, Fri') instead of YYYY-MM-DD", async ({
     page,
   }) => {
     await installBookingV2Mocks(page, {
