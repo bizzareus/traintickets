@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import TatkalPlannerClient from "./TatkalPlannerClient";
 import { getTatkalFaqs } from "@/lib/tatkalPlanner";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
+import { FaqSection } from "@/components/seo/FaqSection";
 
 export const revalidate = 3600;
 
@@ -32,37 +37,12 @@ export default function TatkalPlannerPage() {
       "Free interactive tool to calculate exact Tatkal ticket opening dates and 10:00 AM (AC) & 11:00 AM (Non-AC) opening times with live atomic IST clock.",
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
+  const faqSchema = buildFaqPageJsonLd(faqs);
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Tatkal Planner",
-        item: "https://lastberth.com/tatkal-planner",
-      },
-    ],
-  };
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: "Home", item: "https://lastberth.com" },
+    { name: "Tatkal Planner", item: "https://lastberth.com/tatkal-planner" },
+  ]);
 
   return (
     <div className="pb-12">
@@ -246,6 +226,12 @@ export default function TatkalPlannerPage() {
           </div>
         </section>
       </article>
+
+      <FaqSection
+        title="Frequently Asked Questions about Tatkal Booking"
+        faqs={faqs}
+        className="mt-10"
+      />
     </div>
   );
 }

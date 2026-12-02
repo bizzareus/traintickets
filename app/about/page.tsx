@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About LastBerth — Indian Railways Seat Finder",
@@ -10,30 +10,26 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function AboutPage() {
-  const breadcrumbJsonLd = {
+  const aboutPageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "About Us",
-        item: "https://lastberth.com/about",
-      },
-    ],
+    "@type": "AboutPage",
+    "@id": "https://lastberth.com/about#webpage",
+    name: "About LastBerth — Indian Railways Seat Finder",
+    description:
+      "Independent meta search engine for Indian Railways helping passengers find confirmed split-berth seats, live PNR chances, and station chart preparation schedules.",
+    url: "https://lastberth.com/about",
+    mainEntity: { "@id": "https://lastberth.com/#organization" },
+    breadcrumb: buildBreadcrumbJsonLd([
+      { name: "Home", item: "https://lastberth.com" },
+      { name: "About Us", item: "https://lastberth.com/about" },
+    ]),
   };
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageJsonLd) }}
       />
       <nav className="mb-8 flex text-sm text-slate-500">
         <Link href="/" className="hover:text-blue-600 hover:underline">

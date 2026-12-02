@@ -8,11 +8,14 @@ import {
 } from "@/lib/trainFoodMenu";
 import { FoodOrderingMenu } from "@/components/foodmenu/FoodOrderingMenu";
 import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildOpenGraph,
   buildTwitterCard,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
+import { FaqSection } from "@/components/seo/FaqSection";
 
 export const dynamicParams = true;
 
@@ -156,25 +159,11 @@ export default async function TrainFoodMenuPage({ params }: Props) {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Train Food Menu",
-        item: `${SITE_URL}/irctc-train-food-menu`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: `${menu.trainName} (${menu.trainNumber})`,
-        item: canonicalUrl,
-      },
-    ],
-  };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Train Food Menu", item: `${SITE_URL}/irctc-train-food-menu` },
+    { name: `${menu.trainName} (${menu.trainNumber})`, item: canonicalUrl },
+  ]);
 
   const breakfast = menu.classes[0]?.services.find((s) =>
     /breakfast/i.test(s.service),
@@ -184,56 +173,40 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   );
   const isPrebooked = /vande|tejas|rajdhani|shatabdi/i.test(menu.trainName);
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `How much does food cost on ${menu.trainName} (${menu.trainNumber})?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `On ${menu.trainName} (${menu.trainNumberPair}), IRCTC catering charges${
-            min != null && max != null
-              ? ` range from ₹${min} to ₹${max} per item/meal (inclusive of taxes)`
-              : " are listed per meal (inclusive of taxes)"
-          }${
-            breakfast?.price != null ? `. Breakfast is ₹${breakfast.price}` : ""
-          }${
-            lunch?.price != null
-              ? ` and standard meals start from ₹${lunch.price}`
-              : ""
-          } in ${menu.classes[0]?.className} (${menu.classes[0]?.classCode}).`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Is food included in the ${menu.trainName} (${menu.trainNumber}) ticket fare?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: isPrebooked
-            ? `For ${menu.trainName}, catering is typically pre-booked with the ticket at booking time. The rates shown here are the official IRCTC catering charges for each service (morning tea, breakfast, lunch/dinner, evening snacks), inclusive of GST.`
-            : `For Mail and Express trains like ${menu.trainName}, catering is available on board from the pantry car or authorized e-catering vendors. Meals, snacks, tea, and packaged drinking water can be purchased during the journey at fixed IRCTC rates.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `What is on the menu of ${menu.trainName} (${menu.trainNumber})?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `The menu covers ${services
-            .join(", ")
-            .toLowerCase()} across ${menu.classes
-            .map((c) => `${c.className} (${c.classCode})`)
-            .join(" and ")}, featuring items such as ${(
-            menu.classes[0]?.services
-              .flatMap((s) => s.items.map((i) => i.item))
-              .slice(0, 6) || []
-          ).join(", ")}.`,
-        },
-      },
-    ],
-  };
+  const faqEntries = [
+    {
+      question: `How much does food cost on ${menu.trainName} (${menu.trainNumber})?`,
+      answer: `On ${menu.trainName} (${menu.trainNumberPair}), IRCTC catering charges${
+        min != null && max != null
+          ? ` range from ₹${min} to ₹${max} per item/meal (inclusive of taxes)`
+          : " are listed per meal (inclusive of taxes)"
+      }${breakfast?.price != null ? `. Breakfast is ₹${breakfast.price}` : ""}${
+        lunch?.price != null
+          ? ` and standard meals start from ₹${lunch.price}`
+          : ""
+      } in ${menu.classes[0]?.className} (${menu.classes[0]?.classCode}).`,
+    },
+    {
+      question: `Is food included in the ${menu.trainName} (${menu.trainNumber}) ticket fare?`,
+      answer: isPrebooked
+        ? `For ${menu.trainName}, catering is typically pre-booked with the ticket at booking time. The rates shown here are the official IRCTC catering charges for each service (morning tea, breakfast, lunch/dinner, evening snacks), inclusive of GST.`
+        : `For Mail and Express trains like ${menu.trainName}, catering is available on board from the pantry car or authorized e-catering vendors. Meals, snacks, tea, and packaged drinking water can be purchased during the journey at fixed IRCTC rates.`,
+    },
+    {
+      question: `What is on the menu of ${menu.trainName} (${menu.trainNumber})?`,
+      answer: `The menu covers ${services
+        .join(", ")
+        .toLowerCase()} across ${menu.classes
+        .map((c) => `${c.className} (${c.classCode})`)
+        .join(" and ")}, featuring items such as ${(
+        menu.classes[0]?.services
+          .flatMap((s) => s.items.map((i) => i.item))
+          .slice(0, 6) || []
+      ).join(", ")}.`,
+    },
+  ];
+
+  const faqJsonLd = buildFaqPageJsonLd(faqEntries);
 
   return (
     <>
@@ -292,6 +265,12 @@ export default async function TrainFoodMenuPage({ params }: Props) {
           </ul>
         </section>
       )}
+
+      <FaqSection
+        title={`Frequently Asked Questions — ${menu.trainName} (${menu.trainNumber}) Food Menu`}
+        faqs={faqEntries}
+        className="mb-8"
+      />
 
       <p className="text-sm text-slate-500">
         Tariff reference:{" "}

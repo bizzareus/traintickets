@@ -87,6 +87,32 @@ export function truncateMetaDescription(text: string, max = 158): string {
   return truncateAtWord(text, max, 80);
 }
 
+export const DEFAULT_GOOGLEBOT_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-video-preview": -1,
+  "max-image-preview": "large",
+  "max-snippet": -1,
+} as const;
+
+function resolveRobots(
+  robots: Metadata["robots"] | undefined,
+): Metadata["robots"] | undefined {
+  if (!robots || typeof robots !== "object" || "googleBot" in robots) {
+    return robots;
+  }
+  if (robots.index === false) {
+    return robots;
+  }
+  return {
+    ...robots,
+    googleBot: {
+      ...DEFAULT_GOOGLEBOT_ROBOTS,
+      ...(robots.follow === false ? { follow: false } : {}),
+    },
+  };
+}
+
 /** Build complete Next.js Metadata (canonical, OG, Twitter card) without duplicating boilerplate. */
 export function buildPageMetadata({
   title,
@@ -112,12 +138,13 @@ export function buildPageMetadata({
   const safeTitle = truncateTitle(title, maxTitleChars);
   const safeDescription = truncateMetaDescription(description);
   const socialTitle = `${safeTitle} | LastBerth`;
+  const resolvedRobots = resolveRobots(robots);
 
   return {
     title: safeTitle,
     description: safeDescription,
     ...(keywords ? { keywords } : {}),
-    ...(robots ? { robots } : {}),
+    ...(resolvedRobots ? { robots: resolvedRobots } : {}),
     alternates: {
       canonical,
       ...(languages ? { languages } : {}),

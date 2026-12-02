@@ -41,7 +41,9 @@ Authoritative Indian Railways ground-truth rules:
 - [API Catalog (RFC 9727)](https://lastberth.com/.well-known/api-catalog): Linkset index of LastBerth public API endpoints.
 - [OpenAPI 3.1 Spec](https://lastberth.com/openapi.json): Machine-readable OpenAPI 3.1 schema for LastBerth endpoints.
 - [Sitemap Index](https://lastberth.com/sitemap.xml): XML sitemap index covering pages, trains, chart times, and food menus.
+- [Blog RSS Feed](https://lastberth.com/blog/rss.xml): Syndicated feed of published Indian Railways guides and IRCTC rule updates.
 - [Full LLM Reference](https://lastberth.com/llms-full.txt): Extended reference covering high-density corridors and API details.
+- [About LastBerth](https://lastberth.com/about): Platform mission, IRCTC independence disclaimer, and editorial background.
 `;
 
   return new NextResponse(content, {

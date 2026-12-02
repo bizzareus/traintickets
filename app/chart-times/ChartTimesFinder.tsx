@@ -167,6 +167,11 @@ export default function ChartTimesFinder({
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <form
+        {...({
+          toolname: "lookup_train_chart_times",
+          tooldescription:
+            "Look up station-by-station IRCTC 1st and 2nd reservation chart preparation times for an Indian Railways train.",
+        } as Record<string, unknown>)}
         onSubmit={(e) => {
           e.preventDefault();
           submit();

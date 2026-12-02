@@ -5,6 +5,8 @@ import {
   getStandardMenuGroup,
 } from "@/lib/standardMenu";
 import { StandardMenuView } from "@/components/foodmenu/StandardMenuView";
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo/metadata";
+import { FaqSection } from "@/components/seo/FaqSection";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
 
@@ -21,51 +23,27 @@ export function StandardMenuPage({ slug }: { slug: string }) {
   const min = prices.length ? Math.min(...prices) : null;
   const max = prices.length ? Math.max(...prices) : null;
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Train Food Menu",
-        item: `${SITE_URL}/irctc-train-food-menu`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: cfg.heading,
-        item: canonicalUrl,
-      },
-    ],
-  };
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `How much does food cost in ${cfg.classGroupName}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `IRCTC catering charges for ${cfg.classGroupName}${
-            min != null && max != null
-              ? ` range from ₹${min} to ₹${max} per meal (inclusive of taxes)`
-              : " are listed per meal (inclusive of taxes)"
-          }. Morning tea, breakfast, lunch/dinner and evening snacks each have a set price, with daily menu sets that rotate through the week and vary by zone (${zoneNames}).`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Which trains use this menu?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `This is the standard IRCTC menu for ${cfg.covers}. The exact dishes depend on the zone your train runs in.`,
-        },
-      },
-    ],
-  };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Train Food Menu", item: `${SITE_URL}/irctc-train-food-menu` },
+    { name: cfg.heading, item: canonicalUrl },
+  ]);
+
+  const faqEntries = [
+    {
+      question: `How much does food cost in ${cfg.classGroupName}?`,
+      answer: `IRCTC catering charges for ${cfg.classGroupName}${
+        min != null && max != null
+          ? ` range from ₹${min} to ₹${max} per meal (inclusive of taxes)`
+          : " are listed per meal (inclusive of taxes)"
+      }. Morning tea, breakfast, lunch/dinner and evening snacks each have a set price, with daily menu sets that rotate through the week and vary by zone (${zoneNames}).`,
+    },
+    {
+      question: `Which trains use this menu?`,
+      answer: `This is the standard IRCTC menu for ${cfg.covers}. The exact dishes depend on the zone your train runs in.`,
+    },
+  ];
+  const faqJsonLd = buildFaqPageJsonLd(faqEntries);
 
   return (
     <>
@@ -108,6 +86,12 @@ export function StandardMenuPage({ slug }: { slug: string }) {
       </header>
 
       <StandardMenuView group={group} />
+
+      <FaqSection
+        title={`Frequently Asked Questions — ${cfg.classGroupName} Menu`}
+        faqs={faqEntries}
+        className="mt-8"
+      />
 
       <footer className="mt-10 border-t border-slate-200 pt-8">
         <p className="text-xs text-slate-500">

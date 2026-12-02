@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 export function AuthorBio() {
   const jsonLd = {
@@ -7,6 +8,8 @@ export function AuthorBio() {
     name: "Kartik Arora",
     url: "https://lastberth.com/about",
     jobTitle: "Railway Travel Expert",
+    sameAs: ["https://linkedin.com/in/kartikarora"],
+    worksFor: { "@id": "https://lastberth.com/#organization" },
     description:
       "Kartik has completed over 500 train journeys across India and specializes in decoding IRCTC booking algorithms, Tatkal tricks, and PNR confirmation probabilities.",
     knowsAbout: [
@@ -25,7 +28,11 @@ export function AuthorBio() {
         </div>
       </div>
       <div className="flex-1 text-center sm:text-left">
-        <h3 className="text-xl font-bold text-slate-900">Kartik Arora</h3>
+        <h3 className="text-xl font-bold text-slate-900">
+          <Link href="/about" className="hover:text-blue-600 hover:underline">
+            Kartik Arora
+          </Link>
+        </h3>
         <p className="mb-3 text-sm font-medium text-blue-600">
           Railway Travel Expert • 500+ Journeys
         </p>

@@ -20,11 +20,14 @@ import { autoLinkGlossaryTerms } from "@/lib/seo/auto-linker";
 import { autoLinkRoutes } from "@/lib/seo/route-linker";
 import { detectRouteContext } from "@/lib/seo/route-detector";
 import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildOpenGraph,
   buildTwitterCard,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { BlogSearchCta } from "@/components/blog/BlogSearchCta";
 import { BlogStickyMobileCta } from "@/components/blog/BlogStickyMobileCta";
 import { LanguagePromptSheet } from "@/components/blog/LanguagePromptSheet";
@@ -63,6 +66,10 @@ type BlogPostPageProps = {
   params: Promise<{ slug: string[] }>;
 };
 
+function regionalBlogDescription(langName: string): string {
+  return `Read ${langName} guides on finding confirmed IRCTC train tickets, Tatkal booking windows, PNR status tracking, and reservation chart preparation from LastBerth.`;
+}
+
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
@@ -87,7 +94,7 @@ export async function generateMetadata({
     const langName = getLanguageName(lang);
     const title = `Train Travel Guides & IRCTC Tips (${langName})`;
     const description = truncateMetaDescription(
-      `IRCTC ticket booking, Tatkal, PNR status, and chart preparation guides in ${langName} from LastBerth.`,
+      regionalBlogDescription(langName),
     );
 
     return {
@@ -194,7 +201,33 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     ["mr", "hi", "bn", "ta", "te", "ml"].includes(slugArray[0])
   ) {
     const lang = slugArray[0];
-    return <BlogIndexContent lang={lang} />;
+    const baseUrl = getBaseUrl();
+    const langName = getLanguageName(lang);
+    const canonicalUrl = `${baseUrl}/blog/${lang}`;
+    const blogIndexJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "@id": `${canonicalUrl}#blog`,
+      name: `LastBerth Train Travel & Ticket Booking Guides (${langName})`,
+      description: regionalBlogDescription(langName),
+      url: canonicalUrl,
+      inLanguage: `${lang}-IN`,
+      publisher: { "@id": `${baseUrl}/#organization` },
+      breadcrumb: buildBreadcrumbJsonLd([
+        { name: "Home", item: `${baseUrl}/` },
+        { name: "Blog", item: `${baseUrl}/blog` },
+        { name: langName, item: canonicalUrl },
+      ]),
+    };
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(blogIndexJsonLd) }}
+        />
+        <BlogIndexContent lang={lang} />
+      </>
+    );
   }
 
   // Case 2: Blog post page
@@ -210,15 +243,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = getBlogPost(slug, lang);
   if (!post) notFound();
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "https://lastberth.com");
-  const baseUrl =
-    typeof siteUrl === "string" && siteUrl.startsWith("http")
-      ? siteUrl
-      : "https://lastberth.com";
+  const baseUrl = getBaseUrl();
 
   const canonicalUrl =
     lang === "en"
@@ -258,47 +283,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     image: [`${baseUrl}/opengraph-image`],
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: baseUrl,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: `${baseUrl}/blog`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title,
-        item: canonicalUrl,
-      },
-    ],
-  };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: baseUrl },
+    { name: "Blog", item: `${baseUrl}/blog` },
+    { name: post.title, item: canonicalUrl },
+  ]);
 
   const faqEntries = parseFaqFromMarkdown(post.content);
   const faqJsonLd =
-    faqEntries.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqEntries.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: faq.answer,
-            },
-          })),
-        }
-      : null;
+    faqEntries.length > 0 ? buildFaqPageJsonLd(faqEntries) : null;
 
   const allPosts = listBlogPosts(lang);
 
