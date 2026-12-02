@@ -756,6 +756,8 @@ model SearchCreditPurchase {
   razorpayPaymentId String?                    @map("razorpay_payment_id")
   contactEmail     String?                     @map("contact_email")
   contactMobile    String?                     @map("contact_mobile")
+  /// Browser PostHog person id at checkout — used to attribute conversion/revenue.
+  posthogDistinctId String?                    @map("posthog_distinct_id")
   paidAt           DateTime?                   @map("paid_at")
   createdAt        DateTime                    @default(now()) @map("created_at")
   updatedAt        DateTime                    @updatedAt @map("updated_at")

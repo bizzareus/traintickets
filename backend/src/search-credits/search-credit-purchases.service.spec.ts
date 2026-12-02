@@ -243,6 +243,7 @@ describe('SearchCreditPurchasesService', () => {
           creditQuantity: 20,
           bonusCredits: 5,
           bonusReason: 'Starter pack',
+          posthogDistinctId: 'anon-device',
         }),
       }),
     );
@@ -339,6 +340,7 @@ describe('SearchCreditPurchasesService', () => {
       currency: 'INR',
       status: 'PENDING',
       muzoboxPaymentId: 'mz-1',
+      posthogDistinctId: 'ph-browser-1',
       paidAt: null,
     };
     const paidRow = {
@@ -378,7 +380,25 @@ describe('SearchCreditPurchasesService', () => {
       balance: 100,
     });
     expect(prisma.searchCreditWallet.upsert).toHaveBeenCalledTimes(1);
-    expect(analytics.capture).toHaveBeenCalledTimes(1);
+    expect(analytics.capture).toHaveBeenCalledTimes(2);
+    expect(analytics.capture).toHaveBeenCalledWith(
+      'search_credits_checkout_completed',
+      expect.objectContaining({
+        purchase_ref: 'SC-100',
+        $revenue: CREDIT_PACK_PRICE_INR,
+        revenue: CREDIT_PACK_PRICE_INR,
+        currency: 'INR',
+      }),
+      'ph-browser-1',
+    );
+    expect(analytics.capture).toHaveBeenCalledWith(
+      'search_credits_purchase_completed',
+      expect.objectContaining({
+        purchase_ref: 'SC-100',
+        $revenue: CREDIT_PACK_PRICE_INR,
+      }),
+      'ph-browser-1',
+    );
     expect(notifications.sendEmail).toHaveBeenCalledWith(
       'rider@lastberth.com',
       expect.stringMatching(/purchase/i),
