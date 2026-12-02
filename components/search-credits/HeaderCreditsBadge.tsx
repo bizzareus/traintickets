@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Coins, Plus } from "lucide-react";
+import { ChevronRight, Coins, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   SEARCH_CREDITS_UPDATED_EVENT,
@@ -52,7 +52,8 @@ function getDesktopTone(
   }
   return {
     pill: "border-slate-200/90 bg-white shadow-sm hover:border-blue-300 hover:bg-slate-50",
-    iconWrap: "bg-amber-50 text-amber-600 ring-1 ring-amber-200/80",
+    iconWrap:
+      "bg-gradient-to-b from-amber-50 to-amber-100/90 text-amber-600 ring-1 ring-amber-300/70",
     count: "text-slate-900",
     unit: "text-slate-500",
   };
@@ -65,12 +66,9 @@ function getDesktopTone(
  */
 export function HeaderCreditsBadge({
   variant = "desktop",
-  hideSignIn = false,
   onNavigate,
 }: {
   variant?: "desktop" | "mobile";
-  /** Omit the unauthenticated Sign in CTA (used for mobile top-bar space). */
-  hideSignIn?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -165,15 +163,20 @@ export function HeaderCreditsBadge({
         </div>
       );
     }
-    if (hideSignIn) return null;
     return (
       <div className="mt-1 border-t border-slate-100 pt-1">
         <a
           href={buildAuthLoginUrl(returnTo)}
           onClick={onNavigate}
-          className="block px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+          className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50/70"
         >
-          Sign in
+          <span
+            aria-hidden="true"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-1 ring-blue-200/80"
+          >
+            <User className="h-3.5 w-3.5" strokeWidth={2.2} />
+          </span>
+          <span>Sign in</span>
         </a>
       </div>
     );
@@ -194,7 +197,7 @@ export function HeaderCreditsBadge({
         aria-current={isWalletPage ? "page" : undefined}
         title={title}
         className={cn(
-          "group inline-flex items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-2.5 text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40",
+          "group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1.5 pr-2.5 text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40",
           tone.pill,
         )}
       >
@@ -254,14 +257,19 @@ export function HeaderCreditsBadge({
     );
   }
 
-  if (hideSignIn) return null;
-
   return (
     <a
       href={buildAuthLoginUrl(returnTo)}
-      className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700"
+      title="Sign in to sync and manage search credits"
+      className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-slate-800 shadow-sm transition-all duration-150 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
     >
-      Sign in
+      <span
+        aria-hidden="true"
+        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-1 ring-blue-200/80 transition-transform duration-150 group-hover:scale-105 group-hover:bg-blue-100"
+      >
+        <User className="h-3 w-3" strokeWidth={2.25} />
+      </span>
+      <span>Sign in</span>
     </a>
   );
 }
