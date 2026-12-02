@@ -14,6 +14,8 @@ export const CREDIT_PACK_QUANTITY = 100;
  * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
  */
 export const SEARCH_CREDITS_BONUS_FLAG_KEY = "search-credits-bonus";
+/** Multivariate pricing experiment. Payload matches the bonus flag. */
+export const SEARCH_CREDITS_PRICING_FLAG_KEY = "search-credits-pack-pricing";
 const MAX_SEARCH_CREDIT_BONUS = 10_000;
 const MAX_SEARCH_CREDIT_PACK_PRICE_INR = 100_000;
 
@@ -308,6 +310,8 @@ export type PurchaseStatus = {
 export async function createCreditPurchase(args: {
   contactEmail?: string;
   contactMobile?: string;
+  posthogDistinctId?: string;
+  posthogAnonDistinctId?: string;
 }): Promise<{
   purchaseRef: string;
   payUrl: string;
@@ -321,6 +325,12 @@ export async function createCreditPurchase(args: {
     {
       ...(args.contactEmail ? { contactEmail: args.contactEmail } : {}),
       ...(args.contactMobile ? { contactMobile: args.contactMobile } : {}),
+      ...(args.posthogDistinctId
+        ? { posthogDistinctId: args.posthogDistinctId }
+        : {}),
+      ...(args.posthogAnonDistinctId
+        ? { posthogAnonDistinctId: args.posthogAnonDistinctId }
+        : {}),
     },
     { headers: await authHeaders() },
   );

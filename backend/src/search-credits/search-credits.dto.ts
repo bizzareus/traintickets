@@ -60,6 +60,18 @@ export class CreatePurchaseDto {
   @IsString()
   @MaxLength(20)
   contactMobile?: string;
+
+  /** Browser PostHog id, so checkout bills the variant the paywall showed. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  posthogDistinctId?: string;
+
+  /** Anonymous id from before login, for flag continuity. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  posthogAnonDistinctId?: string;
 }
 
 export class MuzoboxCallbackDto {

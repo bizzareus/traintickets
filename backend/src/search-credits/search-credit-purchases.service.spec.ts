@@ -11,6 +11,7 @@ import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
   SEARCH_CREDITS_BONUS_FLAG_KEY,
+  SEARCH_CREDITS_PRICING_FLAG_KEY,
 } from './search-credits.constants';
 
 const mockReq = (ip = '1.2.3.4'): Request =>
@@ -56,6 +57,7 @@ function makeDeps() {
   const analytics = {
     capture: jest.fn(),
     getFeatureFlagPayload: jest.fn().mockResolvedValue(null),
+    getFeatureFlagPayloadForUser: jest.fn().mockResolvedValue(null),
   };
   const notifications = {
     sendEmail: jest.fn().mockResolvedValue(true),
@@ -183,6 +185,11 @@ describe('SearchCreditPurchasesService', () => {
     await expect(service.createPurchase(mockReq(), {})).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+    expect(analytics.getFeatureFlagPayloadForUser).toHaveBeenCalledWith(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+      'u1',
+      undefined,
+    );
     expect(analytics.getFeatureFlagPayload).toHaveBeenCalledWith(
       SEARCH_CREDITS_BONUS_FLAG_KEY,
     );
@@ -193,6 +200,49 @@ describe('SearchCreditPurchasesService', () => {
           creditQuantity: 200,
           bonusCredits: 100,
           bonusReason: 'Diwali Sale',
+        }),
+      }),
+    );
+  });
+
+  it('charges the experiment variant for the browser distinct id', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagPayloadForUser.mockResolvedValue({
+      price: 99,
+      credits: 15,
+      bonus: 5,
+      reason: 'Starter pack',
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-variant',
+      purchaseRef: 'SC-VARIANT',
+      amount: 99,
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockRejectedValueOnce(new Error('timeout'));
+
+    await expect(
+      service.createPurchase(mockReq(), {
+        contactEmail: 'Rider@Lastberth.com',
+        posthogDistinctId: 'anon-device',
+        posthogAnonDistinctId: 'anon-device',
+      }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(analytics.getFeatureFlagPayloadForUser).toHaveBeenCalledWith(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+      'anon-device',
+      'anon-device',
+    );
+    expect(analytics.getFeatureFlagPayload).not.toHaveBeenCalled();
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: 99,
+          creditQuantity: 20,
+          bonusCredits: 5,
+          bonusReason: 'Starter pack',
         }),
       }),
     );

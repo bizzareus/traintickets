@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { readPosthogFlagIdentity } from "@/lib/analytics/posthog-client";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
@@ -308,9 +309,11 @@ export function SearchCreditsPaywall({
     });
 
     try {
+      const flagIdentity = readPosthogFlagIdentity();
       const purchase = await createCreditPurchase({
         ...(effectiveEmail ? { contactEmail: effectiveEmail } : {}),
         ...(effectiveMobile ? { contactMobile: effectiveMobile } : {}),
+        ...flagIdentity,
       });
       setPurchaseRef(purchase.purchaseRef);
       setPayUrl(purchase.payUrl);

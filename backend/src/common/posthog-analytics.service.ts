@@ -5,6 +5,12 @@ import { fetchWithTimeout } from './fetch-with-timeout';
 const FLAG_PAYLOAD_TTL_MS = 60_000;
 const FLAG_FETCH_TIMEOUT_MS = 3000;
 
+const flagCacheKey = (
+  flagKey: string,
+  identity: { distinctId: string; anonDistinctId?: string },
+): string =>
+  [flagKey, identity.distinctId, identity.anonDistinctId ?? ''].join('\n');
+
 @Injectable()
 export class PostHogAnalyticsService {
   private readonly logger = new Logger(PostHogAnalyticsService.name);
@@ -98,24 +104,54 @@ export class PostHogAnalyticsService {
    * configured prices back to defaults.
    */
   async getFeatureFlagPayload(flagKey: string): Promise<unknown> {
+    return this.readFlagPayload(flagKey, { distinctId: 'backend-flags' });
+  }
+
+  /**
+   * Payload for one person. `anonDistinctId` keeps the variant they saw
+   * before login when the flag persists across authentication.
+   */
+  async getFeatureFlagPayloadForUser(
+    flagKey: string,
+    distinctId: string,
+    anonDistinctId?: string,
+  ): Promise<unknown> {
+    const id = distinctId.trim();
+    if (!id) return null;
+    const anon = anonDistinctId?.trim();
+    return this.readFlagPayload(flagKey, {
+      distinctId: id,
+      ...(anon && anon !== id ? { anonDistinctId: anon } : {}),
+    });
+  }
+
+  private async readFlagPayload(
+    flagKey: string,
+    identity: { distinctId: string; anonDistinctId?: string },
+  ): Promise<unknown> {
     if (!this.apiKey) return null;
-    const cached = this.flagPayloadCaches.get(flagKey);
+    const cacheKey = flagCacheKey(flagKey, identity);
+    const cached = this.flagPayloadCaches.get(cacheKey);
     if (cached && Date.now() < cached.expiresAt) return cached.value;
 
-    const inflight = this.inflightFlagFetches.get(flagKey);
+    const inflight = this.inflightFlagFetches.get(cacheKey);
     if (inflight) return inflight;
 
-    const fetchPromise = this.fetchFlagPayload(flagKey, cached).finally(() =>
-      this.inflightFlagFetches.delete(flagKey),
-    );
-    this.inflightFlagFetches.set(flagKey, fetchPromise);
+    const fetchPromise = this.fetchFlagPayload(
+      flagKey,
+      identity,
+      cached,
+    ).finally(() => this.inflightFlagFetches.delete(cacheKey));
+    this.inflightFlagFetches.set(cacheKey, fetchPromise);
     return fetchPromise;
   }
 
   private async fetchFlagPayload(
     flagKey: string,
+    identity: { distinctId: string; anonDistinctId?: string },
     stale: { value: unknown } | undefined,
   ): Promise<unknown> {
+    const cacheKey = flagCacheKey(flagKey, identity);
     try {
       const response = await fetchWithTimeout(
         `${this.host}/flags?v=2`,
@@ -124,7 +160,14 @@ export class PostHogAnalyticsService {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             api_key: this.apiKey,
-            distinct_id: 'backend-flags',
+            distinct_id: identity.distinctId,
+            ...(identity.anonDistinctId
+              ? {
+                  person_properties: {
+                    $anon_distinct_id: identity.anonDistinctId,
+                  },
+                }
+              : {}),
           }),
         },
         FLAG_FETCH_TIMEOUT_MS,
@@ -142,14 +185,14 @@ export class PostHogAnalyticsService {
       const payload = detail?.enabled
         ? (detail.metadata?.payload ?? null)
         : null;
-      this.flagPayloadCaches.set(flagKey, {
+      this.flagPayloadCaches.set(cacheKey, {
         value: payload,
         expiresAt: Date.now() + FLAG_PAYLOAD_TTL_MS,
       });
       return payload;
     } catch (err) {
       if (stale) {
-        this.flagPayloadCaches.set(flagKey, {
+        this.flagPayloadCaches.set(cacheKey, {
           value: stale.value,
           expiresAt: Date.now() + FLAG_PAYLOAD_TTL_MS,
         });

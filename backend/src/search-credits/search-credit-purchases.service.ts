@@ -34,6 +34,7 @@ import {
   PURCHASE_RECONCILE_MAX_AGE_MS,
   PURCHASE_RECONCILE_MIN_AGE_MS,
   SEARCH_CREDITS_BONUS_FLAG_KEY,
+  SEARCH_CREDITS_PRICING_FLAG_KEY,
 } from './search-credits.constants';
 
 const newPurchaseRef = (): string =>
@@ -67,7 +68,12 @@ export class SearchCreditPurchasesService {
 
   async createPurchase(
     req: Request,
-    input: { contactEmail?: string; contactMobile?: string },
+    input: {
+      contactEmail?: string;
+      contactMobile?: string;
+      posthogDistinctId?: string;
+      posthogAnonDistinctId?: string;
+    },
   ) {
     const userId = await this.requireUserId(req);
     const email = input.contactEmail?.trim() || null;
@@ -96,10 +102,12 @@ export class SearchCreditPurchasesService {
       });
     }
 
-    const offer = parseSearchCreditBonus(
-      await this.analytics?.getFeatureFlagPayload(
-        SEARCH_CREDITS_BONUS_FLAG_KEY,
-      ),
+    const offer = await this.resolveOffer(
+      input.posthogDistinctId?.trim() ||
+        email?.toLowerCase() ||
+        mobile ||
+        userId,
+      input.posthogAnonDistinctId,
     );
     return this.toResponse(
       await this.startCheckout({
@@ -109,6 +117,27 @@ export class SearchCreditPurchasesService {
         mobile,
         offer,
       }),
+    );
+  }
+
+  /**
+   * Experiment variant for this person, then the shared bonus flag.
+   * A missing experiment payload keeps the current sale instead of ₹100 / 100.
+   */
+  private async resolveOffer(
+    distinctId: string,
+    anonDistinctId?: string,
+  ): Promise<SearchCreditOffer> {
+    const pricing = await this.analytics?.getFeatureFlagPayloadForUser(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+      distinctId,
+      anonDistinctId,
+    );
+    if (pricing != null) return parseSearchCreditBonus(pricing);
+    return parseSearchCreditBonus(
+      await this.analytics?.getFeatureFlagPayload(
+        SEARCH_CREDITS_BONUS_FLAG_KEY,
+      ),
     );
   }
 

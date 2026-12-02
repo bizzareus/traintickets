@@ -74,4 +74,25 @@ export function initPosthogBrowser(): void {
   }
 }
 
+/** Ids the server needs to evaluate the same flag variant this browser has. */
+export function readPosthogFlagIdentity(): {
+  distinctId?: string;
+  anonDistinctId?: string;
+} {
+  if (typeof window === "undefined") return {};
+  try {
+    const distinctId = posthog.get_distinct_id()?.trim();
+    const anon = posthog.get_property?.("$anon_distinct_id");
+    const anonDistinctId = typeof anon === "string" ? anon.trim() : "";
+    return {
+      ...(distinctId ? { distinctId } : {}),
+      ...(anonDistinctId && anonDistinctId !== distinctId
+        ? { anonDistinctId }
+        : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
 export { posthog };

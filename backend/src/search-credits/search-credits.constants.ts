@@ -19,6 +19,8 @@ export const discountedPrice = (amount: number): number =>
  * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
  */
 export const SEARCH_CREDITS_BONUS_FLAG_KEY = 'search-credits-bonus';
+/** Multivariate pricing experiment. Payload matches the bonus flag. */
+export const SEARCH_CREDITS_PRICING_FLAG_KEY = 'search-credits-pack-pricing';
 export const MAX_SEARCH_CREDIT_BONUS = 10_000;
 export const MAX_SEARCH_CREDIT_PACK_PRICE_INR = 100_000;
 
