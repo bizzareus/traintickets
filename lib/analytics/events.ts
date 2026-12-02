@@ -759,10 +759,17 @@ export type AnalyticsEvent =
   | {
       name: "search_credits_checkout_completed";
       properties: {
+        /** Prefer server grant events; kept for typed catalogues / legacy. */
         revenue: number;
+        $revenue?: number;
+        amount?: number;
+        currency?: string;
         purchase_ref: string;
         credits: number;
         verification_source: string;
+        bonus_credits?: number;
+        bonus_reason?: string | null;
+        product?: string;
       };
     }
   | {
