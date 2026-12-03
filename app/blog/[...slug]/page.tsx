@@ -269,6 +269,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       sameAs: ["https://linkedin.com/in/kartikarora"],
     },
     publisher: {
+      "@id": `${baseUrl}/#organization`,
       "@type": "Organization",
       name: "LastBerth",
       url: baseUrl,
@@ -279,6 +280,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         height: 180,
       },
     },
+    ...(post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {}),
     inLanguage: lang === "en" ? "en-IN" : `${lang}-IN`,
     image: [`${baseUrl}/opengraph-image`],
   };

@@ -274,6 +274,38 @@ export default async function TrainDetailPage({ params }: Props) {
     },
   };
 
+  const firstStop = stationList?.[0];
+  const lastStop = stationList?.[stationList.length - 1];
+  const trainTripJsonLd =
+    origin && dest
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TrainTrip",
+          name: `${displayName} (${trainNumber})`,
+          trainNumber,
+          departureStation: {
+            "@type": "TrainStation",
+            name: firstStop?.stationName || origin,
+            identifier: firstStop?.stationCode || origin,
+          },
+          arrivalStation: {
+            "@type": "TrainStation",
+            name: lastStop?.stationName || dest,
+            identifier: lastStop?.stationCode || dest,
+          },
+          ...(firstStop?.departureTime
+            ? { departureTime: firstStop.departureTime }
+            : {}),
+          ...(lastStop?.arrivalTime
+            ? { arrivalTime: lastStop.arrivalTime }
+            : {}),
+          provider: {
+            "@type": "Organization",
+            name: "Indian Railways",
+          },
+        }
+      : null;
+
   const faqEntries: { q: string; a: string }[] = [];
   if (trainName) {
     const originChartTime =
@@ -339,6 +371,12 @@ export default async function TrainDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {trainTripJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(trainTripJsonLd) }}
+        />
+      )}
       {faqJsonLd && (
         <script
           type="application/ld+json"

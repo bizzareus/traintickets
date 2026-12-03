@@ -62,18 +62,6 @@ export const metadata: Metadata = {
   },
   description:
     "Find confirmed Indian Railways train tickets for immediate journeys. Search trains, discover split-berth options, and track chart preparation times.",
-  keywords: [
-    "train ticket",
-    "confirmed ticket",
-    "IRCTC",
-    "train booking",
-    "seat availability",
-    "Indian Railways",
-    "last minute train ticket",
-    "chart preparation",
-    "train seat finder",
-    "LastBerth",
-  ],
   authors: [{ name: "LastBerth", url: "https://lastberth.com" }],
   creator: "LastBerth",
   publisher: "LastBerth",
@@ -127,8 +115,6 @@ export const metadata: Metadata = {
   other: {
     "msvalidate.01": "A5FB463C1706FB1DE5F75D9D754846D4",
   },
-  category: "travel",
-  classification: "Train meta search and seat availability",
 };
 
 const rootEntityJsonLd = {
@@ -158,6 +144,12 @@ const rootEntityJsonLd = {
         jobTitle: "Railway Travel Expert",
         url: "https://linkedin.com/in/kartikarora",
         sameAs: ["https://linkedin.com/in/kartikarora"],
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@lastberth.com",
+        url: `${baseUrl}/contact`,
       },
       sameAs: ["https://linkedin.com/in/kartikarora"],
     },

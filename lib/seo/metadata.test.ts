@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildPageMetadata,
+  composeMetaDescription,
+  truncateMetaDescription,
+  truncateTitle,
+} from "./metadata";
+
+test("composeMetaDescription - appends longest fitting suffix when base is short", () => {
+  const base =
+    "1st & 2nd IRCTC reservation chart preparation times for Mandovi Express (10103) from CSMT to MAO.";
+  const result = composeMetaDescription(base, [
+    "Check station-by-station chart timings and post-chart vacant berths.",
+    "Check station chart timings & vacant berths.",
+    "Check station chart timings.",
+  ]);
+  assert.ok(result.length >= 120 && result.length <= 158);
+  assert.ok(!result.endsWith("…"));
+  assert.equal(result, `${base} Check station chart timings & vacant berths.`);
+});
+
+test("composeMetaDescription - preserves base when already within target range", () => {
+  const base =
+    "Compare train schedules and boarding stations from Delhi to Mumbai, then search live seat availability for your travel date.";
+  const result = composeMetaDescription(base, ["Extra suffix."]);
+  assert.equal(result, base);
+});
+
+test("truncateTitle - caps at word boundary without breaking mid-word", () => {
+  const t = truncateTitle("Indian Railways Train Routes & Timetables", 48);
+  assert.equal(t, "Indian Railways Train Routes & Timetables");
+  assert.ok(!t.endsWith("…"));
+});
+
+test("buildPageMetadata - builds canonical, OG, and Twitter cards", () => {
+  const meta = buildPageMetadata({
+    title: "Indian Railways Train Routes & Timetables",
+    description: truncateMetaDescription(
+      "Browse major Indian Railways train corridors across India with schedules.",
+    ),
+    canonical: "/routes",
+  });
+  assert.equal(meta.alternates?.canonical, "/routes");
+  assert.equal(
+    meta.openGraph?.title,
+    "Indian Railways Train Routes & Timetables | LastBerth",
+  );
+  assert.equal(
+    meta.twitter?.title,
+    "Indian Railways Train Routes & Timetables | LastBerth",
+  );
+});

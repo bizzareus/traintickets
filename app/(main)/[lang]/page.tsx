@@ -26,9 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getHomeStrings(lang);
   const title = truncateTitle(`${t.hero.titleHighlight} & ${t.nav.pnrStatus}`);
   const fullTitle = `${title} | LastBerth`;
-  const description = truncateMetaDescription(
-    `${t.hero.subtitle}. ${t.seo.subtitle}`,
-  );
+  const rawDesc =
+    t.seo.subtitle.length <= 158
+      ? t.seo.subtitle
+      : `${t.hero.subtitle} — LastBerth.`;
+  const description = truncateMetaDescription(rawDesc);
   return {
     title,
     description,

@@ -11,7 +11,7 @@ Authoritative Indian Railways ground-truth rules:
 
 - **Reservation Chart Preparation Window:** 1st Reservation Chart is finalized ~4 hours before scheduled departure from the originating station (earlier for trains departing before 08:00 AM, typically 20:00–21:00 the prior night); 2nd Reservation Chart is finalized 30–60 minutes before departure.
 - **Current Availability (CURR_AVBL):** Unbooked quota berths and post-charting cancellations are released into Current Reservation after 1st chart finalization and remain bookable until ~30 minutes before departure.
-- **Jan Vishwas (Amendment of Provisions) Act 2026 Penalties:** Boarding a reserved coach with an unreserved/platform ticket violates Section 138 of the Railways Act (flat ₹500 fine plus fare difference to the next stop). Platform tickets (₹10) permit 2-hour station entry with zero travel rights.
+- **Jan Vishwas (Amendment of Provisions) Act, 2023 (Effective July 2026) Penalties:** Boarding a reserved coach with an unreserved/platform ticket violates Section 138 of the Railways Act (flat ₹500 fine plus fare difference to the next stop). Platform tickets (₹10) permit 2-hour station entry with zero travel rights.
 - **Waiting List Clearance Priority:** GNWL (General) > RLWL (Remote Location) > PQWL (Pooled Quota). Fully waitlisted e-tickets are automatically cancelled and refunded post-charting and cannot be used to board reserved coaches.
 - **IRCTC Booking Timings & Maintenance:** General reservation opens at 08:00 AM IST; Tatkal AC opens at 10:00 AM IST and Tatkal Non-AC at 11:00 AM IST (1 day prior to origin departure); nightly maintenance runs 11:45 PM to 12:20 AM IST.
 

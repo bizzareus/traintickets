@@ -43,7 +43,7 @@ export async function GET() {
 - **Chart Preparation Timings:**
   - 1st Chart: Prepared roughly 4 hours before originating departure (earlier for morning departures).
   - 2nd Chart: Prepared 30 to 60 minutes before departure for current booking.
-- **Jan Vishwas Act 2026 Penalties:**
+- **Jan Vishwas (Amendment of Provisions) Act, 2023 (Effective July 2026) Penalties:**
   - Section 138 fine: Flat ₹500 penalty + fare difference from origin.
   - Platform tickets: ₹10, station entry only for 2 hours, no travel authorization.
 - **Night Maintenance Window:**

@@ -76,8 +76,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       lang === "en"
         ? `What is ${shortTerm}? — Railway Glossary`
         : truncateTitle(`${shortTerm} — ${ui.crumb}`, 48);
+    const fullCandidate = `Meaning of ${item.term} in Indian Railway bookings. ${item.definition}`;
+    const firstSentence =
+      item.definition.split(/(?<=[.!?।])\s+/)[0] ?? item.definition;
+    const conciseCandidate = `${item.term} in Indian Railways: ${firstSentence}`;
     const description = truncateMetaDescription(
-      `Meaning of ${item.term} in Indian Railway bookings. ${item.definition}`,
+      fullCandidate.length <= 158
+        ? fullCandidate
+        : conciseCandidate.length <= 158
+          ? conciseCandidate
+          : `${shortTerm}: ${firstSentence}`,
     );
     const fullTitle = `${title} | LastBerth`;
     return {
@@ -349,6 +357,16 @@ export default async function GlossarySlugPage({ params }: Props) {
           __html: JSON.stringify(indexBreadcrumbJsonLd),
         }}
       />
+      <nav className="mb-6 flex text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link
+          href={lang === "en" ? "/" : `/${lang}`}
+          className="hover:text-blue-600 hover:underline"
+        >
+          LastBerth
+        </Link>
+        <span className="mx-2">/</span>
+        <span className="text-slate-900">{ui.crumb}</span>
+      </nav>
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           {ui.title}
