@@ -48,17 +48,20 @@ export default function RefundPage() {
 
         <section className="mt-8 space-y-3 border-t border-slate-100 pt-6 text-sm leading-relaxed text-slate-600">
           <h2 className="text-base font-bold text-slate-900">
-            LastBerth Chart Alert Refund Policy
+            Chart Alert Refund Policy
           </h2>
           <p>
-            Paid chart alert subscriptions cover automated server polling and
-            real-time vacancy notifications. Eligible refund requests are
-            processed at 50% of the alert fee paid and credited back to the
-            original payment method via Razorpay within 5–7 business days.
+            Chart alerts pay for automatic monitoring and vacancy notifications
+            when seats open up. If you qualify for a refund, you get{" "}
+            <span className="font-medium text-slate-800">50% of the alert fee</span>{" "}
+            back on the same UPI, card, or netbanking method you paid with. Money
+            usually shows up in{" "}
+            <span className="font-medium text-slate-800">5–7 business days</span>{" "}
+            via Razorpay.
           </p>
           <p>
-            Note that LastBerth does not collect train ticket fares—for tickets
-            booked directly on{" "}
+            This refund is only for the LastBerth alert fee—not for train ticket
+            fares. Tickets booked on{" "}
             <a
               href="https://www.irctc.co.in/"
               target="_blank"
@@ -66,9 +69,9 @@ export default function RefundPage() {
               className="font-medium text-blue-600 underline"
             >
               IRCTC
-            </a>
-            , standard Indian Railways cancellation and TDR refund rules apply.
-            You can also review our{" "}
+            </a>{" "}
+            follow Indian Railways cancellation and TDR rules. Need more detail?
+            Read our{" "}
             <Link href="/terms" className="font-medium text-blue-600 underline">
               Terms of Service
             </Link>{" "}
@@ -83,32 +86,31 @@ export default function RefundPage() {
           </p>
 
           <h2 className="pt-2 text-base font-bold text-slate-900">
-            How Refund Requests Are Reviewed
+            How refunds work
           </h2>
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>
-              Enter the email address used during checkout along with your train
-              number, journey date, and Razorpay transaction ID.
+              Submit the form above with the email you used at checkout, your
+              train number, journey date, and Razorpay transaction ID.
             </li>
             <li>
-              Our support team verifies the alert subscription status and checks
-              whether automated chart monitoring was delivered for your train.
+              We check that your alert was active and whether monitoring ran for
+              your train.
             </li>
             <li>
-              Approved refunds are initiated back to your original UPI, card, or
-              netbanking account within 5–7 business days.
+              If approved, we send the refund to your original payment method
+              within 5–7 business days.
             </li>
           </ol>
           <p>
-            If your reservation chart has not yet been prepared, you can track
-            expected release timings on{" "}
+            Chart not out yet? Check expected timings on{" "}
             <Link
               href="/chart-times"
               className="font-medium text-blue-600 underline"
             >
               Train Chart Times
             </Link>{" "}
-            or inspect live post-charting empty seats via{" "}
+            or see open seats after charting on{" "}
             <Link
               href="/chart-vacancy"
               className="font-medium text-blue-600 underline"
