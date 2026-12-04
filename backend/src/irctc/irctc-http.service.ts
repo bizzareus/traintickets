@@ -32,6 +32,12 @@ const DEFAULT_CHART_ATTEMPT_TIMEOUT_MS = (() => {
   return Number.isFinite(n) && n >= 1_000 && n <= 30_000 ? n : 5_000;
 })();
 
+const DEFAULT_PROXY_ATTEMPT_TIMEOUT_MS = (() => {
+  const n = Number.parseInt(process.env.IRCTC_PROXY_TIMEOUT_MS ?? '', 10);
+  if (Number.isFinite(n) && n >= 1_000 && n <= 30_000) return n;
+  return Math.max(DEFAULT_CHART_ATTEMPT_TIMEOUT_MS, 5_000);
+})();
+
 const DEFAULT_CHART_MAX_ATTEMPTS = (() => {
   const n = Number.parseInt(process.env.IRCTC_CHART_MAX_ATTEMPTS ?? '', 10);
   return Number.isFinite(n) && n >= 1 && n <= 6 ? n : 4;
@@ -77,6 +83,10 @@ export class IrctcHttpService {
     serviceName: 'irctc/http-gateway',
     retries: 2,
   });
+
+  private resolveProxyTimeout(timeoutMs: number): number {
+    return Math.max(timeoutMs, DEFAULT_PROXY_ATTEMPT_TIMEOUT_MS);
+  }
 
   /**
    * Returns the configured base URL for IRCTC online-charts requests.
@@ -177,6 +187,7 @@ export class IrctcHttpService {
     if (this.isProxied()) {
       const proxyBase = this.getOnlineChartsBaseUrl();
       const proxyUrl = `${proxyBase}${cleanPath}`;
+      const proxyTimeoutMs = this.resolveProxyTimeout(timeoutMs);
       const t0 = Date.now();
       this.logger.log(
         `${logCtx} routing via ngrok proxy: ${proxyUrl} cookies=${Boolean(options.cookies)}`,
@@ -196,7 +207,7 @@ export class IrctcHttpService {
       try {
         const res = await this.axiosClient.post(proxyUrl, body, {
           headers,
-          timeout: timeoutMs,
+          timeout: proxyTimeoutMs,
         });
         const status = res.status;
         const text =
@@ -244,6 +255,7 @@ export class IrctcHttpService {
     if (this.isProxied()) {
       const proxyBase = this.getOnlineChartsBaseUrl();
       const proxyUrl = `${proxyBase}${cleanPath}`;
+      const proxyTimeoutMs = this.resolveProxyTimeout(timeoutMs);
       const t0 = Date.now();
       this.logger.log(
         `${logCtx} routing via ngrok proxy: ${proxyUrl} cookies=${Boolean(options.cookies)}`,
@@ -252,7 +264,7 @@ export class IrctcHttpService {
       try {
         const res = await this.axiosClient.get(proxyUrl, {
           headers,
-          timeout: timeoutMs,
+          timeout: proxyTimeoutMs,
         });
         const status = res.status;
         const text =
