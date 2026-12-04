@@ -546,7 +546,8 @@ export class SearchCreditsService {
       );
       return;
     }
-    if (outcome === 'SUCCESS') void this.settleOne(requestId);
+    // Keep request path lightweight and deterministic; cron-based settlement
+    // handles debits shortly after completion.
   }
 
   /** Settle one log; safe to call repeatedly (conditional transitions only). */
