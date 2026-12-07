@@ -204,29 +204,14 @@ export function SearchCreditsPaywall({
   const packCredits = creditOffer.credits + creditOffer.bonus;
   const packPrice = creditOffer.price;
 
-  const finishPaidPurchase = useCallback(
-    (
-      ref: string,
-      credits: number,
-      verificationSource: string,
-      amount?: number,
-    ) => {
-      stopPolling();
-      setPhase("done");
-      trackAnalyticsEvent({
-        name: "search_credits_checkout_completed",
-        properties: {
-          revenue: amount ?? packPrice,
-          purchase_ref: ref,
-          credits,
-          verification_source: verificationSource,
-        },
-      });
-      notifySearchCreditsUpdated();
-      onUnlocked();
-    },
-    [onUnlocked, packPrice, stopPolling],
-  );
+  const finishPaidPurchase = useCallback(() => {
+    stopPolling();
+    setPhase("done");
+    // Conversion/revenue are captured server-side on grant so webhook-only
+    // payments still attribute to the browser PostHog person in experiments.
+    notifySearchCreditsUpdated();
+    onUnlocked();
+  }, [onUnlocked, stopPolling]);
 
   const pollUntilPaid = useCallback(
     (ref: string) => {
@@ -244,12 +229,7 @@ export function SearchCreditsPaywall({
         void fetchPurchaseStatus(ref)
           .then((status) => {
             if (status.status === "PAID") {
-              finishPaidPurchase(
-                ref,
-                status.credits,
-                "paywall_poll",
-                status.amount,
-              );
+              finishPaidPurchase();
             } else if (status.status === "FAILED") {
               stopPolling();
               setPhase("error");
@@ -271,12 +251,7 @@ export function SearchCreditsPaywall({
     try {
       const status = await verifyPurchase(purchaseRef);
       if (status.status === "PAID") {
-        finishPaidPurchase(
-          purchaseRef,
-          status.credits,
-          "paywall_manual_verify",
-          status.amount,
-        );
+        finishPaidPurchase();
       } else if (status.status === "FAILED") {
         stopPolling();
         setPhase("error");

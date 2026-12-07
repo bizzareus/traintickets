@@ -165,6 +165,7 @@ export class SearchCreditPurchasesService {
     creditQuantity: number;
     bonusCredits: number;
     bonusReason: string | null;
+    posthogDistinctId?: string | null;
   }) {
     return this.startCheckout({
       userId: anchor.userId,
@@ -177,6 +178,7 @@ export class SearchCreditPurchasesService {
         bonus: anchor.bonusCredits,
         reason: anchor.bonusReason ?? '',
       },
+      posthogDistinctId: anchor.posthogDistinctId ?? null,
     });
   }
 
@@ -445,30 +447,59 @@ export class SearchCreditPurchasesService {
     });
 
     if (!result.already) {
-      this.analytics?.capture(
-        'search_credits_purchase_completed',
-        {
-          purchase_ref: result.purchase.purchaseRef,
-          revenue: result.purchase.amount,
-          amount: result.purchase.amount,
-          currency: result.purchase.currency,
-          credits: result.purchase.creditQuantity,
-          bonus_credits: result.purchase.bonusCredits,
-          bonus_reason: result.purchase.bonusReason,
-          product: 'search_credits_pack',
-          ...(result.purchase.pricingVariant
-            ? {
-                $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
-                $feature_flag_response: result.purchase.pricingVariant,
-              }
-            : {}),
-        },
-        result.purchase.posthogDistinctId || result.purchase.userId,
-      );
+      this.capturePurchaseConversion(result.purchase);
       await this.sendPurchaseEmail(result.purchase);
     }
 
     return this.toStatus(result.purchase);
+  }
+
+  /**
+   * Attribute conversion + revenue to the browser person who saw the
+   * experiment. Falls back to the Auth0 user id only when the checkout
+   * request never sent a PostHog id (legacy / broken clients).
+   */
+  private capturePurchaseConversion(purchase: {
+    purchaseRef: string;
+    userId: string;
+    amount: number;
+    currency: string;
+    creditQuantity: number;
+    bonusCredits: number;
+    bonusReason: string | null;
+    posthogDistinctId: string | null;
+    pricingVariant: string | null;
+  }): void {
+    const distinctId = purchase.posthogDistinctId?.trim() || purchase.userId;
+    const properties = {
+      purchase_ref: purchase.purchaseRef,
+      $revenue: purchase.amount,
+      revenue: purchase.amount,
+      amount: purchase.amount,
+      currency: purchase.currency,
+      credits: purchase.creditQuantity,
+      bonus_credits: purchase.bonusCredits,
+      bonus_reason: purchase.bonusReason,
+      product: 'search_credits_pack',
+      verification_source: 'server_grant',
+      ...(purchase.pricingVariant
+        ? {
+            $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
+            $feature_flag_response: purchase.pricingVariant,
+          }
+        : {}),
+    };
+    // Funnel metrics use checkout_completed; revenue dashboards use purchase_completed.
+    this.analytics?.capture(
+      'search_credits_checkout_completed',
+      properties,
+      distinctId,
+    );
+    this.analytics?.capture(
+      'search_credits_purchase_completed',
+      properties,
+      distinctId,
+    );
   }
 
   private async sendPurchaseEmail(
