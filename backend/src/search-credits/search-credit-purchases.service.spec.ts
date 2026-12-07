@@ -58,6 +58,7 @@ function makeDeps() {
     capture: jest.fn(),
     getFeatureFlagPayload: jest.fn().mockResolvedValue(null),
     getFeatureFlagForUser: jest.fn().mockResolvedValue(null),
+    isFeatureFlagEnabled: jest.fn().mockResolvedValue(false),
   };
   const notifications = {
     sendEmail: jest.fn().mockResolvedValue(true),
@@ -158,6 +159,7 @@ describe('SearchCreditPurchasesService', () => {
   it('does not reuse a pending link for a different pack', async () => {
     const { prisma, service, muzobox, analytics } = makeDeps();
     analytics.getFeatureFlagForUser.mockResolvedValue({
+      enabled: true,
       variant: 'mid_bonus',
       payload: { price: 149, credits: 20, bonus: 10, reason: 'Bonus pack' },
     });
@@ -200,6 +202,8 @@ describe('SearchCreditPurchasesService', () => {
 
   it('locks a PostHog bonus payload into the checkout and skips a zero bonus', async () => {
     const { prisma, service, muzobox, analytics } = makeDeps();
+    // Bonus sale only applies when the pricing experiment is confirmed off.
+    analytics.isFeatureFlagEnabled.mockResolvedValue(false);
     analytics.getFeatureFlagPayload.mockResolvedValue({
       price: 100,
       credits: 100,
@@ -219,6 +223,9 @@ describe('SearchCreditPurchasesService', () => {
       ServiceUnavailableException,
     );
     expect(analytics.getFeatureFlagForUser).not.toHaveBeenCalled();
+    expect(analytics.isFeatureFlagEnabled).toHaveBeenCalledWith(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+    );
     expect(analytics.getFeatureFlagPayload).toHaveBeenCalledWith(
       SEARCH_CREDITS_BONUS_FLAG_KEY,
     );
@@ -234,9 +241,84 @@ describe('SearchCreditPurchasesService', () => {
     );
   });
 
+  it.each([true, null])(
+    'does not bill the ₹200 sale flag when pricing experiment enabled=%s',
+    async (pricingLive) => {
+      const { prisma, service, muzobox, analytics } = makeDeps();
+      analytics.isFeatureFlagEnabled.mockResolvedValue(pricingLive);
+      analytics.getFeatureFlagPayload.mockResolvedValue({
+        price: 200,
+        credits: 25,
+        bonus: 25,
+        reason: 'Year End Sale',
+      });
+      prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+      prisma.searchCreditPurchase.create.mockResolvedValue({
+        id: 'p-default',
+        purchaseRef: 'SC-DEFAULT',
+        amount: CREDIT_PACK_PRICE_INR,
+      });
+      prisma.user.findUnique.mockResolvedValue(null);
+      muzobox.post.mockRejectedValueOnce(new Error('timeout'));
+
+      await expect(
+        service.createPurchase(mockReq(), {}),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+      expect(analytics.getFeatureFlagPayload).not.toHaveBeenCalled();
+      expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            amount: CREDIT_PACK_PRICE_INR,
+            creditQuantity: CREDIT_PACK_QUANTITY,
+            bonusCredits: 0,
+            pricingVariant: null,
+          }),
+        }),
+      );
+    },
+  );
+
+  it('keeps catalog defaults when a browser id misses experiment assignment', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagForUser.mockResolvedValue(null);
+    analytics.getFeatureFlagPayload.mockResolvedValue({
+      price: 200,
+      credits: 25,
+      bonus: 25,
+      reason: 'Year End Sale',
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-miss',
+      purchaseRef: 'SC-MISS',
+      amount: CREDIT_PACK_PRICE_INR,
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockRejectedValueOnce(new Error('timeout'));
+
+    await expect(
+      service.createPurchase(mockReq(), { posthogDistinctId: 'browser-miss' }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(analytics.getFeatureFlagPayload).not.toHaveBeenCalled();
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: CREDIT_PACK_PRICE_INR,
+          creditQuantity: CREDIT_PACK_QUANTITY,
+          bonusCredits: 0,
+          posthogDistinctId: 'browser-miss',
+          pricingVariant: null,
+        }),
+      }),
+    );
+  });
+
   it('charges the experiment variant for the browser distinct id', async () => {
     const { prisma, service, muzobox, analytics } = makeDeps();
     analytics.getFeatureFlagForUser.mockResolvedValue({
+      enabled: true,
       variant: 'starter',
       payload: {
         price: 99,
