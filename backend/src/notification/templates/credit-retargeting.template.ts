@@ -8,6 +8,11 @@ export interface CreditRetargetingTemplateParams {
   payUrl: string;
   /** Amount payable for the pack behind `payUrl`, in rupees. */
   amount: number;
+  /**
+   * Pre-discount pack price the user was shown (PostHog experiment / anchor
+   * purchase). Required for DISCOUNT_OFFER so "instead of ₹X" is not hardcoded.
+   */
+  originalAmount?: number;
   credits: number;
   unsubscribeUrl: string;
 }
@@ -38,13 +43,16 @@ const STAGE_COPY: Record<
     body: `Your payment is still pending, so we've reset your free search quota and extended your trial by <strong>3 more searches</strong>. Ready for more? Get <strong>${credits} credits</strong> for ₹${amount}.`,
     cta: `Get ${credits} credits (₹${amount})`,
   }),
-  DISCOUNT_OFFER: ({ amount, credits }) => ({
-    subject: 'Get 20% off your LastBerth search credits',
-    badge: '20% OFF, JUST FOR YOU',
-    heading: `${credits} search credits for just ₹${amount}`,
-    body: `Still thinking it over? Here's <strong>20% off</strong> your purchase, available only to you. Pay ₹${amount} instead of ₹100 for <strong>${credits} credits</strong>.`,
-    cta: `Pay ₹${amount} and save 20%`,
-  }),
+  DISCOUNT_OFFER: ({ amount, credits, originalAmount }) => {
+    const was = originalAmount ?? amount;
+    return {
+      subject: 'Get 20% off your LastBerth search credits',
+      badge: '20% OFF, JUST FOR YOU',
+      heading: `${credits} search credits for just ₹${amount}`,
+      body: `Still thinking it over? Here's <strong>20% off</strong> your purchase, available only to you. Pay ₹${amount} instead of ₹${was} for <strong>${credits} credits</strong>.`,
+      cta: `Pay ₹${amount} and save 20%`,
+    };
+  },
 };
 
 export function getCreditRetargetingSubject(

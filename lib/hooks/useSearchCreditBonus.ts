@@ -23,7 +23,9 @@ const DEFAULT_OFFER: SearchCreditOffer = {
 };
 
 /** Live PostHog pack price, credits, and optional bonus. */
-export function useSearchCreditBonus(): SearchCreditOffer {
+export function useSearchCreditBonus(): SearchCreditOffer & {
+  variant: string | null;
+} {
   const pricingVariant = useFeatureFlagVariantKey(
     SEARCH_CREDITS_PRICING_FLAG_KEY,
   );
@@ -32,8 +34,14 @@ export function useSearchCreditBonus(): SearchCreditOffer {
   const bonusPayload = useFeatureFlagPayload(SEARCH_CREDITS_BONUS_FLAG_KEY);
   return useMemo(() => {
     if (typeof pricingVariant === "string" && pricingPayload != null) {
-      return parseSearchCreditBonus(pricingPayload);
+      return {
+        ...parseSearchCreditBonus(pricingPayload),
+        variant: pricingVariant,
+      };
     }
-    return bonusEnabled ? parseSearchCreditBonus(bonusPayload) : DEFAULT_OFFER;
+    return {
+      ...(bonusEnabled ? parseSearchCreditBonus(bonusPayload) : DEFAULT_OFFER),
+      variant: null,
+    };
   }, [pricingVariant, pricingPayload, bonusEnabled, bonusPayload]);
 }

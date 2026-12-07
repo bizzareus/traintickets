@@ -81,13 +81,22 @@ export class SearchCreditPurchasesService {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new BadRequestException('Enter a valid email address');
     }
-    // Idempotent checkout: reuse a recent pending link instead of minting
-    // another one after an ambiguous client failure.
+    const browserId = input.posthogDistinctId?.trim() || '';
+    const { offer, variant } = await this.resolveOffer(
+      browserId,
+      input.posthogAnonDistinctId,
+    );
+    const credits = offer.credits + offer.bonus;
+    // Idempotent checkout: reuse a recent pending link only when it is the
+    // same pack. A different variant must not bill the previous price.
     const recent = await this.prisma.searchCreditPurchase.findFirst({
       where: {
         userId,
         status: 'PENDING',
         createdAt: { gte: new Date(Date.now() - 15 * 60_000) },
+        amount: offer.price,
+        creditQuantity: credits,
+        bonusCredits: offer.bonus,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -102,11 +111,6 @@ export class SearchCreditPurchasesService {
       });
     }
 
-    const posthogDistinctId = input.posthogDistinctId?.trim() || null;
-    const offer = await this.resolveOffer(
-      posthogDistinctId || email?.toLowerCase() || mobile || userId,
-      input.posthogAnonDistinctId,
-    );
     return this.toResponse(
       await this.startCheckout({
         userId,
@@ -114,30 +118,41 @@ export class SearchCreditPurchasesService {
         email,
         mobile,
         offer,
-        posthogDistinctId,
+        posthogDistinctId: browserId || null,
+        pricingVariant: variant,
       }),
     );
   }
 
   /**
-   * Experiment variant for this person, then the shared bonus flag.
-   * A missing experiment payload keeps the current sale instead of ₹100 / 100.
+   * Prices the experiment from the browser that saw the paywall.
+   * Without that id, the shared sale flag applies.
    */
   private async resolveOffer(
     distinctId: string,
     anonDistinctId?: string,
-  ): Promise<SearchCreditOffer> {
-    const pricing = await this.analytics?.getFeatureFlagPayloadForUser(
-      SEARCH_CREDITS_PRICING_FLAG_KEY,
-      distinctId,
-      anonDistinctId,
-    );
-    if (pricing != null) return parseSearchCreditBonus(pricing);
-    return parseSearchCreditBonus(
-      await this.analytics?.getFeatureFlagPayload(
-        SEARCH_CREDITS_BONUS_FLAG_KEY,
+  ): Promise<{ offer: SearchCreditOffer; variant: string | null }> {
+    if (distinctId) {
+      const pricing = await this.analytics?.getFeatureFlagForUser(
+        SEARCH_CREDITS_PRICING_FLAG_KEY,
+        distinctId,
+        anonDistinctId,
+      );
+      if (pricing) {
+        return {
+          offer: parseSearchCreditBonus(pricing.payload),
+          variant: pricing.variant,
+        };
+      }
+    }
+    return {
+      offer: parseSearchCreditBonus(
+        await this.analytics?.getFeatureFlagPayload(
+          SEARCH_CREDITS_BONUS_FLAG_KEY,
+        ),
       ),
-    );
+      variant: null,
+    };
   }
 
   /** One-time discounted copy of an abandoned purchase, created server-side. */
@@ -174,6 +189,7 @@ export class SearchCreditPurchasesService {
     mobile: string | null;
     offer: SearchCreditOffer;
     posthogDistinctId?: string | null;
+    pricingVariant?: string | null;
   }) {
     const { userId, email, mobile, offer } = input;
     const credits = offer.credits + offer.bonus;
@@ -192,6 +208,7 @@ export class SearchCreditPurchasesService {
         contactEmail: email,
         contactMobile: mobile,
         posthogDistinctId: input.posthogDistinctId || null,
+        pricingVariant: input.pricingVariant || null,
       },
     });
 
@@ -451,6 +468,7 @@ export class SearchCreditPurchasesService {
     bonusCredits: number;
     bonusReason: string | null;
     posthogDistinctId: string | null;
+    pricingVariant: string | null;
   }): void {
     const distinctId = purchase.posthogDistinctId?.trim() || purchase.userId;
     const properties = {
@@ -464,6 +482,12 @@ export class SearchCreditPurchasesService {
       bonus_reason: purchase.bonusReason,
       product: 'search_credits_pack',
       verification_source: 'server_grant',
+      ...(purchase.pricingVariant
+        ? {
+            $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
+            $feature_flag_response: purchase.pricingVariant,
+          }
+        : {}),
     };
     // Funnel metrics use checkout_completed; revenue dashboards use purchase_completed.
     this.analytics?.capture(

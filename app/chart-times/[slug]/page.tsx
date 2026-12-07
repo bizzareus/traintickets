@@ -7,7 +7,7 @@ import {
   parseTrainNumberFromSlug,
 } from "@/lib/chartTimes";
 import { formatJourneyDateUtcLabel } from "@/lib/stationChartMetaSummary";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildPageMetadata, composeMetaDescription } from "@/lib/seo/metadata";
 import { buildTrainSlug } from "@/lib/trainSlug";
 import ChartTimesTable from "./ChartTimesTable";
 import ChartTimeAlertCTA from "./ChartTimeAlertCTA";
@@ -49,10 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rawDescription = `1st & 2nd IRCTC reservation chart preparation times for ${data.trainName} (${data.trainNumber}) from ${data.originStation} to ${data.destinationStation}.`;
   return buildPageMetadata({
     title: `${data.trainName} (${data.trainNumber}) Chart Preparation Time`,
-    description:
-      rawDescription.length < 120
-        ? `${rawDescription} Check station-by-station chart timings and post-chart vacant berths.`
-        : rawDescription,
+    description: composeMetaDescription(rawDescription, [
+      "Check station-by-station chart timings and post-chart vacant berths.",
+      "Check station chart timings & vacant berths.",
+      "Check station chart timings.",
+    ]),
     canonical: `/chart-times/${data.slug}`,
     type: "article",
     keywords: buildChartTimesKeywords(data),

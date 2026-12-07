@@ -3,7 +3,7 @@ import path from "node:path";
 import { cache as reactCache } from "react";
 const cache = (reactCache as <T>(fn: T) => T) || ((fn) => fn);
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildPageMetadata, composeMetaDescription } from "@/lib/seo/metadata";
 
 /**
  * IRCTC standard class/zone catering menus (Rajdhani/premium 1AC-EC, AC
@@ -364,17 +364,22 @@ export function standardMenuMetadata(slug: string): Metadata {
     .flatMap((z) => z.services.map((s) => s.price))
     .filter((p): p is number => typeof p === "number");
   const min = prices.length ? Math.min(...prices) : null;
+  const baseDescription = `Official IRCTC food menu and catering prices for ${cfg.classGroupName}${
+    min != null ? `, starting at ₹${min}` : ""
+  }, inclusive of taxes.`;
   return buildPageMetadata({
     title: cfg.metaTitle,
-    description: `Official IRCTC food menu and catering prices for ${cfg.classGroupName} on ${cfg.covers}. Breakfast, lunch, dinner & tea${
-      min != null ? `, starting at ₹${min}` : ""
-    }, inclusive of taxes.`,
+    description: composeMetaDescription(baseDescription, [
+      `Covers ${cfg.covers}.`,
+      "Includes breakfast, lunch, dinner & tea.",
+      "Includes meals & tea.",
+    ]),
     canonical: `/irctc-train-food-menu/${cfg.slug}`,
     keywords: [
       `${cfg.classGroupName} food menu`,
-      `duronto sleeper food menu price`,
-      `duronto sleeper meal charges`,
-      `irctc ${cfg.slug} menu`,
+      `${cfg.classGroupName} meal prices`,
+      `irctc ${cfg.classGroupName} catering charges`,
+      `irctc ${cfg.slug.replace(/-/g, " ")}`,
       `train meal price ${cfg.classGroup}`,
     ],
   });

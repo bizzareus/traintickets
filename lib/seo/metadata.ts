@@ -87,6 +87,31 @@ export function truncateMetaDescription(text: string, max = 158): string {
   return truncateAtWord(text, max, 80);
 }
 
+/**
+ * Pick the longest suffix that keeps `base + " " + suffix` within `max` chars
+ * (avoiding ellipsis truncation) when `base` is shorter than `minTarget`.
+ */
+export function composeMetaDescription(
+  base: string,
+  suffixes: readonly string[] = [],
+  max = 158,
+  minTarget = 120,
+): string {
+  const cleanBase = base.replace(/\s+/g, " ").trim();
+  if (cleanBase.length > max) {
+    return truncateMetaDescription(cleanBase, max);
+  }
+  if (cleanBase.length < minTarget) {
+    for (const suffix of suffixes) {
+      const cleanSuffix = suffix.replace(/\s+/g, " ").trim();
+      if (!cleanSuffix) continue;
+      const combined = `${cleanBase} ${cleanSuffix}`;
+      if (combined.length <= max) return combined;
+    }
+  }
+  return cleanBase;
+}
+
 export const DEFAULT_GOOGLEBOT_ROBOTS = {
   index: true,
   follow: true,

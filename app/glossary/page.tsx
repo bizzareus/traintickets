@@ -69,6 +69,13 @@ export default function GlossaryIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      <nav className="mb-6 flex text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-blue-600 hover:underline">
+          LastBerth
+        </Link>
+        <span className="mx-2">/</span>
+        <span className="text-slate-900">Railway Glossary</span>
+      </nav>
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           {ui.title}

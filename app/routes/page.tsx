@@ -7,7 +7,7 @@ import { getBaseUrl } from "@/lib/site-url";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Popular Indian Railways Train Routes & Timetables",
+  title: "Indian Railways Train Routes & Timetables",
   description:
     "Browse major Indian Railways train corridors between Delhi, Mumbai, Bengaluru, Chennai, Kolkata, Patna, Pune, and Hyderabad with train numbers and schedules.",
   canonical: "/routes",

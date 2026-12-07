@@ -12,7 +12,7 @@ import {
   buildFaqPageJsonLd,
   buildOpenGraph,
   buildTwitterCard,
-  truncateMetaDescription,
+  composeMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { FaqSection } from "@/components/seo/FaqSection";
@@ -80,11 +80,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rawDescription = `Official IRCTC food menu and prices for ${menu.trainName} (${menu.trainNumberPair})${routePart}. Meals by class (${menu.classes
     .map((c) => c.classCode)
     .join(", ")})${min != null ? `, from ₹${min}` : ""}.`;
-  const description = truncateMetaDescription(
-    rawDescription.length < 120
-      ? `${rawDescription} Includes breakfast, lunch, dinner and beverage rates.`
-      : rawDescription,
-  );
+  const description = composeMetaDescription(rawDescription, [
+    "Includes breakfast, lunch, dinner and beverage rates.",
+    "Includes meal and beverage rates.",
+    "Includes meal rates.",
+  ]);
   const pageTitle = title(menu);
   const canonical = `/irctc-train-food-menu/${menu.slug}`;
   return {

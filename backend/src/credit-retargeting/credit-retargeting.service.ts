@@ -262,12 +262,14 @@ export class CreditRetargetingService {
       SearchCreditPurchase,
       'payUrl' | 'amount' | 'creditQuantity'
     >,
+    originalAmount?: number,
   ): Promise<boolean> {
     return this.notifications.sendCreditRetargetingEmail({
       to,
       stage,
       payUrl: purchase.payUrl!,
       amount: purchase.amount,
+      ...(originalAmount != null ? { originalAmount } : {}),
       credits: purchase.creditQuantity,
     });
   }
@@ -313,7 +315,7 @@ export class CreditRetargetingService {
     const offer = await this.findOrCreateOffer(journey, anchor);
     if (
       !offer.payUrl ||
-      !(await this.sendEmail('DISCOUNT_OFFER', email, offer))
+      !(await this.sendEmail('DISCOUNT_OFFER', email, offer, anchor.amount))
     ) {
       return false;
     }

@@ -29,15 +29,7 @@ export class HealthController {
       async () => {
         const database = this.indicator.check('database');
         try {
-          await this.prisma.$transaction(
-            async (transaction) => {
-              await transaction.$executeRawUnsafe(
-                "SET LOCAL statement_timeout = '1500ms'",
-              );
-              await transaction.$queryRawUnsafe('SELECT 1');
-            },
-            { maxWait: 1_000, timeout: 2_000 },
-          );
+          await this.prisma.$queryRawUnsafe('SELECT 1');
           return database.up();
         } catch (error) {
           return database.down({

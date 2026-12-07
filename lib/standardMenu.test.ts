@@ -36,4 +36,16 @@ test("standardMenuMetadata - generates page metadata", () => {
   assert.ok(meta);
   assert.equal(meta.title, "AC 2A/3A/Chair Car Food Menu & Meal Prices");
   assert.ok(meta.description?.includes("Official IRCTC food menu"));
+  assert.ok(!meta.description?.endsWith("…"));
+
+  const rajdhaniMeta = standardMenuMetadata(
+    "rajdhani-express-food-menu-prices",
+  );
+  assert.ok(rajdhaniMeta.description?.includes("Official IRCTC food menu"));
+  assert.ok((rajdhaniMeta.description?.length ?? 0) <= 158);
+  assert.ok(!rajdhaniMeta.description?.endsWith("…"));
+  const keywords = Array.isArray(rajdhaniMeta.keywords)
+    ? rajdhaniMeta.keywords
+    : [];
+  assert.ok(!keywords.some((k) => k.includes("duronto sleeper")));
 });

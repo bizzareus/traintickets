@@ -11,6 +11,8 @@ const flagCacheKey = (
 ): string =>
   [flagKey, identity.distinctId, identity.anonDistinctId ?? ''].join('\n');
 
+type FlagEvaluation = { variant: string | null; payload: unknown };
+
 @Injectable()
 export class PostHogAnalyticsService {
   private readonly logger = new Logger(PostHogAnalyticsService.name);
@@ -18,9 +20,12 @@ export class PostHogAnalyticsService {
   private readonly apiKey: string | null;
   private readonly flagPayloadCaches = new Map<
     string,
-    { value: unknown; expiresAt: number }
+    { value: FlagEvaluation | null; expiresAt: number }
   >();
-  private readonly inflightFlagFetches = new Map<string, Promise<unknown>>();
+  private readonly inflightFlagFetches = new Map<
+    string,
+    Promise<FlagEvaluation | null>
+  >();
 
   constructor() {
     this.host = (
@@ -104,31 +109,37 @@ export class PostHogAnalyticsService {
    * configured prices back to defaults.
    */
   async getFeatureFlagPayload(flagKey: string): Promise<unknown> {
-    return this.readFlagPayload(flagKey, { distinctId: 'backend-flags' });
+    const evaluated = await this.readFlagPayload(flagKey, {
+      distinctId: 'backend-flags',
+    });
+    return evaluated?.payload ?? null;
   }
 
   /**
-   * Payload for one person. `anonDistinctId` keeps the variant they saw
-   * before login when the flag persists across authentication.
+   * Variant and payload for one browser. `anonDistinctId` keeps the variant
+   * they saw before login when the flag persists across authentication.
+   * Returns null when the flag is off or has no payload.
    */
-  async getFeatureFlagPayloadForUser(
+  async getFeatureFlagForUser(
     flagKey: string,
     distinctId: string,
     anonDistinctId?: string,
-  ): Promise<unknown> {
+  ): Promise<FlagEvaluation | null> {
     const id = distinctId.trim();
     if (!id) return null;
     const anon = anonDistinctId?.trim();
-    return this.readFlagPayload(flagKey, {
+    const evaluated = await this.readFlagPayload(flagKey, {
       distinctId: id,
       ...(anon && anon !== id ? { anonDistinctId: anon } : {}),
     });
+    if (!evaluated?.payload) return null;
+    return evaluated;
   }
 
   private async readFlagPayload(
     flagKey: string,
     identity: { distinctId: string; anonDistinctId?: string },
-  ): Promise<unknown> {
+  ): Promise<FlagEvaluation | null> {
     if (!this.apiKey) return null;
     const cacheKey = flagCacheKey(flagKey, identity);
     const cached = this.flagPayloadCaches.get(cacheKey);
@@ -149,8 +160,8 @@ export class PostHogAnalyticsService {
   private async fetchFlagPayload(
     flagKey: string,
     identity: { distinctId: string; anonDistinctId?: string },
-    stale: { value: unknown } | undefined,
-  ): Promise<unknown> {
+    stale: { value: FlagEvaluation | null } | undefined,
+  ): Promise<FlagEvaluation | null> {
     const cacheKey = flagCacheKey(flagKey, identity);
     try {
       const response = await fetchWithTimeout(
@@ -178,18 +189,28 @@ export class PostHogAnalyticsService {
       const data = (await response.json()) as {
         flags?: Record<
           string,
-          { enabled?: boolean; metadata?: { payload?: unknown } }
+          {
+            enabled?: boolean;
+            variant?: unknown;
+            payload?: unknown;
+            metadata?: { payload?: unknown };
+          }
         >;
       };
       const detail = data.flags?.[flagKey];
       const payload = detail?.enabled
-        ? (detail.metadata?.payload ?? null)
+        ? (detail.metadata?.payload ?? detail.payload ?? null)
         : null;
+      const variant =
+        detail?.enabled && typeof detail.variant === 'string'
+          ? detail.variant
+          : null;
+      const value = { variant, payload };
       this.flagPayloadCaches.set(cacheKey, {
-        value: payload,
+        value,
         expiresAt: Date.now() + FLAG_PAYLOAD_TTL_MS,
       });
-      return payload;
+      return value;
     } catch (err) {
       if (stale) {
         this.flagPayloadCaches.set(cacheKey, {

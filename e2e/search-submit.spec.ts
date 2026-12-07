@@ -68,7 +68,7 @@ test("draft fields preserve results and scans until Search trains is clicked", a
   const { searches, scans } = await setup(page);
   await page.goto("/");
   await expect(page.getByLabel("Departure date", { exact: true })).toHaveValue(
-    /Oct 01/,
+    /1st Oct, Thu/,
   );
   await selectStation(page, "From", "ORIG");
   await selectStation(page, "To", "DEST");

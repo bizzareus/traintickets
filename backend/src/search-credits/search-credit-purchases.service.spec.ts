@@ -57,7 +57,7 @@ function makeDeps() {
   const analytics = {
     capture: jest.fn(),
     getFeatureFlagPayload: jest.fn().mockResolvedValue(null),
-    getFeatureFlagPayloadForUser: jest.fn().mockResolvedValue(null),
+    getFeatureFlagForUser: jest.fn().mockResolvedValue(null),
   };
   const notifications = {
     sendEmail: jest.fn().mockResolvedValue(true),
@@ -135,7 +135,9 @@ describe('SearchCreditPurchasesService', () => {
     prisma.searchCreditPurchase.findFirst.mockResolvedValue({
       purchaseRef: 'SC-REUSE',
       payUrl: 'https://muzobox.test/pay/reuse',
+      amount: CREDIT_PACK_PRICE_INR,
       creditQuantity: CREDIT_PACK_QUANTITY,
+      bonusCredits: 0,
     });
 
     const res = await service.createPurchase(mockReq(), {
@@ -151,6 +153,37 @@ describe('SearchCreditPurchasesService', () => {
       currency: 'INR',
     });
     expect(muzobox.post).not.toHaveBeenCalled();
+  });
+
+  it('does not reuse a pending link for a different pack', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagForUser.mockResolvedValue({
+      variant: 'mid_bonus',
+      payload: { price: 149, credits: 20, bonus: 10, reason: 'Bonus pack' },
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-new',
+      purchaseRef: 'SC-NEWPACK',
+      amount: 149,
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockRejectedValueOnce(new Error('timeout'));
+
+    await expect(
+      service.createPurchase(mockReq(), { posthogDistinctId: 'browser-1' }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(prisma.searchCreditPurchase.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          amount: 149,
+          creditQuantity: 30,
+          bonusCredits: 10,
+        }),
+      }),
+    );
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalled();
   });
 
   it('validates email format and requires sign-in before creating purchase', async () => {
@@ -185,11 +218,7 @@ describe('SearchCreditPurchasesService', () => {
     await expect(service.createPurchase(mockReq(), {})).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
-    expect(analytics.getFeatureFlagPayloadForUser).toHaveBeenCalledWith(
-      SEARCH_CREDITS_PRICING_FLAG_KEY,
-      'u1',
-      undefined,
-    );
+    expect(analytics.getFeatureFlagForUser).not.toHaveBeenCalled();
     expect(analytics.getFeatureFlagPayload).toHaveBeenCalledWith(
       SEARCH_CREDITS_BONUS_FLAG_KEY,
     );
@@ -207,11 +236,14 @@ describe('SearchCreditPurchasesService', () => {
 
   it('charges the experiment variant for the browser distinct id', async () => {
     const { prisma, service, muzobox, analytics } = makeDeps();
-    analytics.getFeatureFlagPayloadForUser.mockResolvedValue({
-      price: 99,
-      credits: 15,
-      bonus: 5,
-      reason: 'Starter pack',
+    analytics.getFeatureFlagForUser.mockResolvedValue({
+      variant: 'starter',
+      payload: {
+        price: 99,
+        credits: 15,
+        bonus: 5,
+        reason: 'Starter pack',
+      },
     });
     prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
     prisma.searchCreditPurchase.create.mockResolvedValue({
@@ -230,7 +262,7 @@ describe('SearchCreditPurchasesService', () => {
       }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
 
-    expect(analytics.getFeatureFlagPayloadForUser).toHaveBeenCalledWith(
+    expect(analytics.getFeatureFlagForUser).toHaveBeenCalledWith(
       SEARCH_CREDITS_PRICING_FLAG_KEY,
       'anon-device',
       'anon-device',
@@ -244,6 +276,7 @@ describe('SearchCreditPurchasesService', () => {
           bonusCredits: 5,
           bonusReason: 'Starter pack',
           posthogDistinctId: 'anon-device',
+          pricingVariant: 'starter',
         }),
       }),
     );
@@ -341,6 +374,7 @@ describe('SearchCreditPurchasesService', () => {
       status: 'PENDING',
       muzoboxPaymentId: 'mz-1',
       posthogDistinctId: 'ph-browser-1',
+      pricingVariant: 'starter',
       paidAt: null,
     };
     const paidRow = {
@@ -396,6 +430,8 @@ describe('SearchCreditPurchasesService', () => {
       expect.objectContaining({
         purchase_ref: 'SC-100',
         $revenue: CREDIT_PACK_PRICE_INR,
+        $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
+        $feature_flag_response: 'starter',
       }),
       'ph-browser-1',
     );

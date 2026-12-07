@@ -68,10 +68,14 @@ export function Header({
                 {l.label}
               </Link>
             ))}
+            <span aria-hidden="true" className="h-4 w-px bg-slate-200" />
             <HeaderCreditsBadge variant="desktop" />
           </nav>
-          {/* Mobile hamburger menu (below md) */}
-          <MobileNav links={links} />
+          {/* Mobile credits / sign-in pill + hamburger menu (below md) */}
+          <div className="flex items-center gap-1.5 md:hidden">
+            <HeaderCreditsBadge variant="desktop" />
+            <MobileNav links={links} />
+          </div>
         </div>
       </header>
       <BonusCreditsBanner />
