@@ -7,6 +7,7 @@ import {
   homeHreflang,
   isHomeLang,
 } from "@/lib/home/home-i18n";
+import { listFeaturedGuides } from "@/lib/adsense-featured-guides";
 import {
   buildOpenGraph,
   buildTwitterCard,
@@ -55,5 +56,11 @@ export default async function LocalizedHomePage({ params }: Props) {
   const { lang } = await params;
   // English lives at "/"; only the regional locales render here.
   if (!isHomeLang(lang) || lang === "en") notFound();
-  return <HomeClient lang={lang} t={getHomeStrings(lang)} />;
+  return (
+    <HomeClient
+      lang={lang}
+      t={getHomeStrings(lang)}
+      featuredGuides={listFeaturedGuides()}
+    />
+  );
 }

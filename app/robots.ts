@@ -78,6 +78,12 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: DISALLOW,
       },
+      // AdSense site-review crawler — keep explicitly allowed.
+      {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+        disallow: DISALLOW,
+      },
       {
         userAgent: AI_CRAWLERS,
         allow: "/",

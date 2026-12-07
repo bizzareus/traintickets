@@ -85,6 +85,8 @@ import type {
 
 import { Header } from "@/components/Header";
 import { HomeSeoContent } from "@/components/HomeSeoContent";
+import { HomeFeaturedGuides } from "@/components/home/HomeFeaturedGuides";
+import type { BlogPostMeta } from "@/lib/blog";
 import {
   StationFieldSimple,
   todayYmd,
@@ -270,7 +272,15 @@ function UrlSearchParamsSync({
   return null;
 }
 
-function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
+function BookingV2PageContent({
+  lang,
+  t,
+  featuredGuides = [],
+}: {
+  lang: string;
+  t: HomeStrings;
+  featuredGuides?: BlogPostMeta[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [fromQ, setFromQ] = useState("");
@@ -2128,7 +2138,10 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
                 {searchType === "pnr" ? (
                   <HomePnrSeoContent />
                 ) : (
-                  <HomeSeoContent t={t.seo} />
+                  <>
+                    <HomeFeaturedGuides guides={featuredGuides} />
+                    <HomeSeoContent t={t.seo} />
+                  </>
                 )}
                 <HomeBannerAd zoneId="12090034" />
               </div>
@@ -2256,6 +2269,16 @@ function BookingV2PageContent({ lang, t }: { lang: string; t: HomeStrings }) {
   );
 }
 
-export function HomeClient({ lang, t }: { lang: string; t: HomeStrings }) {
-  return <BookingV2PageContent lang={lang} t={t} />;
+export function HomeClient({
+  lang,
+  t,
+  featuredGuides = [],
+}: {
+  lang: string;
+  t: HomeStrings;
+  featuredGuides?: BlogPostMeta[];
+}) {
+  return (
+    <BookingV2PageContent lang={lang} t={t} featuredGuides={featuredGuides} />
+  );
 }

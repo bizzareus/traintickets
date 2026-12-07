@@ -267,7 +267,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     </li>
                     <li>
                       <Link href="/blog" className="hover:text-blue-600">
-                        Blog
+                        Guides
                       </Link>
                     </li>
                     <li>

@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <div className="prose prose-slate max-w-none text-slate-600">
-          <p>Last updated: June 18, 2026</p>
+          <p>Last updated: December 8, 2026</p>
           <p>
             Welcome to LastBerth. We respect your privacy and are committed to
             protecting your personal data. This privacy policy will inform you
@@ -121,20 +121,31 @@ export default function PrivacyPolicyPage() {
 
           <h2>5. Third-Party Advertising and Google AdSense</h2>
           <p>
-            LastBerth uses Google AdSense and other third-party advertising
-            companies to serve advertisements when you visit our website.
+            LastBerth uses Google AdSense to serve advertisements on content
+            pages such as travel guides and reference articles. Third-party
+            vendors, including Google, use cookies to serve ads based on a
+            user&apos;s prior visits to LastBerth or other websites.
           </p>
           <ul>
-            <li>
-              <strong>Third-Party Vendors:</strong> Third-party vendors,
-              including Google, use cookies to serve ads based on a user&apos;s
-              prior visits to LastBerth or other websites.
-            </li>
             <li>
               <strong>Advertising Cookies:</strong> Google&apos;s use of
               advertising cookies enables it and its partners to serve ads to
               users based on their visit to LastBerth and/or other sites on the
               Internet.
+            </li>
+            <li>
+              <strong>Cookie consent &amp; partners:</strong> Google and its
+              partners may use cookies for personalization and measurement. How
+              Google uses data when you use partner sites is described in{" "}
+              <a
+                href="https://policies.google.com/technologies/partner-sites"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 underline"
+              >
+                Google&apos;s Partner Sites policy
+              </a>
+              .
             </li>
             <li>
               <strong>Opting Out:</strong> Users may opt out of personalized
@@ -155,6 +166,14 @@ export default function PrivacyPolicyPage() {
                 className="text-blue-600 underline"
               >
                 aboutads.info
+              </a>
+              .
+            </li>
+            <li>
+              <strong>ads.txt:</strong> Our authorized digital sellers file is
+              published at{" "}
+              <a href="/ads.txt" className="text-blue-600 underline">
+                lastberth.com/ads.txt
               </a>
               .
             </li>
