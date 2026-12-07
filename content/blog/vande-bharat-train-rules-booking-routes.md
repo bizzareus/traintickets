@@ -2,7 +2,7 @@
 title: "Vande Bharat Booking: Chart Time, Tatkal & Fares (2026)"
 description: "Vande Bharat booking & chart preparation time 2026: exact 21:00 night rule, 10 AM AC Tatkal window, CC vs EC fares, 15-min current booking & food rules on IRCTC."
 date: "2026-06-30"
-updated: "2026-11-17"
+updated: "2026-12-07"
 tags:
   - vande bharat
   - vande bharat train
@@ -149,15 +149,16 @@ You can explore detailed station-by-station timing charts for individual rakes o
 
 ## Can You Opt Out of Food Catering on Vande Bharat to Save Money?
 
-**Yes, passengers can opt out of onboard catering services while booking Vande Bharat tickets to save ₹250 to ₹450 per passenger. If you untick the meal option during reservation, catering charges are completely deducted from your final ticket fare.**
+**On most daytime Vande Bharat trains today, passengers can still select "No Food" during booking and remove prepaid catering from the fare. That changes for the Railway Board's two-year default opt-in pilot on 39 Vande Bharat pairs, where journey-time meal charges stay on the ticket even if you do not plan to eat.**
 
-Indian Railways introduced optional catering on Vande Bharat and Shatabdi trains to accommodate passengers who prefer packing their own food or who travel across shorter segments. When booking on the IRCTC website or app, look for the "Catering Option" dropdown under Passenger Details and select "No Food".
+Indian Railways originally made catering optional on Vande Bharat and Shatabdi services so short-hop and self-packed travellers could skip trays. When booking on the IRCTC website or app, look for the "Catering Option" dropdown under Passenger Details and select "No Food" if the toggle is still available. IRCTC says the 39-train compulsory meal framework will roll out in a staggered way from early 2027, so always trust the live fare breakup for your train number.
 
-However, keep these practical dining rules in mind before choosing to opt out:
+Keep these practical dining rules in mind:
 
-- **Onboard Ordering Surcharge:** If you opt out during online booking but later decide to order a meal from the onboard pantry manager, Indian Railways levies a mandatory ₹50 service fee per meal on top of standard menu pricing.
-- **Delay Protection:** Under statutory railway rules, if your Vande Bharat is delayed by more than two hours behind schedule, pantry staff must serve complimentary refreshments and drinking water to all passengers, regardless of whether you opted out of catering during booking.
-- **Standard Quality Controls:** Meals served on Vande Bharat include pre-packaged hot breakfast trays, afternoon tea snacks, and multi-course executive dinners adhering to IRCTC food standards.
+- **Pilot vs optional trains:** Until your five-digit train joins the default meal trial, "No Food" can still zero catering. Once it is live under the pilot, expect charges for every meal slot that falls inside your journey.
+- **Onboard Ordering After Opt-Out:** If you opt out on a non-pilot train and later buy a full meal onboard, pantry stock is limited and unbooked meals usually cost more than prepaid rates.
+- **Delay Protection:** If your Vande Bharat is delayed by two hours or more, pantry staff must serve complimentary refreshments and drinking water regardless of your original catering choice.
+- **Full charge tables and the 39-train list:** See the dedicated [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for pilot tariffs, Annexure corridors, and sleeper menus.
 
 ---
 
@@ -228,7 +229,7 @@ AC Chair Car (CC) features a 3x2 seating configuration with ergonomic recline, w
 
 ### How much can I save by opting out of food on Vande Bharat?
 
-You can save between ₹250 and ₹450 per passenger by deselecting the catering option during ticket booking, depending on the travel distance and scheduled meal services.
+On non-pilot daytime trains, selecting "No Food" removes the prepaid meal slots IRCTC attached to your journey, often saving roughly ₹15 to ₹425 depending on distance and timetable. On the 39-train default meal pilot, expect catering charges to remain even if you do not eat; check the live fare breakup.
 
 ### When is the reservation chart prepared for morning Vande Bharat trains?
 
