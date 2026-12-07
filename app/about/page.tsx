@@ -78,12 +78,12 @@ export default function AboutPage() {
               out — then complete your booking on IRCTC.
             </li>
             <li>
-              <strong>PNR & Travel Guides:</strong> Clear, actionable advice on
-              PNR status predictions, waitlist rules, Tatkal tips, and refund
+              <strong>PNR &amp; Travel Guides:</strong> Clear, actionable advice
+              on PNR status predictions, waitlist rules, Tatkal tips, and refund
               policies.
             </li>
             <li>
-              <strong>Train Menu & Food Guides:</strong> Comprehensive
+              <strong>Train Menu &amp; Food Guides:</strong> Comprehensive
               information on official IRCTC train catering menus and dining
               options.
             </li>
@@ -95,12 +95,69 @@ export default function AboutPage() {
           </ul>
 
           <h2 className="pt-4 text-2xl font-bold text-slate-900">
-            Data Quality & Transparency
+            Editorial Standards
+          </h2>
+          <p>
+            Our{" "}
+            <Link href="/blog" className="font-medium text-blue-600 underline">
+              train travel guides
+            </Link>{" "}
+            are written for passengers who need accurate, practical answers —
+            not thin landing pages. We prioritize:
+          </p>
+          <ul className="list-disc space-y-2 pl-6">
+            <li>
+              Original explanations of IRCTC booking windows, waitlist types,
+              chart preparation, Tatkal, refunds, and related passenger rules.
+            </li>
+            <li>
+              Concrete examples (routes, quotas, and status codes) so readers
+              can apply the advice to their own journey.
+            </li>
+            <li>
+              Citations and links to official sources such as IRCTC and Indian
+              Railways whenever rules or fares are described.
+            </li>
+            <li>
+              Ongoing updates when booking policies, festival specials, or chart
+              timings change — with visible last-updated dates on articles.
+            </li>
+          </ul>
+          <p>
+            Guides are researched and edited by the LastBerth team. Machine
+            translation may be used to help regional readers, but English source
+            articles remain the canonical references, and low-quality or broken
+            translations are withheld from indexing.
+          </p>
+
+          <h2 className="pt-4 text-2xl font-bold text-slate-900">
+            Who Builds LastBerth
+          </h2>
+          <p>
+            LastBerth is founded by{" "}
+            <a
+              href="https://linkedin.com/in/kartikarora"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-600 underline"
+            >
+              Kartik Arora
+            </a>
+            , a railway travel enthusiast who has completed hundreds of train
+            journeys across India. The product combines lived travel experience
+            with seat-discovery tooling so waitlisted passengers can still find
+            a confirmed path on the same train.
+          </p>
+
+          <h2 className="pt-4 text-2xl font-bold text-slate-900">
+            Data Quality &amp; Transparency
           </h2>
           <p>
             We strive to provide accurate, up-to-date travel information and
             intuitive tools. All guides and data aggregations are compiled with
-            care to assist train passengers in making informed decisions.
+            care to assist train passengers in making informed decisions. Seat
+            availability and chart data can change quickly; always confirm the
+            final ticket on IRCTC before you travel.
           </p>
 
           <h2 className="pt-4 text-2xl font-bold text-slate-900">Our Role</h2>
@@ -109,6 +166,28 @@ export default function AboutPage() {
             not the official website of IRCTC, Indian Railways, or CRIS. For
             railway-operated services and authoritative train information,
             please visit irctc.co.in or indianrail.gov.in.
+          </p>
+
+          <h2 className="pt-4 text-2xl font-bold text-slate-900">
+            Get in Touch
+          </h2>
+          <p>
+            Questions, corrections, or partnership inquiries are welcome on our{" "}
+            <Link
+              href="/contact"
+              className="font-medium text-blue-600 underline"
+            >
+              contact page
+            </Link>{" "}
+            or by emailing support@lastberth.com. Privacy details, including how
+            advertising cookies work on LastBerth, are in our{" "}
+            <Link
+              href="/privacy"
+              className="font-medium text-blue-600 underline"
+            >
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
       </div>
