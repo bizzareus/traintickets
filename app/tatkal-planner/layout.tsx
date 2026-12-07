@@ -8,7 +8,7 @@ export default function TatkalPlannerLayout({
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-gray-900 antialiased">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:max-w-4xl">
         {children}
       </div>
     </div>
