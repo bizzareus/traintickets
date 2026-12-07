@@ -103,15 +103,46 @@ from either tool, use those instead of/in addition to the live pages.
   `irctc password reset`, `... share price`, `redbus`) — no content play. Keep genuine
   informational/product queries (a new app, a rule change, a scheme, a train).
 
-**C. Google News (Topic Stream)** — breaking news and policy changes:
+**C. Google News + official IRCTC/Railway policy scan (MANDATORY every run)** — breaking
+rules that can make existing guides factually wrong overnight:
 
-- Open the Google News Indian Railways topic page at `https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSkwyMHZNRE13TTJkd0VnVmxiaTFIUWlnQVAB?hl=en-GB&gl=GB&ceid=GB%3Aen` to scan current headlines, IRCTC press releases, fare/refund policy changes, new train launches, or passenger advisories.
-- Evaluate whether any new news story is relevant to travellers, figure out the practical takeaway (how it affects bookings, Tatkal, waitlists, or station rules), and convert it into a new post or an update to an existing guide.
+1. **Google News Search (IN):**
+   `https://news.google.com/search?q=indian+railways+OR+IRCTC+OR+%22vande+bharat%22&hl=en-IN&gl=IN&ceid=IN:en`
+2. **Google News topic stream:**
+   `https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSkwyMHZNRE13TTJkd0VnVmxiaTFIUWlnQVAB?hl=en-IN&gl=IN&ceid=IN:en`
+3. **Official fallbacks when headlines are thin:** IRCTC alerts
+   (`https://www.irctc.co.in/nget/enquiry/alerts`), IRCTC / Ministry of Railways posts on X,
+   PIB releases, and reputable desks (Indian Express, Economic Times, Business Standard, PTI)
+   when they quote a Railway Board letter, circular date, train-number annexure, or tariff table.
+4. **Classify each story** as one of:
+   - **P0 FACT STALE** — contradicts a claim on an existing LastBerth guide (fees, opt-out,
+     ARP, Tatkal window, chart timing, refund, fine, catering default). → **Playbook F**
+     (NEWS/POLICY REFRESH) on the canonical slug **before** CTR/rank work.
+   - **P1 SURGE** — new train / festival special / scheme with clear passenger booking impact
+     and no dedicated coverage → EXPAND canonical or WRITE NEW after dedup.
+   - **IGNORE** — stock price, leadership gossip, generic photos, competitor apps, unverified
+     viral WhatsApp rules with no Board/IRCTC/PIB trail.
 
-**Merge the two:** GSC tells you where you're already close (highest ROI); Trends tells you
-what's surging now. Cross-reference — a query that's both rising on Trends AND sitting at GSC
-position 5–20 is the top priority. Filter out navigational/brand/stock/competitor terms
-(`irctc login`, `irctc share price`, `redbus`, etc.) — they have no content play.
+**Canonical policy → slug map (extend when adding pillars):**
+
+| Policy domain | Canonical slug |
+| --- | --- |
+| Vande Bharat food / compulsory meals / opt-out | `vande-bharat-food-booking-opt-out-refund-rules` (+ brief note on `vande-bharat-train-rules-booking-routes`) |
+| Vande Bharat booking / chart / Tatkal | `vande-bharat-train-rules-booking-routes` |
+| Chart preparation general | `irctc-chart-preparation-guide` |
+| Current availability | `irctc-current-availability-explained` |
+| Waiting-list travel / fines | `can-waiting-list-ticket-passenger-travel-in-train-rules-fines` |
+| Rajdhani meals / chart | `rajdhani-express-timings-routes-booking-rules` |
+| Premium / Sleeper Tatkal | `irctc-premium-tatkal-booking-rules-fares` / `sleeper-tatkal-timing-booking-rules-charges` |
+
+**Every run summary MUST include a "News scan" line** listing the top 1–3 stories checked and
+whether each was Playbook F / deferred / ignored (with reason). "No actionable policy news"
+is a valid result only after the search was actually opened.
+
+**Merge signals:** GSC = where you already rank; Trends = demand spikes; News = factual
+correctness + first-mover coverage. A P0 news stale-fact always outranks theoretical CTR
+headroom. Filter navigational/brand/stock/competitor terms (`irctc login`, `irctc share price`,
+`redbus`, etc.).
 
 **GSC export caveat (learned 2026-07-06):** in the GSC UI/xlsx export the **Queries** sheet is
 heavily anonymized (top-1000 queries can be <20% of total impressions), so **use the Pages
@@ -195,10 +226,16 @@ Dedup every NEW idea against `memory/blog-topics-written.md` and `content/blog/`
 
 Classify each opportunity (default priority order; deviate only if the data clearly favours another):
 
+0. **NEWS / POLICY (Playbook F) — hard override.** A Railway Board / IRCTC / PIB story that
+   changes fees, opt-out defaults, ARP, Tatkal windows, chart timings, refunds, fines, or
+   train launches **and** makes an existing guide wrong or incomplete. Refresh the canonical
+   slug (EN + 6 locales), update `memory/lastberth-railway-canonical-facts.md`, and only then
+   spend remaining batch slots on CTR/rank work. Do **not** ship a competing new URL for a
+   policy already owned by a pillar page.
 1. **EXPAND (Playbook A)** — a query sits in **positions 5–20** (page-1-bottom / page-2) and
    the ranking page doesn't fully answer it, OR a page's own query list (Pages → Queries)
-   shows sub-questions it doesn't cover. Usually the highest ROI.
-2. **CTR fix (Playbook A-CTR) — usually the single highest-ROI action right now.** A page
+   shows sub-questions it doesn't cover. Usually the highest ROI among pure SEO items.
+2. **CTR fix (Playbook A-CTR) — usually the single highest-ROI action when no P0 news.** A page
    ranks well (pos ≤10) but CTR is far below the position-curve norm (bleeders run 0.1–1%). The
    title/meta is the problem, not the ranking. Rewrite `title`+`description` (frontmatter only)
    around a **hook an AI Overview can't satisfy**: a personalised decision ("Will _yours_
@@ -210,7 +247,7 @@ Classify each opportunity (default priority order; deviate only if the data clea
    page (`human_pageviews × (1 − conversion_rate)`) and add a top-of-page CTA (see Playbook E).
    Measured in PostHog.
 4. **REFRESH (Playbook B)** — a previously-ranking page is **losing** clicks/impressions
-   (period comparison) or is factually stale.
+   (period comparison) or is factually stale for non-news reasons.
 5. **CONSOLIDATE (Playbook C)** — multiple LastBerth URLs compete for the same query
    (cannibalization), splitting authority.
 6. **WRITE NEW (Playbook D)** — a query has real impressions but **no dedicated page** and no
@@ -265,6 +302,26 @@ RAC (Reservation Against Cancellation) → Confirmed`; `WL/1` vs `WL/10`; auto
 - FAQ section (header contains `FAQ`; `###` questions + paragraph answers → FAQPage JSON-LD).
 - Original, first-hand, non-commodity E-E-A-T content. Then translate into all 6 languages
   (`hi, mr, bn, ta, te, ml`) with the same slug and identical structure.
+
+### Playbook F — NEWS / POLICY REFRESH (breaking IRCTC / Railway Board changes)
+
+Use when Step 0C finds a story that changes what travellers must do (compulsory meals,
+new tariff circular, ARP change, Tatkal window, chart rule, refund/fine, new train launch).
+
+1. **Verify** against at least one primary trail: Railway Board letter/circular date, IRCTC
+   X/alert text, PIB release, or a reputable desk that quotes the annexure/tariff table.
+   Do not rewrite a pillar from a single unsourced viral post.
+2. **Map to the canonical slug** (table in Step 0C). Prefer EXPAND/REFRESH of that guide over
+   a thin news-clone URL. Add a dedicated question H2 + FAQ that matches the news query
+   wording ("Is food becoming compulsory…", "When does the 39-train pilot start…").
+3. **State the effective date / rollout status** clearly (pilot vs live, staggered vs all
+   trains, what still works today). Never leave readers thinking a future trial is already
+   universal.
+4. **Update related pages** that assert the old rule in one paragraph (e.g. booking guides
+   that still say "always opt out"), with a short correction + link to the canonical deep dive.
+5. **Bump** `updated`, regenerate all 6 translations, append `memory/blog-topics-written.md`,
+   and update `memory/lastberth-railway-canonical-facts.md` when the fact is durable.
+6. **Log** the news URL(s) and decision in the run summary under "News scan".
 
 ### Playbook E — ADD a blog→tool CTA (funnel)
 

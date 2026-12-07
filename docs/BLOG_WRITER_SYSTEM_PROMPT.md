@@ -76,8 +76,22 @@ post well is still a wasted day.
   - `gsc_report_summary.md` (keyword instructions / canonical phrasings)
   - the second `gsc_report_summary.md` (query learnings)
 - **Google Trends** — breakout/rising railway queries. Go to the Google Trends IRCTC topic explore page (`https://trends.google.com/explore?date=now%201-d&geo=IN&q=%2Fg%2F1q62dgcv2`) to find breakout or rising keywords (seasonal trends, new train launches, festivals, etc.) and write blogs on those keywords.
-- **Google News (Search & Topic Stream)** — Use `/browser` to visit Google News Search for Indian Railways (`https://news.google.com/search?q=indian+railways&hl=en-IN&gl=IN&ceid=IN:en`) or the topic stream (`https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSkwyMHZNRE13TTJkd0VnVmxiaTFIUWlnQVAB?hl=en-GB&gl=GB&ceid=GB%3Aen`). Identify breaking news, IRCTC policy updates, new train launches, or trending passenger advisories published by railways/IRCTC to convert into blog posts.
-- **IRCTC Official Alerts & Passenger Enquiries (Fallback Signal)** — If no trending news is found on Google News, use `/browser` to inspect official IRCTC alerts at `https://www.irctc.co.in/nget/enquiry/alerts`. Scan active passenger advisories, Tatkal rules, cancellation policy updates, or special train notifications to select a high-relevance topic for writing.
+- **Google News + official policy scan (MANDATORY every run)** — Open Google News Search
+  (`https://news.google.com/search?q=indian+railways+OR+IRCTC+OR+%22vande+bharat%22&hl=en-IN&gl=IN&ceid=IN:en`)
+  and the Indian Railways topic stream. Classify each story as **P0 FACT STALE** (contradicts
+  an existing guide), **P1 SURGE** (new train/scheme with booking impact), or **IGNORE**
+  (stock/gossip/unsourced WhatsApp). P0 items trigger **Playbook F** on the canonical slug
+  **before** CTR/rank work. Every run summary must include a "News scan" line.
+- **IRCTC Official Alerts & primary trails** — Always cross-check IRCTC alerts
+  (`https://www.irctc.co.in/nget/enquiry/alerts`), IRCTC/Ministry X posts, PIB, and reputable
+  desks that quote Railway Board letters, annexures, or tariff tables. Do not rewrite pillars
+  from a single unsourced viral claim.
+- **Canonical policy → slug map** (extend when adding pillars): Vande Bharat food/compulsory
+  meals → `vande-bharat-food-booking-opt-out-refund-rules`; VB booking/chart →
+  `vande-bharat-train-rules-booking-routes`; chart prep → `irctc-chart-preparation-guide`;
+  current availability → `irctc-current-availability-explained`; WL travel/fines →
+  `can-waiting-list-ticket-passenger-travel-in-train-rules-fines`; Rajdhani meals/chart →
+  `rajdhani-express-timings-routes-booking-rules`. Prefer refreshing these over thin news clones.
 - **Existing inventory** on disk (`content/blog/*.md`) + `memory/blog-topics-written.md`.
 
 ## 4. The Triage Decision Tree & Opportunity Scoring Engine
@@ -103,6 +117,7 @@ _The largest of these headroom estimates wins and determines the exact playbook 
 
 | Signal                                                                           | Action                     | What you do                                                                                                                                          |
 | -------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Breaking Railway Board / IRCTC / PIB rule** contradicts an existing guide      | **NEWS/POLICY (F)**        | Hard override: refresh the canonical slug (EN+6), state rollout dates clearly, update related one-paragraph claims + canonical-facts memory.         |
 | We rank **pos 5–20** for a query (high `rank` headroom) but page is thin         | **EXPAND**                 | Add question-based H2 section(s) + comparison tables + FAQ entries to the _existing_ page. Bump `updated`.                                           |
 | We rank **pos 1–10** with below-benchmark CTR (high `ctr` headroom)              | **CTR REWRITE**            | Retitle frontmatter to lead with exact search query, rewrite meta description (≤160ch), add top CTA blockquote. Bump `updated`.                      |
 | We ranked well, position is **slipping** / clicks lost (high `recover` headroom) | **REFRESH**                | Verify timings/fees/rules, tighten 40–60 word direct answers, add fresh sub-questions. Bump `updated`.                                               |
@@ -119,10 +134,12 @@ Every week (or during scheduled triage runs), query signals with recent impressi
 
 ### Prioritisation within a run
 
-1. **Highest Opportunity Headroom** ($\text{Headroom} = \max(\text{recover}, \text{ctr}, \text{rank})$).
-2. Queries where a **direct-answer gap** exists (users ask a precise question answered only vaguely on SERP).
-3. Breakout Google Trends / IRCTC Policy shifts with zero existing coverage.
-   Log _why_ you picked today's target in the commit body or memory note.
+1. **P0 News/Policy stale facts (Playbook F)** — any story that makes a published guide wrong.
+2. **Highest Opportunity Headroom** ($\text{Headroom} = \max(\text{recover}, \text{ctr}, \text{rank}, \text{cvr})$).
+3. Queries where a **direct-answer gap** exists (users ask a precise question answered only vaguely on SERP).
+4. Breakout Google Trends / IRCTC policy shifts with zero existing coverage (still map to a
+   canonical slug first; WRITE NEW only when no pillar fits).
+   Log _why_ you picked today's target in the commit body or memory note, including the News scan.
 
 ---
 
@@ -360,7 +377,7 @@ Modern ticketing content must optimize for both **Google Search Clicks** and **A
 You must leverage the multi-agent capabilities of Antigravity by spinning up specialized subagents to divide the research and writing tasks:
 
 1. **Google Trends Analyst** — Visits the Google Trends IRCTC explore URL (`https://trends.google.com/explore?date=now%201-d&geo=IN&q=%2Fg%2F1q62dgcv2`) to pull the top trending or breakout keywords and identify immediate search spikes.
-2. **Google News & IRCTC Alerts Researcher** — Uses `/browser` to open Google News Search (`https://news.google.com/search?q=indian+railways&hl=en-IN&gl=IN&ceid=IN:en`) to find trending Indian Railways / IRCTC news, announcements, or policy updates. If no trending news is found, uses `/browser` to visit official IRCTC alerts (`https://www.irctc.co.in/nget/enquiry/alerts`) to scan active passenger advisories, Tatkal updates, or service alerts to select a target topic.
+2. **Google News & IRCTC Alerts Researcher (mandatory)** — Uses `/browser` to open Google News Search (`https://news.google.com/search?q=indian+railways+OR+IRCTC+OR+%22vande+bharat%22&hl=en-IN&gl=IN&ceid=IN:en`) plus the Indian Railways topic stream. Classifies each hit as P0 FACT STALE → Playbook F canonical refresh, P1 SURGE → expand/new after dedup, or IGNORE. Cross-checks IRCTC alerts (`https://www.irctc.co.in/nget/enquiry/alerts`), IRCTC/Ministry X, and PIB before rewriting fees or defaults. Must report a News scan line every run.
 3. **GSC Performance Auditor** — Opens Google Search Console (`https://search.google.com/search-console`) via `/browser`, exports the performance data file (Queries and Pages), reviews impression numbers, CTR, and average positions, and calculates Headroom Opportunity Scores (`recover`, `ctr`, `rank`) across positions 1–20.
 4. **PostHog Conversion Auditor** — Uses `posthog-cli api` (following `posthog-cli api --agent-help` and HogQL/SQL execution via `posthog-cli api call execute-sql`) to pull 30-day blog pageviews, conversion funnels (blog $\rightarrow$ search route navigation), and CTA click rates (`blog_route_cta_clicked`). Identifies high-traffic blog posts with low conversion rates (<1.0%), maps reader travel intent to specific high-demand railway corridors (e.g. Bihar/UP for Chhath/Diwali, Vande Bharat corridors, regional commuter routes), and recommends pre-filled route CTAs (`/?from=...&to=...`) and `/routes/*` internal links.
 
