@@ -331,50 +331,44 @@ export interface TatkalFaqItem {
 export function getTatkalFaqs(): TatkalFaqItem[] {
   return [
     {
-      question:
-        "What is the exact opening time for Tatkal train ticket booking?",
+      question: "What time does Tatkal booking open?",
       answer:
-        "Tatkal booking opens at 10:00 AM IST for all AC classes (2A, 3A, 3E, CC, EC) and at 11:00 AM IST for Non-AC classes (Sleeper, 2S), exactly one day in advance of the train's departure from its originating station.",
+        "Tatkal opens at 10:00 AM IST for AC classes (2A, 3A, 3E, CC, EC) and at 11:00 AM IST for Non-AC classes (Sleeper, 2S), one day before the train departs from its originating station.",
     },
     {
-      question:
-        "How is the Tatkal booking date calculated for long-distance multi-day trains?",
+      question: "How is the Tatkal date calculated for multi-day trains?",
       answer:
-        "Tatkal booking opens 1 day before the train departs from its originating station, NOT your boarding station. For example, if a train leaves Kanyakumari on Monday (Day 1) and reaches your boarding station on Tuesday (Day 2), Tatkal opens on Sunday at 10:00 AM/11:00 AM IST.",
+        "Tatkal opens one day before the train leaves its originating station, not your boarding station. If a train leaves Kanyakumari on Monday and you board on Tuesday, Tatkal opens on Sunday at 10:00 AM or 11:00 AM IST.",
     },
     {
-      question:
-        "Can I book Tatkal tickets in 1st AC (1A) or Executive Anubhuti coaches?",
+      question: "Is Tatkal available in 1st AC (1A)?",
       answer:
-        "No. Under Indian Railways commercial rules, 1st AC (1A) and Executive Anubhuti coaches do not have Tatkal quota. Tatkal is available only for 2A, 3A, 3E, CC, EC, Sleeper, and 2S classes.",
+        "No. 1st AC (1A) and Executive Anubhuti coaches do not have a Tatkal quota. Tatkal is available for 2A, 3A, 3E, CC, EC, Sleeper, and 2S.",
     },
     {
-      question:
-        "What is the refund rule if I cancel a confirmed Tatkal ticket?",
+      question: "Do I get a refund if I cancel a confirmed Tatkal ticket?",
       answer:
-        "Zero refund is granted on cancellation of confirmed Tatkal tickets. However, a 100% full refund is granted if the train is delayed by more than 3 hours, if the train is cancelled, or if the passenger is not accommodated in the booked class.",
+        "Confirmed Tatkal tickets normally have zero refund on cancellation. You get a full refund if the train is cancelled, delayed by more than 3 hours, or you are not accommodated in the booked class.",
     },
     {
-      question:
-        "What is the maximum number of Tatkal tickets a user can book per day?",
+      question: "How many Tatkal tickets can I book per day?",
       answer:
-        "A single user ID can book a maximum of 2 Tatkal tickets per day between 08:00 AM and 12:00 PM, and only 2 Tatkal PNRs can be generated from a single IP address during the opening hour.",
+        "One user ID can book up to 2 Tatkal tickets per day between 08:00 AM and 12:00 PM. During the opening hour, at most 2 Tatkal PNRs can be generated from a single IP address.",
     },
     {
-      question: "What should I do if Tatkal seats are sold out in seconds?",
+      question: "What should I do if Tatkal sells out?",
       answer:
-        "If Tatkal sells out, do not panic. Use LastBerth Finding Smart Seats to find guaranteed confirmed seats on the exact same train by splitting your journey into contiguous coach segments, or check vacant berths on Chart Vacancy after final chart preparation.",
+        "Try Finding Smart Seats on LastBerth for confirmed contiguous segments on the same train, or check Chart Vacancy after chart preparation for current-availability berths.",
     },
     {
-      question:
-        "What is the difference between Tatkal and Premium Tatkal (PT)?",
+      question: "What is the difference between Tatkal and Premium Tatkal?",
       answer:
-        "Tatkal tickets have fixed government surcharges (₹100–₹500 depending on class), whereas Premium Tatkal (PT) uses dynamic surge pricing that rises steeply as seats sell out. Premium Tatkal tickets cannot be booked at station counters (online only) and offer zero refund upon cancellation.",
+        "Regular Tatkal has fixed surcharges (roughly ₹100–₹500 by class). Premium Tatkal uses dynamic pricing that rises as seats sell out, is online-only, and also has zero refund on cancellation.",
     },
     {
-      question: "When does IRCTC freeze the Master List for Tatkal bookings?",
+      question: "When does IRCTC freeze the Master List?",
       answer:
-        "IRCTC disables adding or modifying passengers in the Master List from 09:50 AM to 10:10 AM IST for AC Tatkal, and from 10:50 AM to 11:10 AM IST for Non-AC Tatkal. Always pre-save your passenger list at least 15 minutes before opening.",
+        "You cannot add or edit Master List passengers from 09:50–10:10 AM IST for AC Tatkal and 10:50–11:10 AM IST for Non-AC. Save your list at least 15 minutes before opening.",
     },
   ];
 }
