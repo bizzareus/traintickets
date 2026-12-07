@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
-import { buildOpenGraph, buildTwitterCard } from "@/lib/seo/metadata";
+import {
+  buildLocalizedHreflang,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo/metadata";
 
 type BlogIndexPageProps = {
   searchParams?: Promise<{ lang?: string }>;
@@ -13,13 +17,9 @@ const BLOG_INDEX_DESCRIPTION =
 
 export async function generateMetadata(): Promise<Metadata> {
   const allLangs = ["en", "mr", "hi", "bn", "ta", "te", "ml"];
-  const languages: Record<string, string> = {};
-  for (const l of allLangs) {
-    const url = l === "en" ? "/blog" : `/blog/${l}`;
-    languages[l] = url;
-    languages[`${l}-IN`] = url;
-  }
-  languages["x-default"] = "/blog";
+  const languages = buildLocalizedHreflang(allLangs, (l) =>
+    l === "en" ? "/blog" : `/blog/${l}`,
+  );
 
   return {
     title: BLOG_INDEX_TITLE,

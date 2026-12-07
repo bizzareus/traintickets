@@ -118,10 +118,10 @@ export default function ChartTimesIndexPage() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Indian Railways finalizes the <strong>first reservation chart</strong>{" "}
-          approximately 4 hours before a train&apos;s scheduled departure from
-          its originating or remote charting station. For morning trains
-          departing before 08:00 AM, the first chart is usually prepared the
-          previous evening between 20:00 and 21:00.
+          approximately 8 hours before a train&apos;s scheduled departure from
+          its originating or remote charting station. For trains departing
+          before 14:00 (2:00 PM), the first chart is usually prepared the
+          previous evening at 21:00 IST.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           A <strong>second reservation chart</strong> is generated 30 to 60

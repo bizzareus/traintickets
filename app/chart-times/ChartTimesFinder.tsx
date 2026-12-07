@@ -181,6 +181,7 @@ export default function ChartTimesFinder({
         {/* Searchable train picker */}
         <div className="relative flex-1" ref={boxRef}>
           <label
+            id="chart-times-train-label"
             htmlFor="chart-times-train"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
@@ -191,6 +192,11 @@ export default function ChartTimesFinder({
             <input
               id="chart-times-train"
               type="text"
+              role="combobox"
+              aria-labelledby="chart-times-train-label"
+              aria-expanded={open}
+              aria-autocomplete="list"
+              aria-controls="chart-times-train-listbox"
               autoComplete="off"
               value={query}
               onChange={(e) => {
@@ -207,7 +213,12 @@ export default function ChartTimesFinder({
             )}
           </div>
           {open && (
-            <ul className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+            <ul
+              id="chart-times-train-listbox"
+              role="listbox"
+              aria-labelledby="chart-times-train-label"
+              className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+            >
               {loading && trains.length === 0 ? (
                 <li className="flex items-center gap-2 px-3 py-2 text-sm text-slate-500">
                   <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
@@ -258,6 +269,7 @@ export default function ChartTimesFinder({
         {/* Train-start date (Day 1 origin departure for this run) */}
         <div className="sm:w-48">
           <label
+            id="chart-times-date-label"
             htmlFor="chart-times-date"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
@@ -268,6 +280,7 @@ export default function ChartTimesFinder({
             <input
               id="chart-times-date"
               type="date"
+              aria-labelledby="chart-times-date-label"
               value={journeyDate}
               min={todayYmd()}
               onChange={(e) => setJourneyDate(e.target.value)}

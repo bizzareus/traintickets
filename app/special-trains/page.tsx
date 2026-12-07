@@ -8,7 +8,12 @@ import {
 } from "@/lib/specialTrains";
 import { SpecialTrainsListClient } from "@/components/special-trains/SpecialTrainsListClient";
 import { FestivalNavTabs } from "@/components/special-trains/FestivalNavTabs";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import {
   Sparkles,
   ChevronRight,
@@ -111,24 +116,11 @@ export default function SpecialTrainsHubPage() {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Special Trains",
-        item: "https://lastberth.com/special-trains",
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Special Trains", item: `${baseUrl}/special-trains` },
+  ]);
 
   const faqJsonLd = buildFaqPageJsonLd(SPECIAL_TRAINS_FAQS);
 

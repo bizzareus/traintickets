@@ -2,14 +2,43 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CancelBookingClient } from "./CancelBookingClient";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
+import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Cancel Train Booking",
+  title: "Cancel Split Train Booking & IRCTC Rules",
   description:
-    "Request cancellation for your LastBerth split-ticket reservation. Enter your booking reference and mobile number to review details and submit.",
+    "Request cancellation for your LastBerth split-ticket reservation. Check IRCTC cancellation rules, deduction slabs, and enter your booking reference to submit.",
   canonical: "/cancel-booking",
 });
+
+const CANCEL_FAQS = [
+  {
+    question: "How do I cancel a LastBerth split-ticket booking?",
+    answer:
+      "Enter your LastBerth booking reference (such as LB-XXXXX) and the 10-digit mobile number used at checkout in the form above. You can inspect each split-journey leg and submit a cancellation request directly.",
+  },
+  {
+    question:
+      "What are Indian Railways cancellation charges for confirmed tickets?",
+    answer:
+      "For confirmed tickets cancelled more than 48 hours before scheduled departure, flat clerkage plus class-based charges apply (₹240 for AC First/Executive, ₹200 for AC 2-Tier/First Class, ₹180 for AC 3-Tier/Chair Car/3E, ₹120 for Sleeper, and ₹60 for Second Class, plus GST on AC classes). Between 48 and 12 hours, 25% of the fare is deducted; between 12 and 4 hours, 50% is deducted.",
+  },
+  {
+    question: "Can I cancel a train ticket after chart preparation?",
+    answer:
+      "Once the reservation chart is prepared (normally about 8 hours before origin departure, or 21:00 IST the previous evening for trains departing before 14:00), no cash refund is granted on regular cancellations for confirmed tickets. For unused tickets due to train cancellation, late running over 3 hours, or coach issues, you must file a Ticket Deposit Receipt (TDR) within the IRCTC deadline.",
+  },
+  {
+    question: "When will my split-ticket cancellation refund arrive?",
+    answer:
+      "Approved refunds are credited back to the original UPI, card, or netbanking payment method after Indian Railways/IRCTC settles the cancellation, typically within 3 to 7 business days.",
+  },
+];
 
 export default function CancelBookingPage() {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -19,12 +48,17 @@ export default function CancelBookingPage() {
       item: "https://lastberth.com/cancel-booking",
     },
   ]);
+  const faqJsonLd = buildFaqPageJsonLd(CANCEL_FAQS);
 
   return (
     <div className="min-h-[80vh] bg-slate-50 px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <div className="mx-auto max-w-xl">
         <div className="mb-6 text-center">
@@ -82,6 +116,12 @@ export default function CancelBookingPage() {
             .
           </p>
         </section>
+
+        <FaqSection
+          title="Cancellation Rules & Refund FAQs"
+          faqs={CANCEL_FAQS}
+          className="mt-6"
+        />
       </div>
     </div>
   );

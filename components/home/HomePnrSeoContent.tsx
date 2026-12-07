@@ -12,7 +12,7 @@ const PNR_FAQS: HomePnrFaq[] = [
   },
   {
     q: "What happens if my ticket stays on the waiting list (WL) at chart preparation?",
-    a: "If you hold an online e-ticket and it remains on the waiting list (WL) after final chart preparation (usually 4 hours before departure), Indian Railways automatically cancels it and refunds the fare to your bank account. You cannot board the train with a waitlisted e-ticket. Finding alternate confirmed seats or booking current availability is essential to guarantee your journey.",
+    a: "If you hold an online e-ticket and it remains on the waiting list (WL) after final chart preparation (usually 8 hours before departure, or 21:00 IST the previous evening for pre-14:00 trains), Indian Railways automatically cancels it and refunds the fare to your bank account. You cannot board the train with a waitlisted e-ticket. Finding alternate confirmed seats or booking current availability is essential to guarantee your journey.",
   },
   {
     q: "Is it legal to book split tickets on the same train when my PNR is waitlisted?",
@@ -24,7 +24,7 @@ const PNR_FAQS: HomePnrFaq[] = [
   },
   {
     q: "When is the reservation chart prepared for my PNR?",
-    a: "The first reservation chart is prepared roughly 4 hours before the train departs from its originating station (or at 8:00 PM the previous evening for morning departures). A second chart is prepared 30 to 50 minutes before train departure. Any remaining vacant berths are released as Current Availability (CURR_AVBL).",
+    a: "The first reservation chart is prepared roughly 8 hours before the train departs from its originating station (or at 9:00 PM IST the previous evening for trains departing before 14:00). A second chart is prepared 30 to 50 minutes before train departure. Any remaining vacant berths are released as Current Availability (CURR_AVBL).",
   },
   {
     q: "Can I cancel my waitlisted PNR if I find confirmed seats on LastBerth?",

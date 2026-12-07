@@ -1,3 +1,5 @@
+import { buildLocalizedHreflang } from "@/lib/seo/metadata";
+
 /**
  * Client-safe homepage locale constants and types (no Node fs imports, so this
  * is safe to import from client components). The fs-backed string loader lives
@@ -72,12 +74,7 @@ export type HomeStrings = {
 
 /** hreflang map for the homepage: each locale + an -IN variant, plus x-default. */
 export function homeHreflang(): Record<string, string> {
-  const langs: Record<string, string> = {};
-  for (const l of HOME_LANGS) {
-    const u = l === "en" ? "/" : `/${l}`;
-    langs[l] = u;
-    langs[`${l}-IN`] = u;
-  }
-  langs["x-default"] = "/";
-  return langs;
+  return buildLocalizedHreflang(HOME_LANGS, (l) =>
+    l === "en" ? "/" : `/${l}`,
+  );
 }

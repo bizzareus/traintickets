@@ -3,7 +3,12 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { getTrains } from "@/lib/trainCatalog";
 import { TrainCatalogListClient } from "@/components/trains/TrainCatalogListClient";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import {
   ChevronRight,
   Train,
@@ -72,24 +77,12 @@ export default function GaribRathTrainsPage() {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Garib Rath Express",
-        item: "https://lastberth.com/trains/garib-rath",
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Trains", item: `${baseUrl}/trains` },
+    { name: "Garib Rath Express", item: `${baseUrl}/trains/garib-rath` },
+  ]);
 
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
@@ -117,6 +110,13 @@ export default function GaribRathTrainsPage() {
         >
           <Link href="/" className="transition-colors hover:text-blue-600">
             Home
+          </Link>
+          <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <Link
+            href="/trains"
+            className="transition-colors hover:text-blue-600"
+          >
+            Trains
           </Link>
           <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="truncate font-semibold text-slate-900">

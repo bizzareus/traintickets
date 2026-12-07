@@ -128,15 +128,19 @@ function normalizeTags(raw: unknown): string[] {
   return out;
 }
 
-function estimateReadingTimeMinutes(markdown: string): number {
+export function countMarkdownWords(markdown: string): number {
   const text = markdown
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`[^`]*`/g, " ")
-    .replace(/[#>*_[\](){}/\\|~-]/g, " ")
+    .replace(/[#>*_[\](){}/\\|~`-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  if (!text) return 1;
-  const words = text.split(" ").filter(Boolean).length;
+  if (!text) return 0;
+  return text.split(" ").filter(Boolean).length;
+}
+
+function estimateReadingTimeMinutes(markdown: string): number {
+  const words = countMarkdownWords(markdown);
   return Math.max(1, Math.round(words / 200));
 }
 

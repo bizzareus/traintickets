@@ -320,7 +320,7 @@ export default async function TrainDetailPage({ params }: Props) {
     if (originChartTime) {
       faqEntries.push({
         q: `When is the reservation chart prepared for ${trainName} (${trainNumber})?`,
-        a: `The first reservation chart for ${trainName} (${trainNumber}) is prepared at ${origin} around ${originChartTime} (about 4 to 8 hours before departure). The second and final chart is finalized 30 minutes before departure.`,
+        a: `The first reservation chart for ${trainName} (${trainNumber}) is prepared at ${origin} around ${originChartTime} (about 8 hours before departure, or 21:00 IST the previous evening for trains departing before 14:00). The second and final chart is finalized 30 minutes before departure.`,
       });
     }
     if (origin && dest) {

@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RefundClient } from "./RefundClient";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
+import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Request a Chart Alert Refund",
@@ -11,17 +16,40 @@ export const metadata: Metadata = buildPageMetadata({
   canonical: "/refund",
 });
 
+const REFUND_FAQS = [
+  {
+    question: "Who is eligible for a LastBerth chart alert refund?",
+    answer:
+      "If your chart alert subscription did not deliver timely vacancy monitoring or you were charged twice for the same train and journey date, submit the form above with your Razorpay transaction ID for a review. Eligible alert fees are refunded at 50% to your original payment method.",
+  },
+  {
+    question: "How long does a Razorpay refund take to credit?",
+    answer:
+      "Once approved, refunds are processed immediately and usually appear in your UPI, bank account, or card statement within 5 to 7 business days depending on your bank.",
+  },
+  {
+    question: "Does this page refund Indian Railways or IRCTC ticket fares?",
+    answer:
+      "No. This form only covers LastBerth chart alert service fees. Train ticket fares booked on IRCTC follow Indian Railways cancellation and Ticket Deposit Receipt (TDR) rules and are refunded directly by IRCTC.",
+  },
+];
+
 export default function RefundPage() {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: "https://lastberth.com" },
     { name: "Request Refund", item: "https://lastberth.com/refund" },
   ]);
+  const faqJsonLd = buildFaqPageJsonLd(REFUND_FAQS);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <nav className="mb-8 flex text-sm text-slate-500">
         <Link href="/" className="hover:text-blue-600 hover:underline">
@@ -53,10 +81,14 @@ export default function RefundPage() {
           <p>
             Chart alerts pay for automatic monitoring and vacancy notifications
             when seats open up. If you qualify for a refund, you get{" "}
-            <span className="font-medium text-slate-800">50% of the alert fee</span>{" "}
-            back on the same UPI, card, or netbanking method you paid with. Money
-            usually shows up in{" "}
-            <span className="font-medium text-slate-800">5–7 business days</span>{" "}
+            <span className="font-medium text-slate-800">
+              50% of the alert fee
+            </span>{" "}
+            back on the same UPI, card, or netbanking method you paid with.
+            Money usually shows up in{" "}
+            <span className="font-medium text-slate-800">
+              5–7 business days
+            </span>{" "}
             via Razorpay.
           </p>
           <p>
@@ -120,6 +152,12 @@ export default function RefundPage() {
             .
           </p>
         </section>
+
+        <FaqSection
+          title="Chart Alert Refund FAQs"
+          faqs={REFUND_FAQS}
+          className="mt-8"
+        />
       </div>
     </div>
   );

@@ -150,8 +150,8 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
     {
       question: `When is the first chart prepared for train ${data.trainName} (${data.trainNumber})?`,
       answer: originChart
-        ? `The first reservation chart for train ${data.trainName} (${data.trainNumber}) is typically prepared around ${originChart} at its originating station ${firstStation?.stationName} (${firstStation?.stationCode}). The chart is generally prepared 4 hours before the train's scheduled departure from a station.`
-        : `The first reservation chart for a train is generally prepared about 4 hours before its scheduled departure from the originating station. Exact chart preparation times per station for ${data.trainName} (${data.trainNumber}) are listed in the table above as they become available.`,
+        ? `The first reservation chart for train ${data.trainName} (${data.trainNumber}) is typically prepared around ${originChart} at its originating station ${firstStation?.stationName} (${firstStation?.stationCode}). The chart is generally prepared about 8 hours before the train's scheduled departure (or at 21:00 IST the previous evening for trains departing before 14:00).`
+        : `The first reservation chart for a train is generally prepared about 8 hours before its scheduled departure from the originating station (or at 21:00 IST the previous evening for trains departing before 14:00). Exact chart preparation times per station for ${data.trainName} (${data.trainNumber}) are listed in the table above as they become available.`,
     },
     {
       question: `What is chart preparation time for a station mid-route?`,

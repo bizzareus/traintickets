@@ -5,7 +5,7 @@ import {
   GLOSSARY_LANGS,
 } from "@/lib/seo/glossary-db";
 import { glossaryUi } from "@/lib/seo/glossary-ui";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildLocalizedHreflang, buildPageMetadata } from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
 
 const ui = glossaryUi("en");
@@ -15,13 +15,9 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Decode Indian Railway booking jargon in plain English: RLWL, PQWL, GNWL, RAC, CNF, Tatkal, chart preparation, current availability, and class codes.",
   canonical: "/glossary",
-  languages: Object.fromEntries([
-    ...GLOSSARY_LANGS.map((l) => [
-      l,
-      l === "en" ? "/glossary" : `/glossary/${l}`,
-    ]),
-    ["x-default", "/glossary"],
-  ]),
+  languages: buildLocalizedHreflang(GLOSSARY_LANGS, (l) =>
+    l === "en" ? "/glossary" : `/glossary/${l}`,
+  ),
 });
 
 export default function GlossaryIndexPage() {

@@ -15,6 +15,7 @@ const DISALLOW = [
   "/admin",
   "/dashboard",
   "/api",
+  "/auth/",
   "/login",
   "/register",
   "/unsubscribe",

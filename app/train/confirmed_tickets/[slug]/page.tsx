@@ -119,7 +119,7 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
     },
     {
       q: `When are vacant seats released for ${displayName} (${trainNumber})?`,
-      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 4 hours before departure from origin.`,
+      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 8 hours before departure from origin (or at 21:00 IST the previous evening for trains departing before 14:00).`,
     },
   ];
 

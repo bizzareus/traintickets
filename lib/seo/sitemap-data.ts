@@ -10,6 +10,7 @@ import { listChartTimesIndex } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { listStandardMenuSlugs } from "@/lib/standardMenu";
 import { HOME_LANGS } from "@/lib/home/home-langs";
+import { buildLocalizedHreflang } from "@/lib/seo/metadata";
 import type { SitemapBucket } from "@/lib/seo/sitemap-buckets";
 
 const siteUrl =
@@ -28,67 +29,79 @@ function url(pathname: string): string {
   return `${SITEMAP_BASE_URL}${p}`;
 }
 
+function parseValidDate(iso?: string): Date | undefined {
+  if (!iso) return undefined;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
 // The "pages" bucket: homepages, tool routes, glossary, train-route pages, and
 // the localized blog (index + posts) — everything content/money-page and every
 // URL that carries hreflang alternates.
-async function pagesBucket(now: Date): Promise<MetadataRoute.Sitemap> {
+async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   // Static core routes.
   // NOTE: /search and /booking/v2 are intentionally excluded — both are legacy
   // aliases that permanently redirect to "/", so listing them in the sitemap
   // would tell Google to index redirect/duplicate URLs.
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: url("/chart-times"), lastModified: now },
-    { url: url("/chart-vacancy"), lastModified: now },
-    { url: url("/pnr-status"), lastModified: now },
-    { url: url("/tatkal-planner"), lastModified: now },
-    { url: url("/special-trains"), lastModified: now },
-    { url: url("/special-trains/diwali"), lastModified: now },
-    { url: url("/special-trains/chhath"), lastModified: now },
-    { url: url("/special-trains/dussehra"), lastModified: now },
-    { url: url("/special-trains/puja"), lastModified: now },
-    { url: url("/trains"), lastModified: now },
-    { url: url("/trains/vande-bharat"), lastModified: now },
-    { url: url("/trains/shatabdi"), lastModified: now },
-    { url: url("/trains/rajdhani"), lastModified: now },
-    { url: url("/trains/garib-rath"), lastModified: now },
-    { url: url("/routes"), lastModified: now },
-    { url: url("/refund"), lastModified: now },
-    { url: url("/cancel-booking"), lastModified: now },
-    { url: url("/about"), lastModified: now },
-    { url: url("/contact"), lastModified: now },
-    { url: url("/terms"), lastModified: now },
-    { url: url("/privacy"), lastModified: now },
-    { url: url("/disclaimer"), lastModified: now },
+    { url: url("/chart-times") },
+    { url: url("/chart-vacancy") },
+    { url: url("/pnr-status") },
+    { url: url("/tatkal-planner") },
+    { url: url("/special-trains") },
+    { url: url("/special-trains/diwali") },
+    { url: url("/special-trains/chhath") },
+    { url: url("/special-trains/dussehra") },
+    { url: url("/special-trains/puja") },
+    { url: url("/trains") },
+    { url: url("/trains/vande-bharat") },
+    { url: url("/trains/shatabdi") },
+    { url: url("/trains/rajdhani") },
+    { url: url("/trains/garib-rath") },
+    { url: url("/routes") },
+    { url: url("/refund") },
+    { url: url("/cancel-booking") },
+    { url: url("/about") },
+    { url: url("/contact") },
+    { url: url("/terms") },
+    { url: url("/privacy") },
+    { url: url("/disclaimer") },
   ];
 
   // Localized homepage (/ for English, /<lang> for the rest) with hreflang.
-  const homeRoutes: MetadataRoute.Sitemap = HOME_LANGS.map((lang) => {
-    const alternates: Record<string, string> = {};
-    for (const l of HOME_LANGS) {
-      const u = l === "en" ? url("/") : url(`/${l}`);
-      alternates[l] = u;
-      alternates[`${l}-IN`] = u;
-    }
-    alternates["x-default"] = url("/");
-
-    return {
-      url: lang === "en" ? url("/") : url(`/${lang}`),
-      lastModified: now,
-      alternates: { languages: alternates },
-    };
-  });
+  const homeAlternates = buildLocalizedHreflang(HOME_LANGS, (l) =>
+    l === "en" ? url("/") : url(`/${l}`),
+  );
+  const homeRoutes: MetadataRoute.Sitemap = HOME_LANGS.map((lang) => ({
+    url: lang === "en" ? url("/") : url(`/${lang}`),
+    alternates: { languages: homeAlternates },
+  }));
 
   // Glossary: index + term pages, per language that has a translation file.
   const glossaryTerms = getAllGlossaryTerms();
   const glossaryLangs = listAvailableGlossaryLangs(); // ["en", ...translated]
+  const glossaryIndexAlternates = buildLocalizedHreflang(glossaryLangs, (l) =>
+    url(l === "en" ? "/glossary" : `/glossary/${l}`),
+  );
   const glossaryRoutes: MetadataRoute.Sitemap = [];
   for (const lang of glossaryLangs) {
     const indexPath = lang === "en" ? "/glossary" : `/glossary/${lang}`;
-    glossaryRoutes.push({ url: url(indexPath), lastModified: now });
-    for (const term of glossaryTerms) {
+    glossaryRoutes.push({
+      url: url(indexPath),
+      alternates: { languages: glossaryIndexAlternates },
+    });
+  }
+  for (const term of glossaryTerms) {
+    const termAlternates = buildLocalizedHreflang(glossaryLangs, (l) =>
+      url(l === "en" ? `/glossary/${term.id}` : `/glossary/${l}/${term.id}`),
+    );
+    for (const lang of glossaryLangs) {
       const termPath =
         lang === "en" ? `/glossary/${term.id}` : `/glossary/${lang}/${term.id}`;
-      glossaryRoutes.push({ url: url(termPath), lastModified: now });
+      glossaryRoutes.push({
+        url: url(termPath),
+        alternates: { languages: termAlternates },
+      });
     }
   }
 
@@ -96,26 +109,17 @@ async function pagesBucket(now: Date): Promise<MetadataRoute.Sitemap> {
   const routes = await getTopRoutes();
   const trainRouteRoutes: MetadataRoute.Sitemap = routes.map((r) => ({
     url: url(`/routes/${r.origin}-to-${r.dest}`),
-    lastModified: now,
   }));
 
   // Localized blog index routes (e.g. /blog, /blog/hi, etc.)
   const langs = ["en", "mr", "hi", "bn", "ta", "te", "ml"];
-  const blogIndexRoutes: MetadataRoute.Sitemap = langs.map((lang) => {
-    const alternates: Record<string, string> = {};
-    for (const l of langs) {
-      const u = l === "en" ? url("/blog") : url(`/blog/${l}`);
-      alternates[l] = u;
-      alternates[`${l}-IN`] = u;
-    }
-    alternates["x-default"] = url("/blog");
-
-    return {
-      url: lang === "en" ? url("/blog") : url(`/blog/${lang}`),
-      lastModified: now,
-      alternates: { languages: alternates },
-    };
-  });
+  const blogIndexAlternates = buildLocalizedHreflang(langs, (l) =>
+    l === "en" ? url("/blog") : url(`/blog/${l}`),
+  );
+  const blogIndexRoutes: MetadataRoute.Sitemap = langs.map((lang) => ({
+    url: lang === "en" ? url("/blog") : url(`/blog/${lang}`),
+    alternates: { languages: blogIndexAlternates },
+  }));
 
   // Localized blog post routes.
   const posts = listBlogPosts();
@@ -124,14 +128,9 @@ async function pagesBucket(now: Date): Promise<MetadataRoute.Sitemap> {
     // Only emit indexable languages — broken machine translations are dropped
     // from both the sitemap and the hreflang alternates (see lib/blog-quality).
     const availableLangs = indexableTranslations(p.slug);
-    const alternates: Record<string, string> = {};
-    for (const l of availableLangs) {
-      const u =
-        l === "en" ? url(`/blog/${p.slug}`) : url(`/blog/${l}/${p.slug}`);
-      alternates[l] = u;
-      alternates[`${l}-IN`] = u;
-    }
-    alternates["x-default"] = url(`/blog/${p.slug}`);
+    const alternates = buildLocalizedHreflang(availableLangs, (l) =>
+      l === "en" ? url(`/blog/${p.slug}`) : url(`/blog/${l}/${p.slug}`),
+    );
 
     for (const l of availableLangs) {
       postRoutes.push({
@@ -156,51 +155,46 @@ async function pagesBucket(now: Date): Promise<MetadataRoute.Sitemap> {
 
 // The "trains" bucket: the top-500 slugged train detail pages that
 // generateStaticParams pre-renders (/trains/12015-ajmer-shatabdi).
-async function trainsBucket(now: Date): Promise<MetadataRoute.Sitemap> {
+async function trainsBucket(): Promise<MetadataRoute.Sitemap> {
   const { getTopTrainSlugs } = await import("@/lib/trainSlug");
   return getTopTrainSlugs(500).map((slug) => ({
     url: url(`/trains/${slug}`),
-    lastModified: now,
   }));
 }
 
 // The "confirmed-tickets" bucket: the top-500 slugged train confirmed tickets pages
 // (/train/confirmed_tickets/12015-ajmer-shatabdi).
-async function confirmedTicketsBucket(
-  now: Date,
-): Promise<MetadataRoute.Sitemap> {
+async function confirmedTicketsBucket(): Promise<MetadataRoute.Sitemap> {
   const { getTopTrainSlugs } = await import("@/lib/trainSlug");
   return getTopTrainSlugs(500).map((slug) => ({
     url: url(`/train/confirmed_tickets/${slug}`),
-    lastModified: now,
   }));
 }
 
-// The "chart-times" bucket: only pages with published chart times.
-function chartTimesBucket(now: Date): MetadataRoute.Sitemap {
+// The "chart-times" bucket: only pages with published chart times, using each
+// file's real generatedAt timestamp rather than a uniform build-time clock.
+function chartTimesBucket(): MetadataRoute.Sitemap {
   return listChartTimesIndex()
     .filter((t) => t.hasChartTimes)
-    .map((t) => ({
-      url: url(`/chart-times/${t.slug}`),
-      lastModified: now,
-    }));
+    .map((t) => {
+      const lastModified = parseValidDate(t.generatedAt);
+      return {
+        url: url(`/chart-times/${t.slug}`),
+        ...(lastModified ? { lastModified } : {}),
+      };
+    });
 }
 
 // The "food-menu" bucket: index + every committed food-menu page.
-function foodMenuBucket(now: Date): MetadataRoute.Sitemap {
+function foodMenuBucket(): MetadataRoute.Sitemap {
   return [
-    { url: url("/irctc-train-food-menu"), lastModified: now },
-    {
-      url: url("/irctc-train-food-menu/mail-express-humsafar"),
-      lastModified: now,
-    },
+    { url: url("/irctc-train-food-menu") },
+    { url: url("/irctc-train-food-menu/mail-express-humsafar") },
     ...listStandardMenuSlugs().map((slug) => ({
       url: url(`/irctc-train-food-menu/${slug}`),
-      lastModified: now,
     })),
     ...listTrainFoodMenuIndex().map((m) => ({
       url: url(`/irctc-train-food-menu/${m.slug}`),
-      lastModified: now,
     })),
   ];
 }
@@ -209,18 +203,17 @@ function foodMenuBucket(now: Date): MetadataRoute.Sitemap {
 export async function buildSitemapBucket(
   id: SitemapBucket,
 ): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   switch (id) {
     case "pages":
-      return pagesBucket(now);
+      return pagesBucket();
     case "trains":
-      return trainsBucket(now);
+      return trainsBucket();
     case "confirmed-tickets":
-      return confirmedTicketsBucket(now);
+      return confirmedTicketsBucket();
     case "chart-times":
-      return chartTimesBucket(now);
+      return chartTimesBucket();
     case "food-menu":
-      return foodMenuBucket(now);
+      return foodMenuBucket();
     default:
       return [];
   }

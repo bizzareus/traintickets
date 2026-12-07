@@ -192,6 +192,12 @@ function filePathForTrain(trainNumber: string): string | null {
   return getFilePathMap().get(num) || null;
 }
 
+/** Synchronously resolve the committed canonical chart-times slug for a train number, if cached on disk. */
+export function getChartTimesCanonicalSlug(trainNumber: string): string | null {
+  const fp = filePathForTrain(trainNumber);
+  return fp ? path.basename(fp, ".json") : null;
+}
+
 function readCachedFile(trainNumber: string): ChartTimesPageData | null {
   const fp = filePathForTrain(trainNumber);
   if (!fp) return null;
@@ -647,7 +653,12 @@ export function listChartTimesSlugs(): string[] {
 
 type ChartTimesIndexEntry = Pick<
   ChartTimesPageData,
-  "slug" | "trainNumber" | "trainName" | "originStation" | "destinationStation"
+  | "slug"
+  | "trainNumber"
+  | "trainName"
+  | "originStation"
+  | "destinationStation"
+  | "generatedAt"
 > & { hasChartTimes: boolean };
 
 let cachedChartTimesIndex: ChartTimesIndexEntry[] | null = null;
@@ -694,6 +705,7 @@ export function listChartTimesIndex(): ChartTimesIndexEntry[] {
         trainName: data.trainName,
         originStation: data.originStation,
         destinationStation: data.destinationStation,
+        generatedAt: data.generatedAt,
         hasChartTimes: data.knownChartCount > 0,
       });
     } catch {

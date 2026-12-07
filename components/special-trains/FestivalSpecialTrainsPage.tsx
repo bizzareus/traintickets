@@ -7,7 +7,8 @@ import {
 } from "@/lib/specialTrains";
 import { SpecialTrainsListClient } from "@/components/special-trains/SpecialTrainsListClient";
 import { FestivalNavTabs } from "@/components/special-trains/FestivalNavTabs";
-import { buildFaqPageJsonLd } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { ChevronRight } from "lucide-react";
 
 type Props = {
@@ -36,30 +37,12 @@ export function FestivalSpecialTrainsPage({ festivalKey }: Props) {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Special Trains",
-        item: "https://lastberth.com/special-trains",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: cfg.title,
-        item: `https://lastberth.com${cfg.canonicalPath}`,
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Special Trains", item: `${baseUrl}/special-trains` },
+    { name: cfg.title, item: `${baseUrl}${cfg.canonicalPath}` },
+  ]);
 
   const faqJsonLd = buildFaqPageJsonLd(cfg.faqs);
 

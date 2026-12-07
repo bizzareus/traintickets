@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildLocalizedHreflang,
   buildPageMetadata,
   composeMetaDescription,
   truncateMetaDescription,
@@ -50,4 +51,17 @@ test("buildPageMetadata - builds canonical, OG, and Twitter cards", () => {
     meta.twitter?.title,
     "Indian Railways Train Routes & Timetables | LastBerth",
   );
+});
+
+test("buildLocalizedHreflang - emits lang, lang-IN, and x-default", () => {
+  const langs = buildLocalizedHreflang(["en", "hi"], (l) =>
+    l === "en" ? "/glossary" : `/glossary/${l}`,
+  );
+  assert.deepEqual(langs, {
+    en: "/glossary",
+    "en-IN": "/glossary",
+    hi: "/glossary/hi",
+    "hi-IN": "/glossary/hi",
+    "x-default": "/glossary",
+  });
 });

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  countMarkdownWords,
   getBlogPost,
   listBlogPostSlugs,
   listBlogPosts,
@@ -22,6 +23,7 @@ import { detectRouteContext } from "@/lib/seo/route-detector";
 import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
+  buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
   truncateMetaDescription,
@@ -83,13 +85,9 @@ export async function generateMetadata({
     const lang = slugArray[0];
     const canonicalUrl = `/blog/${lang}`;
     const allLangs = ["en", "mr", "hi", "bn", "ta", "te", "ml"];
-    const languages: Record<string, string> = {};
-    for (const l of allLangs) {
-      const url = l === "en" ? "/blog" : `/blog/${l}`;
-      languages[l] = url;
-      languages[`${l}-IN`] = url;
-    }
-    languages["x-default"] = "/blog";
+    const languages = buildLocalizedHreflang(allLangs, (l) =>
+      l === "en" ? "/blog" : `/blog/${l}`,
+    );
 
     const langName = getLanguageName(lang);
     const title = `Train Travel Guides & IRCTC Tips (${langName})`;
@@ -135,13 +133,9 @@ export async function generateMetadata({
   // Only advertise indexable languages as hreflang alternates — a broken
   // machine translation is neither listed nor pointed at as an alternate.
   const availableLangs = indexableTranslations(post.slug);
-  const languages: Record<string, string> = {};
-  for (const l of availableLangs) {
-    const url = l === "en" ? `/blog/${post.slug}` : `/blog/${l}/${post.slug}`;
-    languages[l] = url;
-    languages[`${l}-IN`] = url;
-  }
-  languages["x-default"] = `/blog/${post.slug}`;
+  const languages = buildLocalizedHreflang(availableLangs, (l) =>
+    l === "en" ? `/blog/${post.slug}` : `/blog/${l}/${post.slug}`,
+  );
 
   // A low-quality translation gets noindex (follow kept, so link equity still
   // flows). Google was already declining to index these; this makes it explicit
@@ -250,6 +244,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       ? `${baseUrl}/blog/${post.slug}`
       : `${baseUrl}/blog/${lang}/${post.slug}`;
 
+  const wordCount = countMarkdownWords(post.content);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -257,6 +253,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: post.description,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
+    wordCount,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,
@@ -288,6 +285,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: baseUrl },
     { name: "Blog", item: `${baseUrl}/blog` },
+    ...(lang !== "en"
+      ? [{ name: getLanguageName(lang), item: `${baseUrl}/blog/${lang}` }]
+      : []),
     { name: post.title, item: canonicalUrl },
   ]);
 

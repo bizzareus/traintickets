@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service & Refund Rules",
@@ -10,24 +11,11 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TermsOfServicePage() {
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Terms of Service",
-        item: "https://lastberth.com/terms",
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Terms of Service", item: `${baseUrl}/terms` },
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">

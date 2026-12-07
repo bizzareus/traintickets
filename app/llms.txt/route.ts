@@ -9,7 +9,7 @@ export async function GET() {
 
 Authoritative Indian Railways ground-truth rules:
 
-- **Reservation Chart Preparation Window:** 1st Reservation Chart is finalized ~4 hours before scheduled departure from the originating station (earlier for trains departing before 08:00 AM, typically 20:00–21:00 the prior night); 2nd Reservation Chart is finalized 30–60 minutes before departure.
+- **Reservation Chart Preparation Window:** 1st Reservation Chart is finalized ~8 hours before scheduled departure from the originating station (or at 21:00 IST the prior night for trains departing before 14:00); 2nd Reservation Chart is finalized 30–60 minutes before departure.
 - **Current Availability (CURR_AVBL):** Unbooked quota berths and post-charting cancellations are released into Current Reservation after 1st chart finalization and remain bookable until ~30 minutes before departure.
 - **Jan Vishwas (Amendment of Provisions) Act, 2023 (Effective July 2026) Penalties:** Boarding a reserved coach with an unreserved/platform ticket violates Section 138 of the Railways Act (flat ₹500 fine plus fare difference to the next stop). Platform tickets (₹10) permit 2-hour station entry with zero travel rights.
 - **Waiting List Clearance Priority:** GNWL (General) > RLWL (Remote Location) > PQWL (Pooled Quota). Fully waitlisted e-tickets are automatically cancelled and refunded post-charting and cannot be used to board reserved coaches.
@@ -19,7 +19,7 @@ Authoritative Indian Railways ground-truth rules:
 
 - [Smart Seat Finder](https://lastberth.com/): Discovers contiguous split-berth combinations on the same train when direct tickets show Regret or deep waitlists; bookings complete on IRCTC.
 - [Live PNR Status & Confirmation Predictor](https://lastberth.com/pnr-status): Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth numbers, and confirmation probability.
-- [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~4 hours before departure).
+- [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains).
 - [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times for 3,500+ Indian Railways trains at originating and intermediate halts.
 - [Tatkal Booking Calculator & Clock](https://lastberth.com/tatkal-planner): Exact Tatkal opening dates and atomic IST countdown clock for 10:00 AM (AC) and 11:00 AM (Non-AC) booking windows.
 - [IRCTC Catering & Train Food Menu](https://lastberth.com/irctc-train-food-menu): Complete official catering price lists for Vande Bharat, Rajdhani, Shatabdi, Duronto, and Mail/Express trains.

@@ -822,8 +822,9 @@ export default function TrainConfirmedTicketsClient({
               2. Post-Chart Current Reservation (`CURR_AVBL`)
             </h3>
             <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
-              When 1st reservation charts are prepared (typically 4 hours before
-              departure), unallotted Tatkal and quota seats are released to the
+              When 1st reservation charts are prepared (typically 8 hours before
+              departure, or 21:00 IST the previous evening for pre-14:00
+              trains), unallotted Tatkal and quota seats are released to the
               public as{" "}
               <span className="inline-block rounded bg-emerald-100 px-1 py-0.5 text-xs font-bold text-emerald-800">
                 CURR_AVBL

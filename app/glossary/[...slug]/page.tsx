@@ -10,6 +10,8 @@ import {
 } from "@/lib/seo/glossary-db";
 import { glossaryUi } from "@/lib/seo/glossary-ui";
 import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
   truncateMetaDescription,
@@ -54,10 +56,9 @@ function canonicalFor(lang: string, termId?: string): string {
 }
 
 function hreflangAlternates(termId?: string): Record<string, string> {
-  const langs: Record<string, string> = {};
-  for (const lang of GLOSSARY_LANGS) langs[lang] = canonicalFor(lang, termId);
-  langs["x-default"] = canonicalFor("en", termId);
-  return langs;
+  return buildLocalizedHreflang(GLOSSARY_LANGS, (lang) =>
+    canonicalFor(lang, termId),
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const title =
       lang === "en"
         ? `What is ${shortTerm}? — Railway Glossary`
-        : truncateTitle(`${shortTerm} — ${ui.crumb}`, 48);
+        : truncateTitle(`${shortTerm} — ${ui.title}`, 48);
     const fullCandidate = `Meaning of ${item.term} in Indian Railway bookings. ${item.definition}`;
     const firstSentence =
       item.definition.split(/(?<=[.!?।])\s+/)[0] ?? item.definition;
@@ -149,37 +150,26 @@ export default async function GlossarySlugPage({ params }: Props) {
       .map((id) => getGlossaryTermForLang(id, lang))
       .filter(Boolean) as (typeof item)[];
 
-    const breadcrumbJsonLd = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: "https://lastberth.com/",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Glossary",
-          item: "https://lastberth.com/glossary",
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: item.term,
-          item: `https://lastberth.com${canonicalFor(lang, termId)}`,
-        },
-      ],
-    };
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+      { name: "Home", item: "https://lastberth.com/" },
+      {
+        name: lang === "en" ? "Glossary" : ui.crumb,
+        item: `https://lastberth.com${canonicalFor(lang)}`,
+      },
+      {
+        name: item.term,
+        item: `https://lastberth.com${canonicalFor(lang, termId)}`,
+      },
+    ]);
 
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "DefinedTerm",
       name: item.term,
       description: item.definition,
-      inDefinedTermSet: "https://lastberth.com/glossary",
+      url: `https://lastberth.com${canonicalFor(lang, termId)}`,
+      inLanguage: lang === "en" ? "en-IN" : `${lang}-IN`,
+      inDefinedTermSet: `https://lastberth.com${canonicalFor(lang)}`,
     };
 
     return (
@@ -234,13 +224,13 @@ export default async function GlossarySlugPage({ params }: Props) {
               Quota (PQWL).
             </p>
             <p className="text-sm leading-relaxed text-slate-600">
-              The first reservation chart is normally finalized around four
-              hours before origin departure (or 20:00–21:00 the previous evening
-              for early morning trains), with a second chart prepared 30 to 60
-              minutes before departure. Unbooked berths released after charting
-              appear under Current Availability (CURR_AVBL) and can be spotted
-              instantly using LastBerth&apos;s live seat and chart tools or
-              explored further in the{" "}
+              The first reservation chart is normally finalized around eight
+              hours before origin departure (or 21:00 IST the previous evening
+              for trains departing before 14:00), with a second chart prepared
+              30 to 60 minutes before departure. Unbooked berths released after
+              charting appear under Current Availability (CURR_AVBL) and can be
+              spotted instantly using LastBerth&apos;s live seat and chart tools
+              or explored further in the{" "}
               <Link
                 href={canonicalFor(lang)}
                 className="font-medium text-blue-700 hover:underline"
@@ -324,26 +314,12 @@ export default async function GlossarySlugPage({ params }: Props) {
     name: ui.title,
     description: ui.subtitle,
     url: indexCanonical,
-    inLanguage: lang,
+    inLanguage: `${lang}-IN`,
   };
-  const indexBreadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: ui.crumb,
-        item: indexCanonical,
-      },
-    ],
-  };
+  const indexBreadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: "https://lastberth.com/" },
+    { name: ui.crumb, item: indexCanonical },
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">

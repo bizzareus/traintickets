@@ -188,6 +188,22 @@ export function buildPageMetadata({
   };
 }
 
+/** Build consistent hreflang alternates (lang + lang-IN + x-default) from a URL mapper. */
+export function buildLocalizedHreflang(
+  langs: readonly string[],
+  urlForLang: (lang: string) => string,
+  defaultLang = "en",
+): Record<string, string> {
+  const alternates: Record<string, string> = {};
+  for (const lang of langs) {
+    const u = urlForLang(lang);
+    alternates[lang] = u;
+    alternates[`${lang}-IN`] = u;
+  }
+  alternates["x-default"] = urlForLang(defaultLang);
+  return alternates;
+}
+
 /** Build schema.org FAQPage JSON-LD from question/answer pairs. */
 export function buildFaqPageJsonLd(
   faqs: ReadonlyArray<{ question: string; answer: string }>,

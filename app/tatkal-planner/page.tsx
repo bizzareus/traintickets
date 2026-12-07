@@ -144,10 +144,11 @@ export default function TatkalPlannerPage() {
           </li>
           <li>
             <Link href="/chart-vacancy">Chart vacancy</Link> — after the first
-            reservation chart (about 4–8 hours before departure), leftover and
-            cancelled berths sell as current availability at normal fares. Check{" "}
-            <Link href="/chart-times">chart preparation times</Link> for your
-            train.
+            reservation chart (about 8–10 hours before departure, or 20:00–21:00
+            IST the previous evening for trains leaving before 14:00), leftover
+            and cancelled berths sell as current availability at normal fares.
+            Check <Link href="/chart-times">chart preparation times</Link> for
+            your train.
           </li>
         </ol>
 

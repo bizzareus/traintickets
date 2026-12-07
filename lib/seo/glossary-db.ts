@@ -112,7 +112,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     id: "current-availability",
     term: "Current Availability",
     definition:
-      "Current Availability is the real-time count of vacant seats that open for booking after the reservation chart is prepared. These tickets are 100% confirmed with assigned coach and berth numbers. The booking window opens 4 hours before departure (or the night before for morning trains) and closes 30 minutes before departure.",
+      "Current Availability is the real-time count of vacant seats that open for booking after the reservation chart is prepared. These tickets are 100% confirmed with assigned coach and berth numbers. The booking window opens roughly 8 hours before departure (or at 21:00 IST the previous night for trains departing before 14:00) and closes 30 minutes before departure.",
     relatedTerms: ["chart-preparation", "tatkal"],
   },
   {

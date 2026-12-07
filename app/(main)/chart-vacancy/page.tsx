@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const FAQS: { q: string; a: string }[] = [
   {
     q: "When does chart vacancy show up?",
-    a: "Once the train's chart is prepared, which these days is about 4 hours before departure for the first chart, with a second chart made closer to the train leaving. Until then there's nothing to show; check back in that window and the freed-up berths will appear coach by coach.",
+    a: "Once the train's chart is prepared, usually about 8 hours before departure for the first chart (or 21:00 IST the previous evening for trains departing before 14:00), with a second chart made closer to the train leaving. Until then there's nothing to show; check back in that window and the freed-up berths will appear coach by coach.",
   },
   {
     q: "Can I still book a vacant berth after the chart is ready?",

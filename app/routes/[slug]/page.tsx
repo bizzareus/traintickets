@@ -241,8 +241,9 @@ export default async function RoutePage({ params }: Props) {
             >
               train chart preparation times
             </Link>{" "}
-            (typically 4 hours before origin departure) to book Current
-            Availability (CURR_AVBL) berths, or monitor your{" "}
+            (typically 8 hours before origin departure, or 21:00 IST the
+            previous evening for pre-14:00 trains) to book Current Availability
+            (CURR_AVBL) berths, or monitor your{" "}
             <Link
               href="/pnr-status"
               className="font-medium text-blue-700 hover:underline"
