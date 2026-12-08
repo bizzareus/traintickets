@@ -11,7 +11,11 @@ const flagCacheKey = (
 ): string =>
   [flagKey, identity.distinctId, identity.anonDistinctId ?? ''].join('\n');
 
-type FlagEvaluation = { variant: string | null; payload: unknown };
+type FlagEvaluation = {
+  enabled: boolean;
+  variant: string | null;
+  payload: unknown;
+};
 
 @Injectable()
 export class PostHogAnalyticsService {
@@ -118,7 +122,7 @@ export class PostHogAnalyticsService {
   /**
    * Variant and payload for one browser. `anonDistinctId` keeps the variant
    * they saw before login when the flag persists across authentication.
-   * Returns null when the flag is off or has no payload.
+   * Returns null when the flag is off or evaluation failed.
    */
   async getFeatureFlagForUser(
     flagKey: string,
@@ -132,8 +136,23 @@ export class PostHogAnalyticsService {
       distinctId: id,
       ...(anon && anon !== id ? { anonDistinctId: anon } : {}),
     });
-    if (!evaluated?.payload) return null;
+    if (!evaluated?.enabled) return null;
     return evaluated;
+  }
+
+  /**
+   * Whether a flag is currently on for `distinctId` (or a shared probe id).
+   * `null` means PostHog is unconfigured/unreachable — callers must not treat
+   * that as "flag off".
+   */
+  async isFeatureFlagEnabled(
+    flagKey: string,
+    distinctId = 'backend-flags',
+  ): Promise<boolean | null> {
+    const id = distinctId.trim() || 'backend-flags';
+    const evaluated = await this.readFlagPayload(flagKey, { distinctId: id });
+    if (!evaluated) return null;
+    return evaluated.enabled;
   }
 
   private async readFlagPayload(
@@ -198,14 +217,13 @@ export class PostHogAnalyticsService {
         >;
       };
       const detail = data.flags?.[flagKey];
-      const payload = detail?.enabled
-        ? (detail.metadata?.payload ?? detail.payload ?? null)
+      const enabled = Boolean(detail?.enabled);
+      const payload = enabled
+        ? (detail?.metadata?.payload ?? detail?.payload ?? null)
         : null;
       const variant =
-        detail?.enabled && typeof detail.variant === 'string'
-          ? detail.variant
-          : null;
-      const value = { variant, payload };
+        enabled && typeof detail?.variant === 'string' ? detail.variant : null;
+      const value: FlagEvaluation = { enabled, variant, payload };
       this.flagPayloadCaches.set(cacheKey, {
         value,
         expiresAt: Date.now() + FLAG_PAYLOAD_TTL_MS,

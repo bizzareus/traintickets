@@ -76,6 +76,9 @@ export function SearchCreditsPaywall({
 
   const email = emailDraft ?? balance?.user?.email ?? "";
   const mobile = mobileDraft ?? balance?.user?.phone ?? "";
+  const creditOffer = useSearchCreditBonus();
+  const packCredits = creditOffer.credits + creditOffer.bonus;
+  const packPrice = creditOffer.price;
 
   const stopPolling = useCallback(() => {
     if (pollTimer.current) {
@@ -138,6 +141,9 @@ export function SearchCreditsPaywall({
               exhaustion?.freeRemaining ?? balance?.freeRemaining ?? 0,
             paid_balance: exhaustion?.paidBalance ?? balance?.paidBalance ?? 0,
             authenticated: balance?.authenticated ?? false,
+            amount: creditOffer.price,
+            credits: creditOffer.credits + creditOffer.bonus,
+            pricing_variant: creditOffer.variant,
           },
         });
       }
@@ -163,6 +169,10 @@ export function SearchCreditsPaywall({
     balance?.authenticated,
     exhaustion?.freeRemaining,
     exhaustion?.paidBalance,
+    creditOffer.price,
+    creditOffer.credits,
+    creditOffer.bonus,
+    creditOffer.variant,
     resetFormState,
   ]);
 
@@ -199,10 +209,6 @@ export function SearchCreditsPaywall({
       dialog.removeEventListener("pointerup", onPointerUp);
     };
   }, []);
-
-  const creditOffer = useSearchCreditBonus();
-  const packCredits = creditOffer.credits + creditOffer.bonus;
-  const packPrice = creditOffer.price;
 
   const finishPaidPurchase = useCallback(() => {
     stopPolling();
@@ -291,6 +297,7 @@ export function SearchCreditsPaywall({
         has_email: Boolean(effectiveEmail),
         has_mobile: Boolean(effectiveMobile),
         authenticated: balance?.authenticated ?? false,
+        pricing_variant: creditOffer.variant,
       },
     });
 
@@ -317,6 +324,7 @@ export function SearchCreditsPaywall({
     }
   }, [
     balance?.authenticated,
+    creditOffer.variant,
     currentReturnTo,
     effectiveEmail,
     effectiveMobile,

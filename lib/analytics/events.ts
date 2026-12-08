@@ -737,6 +737,9 @@ export type AnalyticsEvent =
         free_remaining: number;
         paid_balance: number;
         authenticated: boolean;
+        amount?: number;
+        credits?: number;
+        pricing_variant?: string | null;
       };
     }
   | {
@@ -754,6 +757,7 @@ export type AnalyticsEvent =
         has_email: boolean;
         has_mobile: boolean;
         authenticated: boolean;
+        pricing_variant?: string | null;
       };
     }
   | {

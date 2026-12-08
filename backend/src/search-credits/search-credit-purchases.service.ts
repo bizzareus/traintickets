@@ -125,8 +125,10 @@ export class SearchCreditPurchasesService {
   }
 
   /**
-   * Prices the experiment from the browser that saw the paywall.
-   * Without that id, the shared sale flag applies.
+   * Prices the multivariate experiment from the browser that saw the paywall.
+   * While that experiment is live, never fall through to `search-credits-bonus`
+   * (currently the ₹200 Year End pack) — that collapse makes every missed
+   * assignment look like control and wrecks experiment results.
    */
   private async resolveOffer(
     distinctId: string,
@@ -144,7 +146,20 @@ export class SearchCreditPurchasesService {
           variant: pricing.variant,
         };
       }
+      // Browser was in the experiment funnel but flag eval missed — catalog
+      // default, not the shared sale price.
+      return { offer: parseSearchCreditBonus(null), variant: null };
     }
+
+    const pricingLive = await this.analytics?.isFeatureFlagEnabled(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+    );
+    // Only the shared sale applies when the experiment is explicitly off.
+    // `true` or unknown (PostHog blip) must not collapse onto the ₹200 sale.
+    if (pricingLive !== false) {
+      return { offer: parseSearchCreditBonus(null), variant: null };
+    }
+
     return {
       offer: parseSearchCreditBonus(
         await this.analytics?.getFeatureFlagPayload(
