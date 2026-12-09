@@ -1,155 +1,198 @@
 ---
-title: "IRCTC Partial Confirmation: Rules for Traveling with Waitlisted Passengers"
-description: "Can waitlisted passengers travel on a partially confirmed IRCTC e-ticket? Discover the official railway rules, TDR refund guidelines, and boarding policies for mixed-status PNRs."
+title: "IRCTC Partial Confirmation Rules: Travel, TDR & Refund 2026"
+description: "One ticket confirmed, one waitlisted in IRCTC? See legal travel rules, 30-min vs 72-hr TDR refund deadlines, ₹60 clerkage & how to get seats for your group."
 date: "2026-06-11"
-updated: "2026-07-15"
+updated: "2026-12-09"
 tags:
-  - irctc rules
-  - partial confirmation
+  - irctc partial confirmation
+  - partially confirmed ticket rules
+  - train booking
+  - irctc
   - waitlist travel
   - tdr refund
   - ticket status
 ---
 
-> **🔔 Need Confirmed Seats?** Waiting for waitlisted seats to confirm? Find guaranteed split-ticket options and search confirmed berths on [Get Confirmed Tickets](/).
+## TL;DR
 
-Picture this: it's chart preparation day and you check your PNR status. Total mess. You expected a smooth family trip when booking. Instead, only two of you got confirmed berths. The other two are stranded on the waitlist with numbers like WL 12 and WL 13.
+**Waitlisted passengers on a partially confirmed IRCTC e-ticket can legally board the train and share berths with confirmed or RAC companions on the same PNR.** Because at least one seat is confirmed or RAC, the PNR does not auto-cancel after final charting (~8 to 10 hours before departure, or 20:00–21:00 IST the previous evening for pre-14:00 trains). If nobody in your group wants to travel, file an online TDR up to **30 minutes before scheduled departure** for a refund minus ₹60 (+GST for AC) clerkage per passenger, whereas dropping only waitlisted members after charting requires a **physical TTE certificate and TDR within 72 hours of arrival**. Rather than squeezing onto one berth, search [LastBerth Smart Seats](/) for confirmed split berths on the same train or check post-chart empty seats on [Chart Vacancy](/chart-vacancy).
 
-Now you are stuck with a classic Indian Railways dilemma: Can the waitlisted members board the train? Will they get thrown out or fined by the TTE? Or should the whole group just scrap the trip?
+> **Split Group or Stuck With a Partially Confirmed PNR?**
+> Don't squeeze three travelers onto one berth or lose fares to missed TDR deadlines. Find confirmed contiguous split-journey berths on the same train or track live post-charting vacancies across busy corridors:
+>
+> - [New Delhi ➔ Patna Jn Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_partial_confirmation) | [Delhi to Patna Trains](/routes/delhi-to-patna)
+> - [Mumbai Central ➔ Danapur Split Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_partial_confirmation) | [Mumbai to Danapur Trains](/routes/mumbai-to-danapur)
+> - [New Delhi ➔ Mumbai Central Overnight Berths](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_partial_confirmation) | [Delhi to Mumbai Trains](/routes/delhi-to-mumbai)
+> - [KSR Bengaluru ➔ MGR Chennai Central Seats](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_partial_confirmation) | [Chennai to Bengaluru Trains](/routes/chennai-to-bengaluru)
+> - [Howrah Jn ➔ Puri Express Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_partial_confirmation) | [Kolkata to Puri Trains](/routes/kolkata-to-puri)
+> - [Pune Jn ➔ Danapur Superfast Seats](/?from=PUNE&to=DNR&fromName=Pune%20Jn&toName=Danapur&src=blog_partial_confirmation) | [Chart Vacancy Map](/chart-vacancy) | [Chart Times](/chart-times)
 
-The rules for partially confirmed tickets are very different from fully waitlisted ones. Knowing the ins and outs of this policy saves you from getting hit with massive fines, getting into heated debates with the TTE, or simply throwing away your money.
-
-Let's quickly dissect the real rules and refund hacks for these mixed PNRs.
-
----
-
-> **Will your waitlist confirm?** Track your ticket with [Smart Seats PNR status](/), and once the chart is out, see the actual free berths on your train with the [Get Confirmed Tickets](/) — then grab any open seat.
-
-## What Is a Partially Confirmed Ticket in Indian Railways?
-
-What on earth is a partially confirmed ticket? Simple. It's when you book a group of people together under one PNR. When the chart goes up, only some passengers get confirmed berths or RAC seats, while the others are left hanging on the waiting list.
-
-Usually, this happens because you booked during a rush. People drop out, seats open up, but it's never quite enough for everyone. By the time the chart drops—usually about 8 hours before the train leaves—you're stuck in this weird, limbo-like, half-and-half state.
-
-It’s just how the system rolls when you book as a group. If you're still on the waitlist when the chart hits, that's it. Your PNR is officially tagged as "partially confirmed."
+_Disclaimer: LastBerth is an independent rail discovery and seat optimization tool. It is not affiliated with IRCTC, CRIS, or Indian Railways, and all official train tickets, partial cancellations, and TDR filings must be completed through authorized IRCTC portals or railway reservation counters._
 
 ---
 
-## Can Waitlisted Passengers Travel with Confirmed Passengers on the Same E-Ticket?
+## What Is a Partially Confirmed Ticket in IRCTC?
 
-Yes, waitlisted passengers can travel with confirmed passengers on the same online e-ticket. Think of it this way: a completely waitlisted online ticket gets wiped out and cancelled by the system automatically. But if just one seat on your PNR is confirmed, the whole ticket remains active and valid.
+**A partially confirmed ticket occurs when multiple passengers booked under a single 10-digit PNR receive mixed statuses after final chart preparation. At least one passenger holds a Confirmed (CNF) or RAC berth, while remaining companions stay on the Waiting List (WL) because train quota exhausted.**
 
-Here is the crucial distinction you need to know.
-If every single person on your e-ticket is waitlisted when the chart is prepared, the system automatically cancels the ticket. It refunds your money, and you cannot legally board the train. But if even one person gets a confirmed or RAC seat, the PNR remains completely active. The waitlisted passengers' names will actually print on the chart.
+In Indian Railways terminology, **WL full form is Waiting List**. During peak rush periods, group bookings move sequentially along the reservation queue:
 
-Because the PNR is active, those waitlisted passengers can legally board. However, since they don't have their own berths, they have to share space with the confirmed members of the group. You can also track down the TTE to see if any seats are vacant due to no-shows.
+$$\text{WL (Waiting List)} \longrightarrow \text{RAC (Reservation Against Cancellation)} \longrightarrow \text{CNF (Confirmed Berth)}$$
 
-> [!WARNING]
-> While traveling on a partially waitlisted e-ticket is legal, the waitlisted passenger has no right to demand a separate seat. If the coach is heavily crowded, sharing a single narrow berth for an overnight journey can be extremely uncomfortable.
+When the first reservation chart is finalized approximately **8 to 10 hours before departure** (or between **20:00 and 21:00 IST** the previous evening for trains departing before 14:00), unsold quotas clear as many WL slots as possible. If two seats turn `CNF` while two stay `WL 3` and `WL 4` on the same PNR, your ticket becomes partially confirmed.
 
 ---
 
-## What Are the Rules for Partially Confirmed Counter Tickets vs. E-Tickets?
+## Can a Waitlisted Passenger Travel with a Confirmed Passenger on the Same PNR?
 
-For e-tickets, waitlisted passengers can only travel if someone else on the PNR is confirmed/RAC. For physical counter tickets bought at a station, waitlisted passengers can always board and travel, usually in the unreserved general compartment, because physical counter tickets never automatically cancel after chart preparation.
+**Yes, waitlisted passengers on a partially confirmed IRCTC e-ticket are legally permitted to board reserved coaches and travel alongside confirmed companions on the exact same PNR. Because at least one berth is confirmed or RAC, IRCTC keeps the entire PNR active on the reservation chart.**
 
-Does it matter where you bought the ticket? Absolutely. E-tickets are digital, handled by IRCTC's online system. Station counter tickets are those physical, yellow-colored paper tickets you buy at the window.
+Unlike a fully waitlisted e-ticket, which auto-cancels upon charting, a partially confirmed PNR prints every group member's name on the Travelling Ticket Examiner's (TTE) Handheld Terminal (HHT). You will not be treated as a ticketless passenger, and the TTE cannot fine or deboard your waitlisted family members.
 
-Here is how they stack up:
+However, the railway provides **zero separate sleeping berth** for those waitlisted companions. They must share the physical space of the confirmed or RAC berths already allotted to your PNR until the TTE locates an empty seat from a no-show passenger.
 
-- **Online E-Tickets:** If the entire PNR is waitlisted, the system cancels it automatically. You can't board. But if even one seat is confirmed, the whole ticket stays active and waitlisted folks can board.
-- **Physical Counter Tickets:** These never cancel on their own. Even if you're fully waitlisted, you can walk onto the platform and travel in general unreserved coaches.
-
-If you board a reserved coach with a fully waitlisted e-ticket, you will be penalized as a ticketless traveler. But with a partially confirmed e-ticket, you are legally clear, though space will be tight.
+> **Crucial Separate-PNR Warning:** Never confuse same-PNR travel with separate bookings. If your friend holds a confirmed ticket on PNR A and you hold a **fully waitlisted e-ticket on PNR B**, your e-ticket auto-cancels after charting. Boarding a reserved coach on an auto-cancelled e-ticket invites a flat **₹500 Section 138 penalty** under the Jan Vishwas Act 2026 plus full fare recovery and deboarding.
 
 ---
 
-## How to File a TDR and Get a Refund for a Partially Confirmed Ticket?
+## What Are the Rules for Partially Confirmed E-Tickets vs Counter Tickets?
 
-**To get a full refund for a partially confirmed ticket when your group decides not to travel, you must file a Ticket Deposit Receipt (TDR) online. The TDR must be submitted at least 30 minutes before the scheduled departure of the train from its originating station. This grants a refund minus a ₹60 clerkage fee per passenger.**
+**Partially confirmed online e-tickets and physical PRS counter tickets both permit waitlisted companions to board, but differ sharply on auto-cancellation and General coach access. Online e-tickets rely strictly on a confirmed or RAC anchor on the PNR, whereas counter tickets never auto-cancel even if fully waitlisted.**
 
-If some members of your group remain waitlisted, you might decide to call off the trip entirely. However, if you simply try to cancel confirmed tickets online after chart preparation, you will face standard confirmed ticket cancellation penalties. Under Indian Railways' cancellation rules, these penalties are steep:
+Understanding which booking channel issued your ticket determines your boarding rights, refund path, and legal protection during flying-squad checks:
 
-- **More than 48 hours before departure:** Flat cancellation fee (₹240 for 1AC, ₹180 for 3AC, ₹120 for Sleeper).
-- **12 to 48 hours before departure:** 25% of the total fare is deducted.
-- **4 to 12 hours before departure:** 50% of the total fare is deducted.
-- **Less than 4 hours before departure:** No refund (0%) is provided.
+| Ticket Type & Status                                              | Auto-Cancels After Charting?        | Can WL Companion Board Reserved Coach?      | Can WL Companion Travel in General (`GS`)? | Penalty Risk if Boarded Incorrectly          |
+| :---------------------------------------------------------------- | :---------------------------------- | :------------------------------------------ | :----------------------------------------- | :------------------------------------------- |
+| **Partially Confirmed E-Ticket** (`CNF`/`RAC` + `WL` on same PNR) | **No** (Entire PNR stays live)      | **Yes** (Must share group's allotted berth) | Allowed only if moving to `GS` voluntarily | **₹0** (Valid passenger on chart)            |
+| **Partially Confirmed PRS Counter / I-Ticket**                    | **No** (Never auto-cancels)         | **Yes** (Must share group's allotted berth) | **Yes** (Valid across unreserved coaches)  | **₹0** (Valid ticket holder)                 |
+| **Fully Waitlisted Online E-Ticket** (Separate PNR)               | **Yes** (Auto-cancelled & refunded) | **Strictly Prohibited**                     | **Strictly Prohibited** (Ticket is dead)   | **₹500 fine + full fare** (Section 138)      |
+| **Fully Waitlisted PRS Counter / I-Ticket**                       | **No**                              | **No** (Unless TTE regularizes empty berth) | **Yes** (Permitted in `GS` coaches)        | **₹500 fine + diff** if caught in Sleeper/AC |
 
-To avoid losing your fare under the strict 4-hour zero-refund window, you must file a TDR for the entire party:
+Remember that **Tatkal partially confirmed tickets** follow the exact same boarding privilege. Even a single confirmed or RAC Tatkal passenger keeps the rest of the Tatkal Waiting List (`TQWL`) members on that PNR legally eligible to board and share the berth.
 
-1. **Nobody boards the train:** None of the passengers on that PNR should travel.
-2. **File a TDR:** Log in to IRCTC, open your booked history, and select 'File TDR'.
-3. **Select the reason:** Choose the option _'Party partially confirmed/waitlisted and all passengers did not travel.'_
-4. **Watch the clock:** Submit this TDR at least 30 minutes before the train starts from its originating station.
+---
 
-Once the railways verify that no passengers on the PNR traveled, they will refund the fare of both confirmed and waitlisted passengers, minus the standard clerkage fee of ₹60 per passenger.
+## How Do You Cancel Only the Waitlisted Passengers Before Chart Preparation?
+
+**You can drop only the waitlisted passengers online through IRCTC's Partial Cancellation tool anytime before first chart preparation (~8 to 10 hours before departure). Selecting only the WL names preserves every confirmed berth on the PNR while refunding the waitlisted fares minus ₹60 clerkage per passenger.**
+
+Canceling waitlisted members before the first chart prints is the cleanest way to avoid crowded sharing and lengthy offline refund paperwork later. Follow these exact steps on the IRCTC website or Rail Connect app:
+
+1. Log in to **IRCTC** and open **My Account > My Transactions > Booked Ticket History**.
+2. Select the partially confirmed PNR and click **Cancel Ticket**.
+3. Check **only the checkboxes** next to the waitlisted (`WL`) passengers you want to remove, leaving confirmed (`CNF`) and `RAC` travelers unchecked.
+4. Confirm cancellation and verify the updated passenger status.
+
+IRCTC charges **₹60 per passenger for Sleeper (`SL`)** and **₹60 + 5% GST per passenger for AC classes** (`3E`, `3A`, `2A`, `1A`, `CC`, `EC`), or ₹30 for Second Sitting (`2S`). Refunds credit automatically to your original bank or UPI account within 3 to 5 banking days.
+
+> **Insider Cutoff Trap:** Do not wait until the last minute before charting to perform a partial cancellation. IRCTC shuts down completely every night for scheduled server maintenance from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**, and morning trains departing before 14:00 finalize their first charts at **20:00–21:00 IST the previous evening**.
+
+---
+
+## How Much Refund Do You Get on a Partially Confirmed Ticket (TDR Rules)?
+
+**Refund amounts on a partially confirmed ticket depend entirely on whether nobody travels or confirmed passengers board without the waitlisted members. If the whole group cancels, filing an online TDR up to 30 minutes before departure refunds everyone minus ₹60 clerkage (+GST for AC) per passenger.**
+
+Many passengers lose thousands of rupees because they mistakenly believe waitlisted fares on a partially confirmed PNR refund automatically after departure. Because the PNR remained active on the chart, **IRCTC does NOT issue an automatic refund for dropped waitlisted passengers** once the chart is prepared and confirmed companions travel.
+
+Use this exact matrix to choose the right cancellation or TDR filing path:
+
+| Travel Decision After Charting                  | Action Required & Deadline                                                                                                            | Clerkage / Deduction                              | TTE Certificate Needed?             | Refund Timeline                         |
+| :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------ | :---------------------------------- | :-------------------------------------- |
+| **Cancel only WL passengers BEFORE charting**   | Online partial cancellation before first chart (~8–10h prior)                                                                         | **₹60/pax** (+5% GST for AC)                      | **No**                              | 3–5 banking days (Automatic)            |
+| **Nobody travels at all** (Cancel whole group)  | File online TDR: _"Party Partially Confirmed/Waitlisted and All Passengers Did Not Travel"_ at least **30 min before departure**      | **₹60/pax** (+5% GST for AC) on all CNF, RAC & WL | **No**                              | ~15–60 days (After railway audit)       |
+| **Confirmed/RAC travel; WL members skip**       | Collect TTE/Guard Certificate onboard; file online TDR within **72 hours of destination arrival**; post original certificate to IRCTC | **₹60/pax** (+5% GST for AC) on WL fares only     | **Yes** (Mandatory physical GC/EFT) | **60+ days** (Manual post verification) |
+| **Confirmed/RAC travel; WL members also board** | No action needed (Share allotted berths or request TTE vacancy)                                                                       | Full fare utilized (₹0 refund)                    | **No**                              | Not applicable                          |
+
+**Warning Against Standard Cancellation After Charting:** Never click the regular **"Cancel Ticket"** button on confirmed seats after chart preparation if your group decides to cancel the trip. Standard cancellation slabs forfeit **100% of confirmed fares within 4 hours of departure** (and 50% between 4 and 12 hours). Filing the **"All Passengers Did Not Travel" TDR** up to 30 minutes before departure saves almost your entire booking amount.
+
+If confirmed travelers board while waitlisted members stay behind, you **must approach the onboard TTE or Train Guard** to get a physical certificate (Excess Fare Ticket / Guard Certificate) confirming those specific WL passengers did not travel. File the TDR selecting _"Party Partially Confirmed/Waitlisted and Waitlisted Passengers Did Not Travel"_ within **72 hours of actual train arrival**, and send the original certificate by Registered or Speed Post to **GGM (IT), IRCTC, Internet Ticketing Centre, State Entry Road, New Delhi - 110001**.
 
 ---
 
 ## What Happens to RAC Passengers in a Partially Confirmed Group?
 
-RAC (Reservation Against Cancellation) passengers in a partially confirmed group are in a far stronger position than waitlisted ones. An RAC ticket is a valid, chart-printed ticket that guarantees you can board and gives you half a side berth to share with one other RAC passenger. So if your PNR shows a mix of CNF, RAC, and WL statuses, three different things happen on board:
+**RAC (Reservation Against Cancellation) passengers in a partially confirmed group always hold guaranteed boarding rights and half of a Side Lower berth. Just like a confirmed seat, even a single RAC status keeps the entire partially confirmed PNR alive so waitlisted companions are not auto-cancelled.**
 
-- **Confirmed (CNF):** full allotted berth, printed on the chart with a coach and seat number.
-- **RAC:** guaranteed to travel, seated on a shared side-lower berth; upgraded to a full berth if a no-show frees one up.
-- **Waitlisted (WL):** no allotted space of their own — they can only board because at least one seat on the PNR is confirmed or RAC.
+When a PNR displays a mix of `CNF`, `RAC`, and `WL` after final charting, each status carries distinct onboard rights:
 
-The key point: RAC never auto-cancels. Even if every other passenger on your PNR were waitlisted, an RAC seat keeps the whole ticket alive, exactly the way a confirmed seat does. So an RAC passenger is both your safety net (they hold the PNR open) and a real, seated traveler.
+- **Confirmed (`CNF`):** Full dedicated berth printed on the chart with coach and seat number.
+- **RAC:** Guaranteed travel on a shared Side Lower (`SLB`) berth with one other RAC passenger during daytime (06:00 to 22:00), automatically upgraded first if onboard no-shows open vacant berths.
+- **Waitlisted (`WL`):** No independent seat, permitted onboard strictly by piggybacking on the `CNF` or `RAC` passengers in the same PNR.
 
----
-
-## How Much Refund Do You Get on a Partially Confirmed Ticket?
-
-**If nobody in the group travels and you file the TDR correctly, you get back the full fare of every passenger — confirmed, RAC, and waitlisted alike — minus a ₹60 per-passenger clerkage fee. But if the confirmed or RAC members do board, only the dropped waitlisted portion is refunded, and the fares of those who traveled are forfeited entirely.**
-
-The refund you receive depends on who actually travels:
-
-- **No one travels + TDR filed:** near-full refund of the entire PNR (fare minus ₹60 clerkage per passenger).
-- **Confirmed/RAC travel, WL passengers dropped:** the waitlisted fares are auto-credited to your bank; the confirmed fares are used and non-refundable.
-- **You cancel the confirmed berths online after chart prep:** you lose the steep confirmed-cancellation penalty (see the charges above), so a TDR is almost always the better route when the whole group calls off the trip.
-
-The one deadline that matters: the "party partially confirmed" TDR must be submitted at least 30 minutes before the train departs its originating station. Miss it and the confirmed fares are gone.
+Keep in mind that **nighttime sleeping rules** still apply across shared coaches, and middle berths open only between **10:00 PM and 6:00 AM**. If you have an RAC passenger plus two waitlisted travelers on one PNR, sharing half a Side Lower berth overnight becomes nearly impossible.
 
 ---
 
-## Can Waitlisted Passengers Get a Confirmed Berth After Boarding?
+## Can Waitlisted Companions Get Vacant Berths Onboard From the TTE?
 
-Yes — sometimes. Once the train departs, passengers who booked but never showed up leave berths lying empty, and the onboard TTE can reallocate these vacant berths to your waitlisted companions for the rest of the journey, in order of waitlist priority (lower WL numbers first). There is no online way to claim them; you have to ask the TTE in person after departure.
+**Yes, waitlisted companions traveling on a partially confirmed PNR can receive vacant berths onboard from the TTE if confirmed passengers fail to board. After completing attendance checks, the TTE allocates no-show vacancies via their Handheld Terminal (HHT) first to RAC travelers and then to waitlisted passengers.**
 
-You do not have to guess where the empty berths are. Once the chart is prepared (about 8 hours before departure), check the [Get Confirmed Tickets](/) to see exactly which berths on your train are unsold or vacant, and use the [Get Confirmed Tickets](/) to see how availability changes station by station. Walk up to the TTE knowing the specific coach and berth numbers that are free — it turns a vague "please adjust us" into a concrete request that is far more likely to succeed.
+Instead of waiting blindly in the aisle, prepare before you step onto the platform:
+
+1. **Know Your Chart Time:** Check exact historical charting schedules on [Chart Times](/chart-times) (~8 to 10 hours first chart, **30 to 45 minutes** second/final chart before departure).
+2. **Spot Empty Seats Ahead of Time:** Once the first chart publishes, open [Chart Vacancy](/chart-vacancy) to view coach-by-coach unsold berths along your route.
+3. **Trace Intermediate Legs:** Use [Coach Journey Lookup](/seat-status) to see which seats become vacant at upcoming intermediate stations.
+
+Walking up to the TTE with exact coach and berth numbers (for example, _"Berth 34 in B3 is vacant from Kanpur to Patna"_) turns a vague request into an actionable HHT allotment. If the TTE upgrades your companion to a higher class (such as `SL` to `3A`), you pay only the official fare difference on a QR-coded EFT receipt.
 
 ---
 
-## Frequently Asked Questions (FAQ)
+## How Can Your Group Avoid Partial Confirmation and Get Confirmed Seats?
+
+**You can eliminate uncomfortable berth sharing by finding confirmed split-leg seats on the exact same train or booking 10% discounted Current Availability berths after charting. Splitting an origin-to-destination waitlist into two confirmed leg bookings keeps your entire family seated comfortably on separate berths.**
+
+When a group PNR turns partially confirmed, try these four practical rescues before resorting to a last-minute cancellation:
+
+1. **Search Same-Train Split Seats:** Direct end-to-end quotas frequently run out while intermediate segments stay open. Run your route through [LastBerth Smart Seats](/) to uncover confirmed contiguous split berths on the same train for the waitlisted members.
+2. **Grab Current Availability (`CURR_AVBL`):** Immediately after the first chart is prepared (~8 to 10 hours prior), unused VIP, Defence, and Foreign Tourist quotas drop into `CURR_AVBL` at a **10% discount on the basic fare** up to **~30 minutes before departure**. Book those individual confirmed berths for your waitlisted companions.
+3. **Check Origin-Station Quotas:** Intermediate stations suffer tighter Pooled (`PQWL`) or Remote Location (`RLWL`) caps. Checking availability from the train's originating terminal (with a valid boarding point change at least 24 hours prior) often yields immediate `CNF` seats.
+4. **Book Small Sub-Groups in Future:** For groups of 4 to 6 people, splitting into pairs of 2 passengers per PNR prevents a single unconfirmed slot from trapping everyone together, though you must weigh that against keeping minor children anchored to a parent's PNR.
+
+> **Don't leave your family's comfort to chance:** Search live confirmed split tickets on [LastBerth Smart Seats](/), verify charting schedules on [Chart Times](/chart-times), or inspect live post-chart empty berths on [Chart Vacancy](/chart-vacancy) before boarding.
+
+---
+
+## Common Booking Questions (FAQ)
 
 ### Can I cancel only the waitlisted passengers on a partially confirmed ticket?
 
-Yes, absolutely. You can drop just the waitlisted members from a partially confirmed PNR before chart prep. If you cancel them online, the confirmed passengers' seats remain perfectly safe. Your refund for the waitlisted seats goes back to your bank, minus the Rs 60 clerkage fee.
+Yes. Before the first reservation chart is prepared (~8 to 10 hours before departure, or 20:00–21:00 IST the evening prior for pre-14:00 trains), open **Booked Ticket History** on IRCTC, click **Cancel Ticket**, and select only the waitlisted names. Confirmed and RAC seats stay untouched, and the WL fare refunds minus ₹60 clerkage (+5% GST for AC) per passenger.
 
-### What happens if I do not file a TDR for a partially confirmed ticket?
+### Is waitlisted fare automatically refunded if confirmed passengers travel?
 
-If you don't file the TDR in time and skip the journey, you'll lose every rupee spent on the confirmed passengers. While the waitlisted fares get credited back automatically, you must manually file a TDR to get a refund for the confirmed seats. Don't skip this step!
+No. Once the chart is prepared on a partially confirmed e-ticket, the PNR remains active and IRCTC will **not** auto-refund any waitlisted passenger who skips the trip. If confirmed members travel without the waitlisted passengers, you must obtain a physical **TTE or Guard Certificate (GC/EFT)** onboard, file an online TDR within **72 hours of train arrival**, and courier the original certificate to IRCTC New Delhi.
 
-### Can a waitlisted passenger get a middle or upper berth on board?
+### What happens if I miss the 30-minute TDR deadline for a full group cancellation?
 
-Since they don't have assigned berths, they'll have to share. But once the train starts chugging, look for the TTE. If there are vacant berths from no-shows or cancellations, the TTE can officially assign them to your waitlisted travel companions.
+If nobody in your group travels on a partially confirmed PNR and you fail to file the _"Party Partially Confirmed/Waitlisted and All Passengers Did Not Travel"_ TDR at least **30 minutes before scheduled departure**, you forfeit the confirmed fares completely. Per railway rules, no TDR refund is granted on reserved, RAC, or waitlisted fares filed after that 30-minute cutoff.
 
-### Is traveling on a fully waitlisted e-ticket allowed if my friend has a confirmed ticket?
+### Can a waitlisted friend on a separate PNR travel with me on my confirmed ticket?
 
-No, never. If your friend is on a separate confirmed PNR and your online e-ticket is fully waitlisted, your ticket is dead. The system cancels it automatically. Boarding a train with an auto-cancelled e-ticket is illegal. Under the Jan Vishwas Act (effective July 1, 2026), you will be treated as traveling without a ticket and fined a minimum penalty of **₹500** plus the actual fare of the segment.
+No. Separate PNRs are completely independent contracts. If your friend's online e-ticket remains fully waitlisted after charting, IRCTC cancels it automatically and issues a refund. Boarding a reserved Sleeper or AC coach with an auto-cancelled e-ticket violates Section 138 of the Railways Act (Jan Vishwas Act 2026) and triggers a flat **₹500 fine** plus full fare and deboarding.
 
-### Does partial confirmation happen with Tatkal tickets?
+### Does partial confirmation happen on Tatkal tickets?
 
-Yes, and it is very common. Tatkal quota sells out in seconds, so group Tatkal bookings often end up part-confirmed and part-waitlisted. The same rule applies: if the entire Tatkal PNR stays waitlisted, it auto-cancels, but a single confirmed or RAC seat keeps it alive. Remember that confirmed Tatkal tickets carry no refund on normal cancellation, so filing a TDR (only valid for disruptions like a 3-hour delay or cancelled train) is your only route to money back.
+Yes, partial confirmation happens frequently in Tatkal (`CK`) bookings because Tatkal quotas sell out within minutes at **10:00 AM IST (AC)** and **11:00 AM IST (Sleeper)**. If at least one member gets `CNF` or `RAC` while others remain on `TQWL`, the whole PNR stays active. Note that confirmed Tatkal tickets receive zero refund on normal cancellation unless the train is delayed by 3+ hours or cancelled.
 
-### What if only one passenger is confirmed and everyone else is waitlisted?
+### Can a waitlisted passenger get a separate berth onboard from the TTE?
 
-That single confirmed seat keeps the whole PNR active, so the waitlisted members can legally board and squeeze onto the confirmed berth. It is perfectly legal, but sharing one berth for an overnight trip is genuinely uncomfortable. Weigh that against filing a TDR before departure — often the smarter call for a large group with only one confirmed seat.
+Yes, if confirmed passengers fail to board and berths remain vacant. After the TTE completes attendance checks on their Handheld Terminal (HHT), no-show berths go first to onboard RAC passengers and then to waitlisted members on partially confirmed PNRs. Checking [Chart Vacancy](/chart-vacancy) post-charting helps you pinpoint open berths before asking the TTE.
+
+### What if only 1 passenger is confirmed and 4 are waitlisted on the same PNR?
+
+That single confirmed seat keeps the entire 5-passenger PNR active on the chart, so all four waitlisted travelers can legally board. However, five adults sharing one 72-cm berth overnight is impractical and uncomfortable. In most cases, filing the **30-minute pre-departure TDR** for the whole party or booking split-leg seats via [LastBerth Smart Seats](/) is far better.
+
+### Can I book Current Availability for my waitlisted companion after charting?
+
+Yes. Once the first chart finalizes (~8 to 10 hours before departure), any remaining unallocated seats enter Current Availability (`CURR_AVBL`) at a **10% base fare discount** until roughly **30 minutes before departure**. You can book a separate confirmed `CURR_AVBL` ticket for your waitlisted companion and then either skip their WL refund or collect a TTE non-traveling certificate for TDR.
+
+### Does IRCTC nightly maintenance affect partial cancellation or TDR deadlines?
+
+Yes. IRCTC conducts mandatory server maintenance every night from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**, blocking all ticket cancellations, bookings, and TDR submissions for 35 minutes. If your train's chart preparation or 30-minute TDR cutoff falls near midnight, complete your partial cancellation or TDR filing before **11:40 PM IST**.
 
 ---
 
-## Related Guides
+## Bottom line
 
-- [RAC vs WL Status: What Do They Mean for Your Journey?](/blog/rac-vs-wl-explained)
-- [How to Check Vacant Berths After Chart Preparation](/blog/how-to-check-vacant-berths-after-chart-preparation)
-- [The Ultimate Guide to IRCTC Cancellation Rules, Refund Timelines, and TDR Filing](/blog/irctc-cancellation-refund-rules-tdr-guide)
+**Waitlisted passengers on a partially confirmed IRCTC PNR can legally board and share berths, while separate-PNR waitlisted e-tickets auto-cancel with a ₹500 Section 138 fine if used onboard.** Before accepting a cramped shared berth or risking a missed **30-minute pre-departure** or **72-hour post-arrival** TDR deadline, check confirmed same-train split seats on [LastBerth Smart Seats](/), inspect live empty berths on [Chart Vacancy](/chart-vacancy), and verify charting schedules on [Chart Times](/chart-times).
