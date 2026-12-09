@@ -15,6 +15,19 @@ variable "apex_host" {
   description = "Apex hostname used in rule expressions"
 }
 
+variable "static_icon_cache_expression" {
+  type        = string
+  description = "Cache Rules expression for favicon and app icons"
+  default     = <<-EOT
+    (http.host eq "lastberth.com"
+     and http.request.method eq "GET"
+     and (http.request.uri.path eq "/favicon.ico"
+      or http.request.uri.path eq "/favicon.svg"
+      or http.request.uri.path eq "/icon"
+      or http.request.uri.path eq "/apple-icon"))
+  EOT
+}
+
 variable "public_html_cache_expression" {
   type        = string
   description = "Cache Rules expression for anonymous public HTML"

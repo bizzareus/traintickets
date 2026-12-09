@@ -39,6 +39,28 @@ resource "cloudflare_ruleset" "public_html_cache" {
       }
     },
     {
+      ref         = "cache_static_icons"
+      description = "Force 1-day edge TTL for favicon/icon assets (stop EXPIRED thrash)"
+      expression  = var.static_icon_cache_expression
+      action      = "set_cache_settings"
+      enabled     = true
+
+      action_parameters = {
+        cache = true
+
+        # Explicit edge lifetime — do not revalidate every request when origin
+        # previously sent must-revalidate / unstable Last-Modified via Next metadata.
+        edge_ttl = {
+          mode    = "override_origin"
+          default = 86400
+        }
+
+        browser_ttl = {
+          mode = "respect_origin"
+        }
+      }
+    },
+    {
       ref         = "cache_anonymous_public_html"
       description = "Eligible cache for blog, food menus, glossary, chart-times (anonymous GET)"
       expression  = var.public_html_cache_expression

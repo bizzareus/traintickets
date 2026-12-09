@@ -3,7 +3,11 @@ import { describe, it } from "node:test";
 import {
   PUBLIC_HTML_CACHE_CONTROL,
   PUBLIC_EDGE_S_MAXAGE_SECONDS,
+  STATIC_ICON_CACHE_CONTROL,
+  STATIC_ICON_S_MAXAGE_SECONDS,
+  STATIC_ICON_PATHS,
   cloudflarePublicHtmlCacheExpression,
+  cloudflareStaticIconCacheExpression,
   expandUrlsForCloudflarePurge,
   isPublicEdgeCachePath,
   publicEdgeCacheHeaderSource,
@@ -15,6 +19,19 @@ describe("public edge cache policy", () => {
     assert.equal(PUBLIC_EDGE_S_MAXAGE_SECONDS, 300);
     assert.match(PUBLIC_HTML_CACHE_CONTROL, /s-maxage=300/);
     assert.match(PUBLIC_HTML_CACHE_CONTROL, /max-age=60/);
+  });
+
+  it("gives favicon and icons a one-day edge lifetime without must-revalidate", () => {
+    assert.equal(STATIC_ICON_S_MAXAGE_SECONDS, 86_400);
+    assert.match(STATIC_ICON_CACHE_CONTROL, /s-maxage=86400/);
+    assert.doesNotMatch(STATIC_ICON_CACHE_CONTROL, /must-revalidate/);
+    assert.deepEqual(
+      [...STATIC_ICON_PATHS],
+      ["/favicon.ico", "/favicon.svg", "/icon", "/apple-icon"],
+    );
+    const expr = cloudflareStaticIconCacheExpression();
+    assert.match(expr, /http\.request\.uri\.path eq "\/favicon\.ico"/);
+    assert.match(expr, /http\.request\.uri\.path eq "\/apple-icon"/);
   });
 
   it("matches only anonymous reference route groups", () => {

@@ -11,22 +11,36 @@ stay off the shared cache.
 
 ## What is cached
 
-| Surface                    | Path prefix                                   | Shared edge?    |
-| -------------------------- | --------------------------------------------- | --------------- |
-| Blog                       | `/blog`                                       | Yes (anonymous) |
-| IRCTC food menus           | `/irctc-train-food-menu`                      | Yes (anonymous) |
-| Glossary                   | `/glossary`                                   | Yes (anonymous) |
-| Chart times                | `/chart-times`                                | Yes (anonymous) |
-| PNR UI / results           | `/pnr-status`, `/api/booking-v2/pnr/*`        | **No**          |
-| Search credits / balances  | `/search-credits`, `/api/search-credits/*`    | **No**          |
-| Payments                   | `/chart-alert`, `/api/chart-alert-payments/*` | **No**          |
-| Auth / dashboard / booking | `/auth`, `/dashboard`, `/booking`, …          | **No**          |
+| Surface                    | Path prefix                                            | Shared edge?    |
+| -------------------------- | ------------------------------------------------------ | --------------- |
+| Favicon / app icons        | `/favicon.ico`, `/favicon.svg`, `/icon`, `/apple-icon` | Yes (1-day TTL) |
+| Blog                       | `/blog`                                                | Yes (anonymous) |
+| IRCTC food menus           | `/irctc-train-food-menu`                               | Yes (anonymous) |
+| Glossary                   | `/glossary`                                            | Yes (anonymous) |
+| Chart times                | `/chart-times`                                         | Yes (anonymous) |
+| PNR UI / results           | `/pnr-status`, `/api/booking-v2/pnr/*`                 | **No**          |
+| Search credits / balances  | `/search-credits`, `/api/search-credits/*`             | **No**          |
+| Payments                   | `/chart-alert`, `/api/chart-alert-payments/*`          | **No**          |
+| Auth / dashboard / booking | `/auth`, `/dashboard`, `/booking`, …                   | **No**          |
 
 Origin headers live in `lib/cdn/public-edge-cache.mjs` and are applied from
 `next.config.mjs`:
 
+- Static icons: `public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800`
 - Public HTML: `public, max-age=60, s-maxage=300, stale-while-revalidate=86400`
 - Private surfaces: `private, no-cache, no-store, max-age=0, must-revalidate`
+
+### Favicon EXPIRED thrash (fixed)
+
+`/favicon.ico` previously went through Next’s `app/favicon.ico` metadata route,
+which sent `Cache-Control: … must-revalidate`, RSC `Vary` headers, and a
+**new `Last-Modified` on every origin response**. Cloudflare therefore reported
+near-100% `EXPIRED` and ~14% of origin requests for that one asset.
+
+It is now a stable file at `public/favicon.ico` (content-addressed ETag /
+Last-Modified), with an explicit **1-day edge TTL** Cache Rule that overrides
+origin for icon paths. After deploy + Terraform apply, repeated GETs should show
+`CF-Cache-Status: HIT` with an increasing `Age`.
 
 ## Next.js CDN requirements (App Router)
 
@@ -64,17 +78,27 @@ Manual dashboard equivalent:
 
 1. **Cache Rule — bypass private**  
    Match the private path prefixes → **Bypass cache**.
-2. **Cache Rule — public HTML**  
+2. **Cache Rule — static icons**  
+   Match `/favicon.ico`, `/favicon.svg`, `/icon`, `/apple-icon` →
+   **Eligible for cache**, Edge TTL = **ignore origin / 1 day**,
+   Browser TTL = _Respect origin_.
+3. **Cache Rule — public HTML**  
    Match anonymous GET under `/blog`, `/irctc-train-food-menu`, `/glossary`,
    `/chart-times`, with **no** `__session` cookie → **Eligible for cache**,
    Edge TTL = _Use cache-control header if present, bypass if not_,
    Browser TTL = _Respect origin_.
-3. **URL Rewrite (Transform)**  
+4. **URL Rewrite (Transform)**  
    When `rsc` header exists and query lacks `_rsc=` → set query `_rsc=1`.
 
 After apply, verify with **GET** (not `curl -I` / HEAD):
 
 ```bash
+# Favicon — expect MISS then HIT with rising Age (same colo helps)
+curl -sD - -o /dev/null https://lastberth.com/favicon.ico \
+  | grep -iE 'cf-cache-status|age:|cache-control'
+curl -sD - -o /dev/null https://lastberth.com/favicon.ico \
+  | grep -iE 'cf-cache-status|age:|cache-control'
+
 curl -sD - -o /dev/null https://lastberth.com/blog | grep -i cf-cache-status
 # first: MISS or EXPIRED; second: HIT
 

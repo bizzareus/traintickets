@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   PRIVATE_NO_STORE_CACHE_CONTROL,
   PUBLIC_HTML_CACHE_CONTROL,
+  STATIC_ICON_CACHE_CONTROL,
   publicEdgeCacheHeaderSource,
 } from "./lib/cdn/public-edge-cache.mjs";
 
@@ -100,6 +101,24 @@ export default function configFactory(phase) {
     },
     async headers() {
       return [
+        {
+          // Stable public icons — one-day shared TTL, no must-revalidate.
+          // Served from public/ (favicon) so Last-Modified/ETag stay content-stable.
+          source: "/favicon.ico",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/favicon.svg",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/icon",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/apple-icon",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
         {
           // Anonymous blog + reference HTML only. Cloudflare still needs Cache
           // Rules to honor s-maxage on HTML (default CF behavior is DYNAMIC).
