@@ -115,10 +115,10 @@ describe('SearchCreditsController', () => {
   it('signs in and out via contact session endpoints', async () => {
     const { controller, credits } = makeController();
     await expect(
-      controller.signIn({ contactMobile: '9876543210' }),
+      controller.signIn({ contact: '9876543210' }),
     ).resolves.toMatchObject({ sessionToken: 'sess-1' });
     expect(credits.signInWithContact).toHaveBeenCalledWith({
-      contactMobile: '9876543210',
+      contact: '9876543210',
     });
 
     await expect(controller.signOut({} as Request)).resolves.toEqual({

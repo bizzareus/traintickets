@@ -116,6 +116,45 @@ export function normalizePhone(raw: unknown): string | null {
   return null;
 }
 
+const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Detect whether a single contact string is an email or mobile, then validate.
+ * `@` → email; otherwise phone (Indian 10-digit / E.164).
+ */
+export function parseContact(raw: unknown): {
+  email: string | null;
+  mobile: string | null;
+  error: string | null;
+} {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return {
+      email: null,
+      mobile: null,
+      error: 'Enter a mobile number or email to sign in',
+    };
+  }
+  const contact = raw.trim();
+  if (contact.includes('@')) {
+    const email = contact.toLowerCase();
+    return CONTACT_EMAIL_RE.test(email)
+      ? { email, mobile: null, error: null }
+      : {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        };
+  }
+  const mobile = normalizePhone(contact);
+  return mobile
+    ? { email: null, mobile, error: null }
+    : {
+        email: null,
+        mobile: null,
+        error: 'Enter a valid mobile number',
+      };
+}
+
 /**
  * Credit admission + durable usage ledger. The request path validates
  * settled balances minus active in-flight reservations and persists a PENDING
@@ -322,31 +361,24 @@ export class SearchCreditsService {
   }
 
   /**
-   * Sign in with email and/or mobile — no OTP. Issues a browser session token
-   * the client stores and sends as `x-search-credit-guest`.
+   * Sign in with a single contact string (email or mobile) — no OTP.
+   * Issues a browser session token the client stores as `x-search-credit-guest`.
    */
-  async signInWithContact(input: {
-    contactEmail?: string;
-    contactMobile?: string;
-  }): Promise<{
+  async signInWithContact(input: { contact?: string }): Promise<{
     sessionToken: string;
     user: { id: string; email: string | null; phone: string | null };
   }> {
-    const email = input.contactEmail?.trim().toLowerCase() || null;
-    const mobile = normalizePhone(input.contactMobile) || null;
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new BadRequestException('Enter a valid email address');
-    }
-    if (input.contactMobile?.trim() && !mobile) {
-      throw new BadRequestException('Enter a valid mobile number');
-    }
-    if (!email && !mobile) {
+    const parsed = parseContact(input.contact);
+    if (parsed.error || (!parsed.email && !parsed.mobile)) {
       throw new BadRequestException(
-        'Enter a mobile number or email to sign in',
+        parsed.error ?? 'Enter a mobile number or email to sign in',
       );
     }
 
-    const userId = await this.findOrCreateContactUser(mobile, email);
+    const userId = await this.findOrCreateContactUser(
+      parsed.mobile,
+      parsed.email,
+    );
     const sessionToken = randomBytes(32).toString('base64url');
     await this.prisma.user.update({
       where: { id: userId },

@@ -1,6 +1,10 @@
 import { ConflictException, HttpException } from '@nestjs/common';
 import type { Request } from 'express';
-import { SearchCreditsService, normalizePhone } from './search-credits.service';
+import {
+  SearchCreditsService,
+  normalizePhone,
+  parseContact,
+} from './search-credits.service';
 import { hashIp } from './ip.util';
 import { SEARCH_CREDITS_EXHAUSTED_CODE } from './search-credits.constants';
 
@@ -539,7 +543,7 @@ describe('SearchCreditsService', () => {
       });
 
       const result = await service.signInWithContact({
-        contactMobile: '9876543210',
+        contact: '9876543210',
       });
 
       expect(result.sessionToken).toEqual(expect.any(String));
@@ -567,7 +571,7 @@ describe('SearchCreditsService', () => {
       });
 
       const result = await service.signInWithContact({
-        contactEmail: 'rider@example.com',
+        contact: 'rider@example.com',
       });
 
       expect(result.user.id).toBe('u-email');
@@ -586,6 +590,31 @@ describe('SearchCreditsService', () => {
       await expect(service.signInWithContact({})).rejects.toBeInstanceOf(
         HttpException,
       );
+    });
+
+    it('rejects invalid email and invalid mobile', async () => {
+      await expect(
+        service.signInWithContact({ contact: 'not-an-email@' }),
+      ).rejects.toBeInstanceOf(HttpException);
+      await expect(
+        service.signInWithContact({ contact: '12345' }),
+      ).rejects.toBeInstanceOf(HttpException);
+    });
+  });
+
+  describe('parseContact', () => {
+    it.each([
+      ['9876543210', { email: null, mobile: '+919876543210', error: null }],
+      [
+        'rider@example.com',
+        { email: 'rider@example.com', mobile: null, error: null },
+      ],
+      [
+        '  Rider@Example.COM ',
+        { email: 'rider@example.com', mobile: null, error: null },
+      ],
+    ])('parses %s', (input, expected) => {
+      expect(parseContact(input)).toEqual(expected);
     });
   });
 

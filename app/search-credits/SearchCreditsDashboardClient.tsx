@@ -14,7 +14,6 @@ import {
   fetchCreditBalance,
   fetchSearchCreditsHistory,
   notifySearchCreditsUpdated,
-  signOutContactSession,
   verifyPurchase,
   type CreditBalance,
   type SearchCreditsHistoryResponse,
@@ -206,7 +205,7 @@ export function SearchCreditsDashboardClient() {
       ) : (
         <div className="space-y-8">
           <CreditBonusOffer />
-          <section className="grid gap-4 sm:grid-cols-3">
+          <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
                 Available Credits
@@ -217,26 +216,6 @@ export function SearchCreditsDashboardClient() {
               <p className="mt-1 text-xs text-slate-600">
                 Total purchased: {balance?.totalPurchased ?? 0}
               </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Signed-in Account
-              </p>
-              <p className="mt-1 truncate text-sm font-semibold text-slate-900">
-                {balance?.user?.phone ||
-                  balance?.user?.email ||
-                  balance?.user?.name ||
-                  "Signed in"}
-              </p>
-              <button
-                type="button"
-                onClick={() => void signOutContactSession().then(() => loadAll())}
-                className="mt-2 inline-block text-xs font-medium text-slate-500 underline hover:text-slate-700"
-              >
-                Sign out
-              </button>
-              <CreditSignInHelp className="mt-3" />
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -255,6 +234,8 @@ export function SearchCreditsDashboardClient() {
               </p>
             </div>
           </section>
+
+          <CreditSignInHelp className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3" />
 
           <section className="shadow-xs rounded-2xl border border-slate-200 bg-white p-5">
             <h2

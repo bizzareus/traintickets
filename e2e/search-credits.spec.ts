@@ -99,8 +99,9 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
       .click();
     const signIn = page.getByRole("dialog", { name: /Sign in/i });
     await expect(signIn).toBeVisible();
-    await expect(signIn.getByLabel("Mobile number")).toBeVisible();
-    await expect(signIn.getByLabel("Email")).toBeVisible();
+    await expect(signIn.getByLabel("Mobile or email")).toBeVisible();
+    await expect(signIn.getByLabel("Mobile number")).toHaveCount(0);
+    await expect(signIn.getByLabel("Email", { exact: true })).toHaveCount(0);
 
     await signIn.getByRole("button", { name: "Close sign in" }).click();
     await expect(signIn).toBeHidden();
@@ -174,7 +175,7 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
       .click();
 
     const signIn = page.getByRole("dialog", { name: /Sign in/i });
-    await signIn.getByLabel("Mobile number").fill("9876543210");
+    await signIn.getByLabel("Mobile or email").fill("9876543210");
     await signIn.getByRole("button", { name: "Continue" }).click();
     await expect(signIn).toBeHidden();
   });
