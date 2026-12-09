@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpException,
   Param,
   Post,
@@ -30,6 +31,7 @@ import {
   endResponse,
   writeChunk,
 } from '../common/http-stream';
+import { PRIVATE_NO_STORE_CACHE_CONTROL } from '../common/cache-control';
 
 function trimStr(v: unknown): string {
   if (v == null) return '';
@@ -552,6 +554,7 @@ export class BookingV2Controller {
   }
 
   @Get('pnr/:pnr')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   async getPnrStatus(@Param('pnr') pnr: string) {
     const trimmed = trimStr(pnr);
     if (!trimmed || trimmed.length !== 10 || !/^\d+$/.test(trimmed)) {

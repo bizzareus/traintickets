@@ -34,7 +34,8 @@
     "test:booking:e2e": "playwright test --config playwright.booking.config.ts --project chromium",
     "test:booking:cross-browser": "playwright test --config playwright.booking.config.ts",
     "proxy:local": "cd backend && npm run proxy:local",
-    "gsc:fetch": "npx tsx scripts/fetch-gsc-performance.ts"
+    "gsc:fetch": "npx tsx scripts/fetch-gsc-performance.ts",
+    "cdn:purge": "npx tsx scripts/purge-cloudflare-cache.ts"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^4.32.1",
