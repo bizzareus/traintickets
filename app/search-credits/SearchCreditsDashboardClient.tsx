@@ -6,17 +6,15 @@ import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
-import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
-import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
+import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import {
   FREE_SEARCHES_PER_IP,
   SEARCH_CREDITS_UPDATED_EVENT,
-  buildAuthLoginUrl,
-  buildAuthLogoutUrl,
   describeFreeReset,
   fetchCreditBalance,
   fetchSearchCreditsHistory,
   notifySearchCreditsUpdated,
+  signOutContactSession,
   verifyPurchase,
   type CreditBalance,
   type SearchCreditsHistoryResponse,
@@ -39,7 +37,6 @@ function statusPillClass(status: string): string {
 export function SearchCreditsDashboardClient() {
   const purchasesHeadingId = useId();
   const searchesHeadingId = useId();
-  const authConfigured = useAuth0Configured();
 
   const [balance, setBalance] = useState<CreditBalance | null>(null);
   const [history, setHistory] = useState<SearchCreditsHistoryResponse | null>(
@@ -48,6 +45,7 @@ export function SearchCreditsDashboardClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [verifyingRef, setVerifyingRef] = useState<string | null>(null);
 
   const fetchDashboardState = useCallback(async () => {
@@ -179,20 +177,17 @@ export function SearchCreditsDashboardClient() {
           <p className="mt-2 text-sm text-slate-600">
             Guest visitors get {FREE_SEARCHES_PER_IP} free searches (
             {balance?.freeRemaining ?? FREE_SEARCHES_PER_IP} remaining on this
-            network). Sign in with mobile OTP or Google to buy or restore your{" "}
-            {packCredits}-credit pack across any device.
+            network). Sign in with your mobile number or email — no OTP — to buy
+            or restore your {packCredits}-credit pack across devices.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            {authConfigured === false ? (
-              <SignInUnavailable className="max-w-md" />
-            ) : (
-              <a
-                href={buildAuthLoginUrl("/search-credits")}
-                className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                Sign in with Mobile / Google
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={() => setSignInOpen(true)}
+              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Sign in with mobile or email
+            </button>
             <Link
               href="/"
               className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -201,6 +196,12 @@ export function SearchCreditsDashboardClient() {
             </Link>
           </div>
           <CreditSignInHelp className="mt-4" />
+          <ContactSignInDialog
+            open={signInOpen}
+            onClose={() => setSignInOpen(false)}
+            source="wallet_page"
+            onSignedIn={() => void loadAll()}
+          />
         </section>
       ) : (
         <div className="space-y-8">
@@ -226,14 +227,15 @@ export function SearchCreditsDashboardClient() {
                 {balance?.user?.phone ||
                   balance?.user?.email ||
                   balance?.user?.name ||
-                  "Authenticated"}
+                  "Signed in"}
               </p>
-              <a
-                href={buildAuthLogoutUrl()}
+              <button
+                type="button"
+                onClick={() => void signOutContactSession().then(() => loadAll())}
                 className="mt-2 inline-block text-xs font-medium text-slate-500 underline hover:text-slate-700"
               >
                 Sign out
-              </a>
+              </button>
               <CreditSignInHelp className="mt-3" />
             </div>
 

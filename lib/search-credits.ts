@@ -105,6 +105,48 @@ export function saveGuestCreditToken(token: string): void {
   }
 }
 
+export function clearGuestCreditToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(GUEST_CREDIT_TOKEN_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Unverified email/phone sign-in for the credits wallet. */
+export async function signInWithContact(args: {
+  contactEmail?: string;
+  contactMobile?: string;
+}): Promise<{
+  sessionToken: string;
+  user: { id: string; email: string | null; phone: string | null };
+}> {
+  const r = await apiClient.post<{
+    sessionToken: string;
+    user: { id: string; email: string | null; phone: string | null };
+  }>("/api/search-credits/session", {
+    ...(args.contactEmail ? { contactEmail: args.contactEmail } : {}),
+    ...(args.contactMobile ? { contactMobile: args.contactMobile } : {}),
+  });
+  saveGuestCreditToken(r.data.sessionToken);
+  notifySearchCreditsUpdated();
+  return r.data;
+}
+
+export async function signOutContactSession(): Promise<void> {
+  try {
+    await apiClient.post(
+      "/api/search-credits/session/logout",
+      {},
+      { headers: await authHeaders(), validateStatus: (s) => s < 500 },
+    );
+  } finally {
+    clearGuestCreditToken();
+    notifySearchCreditsUpdated();
+  }
+}
+
 export type CreditBalance = {
   authenticated: boolean;
   /** Paid on this browser without Auth0. Credits sit on an unclaimed mobile. */

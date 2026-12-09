@@ -14,6 +14,8 @@ model User {
   passwordHash       String?             @map("password_hash")
   auth0Sub           String?             @unique @map("auth0_sub")
   phoneVerifiedAt    DateTime?           @map("phone_verified_at")
+  /// Browser contact sign-in (email/phone, no OTP). Same header as guest checkout.
+  contactSessionHash String?             @unique @map("contact_session_hash") @db.VarChar(64)
   createdAt          DateTime            @default(now()) @map("created_at")
   monitoringRequests MonitoringRequest[]
   creditWallet       SearchCreditWallet?

@@ -83,23 +83,33 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Your 3 free searches are used");
+    await expect(
+      dialog.getByRole("button", {
+        name: /Already paid\? Sign in with mobile or email/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: /Sign in with Mobile \/ Google/i }),
+    ).toHaveCount(0);
 
-    const loginLink = dialog.getByRole("link", {
-      name: /Sign in with Mobile \/ Google/i,
-    });
-    const href = await loginLink.getAttribute("href");
-    expect(href).toContain("/auth/login?returnTo=");
-    const returnTo = decodeURIComponent(href!.split("returnTo=")[1] ?? "");
-    expect(returnTo).toContain("from=ORIG");
-    expect(returnTo).toContain("to=DEST");
+    await dialog
+      .getByRole("button", {
+        name: /Already paid\? Sign in with mobile or email/i,
+      })
+      .click();
+    const signIn = page.getByRole("dialog", { name: /Sign in/i });
+    await expect(signIn).toBeVisible();
+    await expect(signIn.getByLabel("Mobile number")).toBeVisible();
+    await expect(signIn.getByLabel("Email")).toBeVisible();
+
+    await signIn.getByRole("button", { name: "Close sign in" }).click();
+    await expect(signIn).toBeHidden();
 
     await dialog.getByRole("button", { name: "Not now" }).click();
     await expect(dialog).toBeHidden();
   });
 
-  test("paywall omits Auth0 sign-in when the deployment has no AUTH0_* env", async ({
-    page,
-  }) => {
+  test("paywall contact sign-in works without Auth0", async ({ page }) => {
     await installBookingV2Mocks(page, {
       trains: [WAITLISTED_TRAIN],
       alternatePathsError: {
@@ -112,8 +122,6 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
       },
     });
 
-    // Mirrors proxy.ts when AUTH0_* env vars are absent: the Auth0 routes do
-    // not exist, so /auth/login would 404.
     await page.route("**/auth/profile", (route) =>
       route.fulfill({
         status: 204,
@@ -137,16 +145,38 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
       }),
     );
 
+    await page.route("**/api/search-credits/session", (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          sessionToken: "test-session-token",
+          user: {
+            id: "u-contact",
+            email: "rider@example.com",
+            phone: "+919876543210",
+          },
+        }),
+      });
+    });
+
     await page.goto("/");
     await searchDefaultRoute(page);
     await page.getByRole("button", { name: "Find Tickets" }).click();
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("Sign-in is temporarily unavailable");
-    await expect(
-      dialog.getByRole("link", { name: /Sign in with Mobile \/ Google/i }),
-    ).toHaveCount(0);
+    await dialog
+      .getByRole("button", {
+        name: /Already paid\? Sign in with mobile or email/i,
+      })
+      .click();
+
+    const signIn = page.getByRole("dialog", { name: /Sign in/i });
+    await signIn.getByLabel("Mobile number").fill("9876543210");
+    await signIn.getByRole("button", { name: "Continue" }).click();
+    await expect(signIn).toBeHidden();
   });
 
   test("cached waitlisted card gates modal via /api/search-credits/admit", async ({

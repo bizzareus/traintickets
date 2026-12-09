@@ -5,14 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { readPosthogFlagIdentity } from "@/lib/analytics/posthog-client";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
-import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
-import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
+import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import {
   FREE_SEARCHES_PER_IP,
-  buildAuthLoginUrl,
   createCreditPurchase,
   fetchPurchaseStatus,
   notifySearchCreditsUpdated,
@@ -56,7 +54,6 @@ export function SearchCreditsPaywall({
   onUnlocked,
 }: SearchCreditsPaywallProps) {
   const pathname = usePathname();
-  const authConfigured = useAuth0Configured();
   const titleId = useId();
   const mobileId = useId();
   const emailId = useId();
@@ -73,6 +70,7 @@ export function SearchCreditsPaywall({
   const [mobileDraft, setMobileDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [manualChecking, setManualChecking] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [currentReturnTo, setCurrentReturnTo] = useState(
     returnToOverride ?? pathname ?? "/",
   );
@@ -351,18 +349,15 @@ export function SearchCreditsPaywall({
 
   const paidBalance = exhaustion?.paidBalance ?? balance?.paidBalance ?? 0;
   const authenticated = balance?.authenticated ?? false;
-  const loginHref = buildAuthLoginUrl(currentReturnTo);
 
-  const handleLoginClick = () => {
+  const openSignIn = () => {
     saveLastReturnToUrl(currentReturnTo);
     if (pendingResume) savePendingCreditResume(pendingResume);
-    trackAnalyticsEvent({
-      name: "search_credits_login_clicked",
-      properties: { source, return_to: currentReturnTo },
-    });
+    setSignInOpen(true);
   };
 
   return (
+    <>
     <dialog
       ref={dialogRef}
       // Native light-dismiss where supported; pointerdown/up fallback handles Safari.
@@ -403,7 +398,7 @@ export function SearchCreditsPaywall({
               ? paidBalance > 0
                 ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
                 : "Every train search across alternate dates and stations takes live upstream calls."
-              : `Pay with your mobile number. Sign in later with that same number and the credits stay on the account.`}
+              : `Pay with your mobile number. Sign in later with that same mobile or email — no OTP needed.`}
           </p>
 
           <CreditBonusOffer className="mt-4" />
@@ -433,20 +428,18 @@ export function SearchCreditsPaywall({
             <div className="mt-5 space-y-3">
               <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
                 Payment received. These credits are on the account for{" "}
-                <span className="font-semibold">{effectiveMobile}</span>. Sign
-                in with that number to use them.
+                <span className="font-semibold">
+                  {effectiveMobile || effectiveEmail}
+                </span>
+                . Sign in with that mobile or email to use them on any device.
               </p>
-              {authConfigured === false ? (
-                <SignInUnavailable />
-              ) : (
-                <a
-                  href={loginHref}
-                  onClick={handleLoginClick}
-                  className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                >
-                  Sign in with Mobile / Google
-                </a>
-              )}
+              <button
+                type="button"
+                onClick={openSignIn}
+                className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                Sign in with mobile or email
+              </button>
               <CreditSignInHelp className="text-center" />
             </div>
           ) : (
@@ -559,26 +552,22 @@ export function SearchCreditsPaywall({
                       ? "Starting checkout…"
                       : `Pay ₹${packPrice} for ${packCredits} credits`}
                   </button>
-                  {!authenticated && authConfigured !== false && (
-                    <a
-                      href={loginHref}
-                      onClick={handleLoginClick}
-                      className="block text-center text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                  {!authenticated && (
+                    <button
+                      type="button"
+                      onClick={openSignIn}
+                      className="block w-full text-center text-xs font-medium text-slate-500 underline hover:text-slate-700"
                     >
-                      Sign in with Mobile / Google
-                    </a>
+                      Already paid? Sign in with mobile or email
+                    </button>
                   )}
                   {!authenticated && (
                     <CreditSignInHelp className="text-center" />
-                  )}
-                  {!authenticated && authConfigured === false && (
-                    <SignInUnavailable />
                   )}
                 </>
               )}
             </div>
           )}
-
           {error && (
             <p
               id={errorId}
@@ -608,5 +597,15 @@ export function SearchCreditsPaywall({
         </div>
       )}
     </dialog>
+    <ContactSignInDialog
+      open={signInOpen}
+      onClose={() => setSignInOpen(false)}
+      source={source ?? "paywall"}
+      onSignedIn={() => {
+        notifySearchCreditsUpdated();
+        onUnlocked();
+      }}
+    />
+    </>
   );
 }

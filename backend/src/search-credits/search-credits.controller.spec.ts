@@ -44,6 +44,11 @@ describe('SearchCreditsController', () => {
         bypassed: false,
       }),
       completeSearch: jest.fn().mockResolvedValue({ ok: true }),
+      signInWithContact: jest.fn().mockResolvedValue({
+        sessionToken: 'sess-1',
+        user: { id: 'u1', email: 'a@b.com', phone: '+919876543210' },
+      }),
+      signOutContact: jest.fn().mockResolvedValue(undefined),
       adminOverview: jest.fn().mockResolvedValue({ enforced: true }),
       adminGrantCredits: jest
         .fn()
@@ -88,6 +93,38 @@ describe('SearchCreditsController', () => {
       enforced: true,
       adminBypass: false,
     });
+  });
+
+  it('treats anonymous balance (no userId) as unauthenticated', async () => {
+    const { controller, credits } = makeController();
+    credits.getBalance.mockResolvedValueOnce({
+      userId: null,
+      guest: false,
+      freeUsed: 0,
+      freeRemaining: 3,
+      paidBalance: 0,
+      totalPurchased: 0,
+      enforced: true,
+      adminBypass: false,
+      user: null,
+    });
+    const res = await controller.balance({} as Request);
+    expect(res.authenticated).toBe(false);
+  });
+
+  it('signs in and out via contact session endpoints', async () => {
+    const { controller, credits } = makeController();
+    await expect(
+      controller.signIn({ contactMobile: '9876543210' }),
+    ).resolves.toMatchObject({ sessionToken: 'sess-1' });
+    expect(credits.signInWithContact).toHaveBeenCalledWith({
+      contactMobile: '9876543210',
+    });
+
+    await expect(controller.signOut({} as Request)).resolves.toEqual({
+      ok: true,
+    });
+    expect(credits.signOutContact).toHaveBeenCalled();
   });
 
   it('skips completeSearch in /admit when admission is bypassed (kill-switch/admin)', async () => {

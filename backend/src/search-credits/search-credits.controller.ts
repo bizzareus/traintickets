@@ -16,6 +16,7 @@ import { SearchCreditPurchasesService } from './search-credit-purchases.service'
 import {
   AdminGrantCreditsDto,
   AdmitSearchDto,
+  ContactSignInDto,
   CreatePurchaseDto,
   MuzoboxCallbackDto,
 } from './search-credits.dto';
@@ -32,7 +33,8 @@ export class SearchCreditsController {
   async balance(@Req() req: Request) {
     const balance = await this.credits.getBalance(req);
     return {
-      authenticated: balance.userId != null && !balance.guest,
+      // Contact/guest browser sessions count as signed in for the wallet UI.
+      authenticated: balance.userId != null,
       guest: balance.guest,
       freeUsed: balance.freeUsed,
       freeRemaining: balance.freeRemaining,
@@ -44,6 +46,19 @@ export class SearchCreditsController {
       adminBypass: balance.adminBypass,
       user: balance.user,
     };
+  }
+
+  @Post('session')
+  @Throttle({ global: { limit: 20, ttl: 60_000 } })
+  async signIn(@Body() body: ContactSignInDto) {
+    return this.credits.signInWithContact(body ?? {});
+  }
+
+  @Post('session/logout')
+  @Throttle({ global: { limit: 30, ttl: 60_000 } })
+  async signOut(@Req() req: Request) {
+    await this.credits.signOutContact(req);
+    return { ok: true as const };
   }
 
   @Post('bonus-notice/dismiss')
