@@ -70,6 +70,16 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  // Stable public/ assets (not app/favicon.ico metadata route) so Cloudflare
+  // can cache with a stable ETag/Last-Modified instead of perpetual EXPIRED.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",

@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   Param,
   Post,
@@ -11,6 +12,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { PRIVATE_NO_STORE_CACHE_CONTROL } from '../common/cache-control';
 import { SearchCreditsService } from './search-credits.service';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
 import {
@@ -29,6 +31,7 @@ export class SearchCreditsController {
   ) {}
 
   @Get('balance')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   @Throttle({ global: { limit: 60, ttl: 60_000 } })
   async balance(@Req() req: Request) {
     const balance = await this.credits.getBalance(req);
@@ -118,6 +121,7 @@ export class SearchCreditsController {
   }
 
   @Get('purchases/:ref')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   @Throttle({ global: { limit: 30, ttl: 60_000 } })
   async purchaseStatus(@Req() req: Request, @Param('ref') ref: string) {
     if (!ref?.trim()) throw new BadRequestException('ref is required');

@@ -3,6 +3,12 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  PRIVATE_NO_STORE_CACHE_CONTROL,
+  PUBLIC_HTML_CACHE_CONTROL,
+  STATIC_ICON_CACHE_CONTROL,
+  publicEdgeCacheHeaderSource,
+} from "./lib/cdn/public-edge-cache.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -96,13 +102,42 @@ export default function configFactory(phase) {
     async headers() {
       return [
         {
-          source:
-            "/(chart-times|blog|irctc-train-food-menu|glossary|pnr-status|chart-vacancy)/:path*",
+          // Stable public icons — one-day shared TTL, no must-revalidate.
+          // Served from public/ (favicon) so Last-Modified/ETag stay content-stable.
+          source: "/favicon.ico",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/favicon.svg",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/icon",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          source: "/apple-icon",
+          headers: [{ key: "Cache-Control", value: STATIC_ICON_CACHE_CONTROL }],
+        },
+        {
+          // Anonymous blog + reference HTML only. Cloudflare still needs Cache
+          // Rules to honor s-maxage on HTML (default CF behavior is DYNAMIC).
+          source: publicEdgeCacheHeaderSource(),
           headers: [
             {
               key: "Cache-Control",
-              value:
-                "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+              value: PUBLIC_HTML_CACHE_CONTROL,
+            },
+          ],
+        },
+        {
+          // Personalized / transactional surfaces — never share at the edge.
+          source:
+            "/(pnr-status|chart-vacancy|dashboard|search-credits|booking|split-booking|chart-alert|login|register|refund|admin)/:path*",
+          headers: [
+            {
+              key: "Cache-Control",
+              value: PRIVATE_NO_STORE_CACHE_CONTROL,
             },
           ],
         },

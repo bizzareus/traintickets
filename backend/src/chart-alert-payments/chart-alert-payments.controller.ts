@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   NotFoundException,
   Param,
@@ -14,6 +15,7 @@ import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { ChartAlertPaymentsService } from './chart-alert-payments.service';
 import { requirePinnedChartTime } from '../availability/chart-task-schedule';
+import { PRIVATE_NO_STORE_CACHE_CONTROL } from '../common/cache-control';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { JourneyRequestDto } from '../availability/journey.dto';
 
@@ -79,6 +81,7 @@ export class ChartAlertPaymentsController {
    * server-to-server and fulfils the alert subscription on first paid sighting.
    */
   @Get('status/:ref')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   async getStatus(@Param('ref') ref: string) {
     if (!String(ref ?? '').trim()) {
       throw new BadRequestException('Payment reference is required');

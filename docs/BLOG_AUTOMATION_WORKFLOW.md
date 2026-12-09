@@ -217,7 +217,22 @@ TREE=$(git write-tree) && C=$(echo "<msg>" | git commit-tree $TREE -p HEAD) && e
 .git/refs/heads/main && cp /tmp/idx .git/index` — then tell the user to clear the stale locks
 (`rm -f .git/index.lock .git/HEAD.lock .git/refs/heads/main.lock`) before pushing.
 
-## Step 6.5 — Social Media Distribution (LinkedIn)
+## Step 6.5 — CDN purge (after push / deploy)
+
+Anonymous `/blog` HTML is eligible for a short Cloudflare edge TTL. After the
+content is live on production, purge the published URL(s) so readers are not
+served a stale HTML or RSC variant until TTL expiry:
+
+```bash
+npm run cdn:purge -- https://lastberth.com/blog/<slug>
+# locales, when touched:
+npm run cdn:purge -- https://lastberth.com/blog/hi/<slug> https://lastberth.com/blog/bn/<slug>
+```
+
+See `docs/cdn-caching.md`. Skip when `CLOUDFLARE_*` credentials are unavailable;
+the 5-minute `s-maxage` bounds staleness.
+
+## Step 6.6 — Social Media Distribution (LinkedIn)
 
 1. **LinkedIn Distribution:** Run `npx tsx scripts/generate_linkedin_post.ts <slug>` and post to the [LastBerth Company Page](https://www.linkedin.com/company/146318972/admin/page-posts/published) via browser/MCP.
    _(Note: Instagram social distribution is decoupled from the blog workflow and managed via its own dedicated daily ticket discovery automation skill)._
