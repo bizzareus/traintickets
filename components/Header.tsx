@@ -35,7 +35,6 @@ export function Header({
     { href: "/blog", label: nav.blog || "Guides" },
     { href: "/chart-times", label: nav.chartTimes || "Chart Times" },
     { href: "/irctc-train-food-menu", label: nav.foodMenu || "Food Menu" },
-    { href: "/pnr-status", label: nav.pnrStatus || "PNR Status" },
     { href: "/chart-vacancy", label: nav.chartVacancy || "Chart Vacancy" },
     { href: "/about", label: "About" },
   ];
