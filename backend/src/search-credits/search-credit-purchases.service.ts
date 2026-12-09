@@ -90,6 +90,12 @@ export class SearchCreditPurchasesService {
       : await this.ensureGuestHolder(mobile, email);
     const guestToken = actor ? null : randomBytes(32).toString('base64url');
     const userId = holder.userId;
+    if (guestToken) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { contactSessionHash: hashGuestToken(guestToken) },
+      });
+    }
     const browserId = input.posthogDistinctId?.trim() || '';
     const { offer, variant } = await this.resolveOffer(
       browserId,
@@ -146,9 +152,9 @@ export class SearchCreditPurchasesService {
   }
 
   /**
-   * New mobiles get an unclaimed user the browser can spend immediately.
-   * A mobile that already belongs to an Auth0 or password account receives
-   * the credits, but this browser cannot spend that wallet until sign-in.
+   * New mobiles get a wallet user the browser can spend immediately via the
+   * guest/contact session token (no OTP). Email-only checkout is not enough —
+   * payment still needs a mobile for Muzobox.
    */
   private async ensureGuestHolder(
     mobile: string | null,
@@ -157,20 +163,12 @@ export class SearchCreditPurchasesService {
     if (!mobile) {
       throw new BadRequestException('Enter a mobile number to pay');
     }
-    const rows = await this.prisma.user.findMany({
+    const existing = await this.prisma.user.findFirst({
       where: { phone: mobile },
-      select: {
-        id: true,
-        auth0Sub: true,
-        passwordHash: true,
-        createdAt: true,
-      },
+      select: { id: true },
       orderBy: { createdAt: 'asc' },
-      take: 5,
     });
-    const claimed = rows.find((row) => row.auth0Sub || row.passwordHash);
-    if (claimed) return { userId: claimed.id, needsSignIn: true };
-    if (rows[0]) return { userId: rows[0].id, needsSignIn: false };
+    if (existing) return { userId: existing.id, needsSignIn: false };
 
     const safeEmail = await this.unusedEmail(email);
     try {

@@ -21,8 +21,10 @@ function makeDeps() {
   const prisma = {
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn().mockResolvedValue(null),
       findMany: jest.fn().mockResolvedValue([]),
       create: jest.fn(),
+      update: jest.fn().mockResolvedValue({}),
     },
     searchCreditWallet: {
       findUnique: jest.fn(),
@@ -210,10 +212,10 @@ describe('SearchCreditPurchasesService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
-  it('opens a guest checkout on a new mobile and keeps an existing account for sign-in', async () => {
+  it('opens a guest checkout on a new or existing mobile without OTP', async () => {
     const { prisma, service, muzobox, credits } = makeDeps();
     credits.resolveUser.mockResolvedValue(null);
-    prisma.user.findMany.mockResolvedValueOnce([]);
+    prisma.user.findFirst.mockResolvedValueOnce(null);
     prisma.user.findUnique.mockResolvedValue(null);
     prisma.user.create.mockResolvedValue({ id: 'guest-1' });
     prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
@@ -247,16 +249,15 @@ describe('SearchCreditPurchasesService', () => {
         }),
       }),
     );
+    expect(prisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'guest-1' },
+        data: expect.objectContaining({ contactSessionHash: expect.any(String) }),
+      }),
+    );
 
     credits.resolveUser.mockResolvedValue(null);
-    prisma.user.findMany.mockResolvedValueOnce([
-      {
-        id: 'member-1',
-        auth0Sub: 'auth0|member',
-        passwordHash: null,
-        createdAt: new Date(),
-      },
-    ]);
+    prisma.user.findFirst.mockResolvedValueOnce({ id: 'member-1' });
     prisma.searchCreditPurchase.create.mockResolvedValue({
       id: 'p-member',
       purchaseRef: 'SC-MEMBER',
@@ -265,7 +266,7 @@ describe('SearchCreditPurchasesService', () => {
     const existing = await service.createPurchase(mockReq(), {
       contactMobile: '9876543210',
     });
-    expect(existing.needsSignIn).toBe(true);
+    expect(existing.needsSignIn).toBe(false);
     expect(prisma.searchCreditPurchase.create).toHaveBeenLastCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ userId: 'member-1' }),

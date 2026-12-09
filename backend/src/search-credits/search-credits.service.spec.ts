@@ -27,6 +27,8 @@ function mockPrisma() {
   return {
     user: {
       findUnique: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
+      findFirst: jest.fn(),
       findMany: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
@@ -523,6 +525,67 @@ describe('SearchCreditsService', () => {
       });
       const reset = await service.adminResetIpQuota('hash-1');
       expect(reset.freeUsed).toBe(0);
+    });
+  });
+
+  describe('signInWithContact', () => {
+    it('issues a session token for an existing mobile without OTP', async () => {
+      prisma.user.findFirst.mockResolvedValue({ id: 'u-phone' });
+      prisma.user.update.mockResolvedValue({ id: 'u-phone' });
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        id: 'u-phone',
+        email: null,
+        phone: '+919876543210',
+      });
+
+      const result = await service.signInWithContact({
+        contactMobile: '9876543210',
+      });
+
+      expect(result.sessionToken).toEqual(expect.any(String));
+      expect(result.user).toEqual({
+        id: 'u-phone',
+        email: null,
+        phone: '+919876543210',
+      });
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'u-phone' },
+          data: { contactSessionHash: expect.any(String) },
+        }),
+      );
+    });
+
+    it('creates a wallet user from email when none exists', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({ id: 'u-email' });
+      prisma.user.update.mockResolvedValue({ id: 'u-email' });
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        id: 'u-email',
+        email: 'rider@example.com',
+        phone: null,
+      });
+
+      const result = await service.signInWithContact({
+        contactEmail: 'rider@example.com',
+      });
+
+      expect(result.user.id).toBe('u-email');
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: 'rider@example.com',
+            phone: null,
+            auth0Sub: null,
+          }),
+        }),
+      );
+    });
+
+    it('rejects empty contact input', async () => {
+      await expect(service.signInWithContact({})).rejects.toBeInstanceOf(
+        HttpException,
+      );
     });
   });
 

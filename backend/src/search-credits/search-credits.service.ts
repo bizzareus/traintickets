@@ -1,5 +1,6 @@
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import {
+  BadRequestException,
   ConflictException,
   HttpException,
   Injectable,
@@ -35,7 +36,7 @@ import {
 
 export type SearchIdentity = {
   userId: string | null;
-  /** True when this browser paid without Auth0 and the holder is still unclaimed. */
+  /** True when identity came from a contact/guest browser token (no Auth0). */
   guest: boolean;
   ip: string;
   ipHash: string;
@@ -171,7 +172,7 @@ export class SearchCreditsService {
   ): Promise<{ userId: string; guest: boolean } | null> {
     const token = this.extractBearer(req);
     if (!token) {
-      const guestId = await this.guestUserId(req, false);
+      const guestId = await this.guestUserId(req);
       return guestId ? { userId: guestId, guest: true } : null;
     }
     const identity = await this.auth0.verifyAccessToken(token);
@@ -275,7 +276,7 @@ export class SearchCreditsService {
     });
     if (existing && existing.id !== excludeUserId) {
       this.logger.warn(
-        `Auth0 email already belongs to another User row (${existing.id}); keeping Auth0 wallet user email null`,
+        `Email already belongs to another User row (${existing.id}); leaving email unset`,
       );
       return null;
     }
@@ -300,13 +301,12 @@ export class SearchCreditsService {
   }
 
   /**
-   * Who may read or pay for a purchase. A guest token still matches after the
-   * mobile is claimed by Auth0, so the browser can confirm payment, but
-   * `resolveUser` will not spend that account's existing balance.
+   * Who may read or pay for a purchase. Contact/guest tokens stay valid even
+   * when the same mobile later gets an Auth0 link.
    */
   async purchaseActor(req: Request): Promise<{ userId: string } | null> {
     if (this.extractBearer(req)) return this.resolveUser(req);
-    const guestId = await this.guestUserId(req, true);
+    const guestId = await this.guestUserId(req);
     return guestId ? { userId: guestId } : null;
   }
 
@@ -321,28 +321,149 @@ export class SearchCreditsService {
     };
   }
 
+  /**
+   * Sign in with email and/or mobile — no OTP. Issues a browser session token
+   * the client stores and sends as `x-search-credit-guest`.
+   */
+  async signInWithContact(input: {
+    contactEmail?: string;
+    contactMobile?: string;
+  }): Promise<{
+    sessionToken: string;
+    user: { id: string; email: string | null; phone: string | null };
+  }> {
+    const email = input.contactEmail?.trim().toLowerCase() || null;
+    const mobile = normalizePhone(input.contactMobile) || null;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new BadRequestException('Enter a valid email address');
+    }
+    if (input.contactMobile?.trim() && !mobile) {
+      throw new BadRequestException('Enter a valid mobile number');
+    }
+    if (!email && !mobile) {
+      throw new BadRequestException(
+        'Enter a mobile number or email to sign in',
+      );
+    }
+
+    const userId = await this.findOrCreateContactUser(mobile, email);
+    const sessionToken = randomBytes(32).toString('base64url');
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { contactSessionHash: hashGuestToken(sessionToken) },
+    });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, email: true, phone: true },
+    });
+    return { sessionToken, user };
+  }
+
+  async signOutContact(req: Request): Promise<void> {
+    const token = this.headerValue(req, SEARCH_CREDIT_GUEST_HEADER);
+    if (!token || token.length > 128) return;
+    const hash = hashGuestToken(token);
+    await this.prisma.user.updateMany({
+      where: { contactSessionHash: hash },
+      data: { contactSessionHash: null },
+    });
+  }
+
+  private async findOrCreateContactUser(
+    mobile: string | null,
+    email: string | null,
+  ): Promise<string> {
+    if (mobile) {
+      const byPhone = await this.prisma.user.findFirst({
+        where: { phone: mobile },
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (byPhone) {
+        const safeEmail = email
+          ? await this.assignableEmail(email, byPhone.id)
+          : null;
+        if (safeEmail) {
+          await this.prisma.user.updateMany({
+            where: { id: byPhone.id, email: null },
+            data: { email: safeEmail },
+          });
+        }
+        return byPhone.id;
+      }
+    }
+    if (email) {
+      const byEmail = await this.prisma.user.findUnique({
+        where: { email },
+        select: { id: true, phone: true },
+      });
+      if (byEmail) {
+        if (mobile && !byEmail.phone) {
+          await this.prisma.user.updateMany({
+            where: { id: byEmail.id, phone: null },
+            data: { phone: mobile },
+          });
+        }
+        return byEmail.id;
+      }
+    }
+
+    const safeEmail = email ? await this.assignableEmail(email) : null;
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile ?? email ?? 'Wallet User',
+          phone: mobile,
+          email: safeEmail,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return created.id;
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err)) throw err;
+      if (mobile) {
+        const raced = await this.prisma.user.findFirst({
+          where: { phone: mobile },
+          select: { id: true },
+          orderBy: { createdAt: 'asc' },
+        });
+        if (raced) return raced.id;
+      }
+      if (email) {
+        const raced = await this.prisma.user.findUnique({
+          where: { email },
+          select: { id: true },
+        });
+        if (raced) return raced.id;
+      }
+      throw err;
+    }
+  }
+
   private headerValue(req: Request, name: string): string {
     const raw = req.headers[name];
     return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? '';
   }
 
-  /** User id for a guest checkout token. Claimed accounts are spendable only with Auth0. */
-  private async guestUserId(
-    req: Request,
-    allowClaimed: boolean,
-  ): Promise<string | null> {
+  /**
+   * User id for a contact/guest browser token — purchase-bound or user session.
+   */
+  private async guestUserId(req: Request): Promise<string | null> {
     const token = this.headerValue(req, SEARCH_CREDIT_GUEST_HEADER);
     if (!token || token.length > 128) return null;
-    const purchase = await this.prisma.searchCreditPurchase.findUnique({
-      where: { guestTokenHash: hashGuestToken(token) },
-      select: {
-        user: { select: { id: true, auth0Sub: true, passwordHash: true } },
-      },
+    const hash = hashGuestToken(token);
+    const bySession = await this.prisma.user.findUnique({
+      where: { contactSessionHash: hash },
+      select: { id: true },
     });
-    const user = purchase?.user;
-    if (!user) return null;
-    if (!allowClaimed && (user.auth0Sub || user.passwordHash)) return null;
-    return user.id;
+    if (bySession) return bySession.id;
+    const purchase = await this.prisma.searchCreditPurchase.findUnique({
+      where: { guestTokenHash: hash },
+      select: { userId: true },
+    });
+    return purchase?.userId ?? null;
   }
 
   /** `withProfile: false` skips the user-row lookup (admission doesn't need it). */
