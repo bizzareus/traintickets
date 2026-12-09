@@ -11,7 +11,6 @@ import {
   fetchAuth0ProfileState,
   fetchCreditBalance,
   readGuestCreditToken,
-  signOutContactSession,
   type CreditBalance,
 } from "@/lib/search-credits";
 
@@ -118,11 +117,6 @@ export function HeaderCreditsBadge({
   const creditsText =
     paidBalance != null ? `${paidBalance} ${unitLabel}` : "Credits";
 
-  const signOut = () => {
-    void signOutContactSession();
-    onNavigate?.();
-  };
-
   if (variant === "mobile") {
     if (signedIn) {
       return (
@@ -153,13 +147,6 @@ export function HeaderCreditsBadge({
               {creditsText}
             </span>
           </Link>
-          <button
-            type="button"
-            onClick={signOut}
-            className="block w-full px-4 py-2 text-left text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700"
-          >
-            Sign out
-          </button>
         </div>
       );
     }
