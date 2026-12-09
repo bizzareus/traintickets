@@ -116,8 +116,7 @@ export function clearGuestCreditToken(): void {
 
 /** Unverified email/phone sign-in for the credits wallet. */
 export async function signInWithContact(args: {
-  contactEmail?: string;
-  contactMobile?: string;
+  contact: string;
 }): Promise<{
   sessionToken: string;
   user: { id: string; email: string | null; phone: string | null };
@@ -125,10 +124,7 @@ export async function signInWithContact(args: {
   const r = await apiClient.post<{
     sessionToken: string;
     user: { id: string; email: string | null; phone: string | null };
-  }>("/api/search-credits/session", {
-    ...(args.contactEmail ? { contactEmail: args.contactEmail } : {}),
-    ...(args.contactMobile ? { contactMobile: args.contactMobile } : {}),
-  });
+  }>("/api/search-credits/session", { contact: args.contact });
   saveGuestCreditToken(r.data.sessionToken);
   notifySearchCreditsUpdated();
   return r.data;

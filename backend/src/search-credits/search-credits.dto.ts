@@ -74,17 +74,11 @@ export class CreatePurchaseDto {
   posthogAnonDistinctId?: string;
 }
 
-/** Unverified email and/or mobile sign-in for the credits wallet. */
+/** Unverified email or mobile sign-in for the credits wallet. */
 export class ContactSignInDto {
-  @IsOptional()
-  @IsEmail()
-  @MaxLength(255)
-  contactEmail?: string;
-
-  @IsOptional()
   @IsString()
-  @MaxLength(20)
-  contactMobile?: string;
+  @MaxLength(255)
+  contact!: string;
 }
 
 export class MuzoboxCallbackDto {
