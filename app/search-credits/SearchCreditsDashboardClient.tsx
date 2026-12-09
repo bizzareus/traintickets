@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
+import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
 import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
 import {
@@ -199,6 +200,7 @@ export function SearchCreditsDashboardClient() {
               Try a train search
             </Link>
           </div>
+          <CreditSignInHelp className="mt-4" />
         </section>
       ) : (
         <div className="space-y-8">
@@ -232,6 +234,7 @@ export function SearchCreditsDashboardClient() {
               >
                 Sign out
               </a>
+              <CreditSignInHelp className="mt-3" />
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5">

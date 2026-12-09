@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { readPosthogFlagIdentity } from "@/lib/analytics/posthog-client";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { useAuth0Configured } from "@/lib/hooks/useAuth0Configured";
+import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { SignInUnavailable } from "@/components/search-credits/SignInUnavailable";
 import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
@@ -446,6 +447,7 @@ export function SearchCreditsPaywall({
                   Sign in with Mobile / Google
                 </a>
               )}
+              <CreditSignInHelp className="text-center" />
             </div>
           ) : (
             <div className="mt-5 space-y-4">
@@ -458,6 +460,7 @@ export function SearchCreditsPaywall({
                   . Credits are linked to this account.
                 </p>
               )}
+              {authenticated && <CreditSignInHelp />}
 
               {phase === "verifying" && payUrl ? (
                 <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
@@ -564,6 +567,9 @@ export function SearchCreditsPaywall({
                     >
                       Sign in with Mobile / Google
                     </a>
+                  )}
+                  {!authenticated && (
+                    <CreditSignInHelp className="text-center" />
                   )}
                   {!authenticated && authConfigured === false && (
                     <SignInUnavailable />
