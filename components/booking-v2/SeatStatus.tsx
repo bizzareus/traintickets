@@ -141,6 +141,7 @@ function TrainAutocomplete({
   const [error, setError] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
+  const listboxId = useId();
   const debounced = useDebounced(query, 700);
 
   useEffect(() => {
@@ -200,6 +201,7 @@ function TrainAutocomplete({
         autoComplete="off"
         role="combobox"
         aria-expanded={showList}
+        aria-controls={listboxId}
         aria-autocomplete="list"
         placeholder="e.g. 12958 or Rajdhani"
         value={query}
@@ -211,7 +213,11 @@ function TrainAutocomplete({
         onFocus={() => setOpen(true)}
       />
       {showList && (
-        <ul className="absolute inset-x-0 top-full z-50 mt-1 max-h-52 overflow-auto rounded-lg border border-gray-200 bg-white shadow-xl">
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-52 overflow-auto rounded-lg border border-gray-200 bg-white shadow-xl"
+        >
           {loading && (
             <li className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-500">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
@@ -274,6 +280,7 @@ function StationField({
   const [error, setError] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
+  const listboxId = useId();
   const debounced = useDebounced(query, 700);
 
   useEffect(() => {
@@ -357,6 +364,7 @@ function StationField({
         autoComplete="off"
         role="combobox"
         aria-expanded={showList}
+        aria-controls={listboxId}
         aria-autocomplete="list"
         placeholder={placeholder ?? "Search station…"}
         value={query}
@@ -368,7 +376,11 @@ function StationField({
         onFocus={() => setOpen(true)}
       />
       {showList && (
-        <ul className="absolute inset-x-0 top-full z-50 mt-1 max-h-52 overflow-auto rounded-lg border border-gray-200 bg-white shadow-xl">
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-52 overflow-auto rounded-lg border border-gray-200 bg-white shadow-xl"
+        >
           {loading && (
             <li className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-500">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
@@ -648,6 +660,8 @@ export function SeatStatus() {
   );
 
   const dateInputId = useId();
+  const coachSelectId = useId();
+  const seatInputId = useId();
 
   useEffect(() => {
     if (!selectedTrain) {
@@ -913,7 +927,10 @@ export function SeatStatus() {
         {/* Coach + optional seat number, side by side */}
         <div className="grid gap-0 divide-y divide-gray-100 border-t border-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="px-4 py-3.5">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+            <label
+              htmlFor={coachSelectId}
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500"
+            >
               Coach
             </label>
             {coachesLoading ? (
@@ -942,6 +959,8 @@ export function SeatStatus() {
               )
             ) : coaches.length === 0 ? (
               <select
+                id={coachSelectId}
+                aria-label="Coach"
                 disabled
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-400"
               >
@@ -953,6 +972,8 @@ export function SeatStatus() {
               </select>
             ) : (
               <select
+                id={coachSelectId}
+                aria-label="Coach"
                 value={selectedCoach?.coachName ?? ""}
                 onChange={(e) => {
                   const c = coaches.find(
@@ -974,15 +995,20 @@ export function SeatStatus() {
             )}
           </div>
           <div className="px-4 py-3.5">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+            <label
+              htmlFor={seatInputId}
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500"
+            >
               Seat / berth no.{" "}
               <span className="font-normal normal-case text-gray-400">
                 (optional)
               </span>
             </label>
             <input
+              id={seatInputId}
               type="number"
               min={1}
+              aria-label="Seat or berth number"
               placeholder="e.g. 23"
               value={seatNumber}
               onChange={(e) => setSeatNumber(e.target.value)}

@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description:
         "Station-by-station IRCTC reservation chart preparation times for Indian Railways trains. Check 1st and 2nd chart timings and vacant berths.",
       canonical: `/chart-times/${slug}`,
+      robots: { index: false, follow: false },
     });
   }
 

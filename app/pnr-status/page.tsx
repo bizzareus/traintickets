@@ -45,6 +45,22 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export default function PnrStatusPage() {
+  const webAppJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Live PNR Status Check & Confirmation Predictor",
+    url: canonicalUrl,
+    applicationCategory: "TravelApplication",
+    operatingSystem: "All",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+    },
+    description:
+      "Check 10-digit Indian Railways PNR status live, view coach and berth allotments, waiting list confirmation probability, and split-berth alternatives.",
+  };
+
   const webPageJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -79,6 +95,10 @@ export default function PnrStatusPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}

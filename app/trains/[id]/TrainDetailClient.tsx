@@ -836,6 +836,7 @@ export default function TrainDetailClient({
               type="text"
               value={stationQuery}
               onChange={(e) => setStationQuery(e.target.value)}
+              aria-label="Search stations by name or code"
               placeholder="Search stations by name or code (e.g. Pune, PUNE, Kalyan, KYN)..."
               className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />

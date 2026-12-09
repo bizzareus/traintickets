@@ -62,6 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: fallbackTitle,
       description: fallbackDesc,
+      robots: { index: false, follow: false },
       alternates: { canonical: `/irctc-train-food-menu/${slug}` },
       openGraph: buildOpenGraph({
         title: `${fallbackTitle} | LastBerth`,
