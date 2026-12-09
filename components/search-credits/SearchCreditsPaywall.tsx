@@ -15,6 +15,7 @@ import {
   createCreditPurchase,
   fetchPurchaseStatus,
   notifySearchCreditsUpdated,
+  saveGuestCreditToken,
   saveLastReturnToUrl,
   savePendingCreditResume,
   verifyPurchase,
@@ -23,7 +24,7 @@ import {
   type PendingCreditResumeInput,
 } from "@/lib/search-credits";
 
-type Phase = "info" | "paying" | "verifying" | "done" | "error";
+type Phase = "info" | "paying" | "verifying" | "done" | "account" | "error";
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 120_000;
@@ -61,6 +62,7 @@ export function SearchCreditsPaywall({
   const errorId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const needsSignInRef = useRef(false);
   const trackedOpenRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("info");
@@ -212,10 +214,14 @@ export function SearchCreditsPaywall({
 
   const finishPaidPurchase = useCallback(() => {
     stopPolling();
-    setPhase("done");
     // Conversion/revenue are captured server-side on grant so webhook-only
     // payments still attribute to the browser PostHog person in experiments.
     notifySearchCreditsUpdated();
+    if (needsSignInRef.current) {
+      setPhase("account");
+      return;
+    }
+    setPhase("done");
     onUnlocked();
   }, [onUnlocked, stopPolling]);
 
@@ -278,6 +284,12 @@ export function SearchCreditsPaywall({
   const effectiveEmail = email.trim() || balance?.user?.email || "";
   const hasSavedContact = Boolean(balance?.user?.phone || balance?.user?.email);
   const startPurchase = useCallback(async () => {
+    const signedIn = balance?.authenticated ?? false;
+    if (!signedIn && !effectiveMobile) {
+      setPhase("error");
+      setError("Enter a mobile number to pay.");
+      return;
+    }
     if (!effectiveMobile && !effectiveEmail) {
       setPhase("error");
       setError("Enter a mobile number or email for your payment receipt.");
@@ -308,6 +320,8 @@ export function SearchCreditsPaywall({
         ...(effectiveMobile ? { contactMobile: effectiveMobile } : {}),
         ...flagIdentity,
       });
+      if (purchase.guestToken) saveGuestCreditToken(purchase.guestToken);
+      needsSignInRef.current = purchase.needsSignIn === true;
       setPurchaseRef(purchase.purchaseRef);
       setPayUrl(purchase.payUrl);
       setPhase("verifying");
@@ -388,7 +402,7 @@ export function SearchCreditsPaywall({
               ? paidBalance > 0
                 ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
                 : "Every train search across alternate dates and stations takes live upstream calls."
-              : `Free accounts include ${FREE_SEARCHES_PER_IP} searches. Sign in to attach credits to your phone/account so they never disappear across devices.`}
+              : `Pay with your mobile number. Sign in later with that same number and the credits stay on the account.`}
           </p>
 
           <CreditBonusOffer className="mt-4" />
@@ -414,24 +428,23 @@ export function SearchCreditsPaywall({
             </p>
           </div>
 
-          {!authenticated ? (
+          {phase === "account" ? (
             <div className="mt-5 space-y-3">
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                Payment received. These credits are on the account for{" "}
+                <span className="font-semibold">{effectiveMobile}</span>. Sign
+                in with that number to use them.
+              </p>
               {authConfigured === false ? (
                 <SignInUnavailable />
               ) : (
-                <>
-                  <a
-                    href={loginHref}
-                    onClick={handleLoginClick}
-                    className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                  >
-                    Sign in to buy credits
-                  </a>
-                  <p className="text-center text-xs text-slate-500">
-                    Already purchased on another phone? Sign in with the same
-                    mobile or Google account to restore your balance.
-                  </p>
-                </>
+                <a
+                  href={loginHref}
+                  onClick={handleLoginClick}
+                  className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Sign in with Mobile / Google
+                </a>
               )}
             </div>
           ) : (
@@ -482,7 +495,8 @@ export function SearchCreditsPaywall({
                         htmlFor={mobileId}
                         className="block text-xs font-medium text-slate-700"
                       >
-                        Mobile number{hasSavedContact ? " (optional)" : ""}
+                        Mobile number
+                        {authenticated || hasSavedContact ? " (optional)" : ""}
                       </label>
                       <input
                         id={mobileId}
@@ -542,6 +556,18 @@ export function SearchCreditsPaywall({
                       ? "Starting checkout…"
                       : `Pay ₹${packPrice} for ${packCredits} credits`}
                   </button>
+                  {!authenticated && authConfigured !== false && (
+                    <a
+                      href={loginHref}
+                      onClick={handleLoginClick}
+                      className="block text-center text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                    >
+                      Sign in with Mobile / Google
+                    </a>
+                  )}
+                  {!authenticated && authConfigured === false && (
+                    <SignInUnavailable />
+                  )}
                 </>
               )}
             </div>

@@ -83,8 +83,32 @@ export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
   };
 }
 
+const GUEST_CREDIT_TOKEN_KEY = "lastberth_search_credit_guest";
+export const SEARCH_CREDIT_GUEST_HEADER = "x-search-credit-guest";
+
+export function readGuestCreditToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const token = localStorage.getItem(GUEST_CREDIT_TOKEN_KEY)?.trim();
+    return token || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestCreditToken(token: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GUEST_CREDIT_TOKEN_KEY, token);
+  } catch {
+    /* private mode */
+  }
+}
+
 export type CreditBalance = {
   authenticated: boolean;
+  /** Paid on this browser without Auth0. Credits sit on an unclaimed mobile. */
+  guest?: boolean;
   freeUsed: number;
   freeRemaining: number;
   freeResetsAt?: string | null;
@@ -196,7 +220,9 @@ export async function getAccessTokenSafe(): Promise<string | null> {
 
 export async function authHeaders(): Promise<Record<string, string>> {
   const token = await getAccessTokenSafe();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  if (token) return { Authorization: `Bearer ${token}` };
+  const guest = readGuestCreditToken();
+  return guest ? { [SEARCH_CREDIT_GUEST_HEADER]: guest } : {};
 }
 
 export function newSearchRequestId(): string {
@@ -319,6 +345,8 @@ export async function createCreditPurchase(args: {
   credits: number;
   bonusCredits?: number;
   bonusReason?: string | null;
+  guestToken?: string;
+  needsSignIn?: boolean;
 }> {
   const r = await apiClient.post(
     "/api/search-credits/purchases",

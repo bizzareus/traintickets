@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Shown instead of the Auth0 sign-in CTA when the deployment has no `AUTH0_*`
- * env vars: `/auth/login` would 404, and credit purchases require sign-in.
+ * env vars: `/auth/login` would 404. Guest checkout with a mobile still works.
  */
 export function SignInUnavailable({ className }: { className?: string }) {
   return (
@@ -13,8 +13,8 @@ export function SignInUnavailable({ className }: { className?: string }) {
         className,
       )}
     >
-      Sign-in is temporarily unavailable, so credit purchases are paused. Please
-      try again shortly.
+      Sign-in is temporarily unavailable. You can still pay with your mobile
+      number.
     </p>
   );
 }

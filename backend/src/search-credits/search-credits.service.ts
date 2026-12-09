@@ -28,15 +28,22 @@ import {
   FREE_SEARCH_WINDOW_MS,
   FREE_SEARCHES_PER_IP,
   INFLIGHT_RESERVATION_TTL_MS,
+  SEARCH_CREDIT_GUEST_HEADER,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   SETTLE_BATCH_LIMIT,
 } from './search-credits.constants';
 
 export type SearchIdentity = {
   userId: string | null;
+  /** True when this browser paid without Auth0 and the holder is still unclaimed. */
+  guest: boolean;
   ip: string;
   ipHash: string;
 };
+
+export function hashGuestToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
 
 export type CreditUserProfile = {
   phone: string | null;
@@ -159,9 +166,14 @@ export class SearchCreditsService {
    * account: lookup is by auth0Sub first, then by verified phone only when that
    * row has no other owner, and email collisions fall back to email=null.
    */
-  async resolveUser(req: Request): Promise<{ userId: string } | null> {
+  async resolveUser(
+    req: Request,
+  ): Promise<{ userId: string; guest: boolean } | null> {
     const token = this.extractBearer(req);
-    if (!token) return null;
+    if (!token) {
+      const guestId = await this.guestUserId(req, false);
+      return guestId ? { userId: guestId, guest: true } : null;
+    }
     const identity = await this.auth0.verifyAccessToken(token);
     if (!identity) return null;
     const bySub = await this.prisma.user.findUnique({
@@ -172,7 +184,7 @@ export class SearchCreditsService {
       // Lazy profile fill: passwordless-SMS access tokens don't carry the
       // phone claim, so fetch /userinfo once and cache it on the row.
       if (!bySub.phone) void this.fillProfile(token, bySub.id);
-      return { userId: bySub.id };
+      return { userId: bySub.id, guest: false };
     }
     // First sight: verify via /userinfo (Auth0 validates the token) so the
     // phone/email come from the provider, never from client input.
@@ -198,7 +210,7 @@ export class SearchCreditsService {
             ...(safeEmail ? { email: safeEmail } : {}),
           },
         });
-        return { userId: unclaimed[0].id };
+        return { userId: unclaimed[0].id, guest: false };
       }
     }
 
@@ -209,25 +221,26 @@ export class SearchCreditsService {
         phone,
         safeEmail,
       );
-      return { userId: created.id };
+      return { userId: created.id, guest: false };
     } catch (err) {
       if (!isPrismaUniqueViolation(err)) throw err;
       const raced = await this.prisma.user.findUnique({
         where: { auth0Sub: identity.sub },
         select: { id: true },
       });
-      if (raced) return { userId: raced.id };
+      if (raced) return { userId: raced.id, guest: false };
       if (!safeEmail) throw err;
       try {
         const retried = await this.createAuth0User(identity.sub, phone, null);
-        return { userId: retried.id };
+        return { userId: retried.id, guest: false };
       } catch (retryErr) {
         if (!isPrismaUniqueViolation(retryErr)) throw retryErr;
         const racedAfterRetry = await this.prisma.user.findUnique({
           where: { auth0Sub: identity.sub },
           select: { id: true },
         });
-        if (racedAfterRetry) return { userId: racedAfterRetry.id };
+        if (racedAfterRetry)
+          return { userId: racedAfterRetry.id, guest: false };
         throw retryErr;
       }
     }
@@ -286,10 +299,50 @@ export class SearchCreditsService {
     }
   }
 
+  /**
+   * Who may read or pay for a purchase. A guest token still matches after the
+   * mobile is claimed by Auth0, so the browser can confirm payment, but
+   * `resolveUser` will not spend that account's existing balance.
+   */
+  async purchaseActor(req: Request): Promise<{ userId: string } | null> {
+    if (this.extractBearer(req)) return this.resolveUser(req);
+    const guestId = await this.guestUserId(req, true);
+    return guestId ? { userId: guestId } : null;
+  }
+
   async identityFor(req: Request): Promise<SearchIdentity> {
     const ip = resolveClientIp(req);
     const user = await this.resolveUser(req);
-    return { userId: user?.userId ?? null, ip, ipHash: hashIp(ip) };
+    return {
+      userId: user?.userId ?? null,
+      guest: user?.guest === true,
+      ip,
+      ipHash: hashIp(ip),
+    };
+  }
+
+  private headerValue(req: Request, name: string): string {
+    const raw = req.headers[name];
+    return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? '';
+  }
+
+  /** User id for a guest checkout token. Claimed accounts are spendable only with Auth0. */
+  private async guestUserId(
+    req: Request,
+    allowClaimed: boolean,
+  ): Promise<string | null> {
+    const token = this.headerValue(req, SEARCH_CREDIT_GUEST_HEADER);
+    if (!token || token.length > 128) return null;
+    const purchase = await this.prisma.searchCreditPurchase.findUnique({
+      where: { guestTokenHash: hashGuestToken(token) },
+      select: {
+        user: { select: { id: true, auth0Sub: true, passwordHash: true } },
+      },
+    });
+    const user = purchase?.user;
+    if (!user) return null;
+    if (!allowClaimed && (user.auth0Sub || user.passwordHash)) return null;
+    return user.id;
   }
 
   /** `withProfile: false` skips the user-row lookup (admission doesn't need it). */
@@ -423,6 +476,7 @@ export class SearchCreditsService {
       const ip = resolveClientIp(input.req);
       return {
         userId: null,
+        guest: false,
         ip,
         ipHash: hashIp(ip),
         freeUsed: 0,

@@ -53,6 +53,7 @@ function mockPrisma() {
     searchCreditPurchase: {
       count: jest.fn().mockResolvedValue(0),
       findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn().mockResolvedValue(null),
     },
     searchUsageLog: {
       findUnique: jest.fn(),

@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import {
   BadRequestException,
   Injectable,
@@ -11,6 +11,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { isURL } from 'class-validator';
+import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
 import {
@@ -20,7 +21,11 @@ import {
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
 import { NotificationService } from '../notification/notification.service';
-import { SearchCreditsService, normalizePhone } from './search-credits.service';
+import {
+  SearchCreditsService,
+  hashGuestToken,
+  normalizePhone,
+} from './search-credits.service';
 import { hashIp, resolveClientIp } from './ip.util';
 import { renderSearchCreditsPurchaseEmail } from './search-credits-email';
 import {
@@ -60,12 +65,6 @@ export class SearchCreditPurchasesService {
     this.muzobox = createMuzoboxClient(config);
   }
 
-  private async requireUserId(req: Request): Promise<string> {
-    const user = await this.credits.resolveUser(req);
-    if (!user) throw new UnauthorizedException('Sign in is required');
-    return user.userId;
-  }
-
   async createPurchase(
     req: Request,
     input: {
@@ -75,12 +74,22 @@ export class SearchCreditPurchasesService {
       posthogAnonDistinctId?: string;
     },
   ) {
-    const userId = await this.requireUserId(req);
     const email = input.contactEmail?.trim() || null;
     const mobile = normalizePhone(input.contactMobile) || null;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new BadRequestException('Enter a valid email address');
     }
+    if (input.contactMobile?.trim() && !mobile) {
+      throw new BadRequestException('Enter a valid mobile number');
+    }
+    // Signed-in and returning guest browsers keep the account they already
+    // have. A new visitor must give a mobile so the credits have an owner.
+    const actor = await this.credits.resolveUser(req);
+    const holder = actor
+      ? { userId: actor.userId, needsSignIn: false }
+      : await this.ensureGuestHolder(mobile, email);
+    const guestToken = actor ? null : randomBytes(32).toString('base64url');
+    const userId = holder.userId;
     const browserId = input.posthogDistinctId?.trim() || '';
     const { offer, variant } = await this.resolveOffer(
       browserId,
@@ -101,27 +110,104 @@ export class SearchCreditPurchasesService {
       orderBy: { createdAt: 'desc' },
     });
     if (recent?.payUrl) {
-      return this.toResponse({
-        payUrl: recent.payUrl,
-        purchaseRef: recent.purchaseRef,
-        amount: recent.amount,
-        creditQuantity: recent.creditQuantity,
-        bonusCredits: recent.bonusCredits,
-        bonusReason: recent.bonusReason,
-      });
+      if (guestToken) {
+        await this.prisma.searchCreditPurchase.update({
+          where: { id: recent.id },
+          data: { guestTokenHash: hashGuestToken(guestToken) },
+        });
+      }
+      return {
+        ...this.toResponse({
+          payUrl: recent.payUrl,
+          purchaseRef: recent.purchaseRef,
+          amount: recent.amount,
+          creditQuantity: recent.creditQuantity,
+          bonusCredits: recent.bonusCredits,
+          bonusReason: recent.bonusReason,
+        }),
+        ...(guestToken ? { guestToken, needsSignIn: holder.needsSignIn } : {}),
+      };
     }
 
-    return this.toResponse(
-      await this.startCheckout({
-        userId,
-        originIpHash: hashIp(resolveClientIp(req)),
-        email,
-        mobile,
-        offer,
-        posthogDistinctId: browserId || null,
-        pricingVariant: variant,
-      }),
-    );
+    const started = await this.startCheckout({
+      userId,
+      originIpHash: hashIp(resolveClientIp(req)),
+      email,
+      mobile,
+      offer,
+      posthogDistinctId: browserId || null,
+      pricingVariant: variant,
+      guestTokenHash: guestToken ? hashGuestToken(guestToken) : null,
+    });
+    return {
+      ...this.toResponse(started),
+      ...(guestToken ? { guestToken, needsSignIn: holder.needsSignIn } : {}),
+    };
+  }
+
+  /**
+   * New mobiles get an unclaimed user the browser can spend immediately.
+   * A mobile that already belongs to an Auth0 or password account receives
+   * the credits, but this browser cannot spend that wallet until sign-in.
+   */
+  private async ensureGuestHolder(
+    mobile: string | null,
+    email: string | null,
+  ): Promise<{ userId: string; needsSignIn: boolean }> {
+    if (!mobile) {
+      throw new BadRequestException('Enter a mobile number to pay');
+    }
+    const rows = await this.prisma.user.findMany({
+      where: { phone: mobile },
+      select: {
+        id: true,
+        auth0Sub: true,
+        passwordHash: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    });
+    const claimed = rows.find((row) => row.auth0Sub || row.passwordHash);
+    if (claimed) return { userId: claimed.id, needsSignIn: true };
+    if (rows[0]) return { userId: rows[0].id, needsSignIn: false };
+
+    const safeEmail = await this.unusedEmail(email);
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile,
+          phone: mobile,
+          email: safeEmail,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return { userId: created.id, needsSignIn: false };
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err) || !safeEmail) throw err;
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile,
+          phone: mobile,
+          email: null,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return { userId: created.id, needsSignIn: false };
+    }
+  }
+
+  private async unusedEmail(email: string | null): Promise<string | null> {
+    if (!email) return null;
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    return existing ? null : email;
   }
 
   /**
@@ -205,6 +291,7 @@ export class SearchCreditPurchasesService {
     offer: SearchCreditOffer;
     posthogDistinctId?: string | null;
     pricingVariant?: string | null;
+    guestTokenHash?: string | null;
   }) {
     const { userId, email, mobile, offer } = input;
     const credits = offer.credits + offer.bonus;
@@ -224,6 +311,7 @@ export class SearchCreditPurchasesService {
         contactMobile: mobile,
         posthogDistinctId: input.posthogDistinctId || null,
         pricingVariant: input.pricingVariant || null,
+        guestTokenHash: input.guestTokenHash || null,
       },
     });
 
@@ -365,7 +453,7 @@ export class SearchCreditPurchasesService {
   }
 
   private async assertOwner(ownerUserId: string, req: Request) {
-    const caller = await this.credits.resolveUser(req);
+    const caller = await this.credits.purchaseActor(req);
     if (!caller || caller.userId !== ownerUserId) {
       throw new UnauthorizedException(
         'This purchase belongs to another account',

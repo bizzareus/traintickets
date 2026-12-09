@@ -27,6 +27,9 @@ export const MAX_SEARCH_CREDIT_PACK_PRICE_INR = 100_000;
 /** 402 body code the frontend paywall listens for. */
 export const SEARCH_CREDITS_EXHAUSTED_CODE = 'SEARCH_CREDITS_EXHAUSTED';
 
+/** Browser header for a guest checkout. Auth0 wins when both are present. */
+export const SEARCH_CREDIT_GUEST_HEADER = 'x-search-credit-guest';
+
 /** Upper bound for one worker settle tick. */
 export const SETTLE_BATCH_LIMIT = 200;
 

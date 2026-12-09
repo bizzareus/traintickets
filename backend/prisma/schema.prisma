@@ -20,6 +20,8 @@ model User {
   creditPurchases    SearchCreditPurchase[]
   searchUsageLogs    SearchUsageLog[]
   creditRetargeting  CreditRetargeting?
+
+  @@index([phone])
 }
 
 model Train {
@@ -759,6 +761,8 @@ model SearchCreditPurchase {
   /// Browser id the paywall was priced for. Paid events use this, not the user id.
   posthogDistinctId String?                    @map("posthog_distinct_id") @db.VarChar(200)
   pricingVariant   String?                     @map("pricing_variant") @db.VarChar(64)
+  /// Lets the browser that paid poll this purchase. Spending works only while the holder is unclaimed.
+  guestTokenHash   String?                     @unique @map("guest_token_hash") @db.VarChar(64)
   paidAt           DateTime?                   @map("paid_at")
   createdAt        DateTime                    @default(now()) @map("created_at")
   updatedAt        DateTime                    @updatedAt @map("updated_at")

@@ -19,7 +19,11 @@ const mockReq = (ip = '1.2.3.4'): Request =>
 
 function makeDeps() {
   const prisma = {
-    user: { findUnique: jest.fn() },
+    user: {
+      findUnique: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      create: jest.fn(),
+    },
     searchCreditWallet: {
       findUnique: jest.fn(),
       upsert: jest.fn(),
@@ -51,7 +55,8 @@ function makeDeps() {
   };
 
   const credits = {
-    resolveUser: jest.fn().mockResolvedValue({ userId: 'u1' }),
+    resolveUser: jest.fn().mockResolvedValue({ userId: 'u1', guest: false }),
+    purchaseActor: jest.fn().mockResolvedValue({ userId: 'u1' }),
   };
 
   const analytics = {
@@ -188,7 +193,7 @@ describe('SearchCreditPurchasesService', () => {
     expect(prisma.searchCreditPurchase.create).toHaveBeenCalled();
   });
 
-  it('validates email format and requires sign-in before creating purchase', async () => {
+  it('validates contact details and requires a mobile number for guests', async () => {
     const { credits, service } = makeDeps();
     await expect(
       service.createPurchase(mockReq(), { contactEmail: 'not-an-email' }),
@@ -197,7 +202,75 @@ describe('SearchCreditPurchasesService', () => {
     credits.resolveUser.mockResolvedValueOnce(null);
     await expect(
       service.createPurchase(mockReq(), { contactEmail: 'a@b.com' }),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    credits.resolveUser.mockResolvedValueOnce(null);
+    await expect(
+      service.createPurchase(mockReq(), { contactMobile: '123' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('opens a guest checkout on a new mobile and keeps an existing account for sign-in', async () => {
+    const { prisma, service, muzobox, credits } = makeDeps();
+    credits.resolveUser.mockResolvedValue(null);
+    prisma.user.findMany.mockResolvedValueOnce([]);
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({ id: 'guest-1' });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-guest',
+      purchaseRef: 'SC-GUEST',
+      amount: CREDIT_PACK_PRICE_INR,
+    });
+    prisma.searchCreditPurchase.update.mockResolvedValue({});
+    muzobox.post.mockImplementation(
+      async (_url: string, body: { amount: number; referenceId: string }) => ({
+        data: {
+          id: 'pay-1',
+          payUrl: 'https://muzobox.test/pay/guest',
+          amount: body.amount,
+          referenceId: body.referenceId,
+        },
+      }),
+    );
+
+    const created = await service.createPurchase(mockReq(), {
+      contactMobile: '9876543210',
+    });
+    expect(created.needsSignIn).toBe(false);
+    expect(created.guestToken).toEqual(expect.any(String));
+    expect(prisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          phone: '+919876543210',
+          auth0Sub: null,
+        }),
+      }),
+    );
+
+    credits.resolveUser.mockResolvedValue(null);
+    prisma.user.findMany.mockResolvedValueOnce([
+      {
+        id: 'member-1',
+        auth0Sub: 'auth0|member',
+        passwordHash: null,
+        createdAt: new Date(),
+      },
+    ]);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-member',
+      purchaseRef: 'SC-MEMBER',
+      amount: CREDIT_PACK_PRICE_INR,
+    });
+    const existing = await service.createPurchase(mockReq(), {
+      contactMobile: '9876543210',
+    });
+    expect(existing.needsSignIn).toBe(true);
+    expect(prisma.searchCreditPurchase.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ userId: 'member-1' }),
+      }),
+    );
   });
 
   it('locks a PostHog bonus payload into the checkout and skips a zero bonus', async () => {

@@ -32,7 +32,8 @@ export class SearchCreditsController {
   async balance(@Req() req: Request) {
     const balance = await this.credits.getBalance(req);
     return {
-      authenticated: balance.userId != null,
+      authenticated: balance.userId != null && !balance.guest,
+      guest: balance.guest,
       freeUsed: balance.freeUsed,
       freeRemaining: balance.freeRemaining,
       freeResetsAt: balance.freeResetsAt,
