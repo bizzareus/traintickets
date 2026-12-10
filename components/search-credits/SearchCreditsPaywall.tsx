@@ -8,7 +8,9 @@ import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
+import { MuzoboxPaymentFrame } from "@/components/payments/MuzoboxPaymentFrame";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
+import { cn } from "@/lib/utils";
 import {
   FREE_SEARCHES_PER_IP,
   createCreditPurchase,
@@ -324,10 +326,6 @@ export function SearchCreditsPaywall({
       setPurchaseRef(purchase.purchaseRef);
       setPayUrl(purchase.payUrl);
       setPhase("verifying");
-
-      if (purchase.payUrl && typeof window !== "undefined") {
-        window.open(purchase.payUrl, "_blank", "noopener,noreferrer");
-      }
       pollUntilPaid(purchase.purchaseRef);
     } catch (err) {
       setPhase("error");
@@ -349,6 +347,7 @@ export function SearchCreditsPaywall({
 
   const paidBalance = exhaustion?.paidBalance ?? balance?.paidBalance ?? 0;
   const authenticated = balance?.authenticated ?? false;
+  const checkoutOpen = phase === "verifying" && Boolean(payUrl);
 
   const openSignIn = () => {
     saveLastReturnToUrl(currentReturnTo);
@@ -364,7 +363,12 @@ export function SearchCreditsPaywall({
       closedby="any"
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="backdrop:backdrop-blur-xs m-auto w-[min(100vw-1.5rem,28rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50"
+      className={cn(
+        "backdrop:backdrop-blur-xs m-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50",
+        checkoutOpen
+          ? "w-[min(100vw-1rem,28rem)]"
+          : "w-[min(100vw-1.5rem,28rem)]",
+      )}
     >
       {/* Omit copy while closed so crawlers do not treat paywall text as page content. */}
       {!open ? null : (
@@ -378,9 +382,11 @@ export function SearchCreditsPaywall({
                 id={titleId}
                 className="mt-1 text-lg font-bold text-slate-900"
               >
-                {authenticated
-                  ? `Unlock ${packCredits} confirmed-seat searches`
-                  : `Your ${FREE_SEARCHES_PER_IP} free searches are used`}
+                {checkoutOpen
+                  ? `Pay ₹${packPrice} for ${packCredits} credits`
+                  : authenticated
+                    ? `Unlock ${packCredits} confirmed-seat searches`
+                    : `Your ${FREE_SEARCHES_PER_IP} free searches are used`}
               </h2>
             </div>
             <button
@@ -393,36 +399,40 @@ export function SearchCreditsPaywall({
             </button>
           </div>
 
-          <p className="mt-2 text-sm text-slate-600">
-            {authenticated
-              ? paidBalance > 0
-                ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
-                : "Every train search across alternate dates and stations takes live upstream calls."
-              : `Pay with your mobile number. Sign in later with that same mobile or email — no OTP needed.`}
-          </p>
+          {!checkoutOpen && (
+            <>
+              <p className="mt-2 text-sm text-slate-600">
+                {authenticated
+                  ? paidBalance > 0
+                    ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
+                    : "Every train search across alternate dates and stations takes live upstream calls."
+                  : `Pay with your mobile number. Sign in later with that same mobile or email — no OTP needed.`}
+              </p>
 
-          <CreditBonusOffer className="mt-4" />
+              <CreditBonusOffer className="mt-4" />
 
-          <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-900">
-                {packCredits} Search Credits Pack
-              </span>
-              <span className="text-xl font-bold text-blue-700">
-                ₹{packPrice}
-              </span>
-            </div>
-            <p className="text-bold mt-1 text-xs text-slate-600">
-              1 credit = 1 train search. Credits never expire.
-            </p>
-            <p className="mt-2 text-xs text-slate-700">
-              {`₹${packPrice} for ${creditOffer.credits} credits${
-                creditOffer.bonus > 0
-                  ? `, plus ${creditOffer.bonus} bonus credits${creditOffer.reason ? ` (${creditOffer.reason})` : ""}`
-                  : ""
-              }.`}
-            </p>
-          </div>
+              <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">
+                    {packCredits} Search Credits Pack
+                  </span>
+                  <span className="text-xl font-bold text-blue-700">
+                    ₹{packPrice}
+                  </span>
+                </div>
+                <p className="text-bold mt-1 text-xs text-slate-600">
+                  1 credit = 1 train search. Credits never expire.
+                </p>
+                <p className="mt-2 text-xs text-slate-700">
+                  {`₹${packPrice} for ${creditOffer.credits} credits${
+                    creditOffer.bonus > 0
+                      ? `, plus ${creditOffer.bonus} bonus credits${creditOffer.reason ? ` (${creditOffer.reason})` : ""}`
+                      : ""
+                  }.`}
+                </p>
+              </div>
+            </>
+          )}
 
           {phase === "account" ? (
             <div className="mt-5 space-y-3">
@@ -455,32 +465,35 @@ export function SearchCreditsPaywall({
               )}
               {authenticated && <CreditSignInHelp />}
 
-              {phase === "verifying" && payUrl ? (
-                <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                  <p className="font-semibold">
-                    Waiting for ₹{packPrice} UPI / card payment…
-                  </p>
-                  <p className="text-xs text-amber-900">
-                    Complete checkout in the opened payment tab. We check status
-                    every 3 seconds and unlock automatically once paid.
+              {checkoutOpen && payUrl ? (
+                <div className="mt-4 space-y-3">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <MuzoboxPaymentFrame
+                      payUrl={payUrl}
+                      onPaymentComplete={() => void handleManualVerify()}
+                    />
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    Razorpay opens automatically for ₹{packPrice}. We unlock
+                    credits as soon as payment confirms.
                   </p>
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <a
-                      href={payUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-                    >
-                      Open payment link
-                    </a>
                     <button
                       type="button"
                       onClick={() => void handleManualVerify()}
                       disabled={manualChecking}
-                      className="inline-flex flex-1 items-center justify-center rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+                      className="inline-flex flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                     >
                       {manualChecking ? "Checking…" : "I've paid — check now"}
                     </button>
+                    <a
+                      href={payUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Open in new tab
+                    </a>
                   </div>
                 </div>
               ) : (
