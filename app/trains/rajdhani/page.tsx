@@ -38,6 +38,11 @@ const POPULAR_CORRIDORS = [
 
 const FAQS = [
   {
+    question: "When is Rajdhani Express chart preparation time?",
+    answer:
+      "Rajdhani Express first reservation charts are prepared about 8 hours before origin departure (or around 21:00 IST the previous evening for morning starts before 14:00). The second chart closes 30–45 minutes before departure. See the full per-train table on Rajdhani Express Chart Preparation Time.",
+  },
+  {
     question: "What classes are available on Rajdhani Express?",
     answer:
       "Rajdhani Express trains offer First AC (1A), AC 2-Tier (2A), and AC 3-Tier (3A) berths. All classes are fully air-conditioned with complimentary IRCTC meals included in the fare.",
@@ -140,7 +145,14 @@ export default function RajdhaniTrainsPage() {
               India&apos;s premium overnight capital-to-capital express trains.
               Fully AC with priority path, complimentary dining, and highest
               punctuality standards. Browse all {trains.length} Rajdhani trains
-              and book confirmed tickets.
+              and book confirmed tickets. Need charting windows? Open{" "}
+              <Link
+                href="/chart-times/rajdhani-express"
+                className="font-semibold text-red-200 underline decoration-red-400/60 underline-offset-2 hover:text-white"
+              >
+                Rajdhani Express chart preparation time
+              </Link>
+              .
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-slate-300">
               <span className="inline-flex items-center gap-1.5">

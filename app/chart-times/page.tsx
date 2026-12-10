@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listPopularChartTimes } from "@/lib/chartTimes";
+import { CHART_TIMES_FAMILIES } from "@/lib/chartTimesFamilies";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import ChartTimesFinder from "./ChartTimesFinder";
 
@@ -10,8 +11,15 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildPageMetadata({
   title: "IRCTC Train Chart Preparation Times by Station",
   description:
-    "Check station-by-station 1st and 2nd reservation chart preparation times for Indian Railways trains and spot post-chart vacant berths.",
+    "Check station-by-station 1st and 2nd reservation chart preparation times for Indian Railways trains — including Rajdhani, Shatabdi, and Vande Bharat — and spot post-chart vacant berths.",
   canonical: "/chart-times",
+  keywords: [
+    "chart preparation time",
+    "irctc chart preparation time",
+    "train chart preparation time",
+    "rajdhani express chart preparation time",
+    "reservation chart time",
+  ],
 });
 
 export default function ChartTimesIndexPage() {
@@ -69,6 +77,29 @@ export default function ChartTimesIndexPage() {
           }))}
         />
       </div>
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-lg font-semibold text-slate-900">
+          Chart preparation time by train family
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {CHART_TIMES_FAMILIES.map((family) => (
+            <li key={family.slug}>
+              <Link
+                href={`/chart-times/${family.slug}`}
+                className="block rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-blue-200 hover:bg-blue-50/40"
+              >
+                <span className="font-medium text-slate-900">
+                  {family.title}
+                </span>
+                <span className="mt-1 block text-sm text-slate-500">
+                  All {family.shortName} trains · 1st &amp; 2nd chart timings
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {trains.length > 0 && (
         <h2 className="mb-3 text-lg font-semibold text-slate-900">

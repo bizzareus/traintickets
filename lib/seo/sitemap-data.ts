@@ -45,6 +45,10 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   // would tell Google to index redirect/duplicate URLs.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: url("/chart-times") },
+    { url: url("/chart-times/rajdhani-express") },
+    { url: url("/chart-times/shatabdi-express") },
+    { url: url("/chart-times/garib-rath") },
+    { url: url("/chart-times/vande-bharat") },
     { url: url("/chart-vacancy") },
     { url: url("/pnr-status") },
     { url: url("/tatkal-planner") },
