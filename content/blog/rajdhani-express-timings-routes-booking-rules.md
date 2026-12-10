@@ -30,7 +30,7 @@ Rajdhani Express reservation charts are finalized in two distinct phases: the fi
 > - [Search New Delhi ➔ KSR Bengaluru (22692 Rajdhani)](/?from=NDLS&to=SBC&fromName=New%20Delhi&toName=KSR%20Bengaluru&src=blog_rajdhani)
 > - [Search New Delhi ➔ MGR Chennai Central (12434 Rajdhani)](/?from=NDLS&to=MAS&fromName=New%20Delhi&toName=MGR%20Chennai%20Central&src=blog_rajdhani)
 > - [Search New Delhi ➔ Secunderabad (12438 Rajdhani)](/?from=NDLS&to=SC&fromName=New%20Delhi&toName=Secunderabad%20Jn&src=blog_rajdhani)
-> - Check live coach layouts on the [Chart Vacancy Map](/chart-vacancy) or track chart finalization schedules on [Chart Times](/chart-times).
+> - Check live coach layouts on the [Chart Vacancy Map](/chart-vacancy) or track every train on [Rajdhani Express Chart Preparation Time](/chart-times/rajdhani-express).
 
 ---
 
@@ -65,8 +65,11 @@ Day charts are vital for premium trains where hot meal logistics demand exact pa
 
 For intermediate stations where a Rajdhani arrives the following morning or afternoon, a Remote Location chart is prepared. Remote Location charts finalize roughly 4 to 8 hours before the train is scheduled to arrive at that specific junction. Passengers boarding at stations like Kanpur Central, Pt. Deen Dayal Upadhyaya Junction, or Vadodara receive separate chart notifications based on that station's operational window.
 
+- [Rajdhani Express Chart Preparation Time — all trains](/chart-times/rajdhani-express)
 - [Track 12423 Dibrugarh Rajdhani Chart Preparation Times](/chart-times/12423-rajdhani-exp-chart-times)
 - [Track 12951 Mumbai Tejas Rajdhani Chart Preparation Times](/chart-times/12951-tejas-rajdhani-chart-times)
+- [Track 22692 SBC Rajdhani Chart Preparation Time](/chart-times/22692-sbc-rajdhani-chart-times)
+- [Track 12952 Mumbai Tejas Rajdhani Chart Preparation Time](/chart-times/12952-mmct-tejas-raj-chart-times)
 
 ---
 

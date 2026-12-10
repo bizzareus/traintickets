@@ -21,6 +21,7 @@ Authoritative Indian Railways ground-truth rules:
 - [Live PNR Status & Confirmation Predictor](https://lastberth.com/pnr-status): Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth numbers, and confirmation probability.
 - [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains).
 - [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times for 3,500+ Indian Railways trains at originating and intermediate halts.
+- [Rajdhani Express Chart Preparation Time](https://lastberth.com/chart-times/rajdhani-express): Origin 1st/2nd chart timings for every Rajdhani service, linking to station-by-station pages.
 - [Tatkal Booking Calculator & Clock](https://lastberth.com/tatkal-planner): Exact Tatkal opening dates and atomic IST countdown clock for 10:00 AM (AC) and 11:00 AM (Non-AC) booking windows.
 - [IRCTC Catering & Train Food Menu](https://lastberth.com/irctc-train-food-menu): Complete official catering price lists for Vande Bharat, Rajdhani, Shatabdi, Duronto, and Mail/Express trains.
 - [Festival Special Trains Directory](https://lastberth.com/special-trains): Schedules, routes, and booking windows for Indian Railways 0-series Diwali, Chhath, Dussehra, and Durga Puja special trains.

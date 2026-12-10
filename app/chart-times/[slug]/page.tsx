@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { FaqSection } from "@/components/seo/FaqSection";
 import {
   getChartTimesPageData,
   listChartTimesSlugs,
   parseTrainNumberFromSlug,
 } from "@/lib/chartTimes";
+import {
+  getChartTimesFamilyForTrain,
+  listRelatedChartTimesTrains,
+} from "@/lib/chartTimesFamilies";
+import { formatClock12h } from "@/lib/chartTimeDisplay";
 import { formatJourneyDateUtcLabel } from "@/lib/stationChartMetaSummary";
 import { buildPageMetadata, composeMetaDescription } from "@/lib/seo/metadata";
 import { buildTrainSlug } from "@/lib/trainSlug";
@@ -47,17 +53,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
 
-  const rawDescription = `1st & 2nd IRCTC reservation chart preparation times for ${data.trainName} (${data.trainNumber}) from ${data.originStation} to ${data.destinationStation}.`;
+  const originWithChart = data.stations.find((s) => s.chartTimeLocal);
+  const originTime = originWithChart?.chartTimeLocal
+    ? formatClock12h(originWithChart.chartTimeLocal)
+    : null;
+  const rawDescription = originTime
+    ? `${data.trainNumber} chart preparation time: 1st chart around ${originTime} at ${originWithChart?.stationName || data.originStation}. Full station-by-station 1st & 2nd IRCTC timings for ${data.trainName}.`
+    : `1st & 2nd IRCTC reservation chart preparation times for ${data.trainName} (${data.trainNumber}) from ${data.originStation} to ${data.destinationStation}.`;
   return buildPageMetadata({
-    title: `${data.trainName} (${data.trainNumber}) Chart Preparation Time`,
+    title: `${data.trainNumber} Chart Preparation Time`,
     description: composeMetaDescription(rawDescription, [
-      "Check station-by-station chart timings and post-chart vacant berths.",
       "Check station chart timings & vacant berths.",
       "Check station chart timings.",
     ]),
     canonical: `/chart-times/${data.slug}`,
     type: "article",
     keywords: buildChartTimesKeywords(data),
+    maxTitleChars: 52,
     robots: {
       index: data.knownChartCount > 0,
       follow: true,
@@ -79,7 +91,8 @@ function buildChartTimesKeywords(data: {
 }): string[] {
   const { trainNumber, trainName, originStation, destinationStation } = data;
   const route = `${originStation} to ${destinationStation}`;
-  return [
+  const family = getChartTimesFamilyForTrain(trainNumber);
+  const keywords = [
     `${trainNumber} chart preparation time`,
     `${trainNumber} chart time`,
     `${trainNumber} chart vacancy`,
@@ -93,6 +106,14 @@ function buildChartTimesKeywords(data: {
     `${route} chart preparation time`,
     `${trainNumber} ${trainName} chart vacancy`,
   ];
+  if (family) {
+    keywords.push(
+      `${family.shortName.toLowerCase()} chart preparation time`,
+      `${family.name.toLowerCase()} chart preparation time`,
+      `${trainNumber} ${family.shortName.toLowerCase()} chart preparation time`,
+    );
+  }
+  return keywords;
 }
 
 export default async function ChartTimesPage({ params, searchParams }: Props) {
@@ -115,16 +136,30 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
   const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
   const canonicalUrl = `${siteUrl}/chart-times/${data.slug}`;
   const firstStation = data.stations[0];
-  const originChart = data.stations.find(
-    (s) => s.chartTimeLocal,
-  )?.chartTimeLocal;
+  const originWithChart =
+    data.stations.find((s) => s.chartTimeLocal) ?? firstStation;
+  const originChart = originWithChart?.chartTimeLocal ?? null;
+  const originChartDisplay = originChart ? formatClock12h(originChart) : null;
+  const secondChartDisplay = originWithChart?.chartTwoTimeLocal
+    ? formatClock12h(originWithChart.chartTwoTimeLocal)
+    : null;
+  const family = getChartTimesFamilyForTrain(data.trainNumber);
+  const relatedTrains = listRelatedChartTimesTrains(data.trainNumber, 8);
+
+  const answerLead = originChartDisplay
+    ? `The ${data.trainNumber} chart preparation time for the first reservation chart is around ${originChartDisplay} at ${originWithChart?.stationName} (${originWithChart?.stationCode})${
+        secondChartDisplay
+          ? `, with the second chart around ${secondChartDisplay}`
+          : ""
+      }.`
+    : `Exact ${data.trainNumber} chart preparation times publish closer to departure — IRCTC typically prepares the first chart about 8 hours before origin departure (or 21:00 IST the previous evening for departures before 14:00).`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": canonicalUrl,
-    name: `${data.trainName} (${data.trainNumber}) Chart Preparation Times`,
-    description: `Station-by-station reservation chart preparation times for train ${data.trainName} (${data.trainNumber}).`,
+    name: `${data.trainNumber} Chart Preparation Time — ${data.trainName}`,
+    description: `${answerLead} Station-by-station reservation chart preparation times for train ${data.trainName} (${data.trainNumber}).`,
     url: canonicalUrl,
     keywords: buildChartTimesKeywords(data).join(", "),
     breadcrumb: {
@@ -137,9 +172,19 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
           name: "Chart Times",
           item: `${siteUrl}/chart-times`,
         },
+        ...(family
+          ? [
+              {
+                "@type": "ListItem" as const,
+                position: 3,
+                name: family.name,
+                item: `${siteUrl}/chart-times/${family.slug}`,
+              },
+            ]
+          : []),
         {
           "@type": "ListItem",
-          position: 3,
+          position: family ? 4 : 3,
           name: `${data.trainName} (${data.trainNumber})`,
           item: canonicalUrl,
         },
@@ -149,18 +194,28 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
 
   const faqItems = [
     {
+      question: `What is ${data.trainNumber} chart preparation time?`,
+      answer: originChartDisplay
+        ? `${data.trainNumber} chart preparation time: the first IRCTC reservation chart for ${data.trainName} is typically prepared around ${originChartDisplay} at ${originWithChart?.stationName} (${originWithChart?.stationCode})${
+            secondChartDisplay
+              ? `, and the second chart around ${secondChartDisplay}`
+              : ""
+          }. Full station-by-station times are listed in the table on this page.`
+        : `The first reservation chart for ${data.trainName} (${data.trainNumber}) is generally prepared about 8 hours before origin departure (or at 21:00 IST the previous evening for trains departing before 14:00). Exact per-station times appear in the table as IRCTC publishes them.`,
+    },
+    {
       question: `When is the first chart prepared for train ${data.trainName} (${data.trainNumber})?`,
-      answer: originChart
-        ? `The first reservation chart for train ${data.trainName} (${data.trainNumber}) is typically prepared around ${originChart} at its originating station ${firstStation?.stationName} (${firstStation?.stationCode}). The chart is generally prepared about 8 hours before the train's scheduled departure (or at 21:00 IST the previous evening for trains departing before 14:00).`
-        : `The first reservation chart for a train is generally prepared about 8 hours before its scheduled departure from the originating station (or at 21:00 IST the previous evening for trains departing before 14:00). Exact chart preparation times per station for ${data.trainName} (${data.trainNumber}) are listed in the table above as they become available.`,
+      answer: originChartDisplay
+        ? `The first reservation chart for train ${data.trainName} (${data.trainNumber}) is typically prepared around ${originChartDisplay} at its originating station ${originWithChart?.stationName} (${originWithChart?.stationCode}). Charts are generally prepared about 8 hours before scheduled departure (or at 21:00 IST the previous evening for trains departing before 14:00).`
+        : `The first reservation chart for a train is generally prepared about 8 hours before its scheduled departure from the originating station (or at 21:00 IST the previous evening for trains departing before 14:00). Exact chart preparation times per station for ${data.trainName} (${data.trainNumber}) are listed in the table as they become available.`,
     },
     {
-      question: `What is chart preparation time for a station mid-route?`,
-      answer: `For boarding stations along the route, the chart is prepared a few hours before the train reaches that station (or at a remote charting location). The table above lists the chart preparation time recorded for each station of ${data.trainName} (${data.trainNumber}).`,
+      question: `What is chart preparation time for a station mid-route on ${data.trainNumber}?`,
+      answer: `For boarding stations along the route, the chart is prepared a few hours before the train reaches that station (or at a remote charting location). The table on this page lists the chart preparation time recorded for each station of ${data.trainName} (${data.trainNumber}).`,
     },
     {
-      question: `What is the route of train ${data.trainNumber}?`,
-      answer: `Train ${data.trainName} (${data.trainNumber}) runs from ${data.originStation} to ${data.destinationStation}, stopping at ${data.stations.length} stations listed in the schedule table above.`,
+      question: `What happens after ${data.trainNumber} chart preparation?`,
+      answer: `After the first chart for ${data.trainName} (${data.trainNumber}) is prepared, unconfirmed waitlisted e-tickets are auto-cancelled with a refund. Remaining berths open as Current Availability (CURR_AVBL) at a 10% base-fare discount until the second chart closes. Check live vacant berths on Chart Vacancy once charting completes.`,
     },
   ];
 
@@ -215,20 +270,44 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
         <Link href="/chart-times" className="hover:text-blue-700">
           Chart Times
         </Link>
+        {family ? (
+          <>
+            <span className="mx-2">/</span>
+            <Link
+              href={`/chart-times/${family.slug}`}
+              className="hover:text-blue-700"
+            >
+              {family.name}
+            </Link>
+          </>
+        ) : null}
         <span className="mx-2">/</span>
         <span className="text-slate-700">{data.trainNumber}</span>
       </nav>
 
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-          {data.trainName} ({data.trainNumber}) | IRCTC Vacancy Chart
-          Preparation Times
+          {data.trainNumber} Chart Preparation Time — {data.trainName}
         </h1>
+        <p className="mt-2 text-slate-600">{answerLead}</p>
         <p className="mt-2 text-slate-600">
           Station-by-station reservation chart preparation times for{" "}
           <span className="font-medium">{data.trainName}</span> running from{" "}
           <span className="font-medium">{data.originStation}</span> to{" "}
-          <span className="font-medium">{data.destinationStation}</span>.
+          <span className="font-medium">{data.destinationStation}</span>
+          {family ? (
+            <>
+              . Part of{" "}
+              <Link
+                href={`/chart-times/${family.slug}`}
+                className="font-medium text-blue-700 hover:underline"
+              >
+                {family.name} chart preparation times
+              </Link>
+            </>
+          ) : (
+            "."
+          )}
         </p>
         {journeyDateLabel && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-800">
@@ -242,11 +321,35 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
         )}
       </header>
 
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 shadow-sm">
+      <section className="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 p-5 text-sm leading-relaxed text-slate-800 shadow-sm">
         <h2 className="mb-2 text-base font-semibold text-slate-900">
-          Chart Preparation Summary | {data.trainName} ({data.trainNumber})
+          {data.trainNumber} chart preparation time at a glance
         </h2>
-        <p>{data.summary}</p>
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              1st chart (origin)
+            </dt>
+            <dd className="mt-0.5 text-lg font-semibold text-slate-900">
+              {originChartDisplay ?? "Awaiting chart data"}
+            </dd>
+            <dd className="text-xs text-slate-600">
+              {originWithChart?.stationName} ({originWithChart?.stationCode})
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              2nd chart (origin)
+            </dt>
+            <dd className="mt-0.5 text-lg font-semibold text-slate-900">
+              {secondChartDisplay ?? "—"}
+            </dd>
+            <dd className="text-xs text-slate-600">
+              Final chart before departure
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-slate-700">{data.summary}</p>
       </section>
 
       <div className="relative mb-8">
@@ -299,25 +402,40 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
         />
       </section>
 
-      <section className="mt-10 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-xl font-bold text-slate-900">
-          Frequently Asked Questions — {data.trainName} ({data.trainNumber})
-          Chart Times
-        </h2>
-        <div className="space-y-4">
-          {faqItems.map((item, idx) => (
-            <div
-              key={idx}
-              className="rounded-lg border border-slate-100 bg-slate-50/60 p-4"
-            >
-              <h3 className="font-semibold text-slate-900">{item.question}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
-                {item.answer}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <FaqSection
+        className="mt-10"
+        title={`Frequently Asked Questions — ${data.trainNumber} Chart Preparation Time`}
+        faqs={faqItems}
+      />
+
+      {relatedTrains.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-lg font-bold text-slate-900">
+            Related {family?.name ?? "train"} chart preparation times
+          </h2>
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+            {relatedTrains.map((t) => (
+              <li key={t.trainNumber}>
+                <Link
+                  href={t.chartTimesUrl}
+                  className="flex items-center justify-between px-4 py-3 hover:bg-slate-50"
+                >
+                  <span>
+                    <span className="font-medium text-slate-900">
+                      {t.trainNumber} {t.trainName}
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-500">
+                      {t.originStation.name} → {t.destinationStation.name} ·
+                      chart preparation time
+                    </span>
+                  </span>
+                  <span className="text-blue-700">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <p className="mt-6 text-sm text-slate-500">
         Looking for the full timetable, halts and seat confirmation chances?{" "}
