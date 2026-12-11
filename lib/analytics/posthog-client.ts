@@ -54,6 +54,11 @@ export function initPosthogBrowser(): void {
             password: true,
           },
         },
+        // Attribute LCP/INP to elements + timing phases for CWV debugging in PostHog.
+        capture_performance: {
+          web_vitals: true,
+          web_vitals_attribution: ["LCP", "INP"],
+        },
         disable_surveys: true,
         autocapture: false,
         persistence: "localStorage+cookie",

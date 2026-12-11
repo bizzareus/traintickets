@@ -7,8 +7,7 @@ import { AnalyticsProvider } from "./providers/AnalyticsProvider";
 import { SearchCreditsSessionProvider } from "@/components/search-credits/SearchCreditsSessionProvider";
 import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
-import { AdSenseScriptLoader } from "@/components/AdSenseScriptLoader";
-import { EmeraldScriptLoader } from "@/components/EmeraldScriptLoader";
+import { DeferredMonetizationScripts } from "@/components/DeferredMonetizationScripts";
 import { getBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -226,8 +225,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           title="Full LLM Context"
         />
         <link rel="service-doc" href="/blog" type="text/html" />
-        <AdSenseScriptLoader />
-        <EmeraldScriptLoader />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
@@ -254,6 +251,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           </SearchCreditsSessionProvider>
         </AnalyticsProvider>
         <GoogleAnalytics />
+        <DeferredMonetizationScripts />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
