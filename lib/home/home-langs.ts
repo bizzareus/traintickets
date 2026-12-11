@@ -65,6 +65,8 @@ export type HomeStrings = {
     relatedIntro: string;
     linkChartTimes: string;
     linkChartVacancy: string;
+    chartVacancyHref?: string;
+    linkRoutes: string;
     linkGlossary: string;
     linkPnr: string;
     glossaryLangsNote: string;

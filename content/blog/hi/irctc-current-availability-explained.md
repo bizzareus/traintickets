@@ -28,7 +28,7 @@ tags:
 > - [बेंगलुरु ➔ चेन्नई ट्रेनें खोजें](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_curr_avbl)
 > - [दिल्ली ➔ मुंबई कन्फर्म सीटें खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_curr_avbl) | [दिल्ली से मुंबई ट्रेनें](/routes/delhi-to-mumbai)
 > - [हावड़ा ➔ पुरी हॉलिडे ट्रेनें खोजें](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_curr_avbl)
-> - [Chart Vacancy](/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें या [Chart Times](/chart-times) पर लाइव चार्टिंग विंडो ट्रैक करें।
+> - [चार्ट वेकेंसी](/hi/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें या [Chart Times](/chart-times) पर लाइव चार्टिंग विंडो ट्रैक करें। [Humsafar](/trains/humsafar) और [Delhi to Agra](/routes/delhi-to-agra) जैसे रूट भी देखें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र ट्रेन सीट सर्च और डिस्कवरी प्लेटफॉर्म है। यह IRCTC या भारतीय रेलवे से संबद्ध नहीं है, और सभी टिकट बुकिंग अधिकृत IRCTC पोर्टल या रेलवे काउंटर के माध्यम से ही पूरी की जानी चाहिए।_
 

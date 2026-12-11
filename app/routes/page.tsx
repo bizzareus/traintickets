@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = buildPageMetadata({
   title: "Indian Railways Train Routes & Timetables",
   description:
-    "Browse major Indian Railways train corridors between Delhi, Mumbai, Bengaluru, Chennai, Kolkata, Patna, Pune, and Hyderabad with train numbers and schedules.",
+    "Browse Indian Railways train corridors with timetables, boarding stations, and live seat search across major city pairs.",
   canonical: "/routes",
 });
 

@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { Header } from "@/components/Header";
+import {
+  getTrainFamilyHub,
+  listTrainFamilyRows,
+  type TrainFamilySlug,
+} from "@/lib/seo/train-family-hubs";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
+
+export function trainFamilyMetadata(slug: TrainFamilySlug) {
+  const hub = getTrainFamilyHub(slug);
+  if (!hub) return {};
+  return buildPageMetadata({
+    title: hub.title,
+    description: hub.description,
+    canonical: `/trains/${hub.slug}`,
+    keywords: [
+      hub.name.toLowerCase(),
+      `${hub.name.toLowerCase()} route`,
+      `${hub.name.toLowerCase()} chart`,
+    ],
+  });
+}
+
+export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
+  const hub = getTrainFamilyHub(slug);
+  if (!hub) return null;
+
+  const rows = listTrainFamilyRows(slug);
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/trains/${hub.slug}`;
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Trains", item: `${baseUrl}/trains` },
+    { name: hub.name, item: canonicalUrl },
+  ]);
+
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: hub.title,
+    numberOfItems: rows.length,
+    itemListElement: rows.slice(0, 40).map((row, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: `${row.trainName} (${row.trainNumber})`,
+      url: `${baseUrl}${row.trainUrl}`,
+    })),
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
+      <Header />
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <nav
+          className="flex items-center text-xs font-medium text-slate-500 sm:text-sm"
+          aria-label="Breadcrumb"
+        >
+          <Link href="/" className="hover:text-blue-600">
+            Home
+          </Link>
+          <span className="mx-2 text-slate-400">/</span>
+          <Link href="/trains" className="hover:text-blue-600">
+            Trains
+          </Link>
+          <span className="mx-2 text-slate-400">/</span>
+          <span className="font-semibold text-slate-900">{hub.name}</span>
+        </nav>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+            {hub.name}
+          </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            {hub.intro}
+          </p>
+          <p className="mt-4 text-sm text-slate-600">
+            {rows.length} scheduled trains. Search confirmed seats on{" "}
+            <Link
+              href="/"
+              className="font-semibold text-blue-700 hover:underline"
+            >
+              Smart Seats
+            </Link>
+            , open{" "}
+            <Link
+              href="/chart-vacancy"
+              className="font-semibold text-blue-700 hover:underline"
+            >
+              chart vacancy
+            </Link>{" "}
+            after charting, or browse{" "}
+            <Link
+              href="/routes"
+              className="font-semibold text-blue-700 hover:underline"
+            >
+              city to city routes
+            </Link>
+            .
+          </p>
+        </section>
+
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {rows.map((row) => (
+            <li key={row.trainNumber} className="px-4 py-4 sm:px-6">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <Link
+                    href={row.trainUrl}
+                    className="font-semibold text-slate-900 hover:text-blue-700"
+                  >
+                    {row.trainName} ({row.trainNumber})
+                  </Link>
+                  <p className="text-sm text-slate-500">
+                    {row.origin} to {row.destination}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 text-sm font-semibold">
+                  <Link
+                    href={row.chartUrl}
+                    className="text-blue-700 hover:underline"
+                  >
+                    Chart times
+                  </Link>
+                  <Link
+                    href={row.confirmedUrl}
+                    className="text-blue-700 hover:underline"
+                  >
+                    Confirmed tickets
+                  </Link>
+                  <Link
+                    href={`/?from=${row.origin}&to=${row.destination}&src=train_family_${hub.slug}`}
+                    className="text-blue-700 hover:underline"
+                  >
+                    Search seats
+                  </Link>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

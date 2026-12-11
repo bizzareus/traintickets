@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPopularChartTimes } from "@/lib/chartTimes";
 import { CHART_TIMES_FAMILIES } from "@/lib/chartTimesFamilies";
+import { TRAIN_FAMILY_HUBS } from "@/lib/seo/train-family-hubs";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import ChartTimesFinder from "./ChartTimesFinder";
 
@@ -26,6 +27,17 @@ export default function ChartTimesIndexPage() {
   const trains = listPopularChartTimes();
 
   const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const datasetJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Indian Railways reservation chart preparation times",
+    description:
+      "Station-by-station first and second reservation chart preparation times for Indian Railways trains, compiled from LastBerth chart-time pages.",
+    url: `${siteUrl}/chart-times`,
+    creator: { "@type": "Organization", name: "LastBerth", url: siteUrl },
+    license: `${siteUrl}/terms`,
+    isAccessibleForFree: true,
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -53,6 +65,10 @@ export default function ChartTimesIndexPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }}
       />
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -165,6 +181,27 @@ export default function ChartTimesIndexPage() {
           and{" "}
           <Link href="/pnr-status" className="text-blue-600 hover:underline">
             live PNR status
+          </Link>
+          .
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Cite this public chart-time collection as LastBerth, Indian Railways
+          reservation chart preparation times, {siteUrl}/chart-times. Related
+          lists:{" "}
+          {TRAIN_FAMILY_HUBS.map((hub, index) => (
+            <span key={hub.slug}>
+              {index > 0 ? ", " : null}
+              <Link
+                href={`/trains/${hub.slug}`}
+                className="text-blue-600 hover:underline"
+              >
+                {hub.name}
+              </Link>
+            </span>
+          ))}
+          , and{" "}
+          <Link href="/routes" className="text-blue-600 hover:underline">
+            city to city routes
           </Link>
           .
         </p>

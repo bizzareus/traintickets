@@ -7,12 +7,14 @@
 //                       carries hreflang alternates.
 // "chart-times"       — every committed content/chart-times/*.json page.
 // "food-menu"         — the /irctc-train-food-menu tree.
+// "trains"            — top-500 /trains/[slug] timetable pages.
+// "confirmed-tickets" — matching /train/confirmed_tickets/[slug] pages.
 export const SITEMAP_BUCKETS = [
   "pages",
   "chart-times",
   "food-menu",
   "trains",
+  "confirmed-tickets",
 ] as const;
 
-export type SitemapBucket =
-  (typeof SITEMAP_BUCKETS)[number] | "trains" | "confirmed-tickets";
+export type SitemapBucket = (typeof SITEMAP_BUCKETS)[number];

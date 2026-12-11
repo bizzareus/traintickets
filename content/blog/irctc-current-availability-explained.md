@@ -29,6 +29,7 @@ tags:
 > - [Search Delhi ➔ Mumbai Confirmed Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_curr_avbl) | [Delhi to Mumbai Trains](/routes/delhi-to-mumbai)
 > - [Search Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_curr_avbl)
 > - Inspect coach-by-coach vacant berths on [Chart Vacancy](/chart-vacancy) or track live charting windows on [Chart Times](/chart-times).
+> - Browse [Humsafar](/trains/humsafar), [Duronto](/trains/duronto), [Tejas](/trains/tejas), and [Amrit Bharat](/trains/amrit-bharat) rakes, or open corridors such as [Delhi to Agra](/routes/delhi-to-agra) and [Chennai to Coimbatore](/routes/chennai-to-coimbatore).
 >
 > _Disclaimer: LastBerth is an independent train seat search and discovery platform. It is not affiliated with IRCTC or Indian Railways, and all ticket bookings must be completed through authorized IRCTC portals or railway counters._
 
