@@ -48,8 +48,15 @@ export function HomeSeoContent({ t }: { t: HomeStrings["seo"] }) {
             {t.linkChartTimes}
           </Link>
           {", "}
-          <Link href="/chart-vacancy" className="text-blue-600 hover:underline">
+          <Link
+            href={t.chartVacancyHref ?? "/chart-vacancy"}
+            className="text-blue-600 hover:underline"
+          >
             {t.linkChartVacancy}
+          </Link>
+          {", "}
+          <Link href="/routes" className="text-blue-600 hover:underline">
+            {t.linkRoutes}
           </Link>
           {", "}
           <Link href="/glossary" className="text-blue-600 hover:underline">
