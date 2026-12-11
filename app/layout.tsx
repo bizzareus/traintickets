@@ -8,6 +8,7 @@ import { SearchCreditsSessionProvider } from "@/components/search-credits/Search
 import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { AdSenseScriptLoader } from "@/components/AdSenseScriptLoader";
+import { EmeraldScriptLoader } from "@/components/EmeraldScriptLoader";
 import { getBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -226,6 +227,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         />
         <link rel="service-doc" href="/blog" type="text/html" />
         <AdSenseScriptLoader />
+        <EmeraldScriptLoader />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
