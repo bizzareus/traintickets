@@ -20,7 +20,10 @@ import {
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
-import { isValidEmail } from '../common/validation.utils';
+import {
+  isValidEmail,
+  normalizeEmailInput,
+} from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import {
   SearchCreditsService,
@@ -75,7 +78,8 @@ export class SearchCreditPurchasesService {
       posthogAnonDistinctId?: string;
     },
   ) {
-    const email = input.contactEmail?.trim() || null;
+    const emailRaw = input.contactEmail?.trim() || null;
+    const email = emailRaw ? normalizeEmailInput(emailRaw).toLowerCase() : null;
     const mobile = normalizePhone(input.contactMobile) || null;
     if (email && !isValidEmail(email)) {
       throw new BadRequestException('Enter a valid email address');

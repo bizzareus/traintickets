@@ -19,7 +19,10 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
-import { isValidEmail } from '../common/validation.utils';
+import {
+  isValidEmail,
+  normalizeEmailInput,
+} from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import { renderSearchCreditsBonusEmail } from './search-credits-email';
 import { Auth0Service } from './auth0.service';
@@ -135,7 +138,7 @@ export function parseContact(raw: unknown): {
   }
   const contact = raw.trim();
   if (contact.includes('@')) {
-    const email = contact.toLowerCase();
+    const email = normalizeEmailInput(contact).toLowerCase();
     return isValidEmail(email)
       ? { email, mobile: null, error: null }
       : {
