@@ -7,15 +7,13 @@ import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsP
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
+import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
 import {
   FREE_SEARCHES_PER_IP,
-  SEARCH_CREDITS_UPDATED_EVENT,
   describeFreeReset,
-  fetchCreditBalance,
   fetchSearchCreditsHistory,
   notifySearchCreditsUpdated,
   verifyPurchase,
-  type CreditBalance,
   type SearchCreditsHistoryResponse,
 } from "@/lib/search-credits";
 
@@ -36,72 +34,53 @@ function statusPillClass(status: string): string {
 export function SearchCreditsDashboardClient() {
   const purchasesHeadingId = useId();
   const searchesHeadingId = useId();
+  const {
+    balance,
+    signedIn,
+    booting,
+    balanceFailed,
+    refresh: refreshSession,
+  } = useSearchCreditsSession();
 
-  const [balance, setBalance] = useState<CreditBalance | null>(null);
   const [history, setHistory] = useState<SearchCreditsHistoryResponse | null>(
     null,
   );
-  const [loading, setLoading] = useState(true);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [verifyingRef, setVerifyingRef] = useState<string | null>(null);
 
-  const fetchDashboardState = useCallback(async () => {
-    const nextBalance = await fetchCreditBalance();
-    const nextHistory = nextBalance.authenticated
-      ? await fetchSearchCreditsHistory()
-      : null;
-    return { nextBalance, nextHistory };
-  }, []);
-
-  const loadAll = useCallback(async () => {
+  const loadHistory = useCallback(async (authenticated: boolean) => {
+    if (!authenticated) {
+      setHistory(null);
+      setHistoryLoading(false);
+      return;
+    }
+    setHistoryLoading(true);
     setError(null);
     try {
-      const { nextBalance, nextHistory } = await fetchDashboardState();
-      setBalance(nextBalance);
-      setHistory(nextHistory);
+      setHistory(await fetchSearchCreditsHistory());
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not load Search Credits.",
       );
     } finally {
-      setLoading(false);
+      setHistoryLoading(false);
     }
-  }, [fetchDashboardState]);
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    void fetchDashboardState()
-      .then(({ nextBalance, nextHistory }) => {
-        if (!active) return;
-        setBalance(nextBalance);
-        setHistory(nextHistory);
-      })
-      .catch((err) => {
-        if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Could not load Search Credits.",
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    if (booting) return;
+    let cancelled = false;
+    void Promise.resolve().then(async () => {
+      if (cancelled) return;
+      await loadHistory(Boolean(balance?.authenticated));
+    });
     return () => {
-      active = false;
+      cancelled = true;
     };
-  }, [fetchDashboardState]);
-
-  useEffect(() => {
-    const onUpdated = () => void loadAll();
-    window.addEventListener(SEARCH_CREDITS_UPDATED_EVENT, onUpdated);
-    return () => {
-      window.removeEventListener(SEARCH_CREDITS_UPDATED_EVENT, onUpdated);
-    };
-  }, [loadAll]);
+  }, [booting, balance, loadHistory]);
 
   const handleManualVerify = async (purchaseRef: string) => {
     setVerifyingRef(purchaseRef);
@@ -109,7 +88,8 @@ export function SearchCreditsDashboardClient() {
     try {
       await verifyPurchase(purchaseRef);
       notifySearchCreditsUpdated();
-      await loadAll();
+      const next = await refreshSession();
+      await loadHistory(Boolean(next?.authenticated));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not verify purchase.",
@@ -119,9 +99,11 @@ export function SearchCreditsDashboardClient() {
     }
   };
 
-  const authenticated = balance?.authenticated ?? false;
+  const authenticated = Boolean(balance?.authenticated);
   const creditOffer = useSearchCreditBonus();
   const packCredits = creditOffer.credits + creditOffer.bonus;
+  const showBootLoading =
+    booting || (signedIn && !balance && !balanceFailed);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -163,7 +145,7 @@ export function SearchCreditsDashboardClient() {
         </p>
       )}
 
-      {loading && !balance ? (
+      {showBootLoading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           Loading wallet…
         </div>
@@ -199,11 +181,18 @@ export function SearchCreditsDashboardClient() {
             open={signInOpen}
             onClose={() => setSignInOpen(false)}
             source="wallet_page"
-            onSignedIn={() => void loadAll()}
+            onSignedIn={() => {
+              void refreshSession().then((next) =>
+                loadHistory(Boolean(next?.authenticated)),
+              );
+            }}
           />
         </section>
       ) : (
         <div className="space-y-8">
+          {historyLoading && !history ? (
+            <p className="text-sm text-slate-500">Loading purchases…</p>
+          ) : null}
           <CreditBonusOffer />
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
@@ -415,7 +404,9 @@ export function SearchCreditsDashboardClient() {
         onUnlocked={() => {
           setPaywallOpen(false);
           notifySearchCreditsUpdated();
-          void loadAll();
+          void refreshSession().then((next) =>
+            loadHistory(Boolean(next?.authenticated)),
+          );
         }}
       />
     </main>

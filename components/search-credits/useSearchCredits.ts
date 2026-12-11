@@ -4,12 +4,11 @@ import { useCallback, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
   ExhaustedError,
-  fetchCreditBalance,
   notifySearchCreditsUpdated,
-  type CreditBalance,
   type ExhaustionInfo,
   type PendingCreditResumeInput,
 } from "@/lib/search-credits";
+import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
 
 export type OpenPaywallOptions = {
   resume?: PendingCreditResumeInput | null;
@@ -17,24 +16,13 @@ export type OpenPaywallOptions = {
 };
 
 export function useSearchCredits() {
-  const [balance, setBalance] = useState<CreditBalance | null>(null);
+  const { balance, refresh } = useSearchCreditsSession();
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [exhaustion, setExhaustion] = useState<ExhaustionInfo | null>(null);
   const [pendingResume, setPendingResume] =
     useState<PendingCreditResumeInput | null>(null);
   const [paywallSource, setPaywallSource] = useState<string | undefined>();
   const lastTrackedExhaustedRef = useRef(0);
-
-  const refresh = useCallback(async () => {
-    try {
-      const next = await fetchCreditBalance();
-      setBalance(next);
-      return next;
-    } catch {
-      // Balance is best-effort; the server remains authoritative.
-      return null;
-    }
-  }, []);
 
   const openPaywall = useCallback(
     (info?: ExhaustionInfo | null, opts?: OpenPaywallOptions) => {
