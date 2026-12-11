@@ -9,6 +9,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { usePathname } from "next/navigation";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomePnrFormCopy } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
 import moment from "moment";
 import { apiClient } from "@/lib/api";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
@@ -41,6 +44,7 @@ import type {
 interface SearchPnrPanelProps {
   className?: string;
   initialPnr?: string;
+  copy?: HomePnrFormCopy;
 }
 
 /**
@@ -49,7 +53,11 @@ interface SearchPnrPanelProps {
  * rendered inline below the result. Used by both the homepage PNR tab and the
  * standalone `/pnr-status` page.
  */
-export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
+export function SearchPnrPanel({
+  className,
+  initialPnr,
+  copy = enLanding.pnrForm,
+}: SearchPnrPanelProps) {
   const pathname = usePathname();
   const [pnr, setPnr] = useState(initialPnr ?? "");
   const [pnrLoading, setPnrLoading] = useState(false);
@@ -155,7 +163,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
     async (overridePnr?: string) => {
       const trimmed = (overridePnr ?? pnr).trim();
       if (!trimmed || trimmed.length !== 10 || !/^\d+$/.test(trimmed)) {
-        setPnrError("PNR must be a 10-digit number.");
+        setPnrError(copy.invalid);
         setPnrForCta("");
         return;
       }
@@ -175,8 +183,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
         );
         const res = response.data;
         if (!res.status || !res.data) {
-          const customMsg =
-            "There is an issue with railways server we are not able to figure out the status";
+          const customMsg = copy.serverIssue;
           setPnrError(customMsg);
           setPnrForCta(trimmed);
           trackAnalyticsEvent({
@@ -249,9 +256,8 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
           void alt.findAlternates(mockTrain, undefined, parsedDate);
         }
       } catch (err: unknown) {
-        const customMsg =
-          "There is an issue with railways server we are not able to figure out the status";
-        let origMsg = "Failed to fetch PNR status.";
+        const customMsg = copy.serverIssue;
+        let origMsg = copy.fetchFailed;
         if (err && typeof err === "object" && "response" in err) {
           const ax = err as { response?: { data?: { message?: string } } };
           if (ax.response?.data?.message) {
@@ -270,7 +276,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
         setPnrLoading(false);
       }
     },
-    [pnr, alt, journeyDate],
+    [pnr, alt, journeyDate, copy],
   );
 
   useEffect(() => {
@@ -353,7 +359,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                 d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"
               />
             </svg>
-            Enter 10-Digit PNR Number
+            {copy.label}
           </label>
           <input
             type="text"
@@ -365,13 +371,13 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
             } as Record<string, unknown>)}
             inputMode="numeric"
             autoComplete="off"
-            aria-label="Enter 10-Digit PNR Number"
+            aria-label={copy.label}
             value={pnr}
             onChange={(e) => {
               const val = e.target.value.replace(/\D/g, "");
               if (val.length <= 10) setPnr(val);
             }}
-            placeholder="e.g. 4335734389"
+            placeholder={copy.placeholder}
             className="w-full border-0 p-0 text-base font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 sm:text-lg"
           />
         </div>
@@ -384,10 +390,10 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
             {pnrLoading ? (
               <span className="inline-flex items-center gap-2">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                Checking PNR
+                {copy.checking}
               </span>
             ) : (
-              "Find Alternate Tickets"
+              copy.submit
             )}
           </button>
         </div>
@@ -418,7 +424,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/25"
               >
-                Go to ConfirmTkt for PNR Analysis
+                {copy.confirmTkt}
                 <svg
                   className="h-3.5 w-3.5"
                   fill="none"
@@ -452,9 +458,9 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
               </span>
             </div>
             <div className="text-xs font-semibold text-slate-300">
-              Quota:{" "}
+              {copy.quota}:{" "}
               <span className="font-bold text-white">{pnrData.Quota}</span> |
-              Class:{" "}
+              {copy.classLabel}:{" "}
               <span className="font-bold text-white">{pnrData.Class}</span>
             </div>
           </div>
@@ -475,9 +481,10 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                   />
                 </svg>
                 <span>
-                  Chart alert active for {subscribedAlertJourney.trainNumber}!
-                  We&apos;ll notify you when charting finishes (around{" "}
-                  {originChartTime}).
+                  {fillTemplate(copy.chartAlertActive, {
+                    train: subscribedAlertJourney.trainNumber,
+                    time: originChartTime,
+                  })}
                 </span>
               </div>
             </div>
@@ -504,7 +511,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                       d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                     />
                   </svg>
-                  Get Ticket Alert (Chart expected at {originChartTime})
+                  {fillTemplate(copy.chartAlert, { time: originChartTime })}
                 </button>
               </div>
             )
@@ -519,7 +526,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                   <span>{pnrData.TrainName}</span>
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Departing on{" "}
+                  {copy.departingOn}{" "}
                   <span className="font-semibold text-slate-700">
                     {pnrData.Doj}
                   </span>
@@ -542,12 +549,12 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                   <span className="text-xs text-slate-500">
                     {pnrData.BoardingStationName ||
                       pnrData.SourceName ||
-                      "Origin"}
+                      copy.origin}
                   </span>
                 </div>
                 <div className="flex min-w-[64px] flex-col items-center justify-center">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
-                    Direct
+                    {copy.direct}
                   </span>
                   <div className="relative my-1 h-0.5 w-full bg-slate-200">
                     <div className="absolute right-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-blue-600"></div>
@@ -565,7 +572,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                   <span className="text-xs text-slate-500">
                     {pnrData.ReservationUptoName ||
                       pnrData.DestinationName ||
-                      "Destination"}
+                      copy.destination}
                   </span>
                 </div>
               </div>
@@ -574,7 +581,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
             {pnrData.PassengerStatus && pnrData.PassengerStatus.length > 0 && (
               <div>
                 <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Passenger Seat Status
+                  {copy.passengers}
                 </h4>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {pnrData.PassengerStatus.map(
@@ -591,7 +598,7 @@ export function SearchPnrPanel({ className, initialPnr }: SearchPnrPanelProps) {
                           }`}
                         >
                           <span className="shrink-0 font-bold text-slate-700">
-                            Passenger {passenger.Number}
+                            {fillTemplate(copy.passenger, { n: passenger.Number })}
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             {bookingDisplay && (

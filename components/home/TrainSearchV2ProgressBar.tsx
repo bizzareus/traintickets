@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeProgressCopy } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
 
 interface TrainSearchV2ProgressBarProps {
   totalTrains: number;
@@ -9,6 +12,7 @@ interface TrainSearchV2ProgressBarProps {
   directAvailableCount: number;
   splitSeatsFoundCount: number;
   isLoading: boolean;
+  copy?: HomeProgressCopy;
 }
 
 export function TrainSearchV2ProgressBar({
@@ -18,6 +22,7 @@ export function TrainSearchV2ProgressBar({
   directAvailableCount,
   splitSeatsFoundCount,
   isLoading,
+  copy = enLanding.progress,
 }: TrainSearchV2ProgressBarProps) {
   const percentComplete = useMemo(() => {
     if (totalToScan === 0) return 100;
@@ -39,8 +44,11 @@ export function TrainSearchV2ProgressBar({
           )}
           <p className="text-xs font-semibold text-slate-800 sm:text-sm">
             {isLoading
-              ? "Finding alternate seat options for recommended train..."
-              : `Found ${totalSeatsDiscovered} train${totalSeatsDiscovered === 1 ? "" : "s"} with confirmed options`}
+              ? copy.finding
+              : fillTemplate(
+                  totalSeatsDiscovered === 1 ? copy.foundOne : copy.foundMany,
+                  { n: totalSeatsDiscovered },
+                )}
           </p>
         </div>
 
@@ -48,7 +56,8 @@ export function TrainSearchV2ProgressBar({
         <div className="flex shrink-0 items-center gap-2 text-xs">
           {directAvailableCount > 0 && (
             <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 sm:px-2.5 sm:py-1 sm:text-xs">
-              <span>✓</span> {directAvailableCount} Direct Available
+              <span>✓</span>{" "}
+              {fillTemplate(copy.directAvailable, { n: directAvailableCount })}
             </span>
           )}
         </div>

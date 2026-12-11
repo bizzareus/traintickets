@@ -86,7 +86,9 @@ import type {
 import { Header } from "@/components/Header";
 import { HomeSeoContent } from "@/components/HomeSeoContent";
 import { HomeFeaturedGuides } from "@/components/home/HomeFeaturedGuides";
-import type { BlogPostMeta } from "@/lib/blog";
+import type { FeaturedGuide } from "@/lib/adsense-featured-guides";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
 import {
   StationFieldSimple,
   todayYmd,
@@ -211,7 +213,15 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-function extractAxiosMessage(e: unknown): string {
+function journeyDateMessages(chrome: HomeChromeCopy) {
+  return {
+    invalid: chrome.dateInvalid,
+    past: chrome.datePast,
+    future: chrome.dateFuture,
+  };
+}
+
+function extractAxiosMessage(e: unknown, chrome: HomeChromeCopy): string {
   if (e && typeof e === "object") {
     const ax = e as {
       isAxiosError?: boolean;
@@ -225,21 +235,20 @@ function extractAxiosMessage(e: unknown): string {
     // connection — so say that instead of axios's alarming bare "Network Error".
     if (ax.isAxiosError && !ax.response) {
       if (ax.code === "ECONNABORTED" || ax.code === "ETIMEDOUT") {
-        return "The connection timed out. Check your internet and try again.";
+        return chrome.timeout;
       }
-      return "You appear to be offline. Check your internet connection and try again.";
+      return chrome.offline;
     }
     const d = ax.response?.data?.message;
     if (Array.isArray(d)) return d.join(", ");
     if (typeof d === "string" && d.trim()) return d;
     if (ax.response?.status === 502 || ax.response?.status === 503) {
-      return "Station search service unavailable. Try again.";
+      return chrome.stationUnavailable;
     }
-    if (ax.response?.status === 400)
-      return "Type at least 2 characters to search.";
+    if (ax.response?.status === 400) return chrome.typeMoreStations;
   }
   if (e instanceof Error && e.message) return e.message;
-  return "Could not load stations. Check that the API is running (NEXT_PUBLIC_API_URL).";
+  return chrome.stationsLoadFailed;
 }
 
 function UrlSearchParamsSync({
@@ -279,8 +288,17 @@ function BookingV2PageContent({
 }: {
   lang: string;
   t: HomeStrings;
-  featuredGuides?: BlogPostMeta[];
+  featuredGuides?: FeaturedGuide[];
 }) {
+  const landing = t.landing;
+  const chrome = landing.chrome;
+  const classLabels = {
+    allShort: chrome.allShort,
+    allClasses: chrome.allClasses,
+    classAria: chrome.classAria,
+    classListAria: chrome.classListAria,
+    names: chrome.classNames,
+  };
   const router = useRouter();
   const pathname = usePathname();
   const [fromQ, setFromQ] = useState("");
@@ -343,7 +361,7 @@ function BookingV2PageContent({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   const handleJourneyDateChange = useCallback((ymd: string) => {
-    const error = getJourneyDateError(ymd);
+    const error = getJourneyDateError(ymd, new Date(), journeyDateMessages(chrome));
     if (error) {
       setSearchError(error);
       return;
@@ -354,7 +372,7 @@ function BookingV2PageContent({
       name: "search_date_selected",
       properties: { journey_date: ymd },
     });
-  }, []);
+  }, [chrome]);
 
   const swapStations = useCallback(() => {
     setFromSt(toSt);
@@ -772,19 +790,19 @@ function BookingV2PageContent({
         if (result.code === "share_rejected") return;
         window.alert(
           result.message ??
-            "Could not capture or share this screen. Try again or take a manual screenshot.",
+            chrome.shareFailed,
         );
         return;
       }
       if (result.via === "download") {
         window.alert(
-          "Image saved. Open WhatsApp, pick a chat, and attach this image from your downloads or gallery.",
+          chrome.shareSaved,
         );
       }
     } finally {
       setAltShareBusy(false);
     }
-  }, [altForTrain, altTrainName]);
+  }, [altForTrain, altTrainName, chrome]);
 
   useEffect(() => {
     if (fromDeb.length < 2) {
@@ -811,7 +829,7 @@ function BookingV2PageContent({
       })
       .catch((e) => {
         if (!c) {
-          const errMsg = extractAxiosMessage(e);
+          const errMsg = extractAxiosMessage(e, chrome);
           setFromSuggest([]);
           setFromSuggestError(errMsg);
           trackAnalyticsEvent({
@@ -826,7 +844,7 @@ function BookingV2PageContent({
     return () => {
       c = true;
     };
-  }, [fromDeb]);
+  }, [fromDeb, chrome]);
 
   useEffect(() => {
     if (toDeb.length < 2) {
@@ -853,7 +871,7 @@ function BookingV2PageContent({
       })
       .catch((e) => {
         if (!c) {
-          const errMsg = extractAxiosMessage(e);
+          const errMsg = extractAxiosMessage(e, chrome);
           setToSuggest([]);
           setToSuggestError(errMsg);
           trackAnalyticsEvent({
@@ -868,18 +886,22 @@ function BookingV2PageContent({
     return () => {
       c = true;
     };
-  }, [toDeb]);
+  }, [toDeb, chrome]);
 
   const executeSearch = useCallback(async () => {
     if (!fromSt || !toSt) {
-      setSearchError("Select both stations.");
+      setSearchError(chrome.selectStations);
       return;
     }
     if (!journeyDate) {
-      setSearchError("Pick a journey date.");
+      setSearchError(chrome.pickDate);
       return;
     }
-    const dateError = getJourneyDateError(journeyDate);
+    const dateError = getJourneyDateError(
+      journeyDate,
+      new Date(),
+      journeyDateMessages(chrome),
+    );
     if (dateError) {
       setSearchError(dateError);
       return;
@@ -1057,7 +1079,7 @@ function BookingV2PageContent({
         }
       }
     } catch (e: unknown) {
-      let msg = "Search failed";
+      let msg = chrome.searchFailed;
       if (e && typeof e === "object" && "response" in e) {
         const ax = e as { response?: { data?: { message?: string } } };
         msg = ax.response?.data?.message ?? msg;
@@ -1076,18 +1098,23 @@ function BookingV2PageContent({
     resetAlternates,
     router,
     pathname,
+    chrome,
   ]);
 
   const runSearch = useCallback(async () => {
     if (!fromSt || !toSt) {
-      setSearchError("Select both stations.");
+      setSearchError(chrome.selectStations);
       return;
     }
     if (!journeyDate) {
-      setSearchError("Pick a journey date.");
+      setSearchError(chrome.pickDate);
       return;
     }
-    const dateError = getJourneyDateError(journeyDate);
+    const dateError = getJourneyDateError(
+      journeyDate,
+      new Date(),
+      journeyDateMessages(chrome),
+    );
     if (dateError) {
       setSearchError(dateError);
       return;
@@ -1098,11 +1125,11 @@ function BookingV2PageContent({
       return;
     }
     await executeSearch();
-  }, [fromSt, toSt, journeyDate, v2InFlightScans.size, executeSearch]);
+  }, [fromSt, toSt, journeyDate, v2InFlightScans.size, executeSearch, chrome]);
 
   const runBestTrainSearch = useCallback(async () => {
     if (!submittedSearch || trains.length === 0) {
-      setBestTrainError("Search trains first, then scan the listed trains.");
+      setBestTrainError(chrome.scanFirst);
       return;
     }
     const {
@@ -1230,7 +1257,7 @@ function BookingV2PageContent({
                 });
               }
             } else if (msg.type === "error") {
-              setBestTrainError(msg.message ?? "Unknown error");
+              setBestTrainError(msg.message ?? chrome.unknownError);
             }
           } catch {
             /* malformed stream line */
@@ -1239,14 +1266,14 @@ function BookingV2PageContent({
       }
     } catch (e: unknown) {
       if (controller.signal.aborted) return;
-      setBestTrainError(e instanceof Error ? e.message : "Request failed");
+      setBestTrainError(e instanceof Error ? e.message : chrome.requestFailed);
     } finally {
       if (bestTrainRequestRef.current === controller) {
         bestTrainRequestRef.current = null;
         setBestTrainLoading(false);
       }
     }
-  }, [submittedSearch, trains, acOnly, openCreditsPaywall]);
+  }, [submittedSearch, trains, acOnly, openCreditsPaywall, chrome]);
 
   // Resume a search flow automatically after returning from Auth0 sign-in.
   useEffect(() => {
@@ -1428,7 +1455,13 @@ function BookingV2PageContent({
       <Suspense fallback={null}>
         <UrlSearchParamsSync onParams={handleUrlParams} />
       </Suspense>
-      <Header lang={lang} nav={t.nav} showLanguage />
+      <Header
+        lang={lang}
+        nav={t.nav}
+        showLanguage
+        chrome={chrome}
+        languageLabel={t.languageLabel}
+      />
 
       {/* ── Compact search bar (desktop only after search; mobile uses the summary pill + sheet) ── */}
       {isCompact && (
@@ -1437,7 +1470,7 @@ function BookingV2PageContent({
             <div className="flex h-14 min-w-0 flex-1 items-stretch rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
               <StationFieldSimple
                 compact
-                label="From"
+                label={t.form.from}
                 placeholder={t.form.stationPlaceholder}
                 query={fromQ}
                 onUserType={handleFromUserType}
@@ -1470,7 +1503,7 @@ function BookingV2PageContent({
               </svg>
               <StationFieldSimple
                 compact
-                label="To"
+                label={t.form.to}
                 placeholder={t.form.stationPlaceholder}
                 query={toQ}
                 onUserType={handleToUserType}
@@ -1493,7 +1526,7 @@ function BookingV2PageContent({
                 htmlFor={`compact-${journeyDateInputId}`}
                 className="block text-[9px] font-bold uppercase tracking-wide text-gray-500"
               >
-                Date
+                {chrome.dateShort}
               </label>
               <JourneyDatePicker
                 id={`compact-${journeyDateInputId}`}
@@ -1506,10 +1539,11 @@ function BookingV2PageContent({
             </div>
             <div className="flex h-14 min-w-0 shrink-0 flex-col justify-center rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
               <span className="block text-[9px] font-bold uppercase tracking-wide text-gray-500">
-                Class
+                {chrome.classLabel}
               </span>
               <TrainClassMultiSelect
                 compact
+                labels={classLabels}
                 selectedClasses={selectedClasses}
                 onChange={setSelectedClasses}
               />
@@ -1539,7 +1573,7 @@ function BookingV2PageContent({
             <button
               type="button"
               onClick={() => setMobileSheetOpen(true)}
-              aria-label="Modify your search"
+              aria-label={chrome.modifySearch}
               className="w-full touch-manipulation rounded-full bg-slate-100 px-4 py-2 text-center transition hover:bg-slate-200"
             >
               <span className="block truncate text-sm font-bold text-slate-900">
@@ -1627,7 +1661,7 @@ function BookingV2PageContent({
 
                 <h2 className="sr-only">{tabLabel}</h2>
                 {searchType === "seat" ? (
-                  <ChartTimesFinder />
+                  <ChartTimesFinder labels={t.landing.chart} />
                 ) : searchType === "route" ? (
                   !isCompact && (
                     <>
@@ -1735,9 +1769,10 @@ function BookingV2PageContent({
                             </div>
                             <div className="w-[96px] shrink-0 sm:w-[104px]">
                               <span className="mb-1 block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                                Class
+                                {chrome.classLabel}
                               </span>
                               <TrainClassMultiSelect
+                                labels={classLabels}
                                 selectedClasses={selectedClasses}
                                 onChange={setSelectedClasses}
                               />
@@ -1761,13 +1796,21 @@ function BookingV2PageContent({
                           </button>
                         </div>
                       </form>
-                      <HomeTrustStrip />
+                      <HomeTrustStrip
+                        trustBadgeText={chrome.trustLive}
+                        trustedByText={chrome.trustTravellers}
+                        jugaadText={chrome.trustJugaad}
+                        ariaLabel={chrome.trustAria}
+                      />
                       {/* Nari advert temporarily disabled */}
                       {/* <MobileAdvert utmMedium="external_website_homepage" /> */}
                     </>
                   )
                 ) : (
-                  <SearchPnrPanel initialPnr={initialPnrParam} />
+                  <SearchPnrPanel
+                    initialPnr={initialPnrParam}
+                    copy={t.landing.pnrForm}
+                  />
                 )}
               </div>
 
@@ -1790,17 +1833,17 @@ function BookingV2PageContent({
               )}
               {hasSearched && searchType === "route" && (
                 <fieldset className="mb-4 flex flex-wrap items-center gap-2">
-                  <legend className="sr-only">Stops</legend>
+                  <legend className="sr-only">{chrome.stops}</legend>
                   <span
                     aria-hidden="true"
                     className="mr-1 text-xs font-semibold text-slate-500"
                   >
-                    Stops
+                    {chrome.stops}
                   </span>
                   {(
                     [
-                      ["direct", "Direct"],
-                      ["oneStop", "1 Stop"],
+                      ["direct", chrome.direct],
+                      ["oneStop", chrome.oneStop],
                     ] as const
                   ).map(([key, label]) => (
                     <label
@@ -1835,12 +1878,11 @@ function BookingV2PageContent({
                 !stopFilters.direct &&
                 (!stopFilters.oneStop ? (
                   <p role="status" className="mb-4 text-sm text-slate-600">
-                    Select Direct or 1 Stop to see journeys.
+                    {chrome.selectStops}
                   </p>
                 ) : !connectingLoading && !connectingCorridorSupported ? (
                   <p role="status" className="mb-4 text-sm text-slate-600">
-                    No 1-stop connections found for this route on the selected
-                    date.
+                    {chrome.noOneStop}
                   </p>
                 ) : null)}
               {searchLoading && (
@@ -1849,6 +1891,7 @@ function BookingV2PageContent({
                   fromName={submittedSearch?.from.stationName}
                   toCode={submittedSearch?.to.stationCode}
                   toName={submittedSearch?.to.stationName}
+                  chrome={chrome}
                 />
               )}
 
@@ -1862,7 +1905,7 @@ function BookingV2PageContent({
                     className="mb-6 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700"
                     role="status"
                   >
-                    No direct trains found for this route on the selected date.
+                    {chrome.noDirect}
                   </div>
                 )}
 
@@ -1873,6 +1916,7 @@ function BookingV2PageContent({
                 !searchError &&
                 displayTrains.length > 0 && (
                   <TrainSearchV2ProgressBar
+                    copy={t.landing.progress}
                     totalTrains={displayTrains.length}
                     scannedCount={v2CompletedScans.size}
                     totalToScan={v2Stats.totalToScan}
@@ -1889,7 +1933,7 @@ function BookingV2PageContent({
                   ref={v2TrainListAnimateRef}
                   className="space-y-3.5 sm:space-y-5"
                   role="list"
-                  aria-label="Direct train results"
+                  aria-label={chrome.directResults}
                 >
                   {displayTrains.map((t) => (
                     <TrainSearchV2Card
@@ -1936,6 +1980,7 @@ function BookingV2PageContent({
                       onSeatsDiscovered={handleV2SeatsDiscovered}
                       onScanStart={handleV2ScanStart}
                       onScanComplete={handleV2ScanComplete}
+                      copy={landing.card}
                     />
                   ))}
                 </ul>
@@ -1953,38 +1998,42 @@ function BookingV2PageContent({
                       stopFilters.direct &&
                         "mt-8 border-t border-slate-200/80 pt-6",
                     )}
-                    aria-label="1-Stop Connecting Trains"
+                    aria-label={chrome.connectingTitle}
                   >
                     <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <h3 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-                          <span>1-Stop Connecting Trains</span>
+                          <span>{chrome.connectingTitle}</span>
                           {connectingJourneys.length > 0 && (
                             <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
-                              {connectingJourneys.length} routes
+                              {fillTemplate(chrome.routesCount, {
+                                n: connectingJourneys.length,
+                              })}
                             </span>
                           )}
                         </h3>
                         <p className="text-xs text-slate-500">
                           {connectingJourneys.length > 0
-                            ? `Comfortable stopover via ${Array.from(
-                                new Set(
-                                  connectingJourneys
-                                    .map(
-                                      (j) =>
-                                        j.intermediateStationName ||
-                                        j.intermediateStation,
-                                    )
-                                    .filter(Boolean),
-                                ),
-                              ).join(", ")}`
-                            : "Comfortable 1-stop connections via major railway junctions"}
+                            ? fillTemplate(chrome.connectingVia, {
+                                stations: Array.from(
+                                  new Set(
+                                    connectingJourneys
+                                      .map(
+                                        (j) =>
+                                          j.intermediateStationName ||
+                                          j.intermediateStation,
+                                      )
+                                      .filter(Boolean),
+                                  ),
+                                ).join(", "),
+                              })
+                            : chrome.connectingFallback}
                         </p>
                       </div>
 
                       {connectingJourneys.some((j) => j.isFullyConfirmed) && (
                         <span className="shadow-2xs inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                          ⚡ Confirmed options available
+                          ⚡ {chrome.confirmedOptions}
                         </span>
                       )}
                     </div>
@@ -1993,17 +2042,17 @@ function BookingV2PageContent({
                       <div className="shadow-xs rounded-xl border border-slate-200 bg-white p-6 text-center">
                         <span className="mb-2 inline-block h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
                         <p className="text-sm font-semibold text-slate-800">
-                          Searching connecting trains and layovers...
+                          {chrome.connectingSearch}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500">
-                          Analyzing junction transfers along your route
+                          {chrome.connectingSearchHint}
                         </p>
                       </div>
                     ) : connectingJourneys.length > 0 ? (
                       <ul
                         className="space-y-3.5 sm:space-y-5"
                         role="list"
-                        aria-label="Connecting train results"
+                        aria-label={chrome.connectingResults}
                       >
                         {connectingJourneys.map((j, idx) => (
                           <ConnectingTrainCard
@@ -2017,6 +2066,7 @@ function BookingV2PageContent({
                             selectedClasses={resultClasses}
                             acOnly={acOnly}
                             autoScanEnabled={idx === 0 && !j.isFullyConfirmed}
+                            copy={t.landing.connecting}
                             onOpenFullResultModal={({
                               trainNumber,
                               trainName,
@@ -2041,8 +2091,7 @@ function BookingV2PageContent({
                         className="shadow-xs rounded-xl border border-slate-200 bg-white p-5 text-center text-xs text-slate-500"
                         role="status"
                       >
-                        No connecting train routes found with comfortable
-                        layovers on this date.
+                        {chrome.noOneStop}
                       </div>
                     )}
                   </section>
@@ -2133,13 +2182,21 @@ function BookingV2PageContent({
             {/* Homepage content (ads + SEO) is first-landing only — hidden once a search has begun */}
             {!hasSearched && (
               <div className="content-visibility-auto">
-                {searchType === "route" && <HowSplitBookingWorks />}
-                {searchType === "pnr" && <HowPnrAlternateWorks />}
+                {searchType === "route" && (
+                  <HowSplitBookingWorks copy={t.landing.split} />
+                )}
+                {searchType === "pnr" && (
+                  <HowPnrAlternateWorks copy={t.landing.pnrHow} />
+                )}
                 {searchType === "pnr" ? (
-                  <HomePnrSeoContent />
+                  <HomePnrSeoContent copy={t.landing.pnrSeo} seo={t.seo} />
                 ) : (
                   <>
-                    <HomeFeaturedGuides guides={featuredGuides} />
+                    <HomeFeaturedGuides
+                      guides={featuredGuides}
+                      copy={t.landing.guides}
+                      blogHref={lang === "en" ? "/blog" : `/blog/${lang}`}
+                    />
                     <HomeSeoContent t={t.seo} />
                   </>
                 )}
@@ -2181,13 +2238,15 @@ function BookingV2PageContent({
               id="cancel-scan-confirm-title"
               className="text-base font-bold text-slate-900 sm:text-lg"
             >
-              Cancel ongoing ticket search?
+              {chrome.cancelTitle}
             </h3>
             <p className="mt-2 text-sm text-slate-600">
-              Tickets are still being searched for {v2InFlightScans.size}{" "}
-              {v2InFlightScans.size === 1 ? "train" : "trains"}. Starting a new
-              search will cancel {v2InFlightScans.size === 1 ? "it" : "them"}.
-              Are you sure you want to continue?
+              {fillTemplate(
+                v2InFlightScans.size === 1
+                  ? chrome.cancelBodyOne
+                  : chrome.cancelBodyMany,
+                { n: v2InFlightScans.size },
+              )}
             </p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
@@ -2196,7 +2255,7 @@ function BookingV2PageContent({
                 onClick={() => setShowCancelScanConfirm(false)}
                 className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
-                Keep searching
+                {chrome.cancelKeep}
               </button>
               <button
                 type="button"
@@ -2213,7 +2272,7 @@ function BookingV2PageContent({
                 }}
                 className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
               >
-                Yes, start new search
+                {chrome.cancelYes}
               </button>
             </div>
           </div>
@@ -2263,6 +2322,8 @@ function BookingV2PageContent({
             if (!searchLoading) void runSearch();
           }}
           form={t.form}
+          chrome={chrome}
+          classLabels={classLabels}
         />
       )}
     </div>
@@ -2276,7 +2337,7 @@ export function HomeClient({
 }: {
   lang: string;
   t: HomeStrings;
-  featuredGuides?: BlogPostMeta[];
+  featuredGuides?: FeaturedGuide[];
 }) {
   return (
     <BookingV2PageContent lang={lang} t={t} featuredGuides={featuredGuides} />

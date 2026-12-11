@@ -1,4 +1,5 @@
 import { buildLocalizedHreflang } from "@/lib/seo/metadata";
+import type { HomeFaq, HomeLandingCopy } from "./home-landing-types";
 
 /**
  * Client-safe homepage locale constants and types (no Node fs imports, so this
@@ -31,7 +32,17 @@ export function getLanguageName(lang: string): string {
   }
 }
 
-export type HomeFaq = { q: string; a: string };
+export type { HomeFaq, HomeLandingCopy } from "./home-landing-types";
+
+export const HOME_LANG_NATIVE: Record<HomeLang, string> = {
+  en: "English",
+  hi: "हिन्दी",
+  mr: "मराठी",
+  bn: "বাংলা",
+  ta: "தமிழ்",
+  te: "తెలుగు",
+  ml: "മലയാളം",
+};
 
 export type HomeStrings = {
   hero: {
@@ -57,6 +68,7 @@ export type HomeStrings = {
     chartTimes: string;
     foodMenu: string;
     blog: string;
+    about: string;
   };
   seo: {
     heading: string;
@@ -72,6 +84,7 @@ export type HomeStrings = {
     glossaryLangsNote: string;
   };
   languageLabel: string;
+  landing: HomeLandingCopy;
 };
 
 /** hreflang map for the homepage: each locale + an -IN variant, plus x-default. */

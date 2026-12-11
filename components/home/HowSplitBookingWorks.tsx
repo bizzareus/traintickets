@@ -12,12 +12,18 @@ import {
   Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeSplitCopy } from "@/lib/home/home-landing-types";
 
 interface HowSplitBookingWorksProps {
   className?: string;
+  copy: HomeSplitCopy;
 }
 
-export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
+export function HowSplitBookingWorks({
+  className,
+  copy,
+}: HowSplitBookingWorksProps) {
   const [activeTab, setActiveTab] = useState<"visual" | "why">("visual");
 
   return (
@@ -34,7 +40,7 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                 className="h-3.5 w-3.5 text-blue-600"
                 aria-hidden="true"
               />
-              How LastBerth Works
+              {copy.badge}
             </span>
             <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium text-slate-600">
               <button
@@ -47,7 +53,7 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     : "hover:text-slate-900",
                 )}
               >
-                Graphic Example
+                {copy.tabExample}
               </button>
               <button
                 type="button"
@@ -59,7 +65,7 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     : "hover:text-slate-900",
                 )}
               >
-                Why It Works
+                {copy.tabWhy}
               </button>
             </div>
           </div>
@@ -68,14 +74,12 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
             id="split-booking-heading"
             className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
           >
-            Direct Ticket Waitlisted? How We Find You Confirmed Seats
+            {copy.title}
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Indian Railways divides train berths across intermediate station
-            quotas. When direct tickets are sold out, empty seats are almost
-            always available across intermediate legs of the{" "}
+            {copy.subtitleBefore}
             <span className="font-semibold text-slate-800">
-              exact same train
+              {copy.subtitleEm}
             </span>
             .
           </p>
@@ -89,14 +93,14 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
               <div className="flex items-center gap-2 font-medium">
                 <Train className="h-4 w-4 text-blue-600" aria-hidden="true" />
                 <span>
-                  Real Route Example:{" "}
+                  {copy.examplePrefix}{" "}
                   <strong className="font-semibold text-slate-900">
-                    Delhi to Ajmer (Train 12015 Ajmer Shatabdi)
+                    {copy.exampleRoute}
                   </strong>
                 </span>
               </div>
               <span className="inline-flex items-center rounded-md bg-blue-100/60 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
-                Same Train · No Train Switch
+                {copy.sameTrain}
               </span>
             </div>
 
@@ -107,24 +111,24 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                      Standard Direct Booking
+                      {copy.directTitle}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                       <XCircle
                         className="h-3.5 w-3.5 text-rose-600"
                         aria-hidden="true"
                       />
-                      Waitlisted
+                      {copy.waitlisted}
                     </span>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between text-sm">
                     <div>
                       <div className="text-xs font-bold text-slate-400">
-                        FROM
+                        {copy.from}
                       </div>
                       <div className="text-base font-bold text-slate-900">
-                        Delhi
+                        {copy.delhi}
                       </div>
                       <div className="text-xs text-slate-500">NDLS</div>
                     </div>
@@ -137,9 +141,9 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs font-bold text-slate-400">TO</div>
+                      <div className="text-xs font-bold text-slate-400">{copy.to}</div>
                       <div className="text-base font-bold text-slate-900">
-                        Ajmer
+                        {copy.ajmer}
                       </div>
                       <div className="text-xs text-slate-500">AII</div>
                     </div>
@@ -147,48 +151,46 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
 
                   <div className="mt-4 rounded-lg border border-rose-100 bg-white/80 p-3 text-xs text-rose-900/90">
                     <p className="font-semibold text-rose-900">
-                      Direct booking result:
+                      {copy.directResultTitle}
                     </p>
                     <p className="mt-0.5 text-slate-600">
-                      Waiting List (WL 45). High chance of non-confirmation.
-                      E-tickets get auto-cancelled if waitlisted at chart
-                      preparation.
+                      {copy.directResultBody}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-1.5 border-t border-rose-200/60 pt-3 text-[11px] text-slate-500">
                   <span className="h-2 w-2 rounded-full bg-rose-400" />
-                  Direct quota exhausted across standard booking apps
+                  {copy.directFoot}
                 </div>
               </div>
 
               {/* Card B: LastBerth Split Discovery */}
               <div className="relative flex flex-col justify-between rounded-xl border border-emerald-300 bg-emerald-50/40 p-4 ring-1 ring-emerald-500/10 sm:p-5">
                 <div className="shadow-xs absolute -top-3 right-4 rounded-full bg-emerald-600 px-3 py-0.5 text-[11px] font-bold text-white">
-                  LastBerth Solution
+                  {copy.solution}
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                      3-Ticket Quota Split
+                      {copy.splitTitle}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                       <CheckCircle2
                         className="h-3.5 w-3.5 text-emerald-600"
                         aria-hidden="true"
                       />
-                      100% Confirmed
+                      {copy.confirmed}
                     </span>
                   </div>
 
                   <div className="mt-3 text-xs text-slate-600">
-                    We discover{" "}
+                    {copy.discoverBefore}
                     <strong className="font-semibold text-slate-900">
-                      3 contiguous confirmed tickets
-                    </strong>{" "}
-                    on the same train:
+                      {copy.discoverEm}
+                    </strong>
+                    {copy.discoverAfter}
                   </div>
 
                   {/* 3 tickets visual list */}
@@ -197,19 +199,19 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     <div className="shadow-2xs flex items-center justify-between rounded-lg border border-emerald-200 bg-white p-2.5">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <span>Delhi (NDLS)</span>
+                          <span>{copy.delhi} (NDLS)</span>
                           <ArrowRight
                             className="h-3 w-3 text-slate-400"
                             aria-hidden="true"
                           />
-                          <span>Jaipur (JP)</span>
+                          <span>{copy.jaipur} (JP)</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Ticket 1 of 3
+                          {fillTemplate(copy.ticketOf, { n: 1 })}
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        AVAILABLE 3
+                        {fillTemplate(copy.available, { n: 3 })}
                       </span>
                     </div>
 
@@ -217,19 +219,19 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     <div className="shadow-2xs flex items-center justify-between rounded-lg border border-emerald-200 bg-white p-2.5">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <span>Jaipur (JP)</span>
+                          <span>{copy.jaipur} (JP)</span>
                           <ArrowRight
                             className="h-3 w-3 text-slate-400"
                             aria-hidden="true"
                           />
-                          <span>Kishangarh (KSG)</span>
+                          <span>{copy.kishangarh} (KSG)</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Ticket 2 of 3
+                          {fillTemplate(copy.ticketOf, { n: 2 })}
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        AVAILABLE 8
+                        {fillTemplate(copy.available, { n: 8 })}
                       </span>
                     </div>
 
@@ -237,19 +239,19 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     <div className="shadow-2xs flex items-center justify-between rounded-lg border border-emerald-200 bg-white p-2.5">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <span>Kishangarh (KSG)</span>
+                          <span>{copy.kishangarh} (KSG)</span>
                           <ArrowRight
                             className="h-3 w-3 text-slate-400"
                             aria-hidden="true"
                           />
-                          <span>Ajmer (AII)</span>
+                          <span>{copy.ajmer} (AII)</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Ticket 3 of 3
+                          {fillTemplate(copy.ticketOf, { n: 3 })}
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        AVAILABLE 14
+                        {fillTemplate(copy.available, { n: 14 })}
                       </span>
                     </div>
                   </div>
@@ -261,8 +263,7 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                     aria-hidden="true"
                   />
                   <span>
-                    You stay on board the whole way from Delhi to Ajmer with
-                    confirmed seats!
+                    {copy.stayOnBoard}
                   </span>
                 </div>
               </div>
@@ -277,12 +278,10 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  100% Legal IRCTC Booking
+                  {copy.legalTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Booking consecutive legs for the same passenger on the same
-                  train is completely permitted under official Indian Railways
-                  ticketing guidelines.
+                  {copy.legalBody}
                 </p>
               </div>
 
@@ -291,12 +290,10 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  Same Train, Same Journey
+                  {copy.sameJourneyTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  You board your train at your origin and alight at your
-                  destination. You never change trains or wait on platforms
-                  between legs.
+                  {copy.sameJourneyBody}
                 </p>
               </div>
 
@@ -305,12 +302,10 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  Instant Algorithmic Scan
+                  {copy.scanTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  LastBerth scans dozens of station combinations along the
-                  train&apos;s route in seconds to assemble contiguous confirmed
-                  segments automatically.
+                  {copy.scanBody}
                 </p>
               </div>
             </div>
@@ -323,17 +318,10 @@ export function HowSplitBookingWorks({ className }: HowSplitBookingWorksProps) {
                 />
                 <div>
                   <strong className="font-semibold text-blue-900">
-                    Why does direct quota sell out while split quotas have
-                    seats?
+                    {copy.quotaTitle}
                   </strong>
                   <p className="mt-1 leading-relaxed text-slate-600">
-                    Indian Railways allocates specific quotas (General Quota,
-                    Remote Location Quota, Pooled Quota) to different station
-                    pairs along a route. High-demand city pairs like Delhi →
-                    Ajmer often exhaust their General Quota weeks in advance.
-                    However, station quotas like Delhi → Jaipur, Jaipur →
-                    Kishangarh, or Kishangarh → Ajmer often retain unsold seats
-                    on that identical departure date!
+                    {copy.quotaBody}
                   </p>
                 </div>
               </div>

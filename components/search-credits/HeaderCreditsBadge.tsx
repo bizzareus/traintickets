@@ -7,6 +7,7 @@ import { ChevronRight, Coins, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
 
 type BadgeTone = {
   pill: string;
@@ -87,10 +88,18 @@ function CreditsSkeleton({
 export function HeaderCreditsBadge({
   variant = "desktop",
   onNavigate,
+  chrome,
 }: {
   variant?: "desktop" | "mobile";
   onNavigate?: () => void;
+  chrome?: HomeChromeCopy;
 }) {
+  const signIn = chrome?.signIn ?? "Sign in";
+  const wallet = chrome?.wallet ?? "Wallet";
+  const credits = chrome?.credits ?? "credits";
+  const credit = chrome?.credit ?? "credit";
+  const topUp = chrome?.topUp ?? "Top up";
+  const searchCredits = chrome?.searchCredits ?? "Search Credits";
   const pathname = usePathname();
   const { booting, signedIn, balance, balanceFailed } =
     useSearchCreditsSession();
@@ -98,9 +107,9 @@ export function HeaderCreditsBadge({
 
   const isWalletPage = pathname === "/search-credits";
   const paidBalance = balance?.paidBalance ?? null;
-  const unitLabel = paidBalance === 1 ? "credit" : "credits";
+  const unitLabel = paidBalance === 1 ? credit : credits;
   const creditsText =
-    paidBalance != null ? `${paidBalance} ${unitLabel}` : "Credits";
+    paidBalance != null ? `${paidBalance} ${unitLabel}` : credits;
 
   if (variant === "mobile") {
     if (booting) {
@@ -126,7 +135,7 @@ export function HeaderCreditsBadge({
               >
                 <Coins className="h-3.5 w-3.5" strokeWidth={2.2} />
               </span>
-              <span>Wallet</span>
+              <span>{wallet}</span>
             </span>
             <span
               className={cn(
@@ -155,7 +164,7 @@ export function HeaderCreditsBadge({
           >
             <User className="h-3.5 w-3.5" strokeWidth={2.2} />
           </span>
-          <span>Sign in</span>
+          <span>{signIn}</span>
         </button>
         <ContactSignInDialog
           open={signInOpen}
@@ -174,10 +183,10 @@ export function HeaderCreditsBadge({
     const tone = getDesktopTone(paidBalance, isWalletPage);
     const title =
       paidBalance === 0
-        ? "0 search credits left — click to top up"
+        ? topUp
         : paidBalance != null
-          ? `${paidBalance} search ${unitLabel} available — open wallet`
-          : "Open Search Credits wallet";
+          ? `${paidBalance} ${unitLabel}`
+          : wallet;
 
     return (
       <Link
@@ -214,14 +223,14 @@ export function HeaderCreditsBadge({
             </span>
           </span>
         ) : balanceFailed ? (
-          <span className={cn("font-semibold", tone.count)}>Credits</span>
+          <span className={cn("font-semibold", tone.count)}>{credits}</span>
         ) : (
           <>
             <span
               aria-hidden="true"
               className="h-3.5 w-14 animate-pulse rounded-full bg-slate-200"
             />
-            <span className="sr-only">Search Credits</span>
+            <span className="sr-only">{searchCredits}</span>
           </>
         )}
 
@@ -231,7 +240,7 @@ export function HeaderCreditsBadge({
             className="ml-0.5 hidden items-center gap-0.5 rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transition-colors group-hover:bg-blue-700 sm:inline-flex"
           >
             <Plus className="h-2.5 w-2.5" strokeWidth={2.75} />
-            Top up
+            {topUp}
           </span>
         )}
 
@@ -250,7 +259,7 @@ export function HeaderCreditsBadge({
       <button
         type="button"
         onClick={() => setSignInOpen(true)}
-        title="Sign in with mobile or email to manage search credits"
+        title={signIn}
         className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-slate-800 shadow-sm transition-all duration-150 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
       >
         <span
@@ -259,7 +268,7 @@ export function HeaderCreditsBadge({
         >
           <User className="h-3 w-3" strokeWidth={2.25} />
         </span>
-        <span>Sign in</span>
+        <span>{signIn}</span>
       </button>
       <ContactSignInDialog
         open={signInOpen}

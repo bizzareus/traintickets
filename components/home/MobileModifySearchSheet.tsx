@@ -3,7 +3,11 @@
 import { useEffect, useId, useMemo } from "react";
 import { ArrowUpDown, Calendar, X } from "lucide-react";
 import { JourneyDatePicker } from "@/components/booking-v2/JourneyDatePicker";
-import { TrainClassMultiSelect } from "@/components/home/TrainClassMultiSelect";
+import {
+  TrainClassMultiSelect,
+  type ClassSelectLabels,
+} from "@/components/home/TrainClassMultiSelect";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
 import {
   StationFieldSimple,
   todayYmd,
@@ -56,6 +60,8 @@ type Props = {
   searchLoading: boolean;
   onSearch: () => void;
   form: HomeStrings["form"];
+  chrome: HomeChromeCopy;
+  classLabels: ClassSelectLabels;
 };
 
 /**
@@ -75,6 +81,8 @@ export function MobileModifySearchSheet({
   searchLoading,
   onSearch,
   form,
+  chrome,
+  classLabels,
 }: Props) {
   const dateInputId = useId();
 
@@ -94,11 +102,11 @@ export function MobileModifySearchSheet({
   const chips = useMemo(() => {
     const today = todayYmd();
     return [
-      { label: "Today", ymd: today },
-      { label: "Tomorrow", ymd: addDaysYmd(today, 1) },
-      { label: "Day After", ymd: addDaysYmd(today, 2) },
+      { label: chrome.today, ymd: today },
+      { label: chrome.tomorrow, ymd: addDaysYmd(today, 1) },
+      { label: chrome.dayAfter, ymd: addDaysYmd(today, 2) },
     ];
-  }, []);
+  }, [chrome.today, chrome.tomorrow, chrome.dayAfter]);
 
   const renderStationField = (field: StationFieldProps, label: string) => (
     <div className="rounded-xl border border-gray-200 bg-white px-3 py-1">
@@ -125,7 +133,7 @@ export function MobileModifySearchSheet({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-label="Modify your search"
+      aria-label={chrome.modifySearch}
     >
       <button
         type="button"
@@ -139,13 +147,13 @@ export function MobileModifySearchSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={chrome.close}
             className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full text-slate-700 hover:bg-slate-200"
           >
             <X className="h-5 w-5" />
           </button>
           <h2 className="text-lg font-bold text-slate-900">
-            Modify your search
+            {chrome.modifySearch}
           </h2>
         </div>
 
@@ -155,7 +163,7 @@ export function MobileModifySearchSheet({
           <button
             type="button"
             onClick={onSwap}
-            aria-label="Swap origin and destination"
+            aria-label={chrome.swap}
             className="absolute right-4 top-0 flex h-10 w-10 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-gray-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
           >
             <ArrowUpDown className="h-4 w-4" />
@@ -207,10 +215,11 @@ export function MobileModifySearchSheet({
 
         <div className="mt-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5">
           <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-            Train Class
+            {chrome.trainClass}
           </span>
           <TrainClassMultiSelect
             dropUp
+            labels={classLabels}
             selectedClasses={selectedClasses}
             onChange={onSelectedClassesChange}
           />
