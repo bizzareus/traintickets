@@ -4,6 +4,7 @@ import Script from "next/script";
 import Link from "next/link";
 import { GoogleAnalytics } from "./GoogleAnalytics";
 import { AnalyticsProvider } from "./providers/AnalyticsProvider";
+import { SearchCreditsSessionProvider } from "@/components/search-credits/SearchCreditsSessionProvider";
 import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { AdSenseScriptLoader } from "@/components/AdSenseScriptLoader";
@@ -240,6 +241,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </noscript>
         {/* Analytics first so PostHog client chunk + eager init run before other interactive scripts */}
         <AnalyticsProvider>
+          <SearchCreditsSessionProvider>
           <div className="flex min-h-screen flex-col">
             <main className="min-h-[75vh] flex-1">{children}</main>
             <footer className="content-visibility-auto border-t border-slate-200 bg-slate-50 py-12 text-sm text-slate-600">
@@ -452,6 +454,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               </div>
             </footer>
           </div>
+          </SearchCreditsSessionProvider>
         </AnalyticsProvider>
         <GoogleAnalytics />
         <script

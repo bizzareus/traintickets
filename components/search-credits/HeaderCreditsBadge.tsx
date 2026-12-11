@@ -1,18 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Coins, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
-import {
-  SEARCH_CREDITS_UPDATED_EVENT,
-  fetchAuth0ProfileState,
-  fetchCreditBalance,
-  readGuestCreditToken,
-  type CreditBalance,
-} from "@/lib/search-credits";
+import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
 
 type BadgeTone = {
   pill: string;
@@ -58,9 +52,37 @@ function getDesktopTone(
   };
 }
 
+function CreditsSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white py-1 pl-1.5 pr-2.5 text-xs shadow-sm",
+        className,
+      )}
+      aria-busy="true"
+      aria-label="Loading search credits"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 ring-1 ring-slate-200/80"
+      >
+        <Coins className="h-3 w-3" strokeWidth={2.25} />
+      </span>
+      <span
+        aria-hidden="true"
+        className="h-3.5 w-14 animate-pulse rounded-full bg-slate-200"
+      />
+    </span>
+  );
+}
+
 /**
- * Compact Search Credits status in the header / mobile menu. Contact sessions
- * (email/phone, no OTP) and Auth0 both count as signed in.
+ * Compact Search Credits status in the header / mobile menu.
+ * Reads cached session state — does not refetch on every navigation.
  */
 export function HeaderCreditsBadge({
   variant = "desktop",
@@ -70,46 +92,9 @@ export function HeaderCreditsBadge({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const [signedIn, setSignedIn] = useState(false);
-  const [balance, setBalance] = useState<CreditBalance | null>(null);
-  const [balanceFailed, setBalanceFailed] = useState(false);
+  const { booting, signedIn, balance, balanceFailed } =
+    useSearchCreditsSession();
   const [signInOpen, setSignInOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    const pull = () => {
-      void Promise.all([
-        fetchAuth0ProfileState(),
-        Promise.resolve(Boolean(readGuestCreditToken())),
-      ]).then(async ([auth, hasGuest]) => {
-        if (!active) return;
-        if (!auth.profile && !hasGuest) {
-          setSignedIn(false);
-          setBalance(null);
-          setBalanceFailed(false);
-          return;
-        }
-        try {
-          const next = await fetchCreditBalance();
-          if (!active) return;
-          setSignedIn(Boolean(next.authenticated || hasGuest || auth.profile));
-          setBalance(next);
-          setBalanceFailed(false);
-        } catch {
-          if (!active) return;
-          setSignedIn(true);
-          setBalance(null);
-          setBalanceFailed(true);
-        }
-      });
-    };
-    pull();
-    window.addEventListener(SEARCH_CREDITS_UPDATED_EVENT, pull);
-    return () => {
-      active = false;
-      window.removeEventListener(SEARCH_CREDITS_UPDATED_EVENT, pull);
-    };
-  }, [pathname]);
 
   const isWalletPage = pathname === "/search-credits";
   const paidBalance = balance?.paidBalance ?? null;
@@ -118,6 +103,13 @@ export function HeaderCreditsBadge({
     paidBalance != null ? `${paidBalance} ${unitLabel}` : "Credits";
 
   if (variant === "mobile") {
+    if (booting) {
+      return (
+        <div className="mt-1 border-t border-slate-100 px-4 py-2.5 pt-1">
+          <CreditsSkeleton className="border-0 bg-transparent py-1 pl-0 shadow-none" />
+        </div>
+      );
+    }
     if (signedIn) {
       return (
         <div className="mt-1 border-t border-slate-100 pt-1">
@@ -172,6 +164,10 @@ export function HeaderCreditsBadge({
         />
       </div>
     );
+  }
+
+  if (booting) {
+    return <CreditsSkeleton />;
   }
 
   if (signedIn) {
