@@ -192,6 +192,10 @@ export function isPublishedRoute(slug: string): boolean {
   return Object.hasOwn(ROUTE_TRAINS, slug);
 }
 
+export function listCuratedRouteSlugs(): string[] {
+  return Object.keys(ROUTE_TRAINS);
+}
+
 // Performance Optimization: Map lookup is O(1) compared to STATIONS.find which is O(N) per station scan.
 const STATION_BY_SLUG = new Map<string, Station>(
   STATIONS.map((s) => [s.slug, s]),

@@ -5,7 +5,7 @@ import {
   getAllGlossaryTerms,
   listAvailableGlossaryLangs,
 } from "@/lib/seo/glossary-db";
-import { getTopRoutes } from "@/lib/seo/routes-db";
+import { listIndexedRoutes } from "@/lib/seo/route-timetable";
 import { listChartTimesIndex } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { listStandardMenuSlugs } from "@/lib/standardMenu";
@@ -115,9 +115,9 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Train route pages.
-  const routes = await getTopRoutes();
+  const routes = listIndexedRoutes();
   const trainRouteRoutes: MetadataRoute.Sitemap = routes.map((r) => ({
-    url: url(`/routes/${r.origin}-to-${r.dest}`),
+    url: url(`/routes/${r.slug}`),
   }));
 
   // Localized blog index routes (e.g. /blog, /blog/hi, etc.)

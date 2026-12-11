@@ -1,18 +1,13 @@
 import { NextResponse } from "next/server";
-import { getRouteData, getTopRoutes } from "@/lib/seo/routes-db";
+import { listIndexedRoutes } from "@/lib/seo/route-timetable";
 
 export const dynamic = "force-static";
 
 export async function GET() {
-  const routePairs = await getTopRoutes();
-  const routeDataList = (
-    await Promise.all(routePairs.map((r) => getRouteData(r.origin, r.dest)))
-  ).filter((r): r is NonNullable<typeof r> => r !== null);
-
-  const routeList = routeDataList
+  const routeList = listIndexedRoutes()
     .map(
       (r) =>
-        `- [${r.originCity} to ${r.destinationCity}](https://lastberth.com/routes/${r.origin.slug}-to-${r.destination.slug}): Primary trains ${r.trainNumbers.join(", ")}`,
+        `- [${r.originCity} to ${r.destinationCity}](https://lastberth.com/routes/${r.slug}): ${r.trainCount} timetable trains`,
     )
     .join("\n");
 
