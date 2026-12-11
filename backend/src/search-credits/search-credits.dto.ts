@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -10,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { normalizeEmailInput } from '../common/validation.utils';
 
 export class AdmitSearchDto {
   @IsOptional()
@@ -52,6 +54,9 @@ export class AdmitSearchDto {
 
 export class CreatePurchaseDto {
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? normalizeEmailInput(value) : value,
+  )
   @IsEmail()
   @MaxLength(255)
   contactEmail?: string;

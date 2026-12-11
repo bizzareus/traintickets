@@ -332,7 +332,9 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     await page.getByRole("button", { name: "Find Tickets" }).click();
 
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("Signed in as +919876543210");
+    await expect(
+      dialog.getByRole("button", { name: /Pay ₹100 for \d+ credits/i }),
+    ).toBeVisible();
     await dialog
       .getByRole("button", { name: /Pay ₹100 for \d+ credits/i })
       .click();

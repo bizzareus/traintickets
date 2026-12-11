@@ -600,6 +600,30 @@ describe('SearchCreditsService', () => {
         service.signInWithContact({ contact: '12345' }),
       ).rejects.toBeInstanceOf(HttpException);
     });
+
+    it('strips mailto: and registers the real email', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({ id: 'u-mailto' });
+      prisma.user.update.mockResolvedValue({ id: 'u-mailto' });
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        id: 'u-mailto',
+        email: 'mrpranavjha@gmail.com',
+        phone: null,
+      });
+
+      const result = await service.signInWithContact({
+        contact: 'mailto:mrpranavjha@gmail.com',
+      });
+
+      expect(result.user.email).toBe('mrpranavjha@gmail.com');
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: 'mrpranavjha@gmail.com',
+          }),
+        }),
+      );
+    });
   });
 
   describe('parseContact', () => {
@@ -612,6 +636,22 @@ describe('SearchCreditsService', () => {
       [
         '  Rider@Example.COM ',
         { email: 'rider@example.com', mobile: null, error: null },
+      ],
+      [
+        'mailto:mrpranavjha@gmail.com',
+        {
+          email: 'mrpranavjha@gmail.com',
+          mobile: null,
+          error: null,
+        },
+      ],
+      [
+        'not-an-email@',
+        {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        },
       ],
     ])('parses %s', (input, expected) => {
       expect(parseContact(input)).toEqual(expected);

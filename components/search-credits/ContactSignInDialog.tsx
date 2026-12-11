@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { signInWithContact } from "@/lib/search-credits";
+import { isValidEmail, normalizeEmailInput } from "@/lib/validation";
 
 type ContactSignInDialogProps = {
   open: boolean;
@@ -53,9 +54,15 @@ export function ContactSignInDialog({
   }, [onClose]);
 
   const submit = useCallback(async () => {
-    const value = contact.trim();
+    const value = contact.includes("@")
+      ? normalizeEmailInput(contact).toLowerCase()
+      : contact.trim();
     if (!value) {
       setError("Enter a mobile number or email to sign in.");
+      return;
+    }
+    if (value.includes("@") && !isValidEmail(value)) {
+      setError("Enter a valid email address.");
       return;
     }
     setBusy(true);
