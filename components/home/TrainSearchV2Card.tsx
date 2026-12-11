@@ -6,6 +6,9 @@ import {
   formatTimeAmPm,
 } from "@/components/booking-v2/alternatePathHelpers";
 import { irctcBookingRedirect } from "@/lib/irctcBookingRedirect";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeCardCopy } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
   isLegConfirmed,
@@ -68,6 +71,7 @@ interface TrainSearchV2CardProps {
     confirmedDurationMinutes?: number,
   ) => void;
   onScanStart?: (trainNumber: string) => void;
+  copy?: HomeCardCopy;
   onScanComplete?: (
     trainNumber: string,
     hasTickets: boolean,
@@ -104,6 +108,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
   onSeatsDiscovered,
   onScanStart,
   onScanComplete,
+  copy = enLanding.card,
 }: TrainSearchV2CardProps) {
   const cardRef = useRef<HTMLLIElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -554,7 +559,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 confirmedDurationMinutes,
               );
             } else if (msg.type === "error") {
-              setError(msg.message ?? "Scan failed");
+              setError(msg.message ?? copy.scanFailed);
               onScanComplete?.(train.trainNumber, false, false, 0);
             }
           } catch {
@@ -564,7 +569,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
       }
     } catch (err: unknown) {
       if ((err as Error)?.name !== "AbortError") {
-        setError(err instanceof Error ? err.message : "Search failed");
+        setError(err instanceof Error ? err.message : copy.searchFailed);
         onScanComplete?.(train.trainNumber, false);
       }
     } finally {
@@ -586,6 +591,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
     onScanStart,
     onScanComplete,
     openPaywall,
+    copy,
   ]);
 
   // Auto-run scan for waitlisted train only when autoScanEnabled is true and result not already loaded
@@ -908,13 +914,13 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                     }}
                     className="inline-flex shrink-0 items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600"
                   >
-                    <span className="hidden sm:inline">Train </span>Schedule
+                    {copy.schedule}
                   </button>
                 )}
 
                 {isDirectAvailable && (
                   <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                    Direct Available
+                    {copy.directAvailable}
                   </span>
                 )}
               </div>
@@ -949,7 +955,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <div className="relative my-1 flex w-16 items-center justify-center sm:w-28">
                   <div className="h-0.5 w-full bg-slate-200" />
                   <span className="absolute bg-white px-1 text-[10px] text-slate-400">
-                    Direct
+                    {copy.direct}
                   </span>
                 </div>
               </div>
@@ -980,7 +986,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-700">
                   <span className="flex items-center gap-1.5 text-blue-700">
                     <div className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-                    <span>Searching seats...</span>
+                    <span>{copy.searchingSeats}</span>
                   </span>
                   <span className="font-mono text-xs font-extrabold text-blue-600">
                     {scanProgress}%
@@ -1009,7 +1015,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                   )}
                   <p className="max-w-[160px] truncate text-xs font-semibold text-emerald-600 sm:max-w-none">
                     {directAvailableClasses.map((c) => c.cls).join(", ")}{" "}
-                    Available
+                    {copy.available}
                   </p>
                 </div>
 
@@ -1023,7 +1029,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                       }}
                       className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
                     >
-                      Book Now
+                      {copy.bookNow}
                     </button>
                   ) : (
                     <a
@@ -1045,7 +1051,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                       }}
                       className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:px-4 sm:text-sm"
                     >
-                      Book IRCTC ↗
+                      {copy.bookIrctc}
                     </a>
                   )}
                 </div>
@@ -1058,15 +1064,19 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <div className="min-w-0 text-left md:text-right">
                   {lowestDiscoveredFare != null ? (
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      From ₹{lowestDiscoveredFare}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestDiscoveredFare,
+                      })}
                     </p>
                   ) : lowestStartingFare != null ? (
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      From ₹{lowestStartingFare}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestStartingFare,
+                      })}
                     </p>
                   ) : (
                     <p className="text-xs font-medium text-slate-400">
-                      Checking fares...
+                      {copy.checkingFares}
                     </p>
                   )}
                 </div>
@@ -1076,7 +1086,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                   disabled
                   className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-600 sm:px-4 sm:text-sm"
                 >
-                  Select →
+                  {copy.select}
                 </button>
               </>
             )}
@@ -1089,12 +1099,17 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                     <div className="min-w-0 text-left md:text-right">
                       {lowestDiscoveredFare != null && (
                         <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                          From ₹{lowestDiscoveredFare}
+                          {fillTemplate(copy.fromFare, {
+                            fare: lowestDiscoveredFare,
+                          })}
                         </p>
                       )}
                       <p className="max-w-[160px] truncate text-xs font-bold text-emerald-600 sm:max-w-none">
-                        🎉 Found {discoveredCount} confirmed ticket
-                        {discoveredCount > 1 ? "s" : ""}
+                        🎉{" "}
+                        {fillTemplate(
+                          discoveredCount > 1 ? copy.foundMany : copy.foundOne,
+                          { n: discoveredCount },
+                        )}
                       </p>
                     </div>
 
@@ -1106,14 +1121,14 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                       }}
                       className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
                     >
-                      Select →
+                      {copy.select}
                     </button>
                   </>
                 ) : (
                   <>
                     <div className="min-w-0 text-left md:text-right">
                       <p className="text-xs font-medium text-slate-500">
-                        All classes waitlisted
+                        {copy.allWaitlisted}
                       </p>
                     </div>
 
@@ -1126,7 +1141,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                       }}
                       className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      Re-scan
+                      {copy.rescan}
                     </button>
                   </>
                 )}
@@ -1139,7 +1154,9 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 {lowestStartingFare != null && (
                   <div className="min-w-0 text-left md:text-right">
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      From ₹{lowestStartingFare}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestStartingFare,
+                      })}
                     </p>
                   </div>
                 )}
@@ -1152,7 +1169,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                   }}
                   className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
                 >
-                  Find Tickets
+                  {copy.findTickets}
                 </button>
               </>
             )}
@@ -1160,7 +1177,9 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
             {/* Error State */}
             {!isDirectAvailable && !loading && error && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-amber-700">Scan failed</span>
+                <span className="text-xs text-amber-700">
+                  {copy.scanFailed}
+                </span>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1170,7 +1189,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                   }}
                   className="flex min-h-[38px] items-center text-xs font-bold text-blue-600 underline"
                 >
-                  Retry
+                  {copy.retry}
                 </button>
               </div>
             )}

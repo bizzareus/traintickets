@@ -3,6 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { AVAILABLE_TRAIN_CLASSES } from "@/lib/trainClasses";
 import { cn } from "@/lib/utils";
+import type { HomeClassNames } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
+
+export type ClassSelectLabels = {
+  allShort: string;
+  allClasses: string;
+  classAria: string;
+  classListAria: string;
+  names: HomeClassNames;
+};
+
+const EN_CLASS_LABELS: ClassSelectLabels = {
+  allShort: enLanding.chrome.allShort,
+  allClasses: enLanding.chrome.allClasses,
+  classAria: enLanding.chrome.classAria,
+  classListAria: enLanding.chrome.classListAria,
+  names: enLanding.chrome.classNames,
+};
 
 interface TrainClassMultiSelectProps {
   selectedClasses: string[];
@@ -10,6 +28,7 @@ interface TrainClassMultiSelectProps {
   compact?: boolean;
   dropUp?: boolean;
   className?: string;
+  labels?: ClassSelectLabels;
 }
 
 export function TrainClassMultiSelect({
@@ -18,6 +37,7 @@ export function TrainClassMultiSelect({
   compact = false,
   dropUp = false,
   className,
+  labels = EN_CLASS_LABELS,
 }: TrainClassMultiSelectProps) {
   const isAllSelected = selectedClasses.length === 0;
   const selectedSet = new Set(selectedClasses.map((c) => c.toUpperCase()));
@@ -44,6 +64,7 @@ export function TrainClassMultiSelect({
       compact={compact}
       dropUp={dropUp}
       className={className}
+      labels={labels}
     />
   );
 }
@@ -56,6 +77,7 @@ function TrainClassDropdown({
   compact,
   dropUp,
   className,
+  labels,
 }: {
   selectedSet: Set<string>;
   isAllSelected: boolean;
@@ -64,6 +86,7 @@ function TrainClassDropdown({
   compact: boolean;
   dropUp: boolean;
   className?: string;
+  labels: ClassSelectLabels;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -86,7 +109,7 @@ function TrainClassDropdown({
     };
   }, [open]);
 
-  const label = isAllSelected ? "All" : [...selectedSet].join(", ");
+  const label = isAllSelected ? labels.allShort : [...selectedSet].join(", ");
 
   return (
     <div
@@ -98,7 +121,7 @@ function TrainClassDropdown({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Select train travel classes"
+        aria-label={labels.classAria}
         title={label}
         className={cn(
           "block w-full touch-manipulation truncate rounded-md text-left font-semibold",
@@ -129,7 +152,7 @@ function TrainClassDropdown({
       {open && (
         <ul
           role="listbox"
-          aria-label="Train travel classes"
+          aria-label={labels.classListAria}
           aria-multiselectable="true"
           className={cn(
             "absolute z-[60] max-h-64 overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg",
@@ -162,17 +185,19 @@ function TrainClassDropdown({
               >
                 ✓
               </span>
-              All classes
+              {labels.allClasses}
             </button>
           </li>
           {AVAILABLE_TRAIN_CLASSES.map((cls) => {
             const active = selectedSet.has(cls.code);
+            const name =
+              labels.names[cls.code as keyof HomeClassNames] ?? cls.name;
             return (
               <li key={cls.code} role="option" aria-selected={active}>
                 <button
                   type="button"
-                  title={cls.name}
-                  aria-label={cls.name}
+                  title={name}
+                  aria-label={name}
                   onClick={() => onToggle(cls.code)}
                   className={cn(
                     "flex w-full touch-manipulation items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none",
@@ -192,7 +217,7 @@ function TrainClassDropdown({
                   >
                     ✓
                   </span>
-                  {cls.name}
+                  {name}
                 </button>
               </li>
             );

@@ -15,7 +15,7 @@ export default function HomePage() {
     <HomeClient
       lang="en"
       t={getHomeStrings("en")}
-      featuredGuides={listFeaturedGuides()}
+      featuredGuides={listFeaturedGuides("en")}
     />
   );
 }

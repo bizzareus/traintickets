@@ -60,7 +60,7 @@ export default async function LocalizedHomePage({ params }: Props) {
     <HomeClient
       lang={lang}
       t={getHomeStrings(lang)}
-      featuredGuides={listFeaturedGuides()}
+      featuredGuides={listFeaturedGuides(lang)}
     />
   );
 }

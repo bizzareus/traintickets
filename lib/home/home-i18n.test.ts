@@ -29,6 +29,19 @@ test("getHomeStrings - returns cached reference on consecutive calls", () => {
   assert.strictEqual(call1, call2);
 });
 
+test("getHomeStrings - every homepage locale translates the landing copy", () => {
+  const en = getHomeStrings("en");
+  for (const lang of ["hi", "mr", "bn", "ta", "te", "ml"] as const) {
+    const t = getHomeStrings(lang);
+    assert.notEqual(t.landing.split.title, en.landing.split.title);
+    assert.notEqual(t.landing.chrome.classLabel, en.landing.chrome.classLabel);
+    assert.notEqual(t.landing.pnrSeo.faqs[0]?.q, en.landing.pnrSeo.faqs[0]?.q);
+    assert.equal(t.landing.pnrSeo.faqs.length, en.landing.pnrSeo.faqs.length);
+    assert.ok(t.nav.about.length > 0);
+    assert.notEqual(t.nav.about, en.nav.about);
+  }
+});
+
 test("isHomeLang - validates supported home languages", () => {
   assert.equal(isHomeLang("en"), true);
   assert.equal(isHomeLang("hi"), true);

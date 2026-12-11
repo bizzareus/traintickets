@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { HomeStrings } from "@/lib/home/home-langs";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
 import { MobileNav, type NavLink } from "@/components/MobileNav";
 import { HomeLanguageDropdown } from "@/components/home/HomeLanguageDropdown";
 import { BonusCreditsBanner } from "@/components/search-credits/BonusCreditsBanner";
@@ -12,6 +13,7 @@ const DEFAULT_NAV: HomeStrings["nav"] = {
   chartTimes: "Chart Times",
   foodMenu: "Food Menu",
   blog: "Guides",
+  about: "About",
 };
 
 /**
@@ -23,20 +25,30 @@ export function Header({
   lang,
   nav = DEFAULT_NAV,
   showLanguage = false,
+  chrome,
+  languageLabel = "Language:",
 }: {
   lang?: string;
   nav?: HomeStrings["nav"];
   /** Show the borderless language dropdown next to the logo (homepage only). */
   showLanguage?: boolean;
+  chrome?: HomeChromeCopy;
+  languageLabel?: string;
 } = {}) {
+  const aboutLabel = nav.about || chrome?.about || "About";
+  const openMenu = chrome?.openMenu ?? "Open menu";
+  const closeMenu = chrome?.closeMenu ?? "Close menu";
   const homeHref = lang && lang !== "en" ? `/${lang}` : "/";
+  const blogHref = lang && lang !== "en" ? `/blog/${lang}` : "/blog";
+  const chartVacancyHref =
+    lang === "hi" ? "/hi/chart-vacancy" : "/chart-vacancy";
 
   const links: NavLink[] = [
-    { href: "/blog", label: nav.blog || "Guides" },
+    { href: blogHref, label: nav.blog || "Guides" },
     { href: "/chart-times", label: nav.chartTimes || "Chart Times" },
     { href: "/irctc-train-food-menu", label: nav.foodMenu || "Food Menu" },
-    { href: "/chart-vacancy", label: nav.chartVacancy || "Chart Vacancy" },
-    { href: "/about", label: "About" },
+    { href: chartVacancyHref, label: nav.chartVacancy || "Chart Vacancy" },
+    { href: "/about", label: aboutLabel },
   ];
 
   return (
@@ -51,7 +63,10 @@ export function Header({
               LastBerth
             </Link>
             {showLanguage && (
-              <HomeLanguageDropdown currentLang={lang ?? "en"} />
+              <HomeLanguageDropdown
+                currentLang={lang ?? "en"}
+                ariaLabel={languageLabel}
+              />
             )}
           </div>
           {/* Desktop inline nav (md+) */}
@@ -69,12 +84,17 @@ export function Header({
               </Link>
             ))}
             <span aria-hidden="true" className="h-4 w-px bg-slate-200" />
-            <HeaderCreditsBadge variant="desktop" />
+            <HeaderCreditsBadge variant="desktop" chrome={chrome} />
           </nav>
           {/* Mobile credits / sign-in pill + hamburger menu (below md) */}
           <div className="flex items-center gap-1.5 md:hidden">
-            <HeaderCreditsBadge variant="desktop" />
-            <MobileNav links={links} />
+            <HeaderCreditsBadge variant="desktop" chrome={chrome} />
+            <MobileNav
+              links={links}
+              chrome={chrome}
+              openMenu={openMenu}
+              closeMenu={closeMenu}
+            />
           </div>
         </div>
       </header>

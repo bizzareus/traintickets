@@ -1,11 +1,16 @@
 "use client";
 
+import { fillTemplate } from "@/lib/home/fill-template";
+import { enLanding } from "@/lib/home/landing/en";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
+
 interface TrainSearchSkeletonProps {
   fromCode?: string;
   fromName?: string;
   toCode?: string;
   toName?: string;
   count?: number;
+  chrome?: HomeChromeCopy;
 }
 
 export function TrainSearchSkeleton({
@@ -14,6 +19,7 @@ export function TrainSearchSkeleton({
   toCode,
   toName,
   count = 3,
+  chrome = enLanding.chrome,
 }: TrainSearchSkeletonProps) {
   const fromDisplay = fromCode
     ? fromName
@@ -26,12 +32,10 @@ export function TrainSearchSkeleton({
     <div
       className="space-y-5"
       role="status"
-      aria-label="Loading train search results"
+      aria-label={chrome.searchingAria}
       aria-busy="true"
     >
-      <span className="sr-only">
-        Searching available trains and checking seat availability...
-      </span>
+      <span className="sr-only">{chrome.searchingSr}</span>
 
       {/* Top Status Shimmer Bar */}
       <div className="shadow-xs overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -40,8 +44,11 @@ export function TrainSearchSkeleton({
             <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
             <p className="text-sm font-semibold text-slate-800">
               {fromDisplay && toDisplay
-                ? `Searching all trains and availability from ${fromDisplay} to ${toDisplay}...`
-                : "Searching all trains and checking live availability..."}
+                ? fillTemplate(chrome.searchingRoute, {
+                    from: fromDisplay,
+                    to: toDisplay,
+                  })
+                : chrome.searchingLive}
             </p>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeaderCreditsBadge } from "@/components/search-credits/HeaderCreditsBadge";
+import type { HomeChromeCopy } from "@/lib/home/home-landing-types";
 
 export type NavLink = { href: string; label: string };
 
@@ -11,7 +12,17 @@ export type NavLink = { href: string; label: string };
  * Mobile header menu: a hamburger button that toggles a dropdown of the nav
  * links. Shown below md; the desktop inline nav takes over at md+.
  */
-export function MobileNav({ links }: { links: NavLink[] }) {
+export function MobileNav({
+  links,
+  chrome,
+  openMenu = "Open menu",
+  closeMenu = "Close menu",
+}: {
+  links: NavLink[];
+  chrome?: HomeChromeCopy;
+  openMenu?: string;
+  closeMenu?: string;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -19,7 +30,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
     <div className="md:hidden">
       <button
         type="button"
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? closeMenu : openMenu}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -82,6 +93,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
             ))}
             <HeaderCreditsBadge
               variant="mobile"
+              chrome={chrome}
               onNavigate={() => setOpen(false)}
             />
           </nav>
