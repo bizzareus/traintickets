@@ -19,6 +19,7 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { isValidEmail } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import { renderSearchCreditsBonusEmail } from './search-credits-email';
 import { Auth0Service } from './auth0.service';
@@ -116,8 +117,6 @@ export function normalizePhone(raw: unknown): string | null {
   return null;
 }
 
-const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /**
  * Detect whether a single contact string is an email or mobile, then validate.
  * `@` → email; otherwise phone (Indian 10-digit / E.164).
@@ -137,7 +136,7 @@ export function parseContact(raw: unknown): {
   const contact = raw.trim();
   if (contact.includes('@')) {
     const email = contact.toLowerCase();
-    return CONTACT_EMAIL_RE.test(email)
+    return isValidEmail(email)
       ? { email, mobile: null, error: null }
       : {
           email: null,

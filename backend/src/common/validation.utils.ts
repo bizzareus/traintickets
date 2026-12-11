@@ -46,7 +46,12 @@ export function extract10DigitIndianMobile(
   return null;
 }
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * Practical email shape (HTML-ish). Rejects prefixes like `mailto:` that the
+ * older `/^[^\s@]+@…/` pattern wrongly accepted.
+ */
+export const EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export function isValidEmail(email: string | null | undefined): boolean {
   if (!email) return false;

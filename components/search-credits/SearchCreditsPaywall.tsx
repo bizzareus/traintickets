@@ -454,15 +454,6 @@ export function SearchCreditsPaywall({
             </div>
           ) : (
             <div className="mt-5 space-y-4">
-              {hasSavedContact && (
-                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-                  Signed in as{" "}
-                  <span className="font-semibold">
-                    {balance?.user?.phone || balance?.user?.email}
-                  </span>
-                  . Credits are linked to this account.
-                </p>
-              )}
               {authenticated && <CreditSignInHelp />}
 
               {checkoutOpen && payUrl ? (

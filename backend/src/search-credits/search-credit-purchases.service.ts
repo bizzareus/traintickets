@@ -20,6 +20,7 @@ import {
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
+import { isValidEmail } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import {
   SearchCreditsService,
@@ -76,7 +77,7 @@ export class SearchCreditPurchasesService {
   ) {
     const email = input.contactEmail?.trim() || null;
     const mobile = normalizePhone(input.contactMobile) || null;
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !isValidEmail(email)) {
       throw new BadRequestException('Enter a valid email address');
     }
     if (input.contactMobile?.trim() && !mobile) {

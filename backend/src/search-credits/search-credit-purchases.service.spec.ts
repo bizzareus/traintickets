@@ -200,6 +200,11 @@ describe('SearchCreditPurchasesService', () => {
     await expect(
       service.createPurchase(mockReq(), { contactEmail: 'not-an-email' }),
     ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.createPurchase(mockReq(), {
+        contactEmail: 'mailto:mrpranavjha@gmail.com',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
 
     credits.resolveUser.mockResolvedValueOnce(null);
     await expect(

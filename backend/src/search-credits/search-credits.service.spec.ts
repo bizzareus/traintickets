@@ -597,6 +597,11 @@ describe('SearchCreditsService', () => {
         service.signInWithContact({ contact: 'not-an-email@' }),
       ).rejects.toBeInstanceOf(HttpException);
       await expect(
+        service.signInWithContact({
+          contact: 'mailto:mrpranavjha@gmail.com',
+        }),
+      ).rejects.toBeInstanceOf(HttpException);
+      await expect(
         service.signInWithContact({ contact: '12345' }),
       ).rejects.toBeInstanceOf(HttpException);
     });
@@ -612,6 +617,22 @@ describe('SearchCreditsService', () => {
       [
         '  Rider@Example.COM ',
         { email: 'rider@example.com', mobile: null, error: null },
+      ],
+      [
+        'mailto:mrpranavjha@gmail.com',
+        {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        },
+      ],
+      [
+        'not-an-email@',
+        {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        },
       ],
     ])('parses %s', (input, expected) => {
       expect(parseContact(input)).toEqual(expected);
