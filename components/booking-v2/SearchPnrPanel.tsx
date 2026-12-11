@@ -598,7 +598,9 @@ export function SearchPnrPanel({
                           }`}
                         >
                           <span className="shrink-0 font-bold text-slate-700">
-                            {fillTemplate(copy.passenger, { n: passenger.Number })}
+                            {fillTemplate(copy.passenger, {
+                              n: passenger.Number,
+                            })}
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             {bookingDisplay && (

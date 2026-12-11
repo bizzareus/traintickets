@@ -141,7 +141,9 @@ export function HowSplitBookingWorks({
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs font-bold text-slate-400">{copy.to}</div>
+                      <div className="text-xs font-bold text-slate-400">
+                        {copy.to}
+                      </div>
                       <div className="text-base font-bold text-slate-900">
                         {copy.ajmer}
                       </div>
@@ -262,9 +264,7 @@ export function HowSplitBookingWorks({
                     className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                     aria-hidden="true"
                   />
-                  <span>
-                    {copy.stayOnBoard}
-                  </span>
+                  <span>{copy.stayOnBoard}</span>
                 </div>
               </div>
             </div>

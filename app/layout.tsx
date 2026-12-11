@@ -242,13 +242,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* Analytics first so PostHog client chunk + eager init run before other interactive scripts */}
         <AnalyticsProvider>
           <SearchCreditsSessionProvider>
-          <div className="flex min-h-screen flex-col">
-            <main className="min-h-[75vh] flex-1">{children}</main>
-            <SiteFooter
-              chartTimesPages={chartTimesPages}
-              foodMenuPages={foodMenuPages}
-            />
-          </div>
+            <div className="flex min-h-screen flex-col">
+              <main className="min-h-[75vh] flex-1">{children}</main>
+              <SiteFooter
+                chartTimesPages={chartTimesPages}
+                foodMenuPages={foodMenuPages}
+              />
+            </div>
           </SearchCreditsSessionProvider>
         </AnalyticsProvider>
         <GoogleAnalytics />

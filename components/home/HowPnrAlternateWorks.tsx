@@ -163,9 +163,7 @@ export function HowPnrAlternateWorks({
                     <p className="font-semibold text-rose-900">
                       {copy.standardTitle}
                     </p>
-                    <p className="mt-0.5 text-slate-600">
-                      {copy.standardBody}
-                    </p>
+                    <p className="mt-0.5 text-slate-600">{copy.standardBody}</p>
                   </div>
                 </div>
 
@@ -252,9 +250,7 @@ export function HowPnrAlternateWorks({
                     className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                     aria-hidden="true"
                   />
-                  <span>
-                    {copy.stayOnBoard}
-                  </span>
+                  <span>{copy.stayOnBoard}</span>
                 </div>
               </div>
             </div>

@@ -87,7 +87,8 @@ export const getHomeStrings = cache((lang: string): HomeStrings => {
   if (cached) return cached;
 
   const en = getEnglish();
-  const json = normalized === "en" ? en : mergeStrings(en, readLangFile(normalized));
+  const json =
+    normalized === "en" ? en : mergeStrings(en, readLangFile(normalized));
   const result: HomeStrings = {
     ...json,
     landing: HOME_LANDING_COPY[normalized],

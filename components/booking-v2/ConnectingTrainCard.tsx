@@ -405,9 +405,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
         }
       } catch (err: unknown) {
         if ((err as Error)?.name !== "AbortError") {
-          setError(
-            err instanceof Error ? err.message : copy.searchFailed,
-          );
+          setError(err instanceof Error ? err.message : copy.searchFailed);
         }
       } finally {
         setLoading(false);
@@ -620,7 +618,9 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                   }}
                   className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600 sm:text-xs"
                 >
-                  <span>{isExpanded ? copy.hideDetails : copy.routeDetails}</span>
+                  <span>
+                    {isExpanded ? copy.hideDetails : copy.routeDetails}
+                  </span>
                   {isExpanded ? (
                     <ChevronUp className="h-3 w-3" />
                   ) : (

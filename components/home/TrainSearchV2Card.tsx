@@ -1064,11 +1064,15 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <div className="min-w-0 text-left md:text-right">
                   {lowestDiscoveredFare != null ? (
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      {fillTemplate(copy.fromFare, { fare: lowestDiscoveredFare })}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestDiscoveredFare,
+                      })}
                     </p>
                   ) : lowestStartingFare != null ? (
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      {fillTemplate(copy.fromFare, { fare: lowestStartingFare })}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestStartingFare,
+                      })}
                     </p>
                   ) : (
                     <p className="text-xs font-medium text-slate-400">
@@ -1095,7 +1099,9 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                     <div className="min-w-0 text-left md:text-right">
                       {lowestDiscoveredFare != null && (
                         <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                          {fillTemplate(copy.fromFare, { fare: lowestDiscoveredFare })}
+                          {fillTemplate(copy.fromFare, {
+                            fare: lowestDiscoveredFare,
+                          })}
                         </p>
                       )}
                       <p className="max-w-[160px] truncate text-xs font-bold text-emerald-600 sm:max-w-none">
@@ -1148,7 +1154,9 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 {lowestStartingFare != null && (
                   <div className="min-w-0 text-left md:text-right">
                     <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      {fillTemplate(copy.fromFare, { fare: lowestStartingFare })}
+                      {fillTemplate(copy.fromFare, {
+                        fare: lowestStartingFare,
+                      })}
                     </p>
                   </div>
                 )}
@@ -1169,7 +1177,9 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
             {/* Error State */}
             {!isDirectAvailable && !loading && error && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-amber-700">{copy.scanFailed}</span>
+                <span className="text-xs text-amber-700">
+                  {copy.scanFailed}
+                </span>
                 <button
                   type="button"
                   onClick={(e) => {

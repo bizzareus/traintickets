@@ -53,11 +53,7 @@ function getDesktopTone(
   };
 }
 
-function CreditsSkeleton({
-  className,
-}: {
-  className?: string;
-}) {
+function CreditsSkeleton({ className }: { className?: string }) {
   return (
     <span
       className={cn(

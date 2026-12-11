@@ -360,19 +360,26 @@ function BookingV2PageContent({
   const resultClasses = submittedSearch?.classes;
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
-  const handleJourneyDateChange = useCallback((ymd: string) => {
-    const error = getJourneyDateError(ymd, new Date(), journeyDateMessages(chrome));
-    if (error) {
-      setSearchError(error);
-      return;
-    }
-    setJourneyDate(ymd);
-    setSearchError(null);
-    trackAnalyticsEvent({
-      name: "search_date_selected",
-      properties: { journey_date: ymd },
-    });
-  }, [chrome]);
+  const handleJourneyDateChange = useCallback(
+    (ymd: string) => {
+      const error = getJourneyDateError(
+        ymd,
+        new Date(),
+        journeyDateMessages(chrome),
+      );
+      if (error) {
+        setSearchError(error);
+        return;
+      }
+      setJourneyDate(ymd);
+      setSearchError(null);
+      trackAnalyticsEvent({
+        name: "search_date_selected",
+        properties: { journey_date: ymd },
+      });
+    },
+    [chrome],
+  );
 
   const swapStations = useCallback(() => {
     setFromSt(toSt);
@@ -788,16 +795,11 @@ function BookingV2PageContent({
       });
       if (!result.ok) {
         if (result.code === "share_rejected") return;
-        window.alert(
-          result.message ??
-            chrome.shareFailed,
-        );
+        window.alert(result.message ?? chrome.shareFailed);
         return;
       }
       if (result.via === "download") {
-        window.alert(
-          chrome.shareSaved,
-        );
+        window.alert(chrome.shareSaved);
       }
     } finally {
       setAltShareBusy(false);

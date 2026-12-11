@@ -39,13 +39,15 @@ export const enLanding: HomeLandingCopy = {
     direct: "Direct",
     oneStop: "1 Stop",
     selectStops: "Select Direct or 1 Stop to see journeys.",
-    noOneStop: "No 1-stop connections found for this route on the selected date.",
+    noOneStop:
+      "No 1-stop connections found for this route on the selected date.",
     noDirect: "No direct trains found for this route on the selected date.",
     directResults: "Direct train results",
     connectingTitle: "1-Stop Connecting Trains",
     routesCount: "{n} routes",
     connectingVia: "Comfortable stopover via {stations}",
-    connectingFallback: "Comfortable 1-stop connections via major railway junctions",
+    connectingFallback:
+      "Comfortable 1-stop connections via major railway junctions",
     confirmedOptions: "Confirmed options available",
     connectingSearch: "Searching connecting trains and layovers...",
     connectingSearchHint: "Analyzing junction transfers along your route",
@@ -56,33 +58,42 @@ export const enLanding: HomeLandingCopy = {
     trustAria: "Platform trust credentials",
     searchingAria: "Loading train search results",
     searchingSr: "Searching available trains and checking seat availability...",
-    searchingRoute: "Searching all trains and availability from {from} to {to}...",
+    searchingRoute:
+      "Searching all trains and availability from {from} to {to}...",
     searchingLive: "Searching all trains and checking live availability...",
     selectStations: "Select both stations.",
     pickDate: "Pick a journey date.",
     searchFailed: "Search failed",
-    offline: "You appear to be offline. Check your internet connection and try again.",
+    offline:
+      "You appear to be offline. Check your internet connection and try again.",
     timeout: "The connection timed out. Check your internet and try again.",
     stationUnavailable: "Station search service unavailable. Try again.",
     typeMoreStations: "Type at least 2 characters to search.",
-    stationsLoadFailed: "Could not load stations. Check that the API is running (NEXT_PUBLIC_API_URL).",
+    stationsLoadFailed:
+      "Could not load stations. Check that the API is running (NEXT_PUBLIC_API_URL).",
     dateInvalid: "Select a valid journey date.",
     datePast: "Select today or a later journey date.",
-    dateFuture: "Booking for {journey} opens on {opens} at 8:00 AM IST. Please select a date within the 60-day advance booking window.",
-    shareFailed: "Could not capture or share this screen. Try again or take a manual screenshot.",
-    shareSaved: "Image saved. Open WhatsApp, pick a chat, and attach this image from your downloads or gallery.",
+    dateFuture:
+      "Booking for {journey} opens on {opens} at 8:00 AM IST. Please select a date within the 60-day advance booking window.",
+    shareFailed:
+      "Could not capture or share this screen. Try again or take a manual screenshot.",
+    shareSaved:
+      "Image saved. Open WhatsApp, pick a chat, and attach this image from your downloads or gallery.",
     scanFirst: "Search trains first, then scan the listed trains.",
     unknownError: "Unknown error",
     requestFailed: "Request failed",
     cancelTitle: "Cancel ongoing ticket search?",
-    cancelBodyOne: "Tickets are still being searched for {n} train. Starting a new search will cancel it. Are you sure you want to continue?",
-    cancelBodyMany: "Tickets are still being searched for {n} trains. Starting a new search will cancel them. Are you sure you want to continue?",
+    cancelBodyOne:
+      "Tickets are still being searched for {n} train. Starting a new search will cancel it. Are you sure you want to continue?",
+    cancelBodyMany:
+      "Tickets are still being searched for {n} trains. Starting a new search will cancel them. Are you sure you want to continue?",
     cancelKeep: "Keep searching",
     cancelYes: "Yes, start new search",
   },
   guides: {
     heading: "Train travel guides & IRCTC booking help",
-    subtitle: "Practical, original guides written for Indian Railways passengers — booking windows, waitlist types, chart preparation, refunds, and how to find a confirmed seat when the direct ticket is waitlisted.",
+    subtitle:
+      "Practical, original guides written for Indian Railways passengers — booking windows, waitlist types, chart preparation, refunds, and how to find a confirmed seat when the direct ticket is waitlisted.",
     minRead: "{n} min read",
     updated: "Updated {date}",
     read: "Read guide",
@@ -95,7 +106,8 @@ export const enLanding: HomeLandingCopy = {
     train: "Train",
     placeholder: "Search train name or number…",
     searching: "Searching trains…",
-    loadError: "Couldn't load trains — enter a train number directly to continue.",
+    loadError:
+      "Couldn't load trains — enter a train number directly to continue.",
     noTrains: "No trains found for “{q}”",
     typeMore: "Type at least 2 characters to search…",
     popular: "Popular Trains",
@@ -109,7 +121,8 @@ export const enLanding: HomeLandingCopy = {
     checking: "Checking PNR",
     submit: "Find Alternate Tickets",
     invalid: "PNR must be a 10-digit number.",
-    serverIssue: "There is an issue with railways server we are not able to figure out the status",
+    serverIssue:
+      "There is an issue with railways server we are not able to figure out the status",
     fetchFailed: "Failed to fetch PNR status.",
     confirmTkt: "Go to ConfirmTkt for PNR Analysis",
     quota: "Quota",
@@ -121,14 +134,16 @@ export const enLanding: HomeLandingCopy = {
     passengers: "Passenger Seat Status",
     passenger: "Passenger {n}",
     chartAlert: "Get Ticket Alert (Chart expected at {time})",
-    chartAlertActive: "Chart alert active for {train}! We'll notify you when charting finishes (around {time}).",
+    chartAlertActive:
+      "Chart alert active for {train}! We'll notify you when charting finishes (around {time}).",
   },
   split: {
     badge: "How LastBerth Works",
     tabExample: "Graphic Example",
     tabWhy: "Why It Works",
     title: "Direct Ticket Waitlisted? How We Find You Confirmed Seats",
-    subtitleBefore: "Indian Railways divides train berths across intermediate station quotas. When direct tickets are sold out, empty seats are almost always available across intermediate legs of the ",
+    subtitleBefore:
+      "Indian Railways divides train berths across intermediate station quotas. When direct tickets are sold out, empty seats are almost always available across intermediate legs of the ",
     subtitleEm: "exact same train",
     examplePrefix: "Real Route Example:",
     exampleRoute: "Delhi to Ajmer (Train 12015 Ajmer Shatabdi)",
@@ -142,7 +157,8 @@ export const enLanding: HomeLandingCopy = {
     jaipur: "Jaipur",
     kishangarh: "Kishangarh",
     directResultTitle: "Direct booking result:",
-    directResultBody: "Waiting List (WL 45). High chance of non-confirmation. E-tickets get auto-cancelled if waitlisted at chart preparation.",
+    directResultBody:
+      "Waiting List (WL 45). High chance of non-confirmation. E-tickets get auto-cancelled if waitlisted at chart preparation.",
     directFoot: "Direct quota exhausted across standard booking apps",
     solution: "LastBerth Solution",
     splitTitle: "3-Ticket Quota Split",
@@ -152,22 +168,28 @@ export const enLanding: HomeLandingCopy = {
     discoverAfter: " on the same train:",
     ticketOf: "Ticket {n} of 3",
     available: "AVAILABLE {n}",
-    stayOnBoard: "You stay on board the whole way from Delhi to Ajmer with confirmed seats!",
+    stayOnBoard:
+      "You stay on board the whole way from Delhi to Ajmer with confirmed seats!",
     legalTitle: "100% Legal IRCTC Booking",
-    legalBody: "Booking consecutive legs for the same passenger on the same train is completely permitted under official Indian Railways ticketing guidelines.",
+    legalBody:
+      "Booking consecutive legs for the same passenger on the same train is completely permitted under official Indian Railways ticketing guidelines.",
     sameJourneyTitle: "Same Train, Same Journey",
-    sameJourneyBody: "You board your train at your origin and alight at your destination. You never change trains or wait on platforms between legs.",
+    sameJourneyBody:
+      "You board your train at your origin and alight at your destination. You never change trains or wait on platforms between legs.",
     scanTitle: "Instant Algorithmic Scan",
-    scanBody: "LastBerth scans dozens of station combinations along the train's route in seconds to assemble contiguous confirmed segments automatically.",
+    scanBody:
+      "LastBerth scans dozens of station combinations along the train's route in seconds to assemble contiguous confirmed segments automatically.",
     quotaTitle: "Why does direct quota sell out while split quotas have seats?",
-    quotaBody: "Indian Railways allocates specific quotas (General Quota, Remote Location Quota, Pooled Quota) to different station pairs along a route. High-demand city pairs like Delhi → Ajmer often exhaust their General Quota weeks in advance. However, station quotas like Delhi → Jaipur, Jaipur → Kishangarh, or Kishangarh → Ajmer often retain unsold seats on that identical departure date!",
+    quotaBody:
+      "Indian Railways allocates specific quotas (General Quota, Remote Location Quota, Pooled Quota) to different station pairs along a route. High-demand city pairs like Delhi → Ajmer often exhaust their General Quota weeks in advance. However, station quotas like Delhi → Jaipur, Jaipur → Kishangarh, or Kishangarh → Ajmer often retain unsold seats on that identical departure date!",
   },
   pnrHow: {
     badge: "How LastBerth PNR Seat Finder Works",
     tabExample: "Visual Example",
     tabWhy: "Why It Works",
     title: "Waitlisted PNR? How We Find You Confirmed Seats",
-    subtitleBefore: "When you enter your 10-digit PNR, we inspect live IRCTC passenger status. If your ticket is waitlisted, our engine automatically searches intermediate quotas on your ",
+    subtitleBefore:
+      "When you enter your 10-digit PNR, we inspect live IRCTC passenger status. If your ticket is waitlisted, our engine automatically searches intermediate quotas on your ",
     subtitleEm: "exact same train",
     subtitleAfter: " to find you the most available confirmed seat options.",
     examplePrefix: "Real PNR Scenario:",
@@ -182,7 +204,8 @@ export const enLanding: HomeLandingCopy = {
     kota: "Kota",
     waitingList: "Waiting List",
     standardTitle: "What standard apps tell you:",
-    standardBody: "You are waitlisted (WL 38). Standard apps only show your queue position. If it stays WL at chart preparation, your e-ticket is auto-cancelled and you cannot board.",
+    standardBody:
+      "You are waitlisted (WL 38). Standard apps only show your queue position. If it stays WL at chart preparation, your e-ticket is auto-cancelled and you cannot board.",
     standardFoot: "Leaves you uncertain until chart preparation",
     solution: "LastBerth Solution",
     splitTitle: "Same-Train Quota Discovery",
@@ -192,17 +215,23 @@ export const enLanding: HomeLandingCopy = {
     discoverAfter: " on intermediate station quotas of the same train:",
     legOf: "Seat Leg {n} of 2",
     available: "AVAILABLE {n}",
-    stayOnBoard: "You board at Delhi and travel all the way to Mumbai with confirmed berths!",
+    stayOnBoard:
+      "You board at Delhi and travel all the way to Mumbai with confirmed berths!",
     hiddenTitle: "Hidden Quota Availability",
-    hiddenBody: "Indian Railways divides train berths across multiple intermediate quotas. When end-to-end direct berths are sold out, intermediate segments frequently remain vacant.",
+    hiddenBody:
+      "Indian Railways divides train berths across multiple intermediate quotas. When end-to-end direct berths are sold out, intermediate segments frequently remain vacant.",
     legalTitle: "100% Legal IRCTC Booking",
-    legalBody: "Booking consecutive segments for the same passenger on the same train is completely permitted under official Indian Railways ticketing guidelines.",
+    legalBody:
+      "Booking consecutive segments for the same passenger on the same train is completely permitted under official Indian Railways ticketing guidelines.",
     noChangeTitle: "Zero Train Changing",
-    noChangeBody: "You board at your originating station and disembark at your destination. You never switch trains or wait on platforms between stations.",
+    noChangeBody:
+      "You board at your originating station and disembark at your destination. You never switch trains or wait on platforms between stations.",
   },
   pnrSeo: {
-    heading: "Waitlisted PNR? How to confirm your seat & find alternate tickets",
-    subtitle: "Clear, practical answers to what happens when your IRCTC PNR is waitlisted, how our alternate seat engine finds available berths, and your options before chart preparation.",
+    heading:
+      "Waitlisted PNR? How to confirm your seat & find alternate tickets",
+    subtitle:
+      "Clear, practical answers to what happens when your IRCTC PNR is waitlisted, how our alternate seat engine finds available berths, and your options before chart preparation.",
     seeAlso: "See also:",
     faqs: [
       {
