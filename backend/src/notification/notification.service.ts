@@ -549,7 +549,7 @@ export class NotificationService {
       params.to,
       getCreditRetargetingSubject(template),
       renderCreditRetargetingHtml(template),
-      { skipBcc: true },
+      { skipBcc: false },
     );
   }
 
