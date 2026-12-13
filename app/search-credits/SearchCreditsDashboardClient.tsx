@@ -133,11 +133,11 @@ export function SearchCreditsDashboardClient() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
-          Search Credits Wallet
+          Credits Wallet
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-500 sm:text-[15px]">
-          1 credit = 1 successful confirmed-seat alternate search. Failed
-          searches are never deducted. Credits never expire.
+          1 credit = 1 successful search. Failed searches are never deducted.
+          Credits never expire.
         </p>
       </div>
 
@@ -200,12 +200,6 @@ export function SearchCreditsDashboardClient() {
                     </span>
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                    {accountContact
-                      ? `Credits sync automatically across all devices signed in with ${accountContact}.`
-                      : "Credits sync automatically across your signed-in account."}
-                  </p>
-
                   <p className="mt-2 text-xs text-slate-500">
                     {(balance?.totalPurchased ?? 0) > 0 && (
                       <span>
@@ -221,11 +215,6 @@ export function SearchCreditsDashboardClient() {
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <div className="flex items-center gap-3">
-                      <span className="text-xs text-slate-500 sm:text-sm">
-                        {paidBalance > 0
-                          ? "Ready to search"
-                          : "Ready to top up"}
-                      </span>
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}

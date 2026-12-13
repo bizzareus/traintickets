@@ -20,7 +20,7 @@ const COL_SPAN_CLASSES = [
 ] as const;
 
 const GUARANTEES = [
-  "1 credit = 1 confirmed-seat alternate search",
+  "1 credit = 1 search",
   "Failed searches are never deducted",
   "Credits never expire",
 ] as const;
