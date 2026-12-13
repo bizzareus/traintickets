@@ -1,116 +1,113 @@
 ---
-title: "Vande Bharat Food: Compulsory Meals & Opt-Out (2026)"
-description: "Is Vande Bharat food compulsory? See the 39-train default meal pilot, revised CC/EC charges, when No Food still works, sleeper menus, and IRCTC rules."
+title: "Vande Bharat Food: Free or Paid, Charges & Opt-Out (2026)"
+description: "Is food free or compulsory on Vande Bharat? IRCTC rolled back mandatory meals on Dec 9, 2026. Check CC/EC charges, No Food opt-out steps, and sleeper menus."
 date: "2026-07-04"
-updated: "2026-12-07"
+updated: "2026-12-13"
 tags:
   - train booking
   - irctc
   - vande bharat
   - vande bharat food charges
-  - compulsory meals
+  - vande bharat food opt out
   - catering rules
   - food refund
 ---
 
 ## TL;DR
 
-**Food is not free on Vande Bharat Express.** Most daytime AC Chair Car (`CC`) and Executive Class (`EC`) tickets still add prepaid meal charges by default, and you can usually select **"No Food"** to remove them. Separately, the Railway Board has ordered a **two-year default opt-in catering pilot on 39 Vande Bharat pairs**, so passengers on those trial trains will be charged for journey-time meals even if they do not plan to eat. IRCTC says the rollout is **staggered**, starting with one or two services by **31 March 2027**, not all 39 at once. Vande Bharat Sleeper trains already treat catering as an integral service with one litre of Rail Neer.
+**Food is not free on Vande Bharat Express, and it is NOT compulsory on daytime Chair Car routes.** On **December 9, 2026**, IRCTC rolled back its proposed 39-train default opt-in meal pilot and officially restored the **"No Food" opt-out option** for passengers. Prepaid catering is still added by default on `CC` and `EC` tickets unless you deselect it before checkout, while **Vande Bharat Sleeper** trains treat catering as an integral part of the ticket with one litre of Rail Neer.
 
 > **Important Information Tool Disclaimer:** LastBerth is an independent rail discovery and seat finding tool. It is **not IRCTC, not Indian Railways, and not affiliated with the Ministry of Railways**. Complete all official train reservations and meal selections directly on authorized IRCTC portals or railway counters.
 
-> ### Need Confirmed Seats on High-Demand Vande Bharat Routes?
+> ### Waitlist or Regret on Your Vande Bharat Train? Find Confirmed Seats Now
 >
-> When direct Vande Bharat bookings show Waitlist (WL) or Regret, LastBerth checks alternate contiguous segments on the same train to help you spot confirmed seats.
+> Don't pay extra or get stuck on a waitlist when direct quotas sell out. Search split-leg confirmed seats on the same Vande Bharat rake, inspect official meal tariffs, or check live post-chart vacancies:
 >
-> **1-Click Corridor Seat Search:**
->
-> - [New Delhi ➔ Varanasi Vande Bharat Route](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_food)
-> - [Mumbai CSMT ➔ SMVT Bengaluru Sleeper Route](/?from=CSMT&to=SMVB&fromName=Mumbai%20CSMT&toName=SMVT%20Bengaluru&src=blog_vande_food)
-> - [Mumbai Central ➔ Ahmedabad Vande Bharat Route](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_food)
-> - [KSR Bengaluru ➔ MGR Chennai Central Route](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_vande_food)
-> - [Howrah ➔ Kamakhya Vande Bharat Sleeper Route](/?from=HWH&to=KYQ&fromName=Howrah%20Jn&toName=Kamakhya%20Jn&src=blog_vande_food)
-> - Browse the [IRCTC Train Food Menu Directory](/irctc-train-food-menu), check live empty berths on [Chart Vacancy](/chart-vacancy), or track chart release windows on [Chart Times](/chart-times).
+> - [Search New Delhi ➔ Varanasi Confirmed Seats](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_food)
+> - [Search Mumbai CSMT ➔ SMVT Bengaluru Sleeper Seats](/?from=CSMT&to=SMVB&fromName=Mumbai%20CSMT&toName=SMVT%20Bengaluru&src=blog_vande_food)
+> - [Search Mumbai Central ➔ Ahmedabad Confirmed Seats](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_food)
+> - [Search KSR Bengaluru ➔ MGR Chennai Confirmed Seats](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_vande_food)
+> - [Search Howrah ➔ Kamakhya Sleeper Seats](/?from=HWH&to=KYQ&fromName=Howrah%20Jn&toName=Kamakhya%20Jn&src=blog_vande_food)
+> - Check exact train dishes on [IRCTC Train Food Menu](/irctc-train-food-menu), live empty berths on [Chart Vacancy](/chart-vacancy), or chart release times on [Chart Times](/chart-times).
 
 ---
 
 ## Is Food Free in Vande Bharat Express or Charged in the Ticket?
 
-**Food is not free on Vande Bharat Express trains, because IRCTC includes prepaid catering charges inside the ticket fare by default. Daytime Chair Car and Executive Class passengers can still opt out during booking on non-pilot trains, whereas Vande Bharat Sleeper launch rules treat onboard catering as an integral part of the ticket.**
+**Food is not free on Vande Bharat Express trains, because IRCTC includes prepaid catering charges inside the ticket fare by default. Daytime Chair Car and Executive Class passengers can remove this fee by selecting "No Food" before payment, whereas Vande Bharat Sleeper trains bundle onboard catering as an integral ticket service.**
 
 Passengers often assume meals are complimentary because catering staff distribute trays without collecting cash at your seat. In reality, IRCTC calculates which meal slots fall inside your journey window and adds those itemized charges to your base fare, reservation fee, and GST.
 
-| Service Type                    | Classes                                      | Is Food Free?                  | Opt-Out ("No Food") Policy                                                                 |
-| :------------------------------ | :------------------------------------------- | :----------------------------- | :----------------------------------------------------------------------------------------- |
-| **Daytime Vande Bharat (today)** | AC Chair Car (`CC`), Executive Class (`EC`) | **No**, prepaid in ticket fare | **Usually optional:** Select "No Food" during booking until a train joins the pilot        |
-| **39-train default meal pilot** | Listed CC/EC pairs + new CC launches in trial | **No**, charged by journey time | **Default opt-in:** Railway Board says catering charges are levied on all passengers       |
-| **Vande Bharat Sleeper**        | `1A`, `2A`, `3A` (e.g., 27421, 27651, 27575) | **No**, integral to service    | Do not assume daytime opt-out applies; verify ticket terms on IRCTC                        |
+| Service Type                         | Classes                                      | Is Food Free?                  | Opt-Out ("No Food") Policy                                                     |
+| :----------------------------------- | :------------------------------------------- | :----------------------------- | :----------------------------------------------------------------------------- |
+| **Daytime Vande Bharat (`CC`/`EC`)** | AC Chair Car (`CC`), Executive Class (`EC`)  | **No**, prepaid in ticket fare | **Optional (Restored Dec 9, 2026):** Select "No Food" before payment to remove |
+| **Vande Bharat Sleeper**             | `1A`, `2A`, `3A` (e.g., 27421, 27651, 27575) | **No**, integral to service    | Daytime opt-out does not automatically apply; verify ticket terms on IRCTC     |
 
 For Vande Bharat Sleeper services launched in 2026, Railway Board rules describe catering as integral and provide one litre of Rail Neer drinking water without a separate extra bill. Always check the fare breakup screen before paying so you know exactly which meal services your ticket covers.
 
 ---
 
-## Is Vande Bharat Food Becoming Compulsory on 39 Trains?
+## Did IRCTC Roll Back Compulsory Food on 39 Vande Bharat Trains?
 
-**Yes, Indian Railways has ordered a two-year experimental framework that makes onboard catering a default opt-in service on 39 selected Vande Bharat pairs, with charges levied on all passengers according to journey time. IRCTC clarified the change is staggered and experimental, beginning with one or two trains by 31 March 2027 rather than switching every listed service overnight.**
+**Yes, on December 9, 2026, IRCTC officially reversed its proposed mandatory catering policy for 39 Vande Bharat Chair Car trains following passenger backlash. Although a December 3 Railway Board circular had proposed a two-year default opt-in trial, IRCTC confirmed that travelers retain full freedom to opt out of meals.**
 
-The Railway Board letter (early December 2026) and IRCTC's public clarification explain the passenger impact in plain terms:
+The timeline below clears up conflicting news reports from early December 2026:
 
-1. **Default opt-in, not a free meal:** Passengers on pilot trains pay catering charges tied to the meal slots that fall inside their journey. Choosing not to eat does not remove the charge once that train is live under the new framework.
-2. **Why IRCTC wants certainty:** About **15–18%** of Vande Bharat passengers currently opt out. Non-optees who later ask for food mid-journey leave pantry teams without a pre-ordered tray, and emergency Ready-to-Eat (RTE) substitutes are often poorly received.
-3. **Airline-style assured meals:** IRCTC compared the model with full-service airlines that plan inventory against a known passenger count so quality, hygiene, and logistics can be contracted with reputed caterers.
-4. **New Chair Car launches included:** The guidelines also cover new Vande Bharat Chair Car trains introduced during the two-year trial window.
-5. **CRIS refund module:** Catering collections move into IRCTC's account, with CRIS building a module for collections and eligible refunds. No catering bill is raised against Indian Railways for these trains.
+1. **December 3, 2026 (Initial Trial Proposal):** Railway Board guidelines proposed making catering a default opt-in (compulsory) service on 39 Vande Bharat pairs for two years, citing airline-style planning and complaints about Ready-to-Eat (RTE) substitutes when the 15–18% of opt-out passengers changed their minds onboard.
+2. **December 4–8, 2026 (Passenger Pushback):** Short-distance commuters, senior passengers, and consumer groups criticized bundled meal charges for travelers carrying home-cooked food or riding 2-hour legs.
+3. **December 9, 2026 (Official Rollback):** IRCTC clarified publicly that the guidelines **allow the "No Food" opt-out option**, keeping catering choice voluntary for passenger convenience.
 
-Until your specific train number is brought under the pilot on IRCTC, continue treating **"No Food"** as available and confirm the live fare breakup before payment.
+Even with opt-out preserved, always review your IRCTC payment summary screen carefully. The booking engine still pre-selects a Veg or Non-Veg meal by default, so you must actively switch the dropdown to **"No Food"** if you want zero catering charges.
 
 ---
 
-## What Are the Revised Compulsory Meal Charges for Pilot Vande Bharat Trains?
+## What Are the Vande Bharat Catering Charges in Chair Car and Executive Class?
 
-**For the 39-train Railway Board pilot tariff (GST inclusive), morning tea is ₹15 in both classes, breakfast is ₹104 in Chair Car and ₹139 in Executive Class, lunch or dinner is ₹240 / ₹260, and hi-tea is ₹48 / ₹89. These pilot tariffs replace the older optional prepaid menu once a listed train is switched to default opt-in catering.**
+**Vande Bharat prepaid catering charges vary by journey meal slots, with Railway Board Chair Car slabs around ₹15 for morning tea, ₹104 to ₹122 for breakfast, ₹222 to ₹240 for lunch or dinner, and ₹48 to ₹66 for evening snacks. Executive Class tariffs range slightly higher for upgraded portions and desserts.**
 
-| Meal / Beverage Service  | Pilot CC Tariff (₹) | Pilot EC Tariff (₹) | What Changes for Passengers                                      |
-| :----------------------- | :-----------------: | :-----------------: | :--------------------------------------------------------------- |
-| **Morning Tea / Coffee** | **15**              | **15**              | Still the lowest add-on; charged when the slot falls in journey  |
-| **Breakfast**            | **104**             | **139**             | Lower than many older optional breakfast tickets on CC           |
-| **Lunch / Dinner**       | **240**             | **260**             | Highest journey-time slot on most daytime runs                   |
-| **Hi-Tea / Evening**     | **48**              | **89**              | Replaces older evening-snack labels in the Board tariff table    |
+Depending on your route and whether your train uses standard daytime IRCTC tariffs or the updated Railway Board slab, your itemized fare breakup will reflect these GST-inclusive ranges:
 
-Until a train joins the pilot, IRCTC's existing optional prepaid menus can still show the older daytime slab many passengers know (`CC`: tea ₹15, breakfast ₹122, lunch/dinner ₹222, evening snacks ₹66; `EC`: breakfast ₹155, lunch/dinner ₹244, evening snacks ₹105). Always trust the live IRCTC fare breakup for your PNR over any static table.
+| Meal / Beverage Service  | Chair Car (`CC`) Range (₹) | Executive Class (`EC`) Range (₹) | When Charged on Your Ticket                               |
+| :----------------------- | :------------------------: | :------------------------------: | :-------------------------------------------------------- |
+| **Morning Tea / Coffee** |           **15**           |              **15**              | Included when morning departure covers tea service window |
+| **Breakfast**            |       **104 – 122**        |          **139 – 155**           | Included on morning runs; higher slab covers full platter |
+| **Lunch / Dinner**       |       **222 – 240**        |          **244 – 260**           | Highest single meal slot on mid-day or evening corridors  |
+| **Hi-Tea / Evening**     |        **48 – 66**         |           **89 – 105**           | Covers evening snacks, tea, and packaged savories         |
+
+Always trust the live IRCTC fare breakup for your PNR over any static table, because short intercity hops only attach the meal slots that fall within your boarding-to-destination timings.
 
 Unlike daytime Chair Car routes, IRCTC's published PDF menus for Vande Bharat Sleeper pairs (`27421/27422`, `27651/27652`, and `27575/27576`) list meal items without quoting standalone rupee prices. Look up your exact train number in the [IRCTC Train Food Menu Directory](/irctc-train-food-menu) before travel.
 
 ---
 
-## Which 39 Vande Bharat Trains Are Covered by the Compulsory Meal Pilot?
+## Which 39 Vande Bharat Trains Were Listed in the December 2026 Catering Circular?
 
-**Railway Board Annexure II lists 39 temporary Vande Bharat services for the default catering trial, spanning eastern, southern, western, and northern corridors from Danapur–Jogbani and Howrah pairs through Chennai, Bengaluru, Pune, Ajmer–Chandigarh, and Surat–Udaipur. Match your five-digit train number against the Board list before assuming "No Food" will stay available.**
+**Railway Board Annexure II named 39 daytime Vande Bharat pairs for revised catering quality standards, spanning routes like Danapur–Jogbani, Howrah–Gaya, Chennai–Mysuru, Bengaluru–Ernakulam, Ajni–Pune, Ajmer–Chandigarh, and Surat–Udaipur. Following the December 9 rollback, passengers on these trains can still select "No Food" while benefiting from upgraded caterers.**
 
-Representative corridors from the official annexure include:
+Representative corridors named in the official annexure include:
 
-| Train Nos.        | Route (from → to)                          | Zone focus        |
-| :---------------- | :----------------------------------------- | :---------------- |
-| **26301 / 26302** | Danapur → Jogbani                          | East / Bihar      |
-| **22303 / 22304** | Howrah → Gaya                              | Eastern           |
-| **20841 / 20842** | Bhubaneswar → Visakhapatnam                | East Coast        |
-| **26651 / 26652** | KSR Bengaluru → Ernakulam                  | South Western     |
-| **20607 / 20608** | MGR Chennai Central → Mysuru               | Southern          |
-| **20643 / 20644** | MGR Chennai Central → Coimbatore           | Southern          |
-| **26101 / 26102** | Ajni → Pune                                | Central / CR      |
-| **26901 / 26902** | Veraval → Sabarmati                        | Western           |
-| **22489 / 22490** | Varanasi → Meerut City                     | Northern          |
-| **20977 / 20978** | Ajmer → Chandigarh                         | North Western     |
-| **26471 / 26472** | Bikaner → Delhi Cantt                      | North Western     |
-| **26903 / 26904** | Surat → Udaipur                            | Western           |
+| Train Nos.        | Route (from -> to)                | Zone focus    |
+| :---------------- | :-------------------------------- | :------------ |
+| **26301 / 26302** | Danapur -> Jogbani                | East / Bihar  |
+| **22303 / 22304** | Howrah -> Gaya                    | Eastern       |
+| **20841 / 20842** | Bhubaneswar -> Visakhapatnam      | East Coast    |
+| **26651 / 26652** | KSR Bengaluru -> Ernakulam        | South Western |
+| **20607 / 20608** | MGR Chennai Central -> Mysuru     | Southern      |
+| **20643 / 20644** | MGR Chennai Central -> Coimbatore | Southern      |
+| **26101 / 26102** | Ajni -> Pune                      | Central / CR  |
+| **26901 / 26902** | Veraval -> Sabarmati              | Western       |
+| **22489 / 22490** | Varanasi -> Meerut City           | Northern      |
+| **20977 / 20978** | Ajmer -> Chandigarh               | North Western |
+| **26471 / 26472** | Bikaner -> Delhi Cantt            | North Western |
+| **26903 / 26904** | Surat -> Udaipur                  | Western       |
 
-The full 39-entry annexure also covers additional Howrah, Tatanagar, Madurai, Hubballi–Pune, Kolhapur–Pune, Katra–Amritsar, Banaras–Agra/Khajuraho, Firozpur–Delhi, Mangaluru–Thiruvananthapuram, Thiruvananthapuram–Kasaragod, and Srinagar–SVDK pairs. IRCTC has said broader cutover depends on passenger feedback after the first one or two services go live.
+The full 39-entry annexure also covers additional Howrah, Tatanagar, Madurai, Hubballi–Pune, Kolhapur–Pune, Katra–Amritsar, Banaras–Agra/Khajuraho, Firozpur–Delhi, Mangaluru–Thiruvananthapuram, Thiruvananthapuram–Kasaragod, and Srinagar–SVDK pairs.
 
 ---
 
 ## How Do You Opt Out of Vande Bharat Food ("No Food") and Save Money Today?
 
-**To opt out of food on a daytime Vande Bharat Express that is not yet under the pilot, open the catering preference dropdown on the IRCTC passenger details page and select "No Food" (or "I don't want Food/Beverages") before checkout. Removing prepaid catering still reduces your payable total by the meal slots IRCTC attached to your journey, often about ₹15 to ₹425.**
+**To opt out of food on a daytime Vande Bharat Express, open the catering preference dropdown on the IRCTC passenger details screen and choose "No Food" (or "I don't want Food/Beverages") before payment. Deselecting prepaid catering immediately removes roughly ₹15 to ₹425 in meal charges from your ticket total.**
 
 Many travelers miss the opt-out toggle because IRCTC pre-selects Veg or Non-Veg meals by default. Follow these three steps when booking on the IRCTC website or Rail Connect app:
 
@@ -118,7 +115,7 @@ Many travelers miss the opt-out toggle because IRCTC pre-selects Veg or Non-Veg 
 2. **Choose "No Food" Before Payment:** Switch the selection from **Veg / Non-Veg** to **No Food** (`I don't want Food/Beverages`) and verify that the catering charge drops to ₹0 on the review screen.
 3. **Save Your Fare Summary:** Compare the final total before and after opting out, and keep a screenshot of your Electronic Reservation Slip (ERS) showing the catering choice.
 
-If the dropdown is missing or the catering line cannot be zeroed, your train may already be on default opt-in rules. For Vande Bharat Sleeper tickets, don't assume the daytime opt-out savings apply. Check the live booking conditions displayed on IRCTC for your specific train pair, or compare daytime Chair Car alternatives on corridors like [New Delhi to Varanasi](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_food) and [Mumbai Central to Ahmedabad](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_food).
+For Vande Bharat Sleeper tickets, don't assume the daytime opt-out savings apply. Check the live booking conditions displayed on IRCTC for your specific train pair, or compare daytime Chair Car alternatives on corridors like [New Delhi to Varanasi](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_food) and [Mumbai Central to Ahmedabad](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_food).
 
 ---
 
@@ -176,7 +173,7 @@ Notice that IRCTC does not specify a fixed day-of-week rotation in these sleeper
 
 **Yes, passengers who select "No Food" on a daytime Vande Bharat Express can still purchase beverages, ready-to-eat items, or full meals onboard subject to pantry stock. Under Railway Board rules, tea and coffee carry no extra ₹50 penalty surcharge, though full meals bought onboard cost more than prepaid bookings.**
 
-That short-notice demand is exactly why IRCTC says default meals are being tested: non-optees who later want a full tray leave catering teams without inventory, and RTE fallbacks often disappoint. Current onboard rules still matter for non-pilot trains:
+That short-notice demand is why IRCTC originally proposed default meals before rolling the requirement back on December 9, 2026. Keep these onboard rules in mind:
 
 1. **Tea & Coffee:** The extra ₹50 service charge was removed for tea and coffee. Opt-out passengers pay the standard beverage tariff (such as ₹15) when available.
 2. **Full Meals (Breakfast, Lunch, Dinner):** Buying an unbooked meal directly onboard typically costs roughly **₹50 more** than the prepaid booking price reflected in the Railway Board's prepaid vs. onboard tariff columns.
@@ -194,7 +191,7 @@ Handle service failures and seat availability issues cleanly with these official
 
 - **Food Complaints & Overcharging:** Log your train number, coach, seat number, and meal receipt on the [official RailMadad portal](https://railmadad.indianrailways.gov.in/) or call **139**. A catering complaint seeks onboard resolution or catering redressal without cancelling your train journey.
 - **Ticket Cancellation vs. Sleeper Rules:** Ticket cancellation deductions follow IRCTC's class and timing slabs. Reports covering the November 2026 Vande Bharat Sleeper launch note stricter voluntary cancellation deductions (25% more than 72 hours out, 50% between 72 and 8 hours, and zero fare refund under 8 hours), so check your exact refund quote before cancelling.
-- **Pilot Refunds:** For trains under the default catering framework, CRIS and IRCTC are building a dedicated module for catering collections and eligible refund processing. Keep your ERS and any catering receipt if you need to claim later.
+- **Catering Refunds:** If a train is cancelled by Indian Railways or prepaid meal service is omitted, refund processing follows IRCTC's catering cancellation module. Keep your ERS and any catering receipt for claims.
 - **No Waitlist Boarding:** Under Section 138 of the Railways Act (Jan Vishwas Act 2026), passengers cannot board reserved Vande Bharat coaches on an auto-cancelled online waitlist ticket; doing so triggers a **₹500 flat penalty** plus fare difference.
 - **Charting & Night Maintenance:** First reservation charts prepare **~8 to 10 hours before departure** (20:00–21:00 IST the previous evening for pre-14:00 departures), and final charts close **30 to 45 minutes before departure**. Avoid booking between **11:45 PM and 12:20 AM IST**, when IRCTC servers shut down for nightly maintenance.
 
@@ -208,17 +205,17 @@ Handle service failures and seat availability issues cleanly with these official
 
 No. Food is not free on Vande Bharat trains; IRCTC calculates meal charges based on your travel timing and adds them to your ticket fare by default on daytime trains, while sleeper trains bundle catering as an integral service.
 
-### Are meals becoming compulsory on Vande Bharat trains?
+### Are meals compulsory on Vande Bharat trains in 2026?
 
-On 39 selected Vande Bharat pairs, the Railway Board has ordered a two-year default opt-in catering pilot so all passengers are charged for journey-time meals. IRCTC says the change will roll out in a staggered way, starting with one or two trains by 31 March 2027.
+No. Although a December 3, 2026 Railway Board pilot circular initially proposed making catering default opt-in on 39 Vande Bharat Chair Car pairs, IRCTC rolled back that compulsory rule on December 9, 2026 following passenger feedback and confirmed that the "No Food" opt-out option remains available.
 
-### What are the compulsory Vande Bharat meal charges under the pilot?
+### What are the Vande Bharat catering charges in Chair Car and Executive Class?
 
-The Railway Board pilot tariff (GST inclusive) is ₹15 for morning tea in CC and EC, breakfast ₹104 / ₹139, lunch or dinner ₹240 / ₹260, and hi-tea ₹48 / ₹89. Confirm the live IRCTC fare breakup because non-pilot trains may still show older optional prepaid slabs.
+Depending on journey meal slots and train tariff tables, daytime Chair Car (`CC`) meal prices run around ₹15 for tea, ₹104 to ₹122 for breakfast, ₹222 to ₹240 for lunch or dinner, and ₹48 to ₹66 for evening snacks. Executive Class (`EC`) slabs run slightly higher (₹15 tea, ₹139–₹155 breakfast, ₹244–₹260 lunch/dinner, ₹89–₹105 hi-tea).
 
 ### Can I opt out of food on Vande Bharat while booking?
 
-Yes, on daytime AC Chair Car (`CC`) and Executive Class (`EC`) services that are not yet under the pilot, select **"No Food"** (or **"I don't want Food/Beverages"**) in the catering preference menu before payment. Once a train joins the default opt-in trial, expect catering charges to stay on the ticket.
+Yes. On daytime AC Chair Car (`CC`) and Executive Class (`EC`) services, select **"No Food"** (or **"I don't want Food/Beverages"**) in the catering preference dropdown before payment. IRCTC confirmed on December 9, 2026 that passengers retain the opt-out option across Vande Bharat Chair Car bookings.
 
 ### Can I opt out of food on Vande Bharat Sleeper trains?
 
@@ -226,7 +223,7 @@ Do not assume the daytime "No Food" discount applies to Vande Bharat Sleeper ser
 
 ### Can I buy food onboard if I selected No Food during booking?
 
-Yes, subject to availability. Under Railway Board rules, tea and coffee are sold without the old ₹50 penalty surcharge, while unbooked Breakfast, Lunch, or Dinner meals cost roughly ₹50 more onboard than prepaid ticket rates. IRCTC says this last-minute demand is one reason the default meal pilot exists.
+Yes, subject to availability. Under Railway Board rules, tea and coffee are sold without the old ₹50 penalty surcharge, while unbooked Breakfast, Lunch, or Dinner meals cost roughly ₹50 more onboard than prepaid ticket rates.
 
 ### Does the Varanasi–New Delhi Vande Bharat Sleeper provide breakfast?
 
@@ -248,7 +245,7 @@ Do not board reserved Vande Bharat coaches on an unconfirmed online waitlist tic
 
 ## Bottom line
 
-Before you pay, check three things: (1) whether your five-digit train is on the **39-train default meal pilot**, (2) whether IRCTC still shows a working **"No Food"** toggle for that service, and (3) whether you are on an overnight Vande Bharat Sleeper where catering is already integral. Then compare confirmed seats across popular Vande Bharat corridors:
+Before you pay, check three things: (1) whether you actively switched IRCTC's catering dropdown to **"No Food"** if bringing your own meal, (2) exact prepaid meal charges attached to your journey window, and (3) whether you are booking an overnight Vande Bharat Sleeper where catering is integral. Then compare confirmed seats across popular Vande Bharat corridors:
 
 - [Check New Delhi ➔ Varanasi Seats](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_food)
 - [Check Mumbai CSMT ➔ SMVT Bengaluru Seats](/?from=CSMT&to=SMVB&fromName=Mumbai%20CSMT&toName=SMVT%20Bengaluru&src=blog_vande_food)

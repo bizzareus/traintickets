@@ -1,8 +1,8 @@
 ---
 title: "Vande Bharat Booking: Chart Time, Tatkal & Fares (2026)"
-description: "Vande Bharat booking & chart preparation time 2026: exact 21:00 night rule, 10 AM AC Tatkal window, CC vs EC fares, 15-min current booking & food rules on IRCTC."
+description: "Vande Bharat booking & chart preparation time 2026: 21:00 night rule, 10 AM AC Tatkal window, CC vs EC fares, 15-min current booking & No Food opt-out on IRCTC."
 date: "2026-06-30"
-updated: "2026-12-07"
+updated: "2026-12-13"
 tags:
   - vande bharat
   - vande bharat train
@@ -19,7 +19,9 @@ Vande Bharat Express tickets open 60 days in advance at 08:00 AM IST on IRCTC, w
 
 ---
 
-> **Looking for confirmed Vande Bharat seats?** When direct seats show Waitlist or Regret on peak routes, find split-ticket contiguous seats on the same train with [Smart Seats](/). Check live unoccupied berths after chart preparation on [Chart Vacancy](/chart-vacancy) or review preparation schedules on [Chart Times](/chart-times).
+> **Important Information Tool Disclaimer:** LastBerth is an independent rail discovery and seat finding tool. It is **not IRCTC, not Indian Railways, and not affiliated with the Ministry of Railways**. Official train reservations and cancellations must be processed via irctc.co.in or authorized Indian Railways booking counters.
+
+> **Looking for confirmed Vande Bharat seats?** When direct seats show Waitlist or Regret on peak routes, find split-ticket contiguous seats on the same train with [Smart Seats](/), check [New Delhi to Varanasi](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_bharat) or [Mumbai to Ahmedabad](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_bharat), view unoccupied berths on [Chart Vacancy](/chart-vacancy), or review schedules on [Chart Times](/chart-times).
 
 ---
 
@@ -149,16 +151,16 @@ You can explore detailed station-by-station timing charts for individual rakes o
 
 ## Can You Opt Out of Food Catering on Vande Bharat to Save Money?
 
-**On most daytime Vande Bharat trains today, passengers can still select "No Food" during booking and remove prepaid catering from the fare. That changes for the Railway Board's two-year default opt-in pilot on 39 Vande Bharat pairs, where journey-time meal charges stay on the ticket even if you do not plan to eat.**
+**Yes, daytime Vande Bharat Chair Car (CC) and Executive Class (EC) passengers can select "No Food" during booking to remove prepaid catering charges from their ticket fare. On December 9, 2026, IRCTC rolled back its proposed 39-train compulsory meal trial and confirmed that the opt-out option stays available.**
 
-Indian Railways originally made catering optional on Vande Bharat and Shatabdi services so short-hop and self-packed travellers could skip trays. When booking on the IRCTC website or app, look for the "Catering Option" dropdown under Passenger Details and select "No Food" if the toggle is still available. IRCTC says the 39-train compulsory meal framework will roll out in a staggered way from early 2027, so always trust the live fare breakup for your train number.
+Indian Railways makes catering optional on daytime Vande Bharat and Shatabdi services so short-hop and self-packed travellers can skip trays. When booking on the IRCTC website or Rail Connect app, look for the "Catering Option" dropdown under Passenger Details and switch it from Veg or Non-Veg to **"No Food"** before paying.
 
 Keep these practical dining rules in mind:
 
-- **Pilot vs optional trains:** Until your five-digit train joins the default meal trial, "No Food" can still zero catering. Once it is live under the pilot, expect charges for every meal slot that falls inside your journey.
-- **Onboard Ordering After Opt-Out:** If you opt out on a non-pilot train and later buy a full meal onboard, pantry stock is limited and unbooked meals usually cost more than prepaid rates.
+- **Opt-out preserved after Dec 9 rollback:** Although an early December 2026 Railway Board circular proposed default opt-in meals on 39 Vande Bharat pairs, IRCTC reversed the mandatory requirement on December 9, 2026 after passenger feedback. Always verify the live fare breakup before payment.
+- **Onboard Ordering After Opt-Out:** If you opt out and later buy a full meal onboard, pantry stock is limited and unbooked meals usually cost more than prepaid rates.
 - **Delay Protection:** If your Vande Bharat is delayed by two hours or more, pantry staff must serve complimentary refreshments and drinking water regardless of your original catering choice.
-- **Full charge tables and the 39-train list:** See the dedicated [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for pilot tariffs, Annexure corridors, and sleeper menus.
+- **Full charge tables and sleeper menus:** See the dedicated [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for Chair Car tariffs, the Dec 9 rollback timeline, and Vande Bharat Sleeper menus.
 
 ---
 
@@ -186,12 +188,12 @@ Ticket checking staff use Handheld Terminals (HHTs) to detect unauthorized passe
 
 ## What Are 4 Confirmed Seat Alternatives When Vande Bharat Shows Regret or Waiting List?
 
-**When direct Vande Bharat seats display Waiting List or Regret status, use four proven alternatives: split-ticket contiguous booking on the same train, 10% discounted Current Availability post-charting, live coach vacancy mapping, or checking intermediate station quotas.**
+**When direct Vande Bharat seats display Waiting List or Regret status, use four proven alternatives: split-ticket contiguous booking on the same train via LastBerth Smart Seats, 10% discounted Current Availability post-charting, live coach vacancy mapping, or checking intermediate station quotas before boarding.**
 
 1. **Smart Seats Split Ticketing on the Same Train:**
    When booking from Station A to Station C is waitlisted, seats are frequently empty between Station A and Station B, while a different seat is vacant from Station B to Station C. LastBerth's [Smart Seats](/) automatically analyzes intermediate station inventories on the same train rake, allowing you to book two contiguous confirmed segments without stepping off the train.
 2. **Current Availability (`CURR_AVBL`) Post-Chart Release:**
-   Check the IRCTC portal immediately after first chart preparation (~8 hours before departure, or the prior evening at 08:30 PM for morning trains). Berths released from unallocated administrative and emergency quotas become available at a 10% discount on base fare until 15 minutes before platform departure.
+   Check the IRCTC portal immediately after first chart preparation (~8 to 10 hours before departure, or the prior evening at 08:00–09:00 PM for morning trains). Berths released from unallocated administrative and emergency quotas become available at a 10% discount on base fare until 15 minutes before platform departure.
 3. **Live Coach Vacancy Mapping:**
    Review real-time empty seat distributions across coaches using [Chart Vacancy](/chart-vacancy). The interactive layout displays exact vacant seat numbers in every CC and EC coach, allowing you to select your preferred aisle or window seat before booking.
 4. **Intermediate Seat Status Tracking:**
@@ -229,7 +231,7 @@ AC Chair Car (CC) features a 3x2 seating configuration with ergonomic recline, w
 
 ### How much can I save by opting out of food on Vande Bharat?
 
-On non-pilot daytime trains, selecting "No Food" removes the prepaid meal slots IRCTC attached to your journey, often saving roughly ₹15 to ₹425 depending on distance and timetable. On the 39-train default meal pilot, expect catering charges to remain even if you do not eat; check the live fare breakup.
+Selecting "No Food" on daytime Vande Bharat Chair Car or Executive Class bookings removes the prepaid meal slots attached to your journey, typically saving ₹15 to ₹425 depending on route duration and meal timings. IRCTC confirmed on December 9, 2026 that this opt-out choice remains active.
 
 ### When is the reservation chart prepared for morning Vande Bharat trains?
 

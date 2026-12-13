@@ -2,7 +2,7 @@
 title: "Train Sleeping Time: Middle Berth, Lower Berth & TTE (2026)"
 description: "Know official train sleeping time in AC, 3E & Sleeper coaches, middle berth opening hours, lower berth day seating rights, TTE night check bans & ₹500 fines."
 date: "2026-06-26"
-updated: "2026-12-01"
+updated: "2026-12-13"
 tags:
   - train sleeping time
   - middle berth rules
@@ -61,6 +61,8 @@ At **6:00 AM**, the rule flips in reverse. You must wake up, fold the middle ber
                │
        [ Lower Berth (LB) ]  <── Shared sitting 6:00 AM to 10:00 PM; private bed at night
 ```
+
+> **Stuck with a Middle Berth or Side Upper?** Check live empty Lower and Side Lower berths released after charting on [Chart Vacancy](/chart-vacancy), verify station-by-station seat availability on [Seat Status](/seat-status), or find confirmed split-leg berths on [Smart Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_sleeping_time).
 
 > **Platform Insider Tip:** Check both locking chains and wall latches on your middle berth before the train picks up speed. If a latch is loose or bent in an older ICF or Sleeper coach, report it on **RailMadad** (`Coach Maintenance`) immediately so carriage staff fix it before 10:00 PM.
 

@@ -1,137 +1,172 @@
 ---
-title: "RailOne App: UTS, Platform Tickets & the GPS Limit 2026"
-description: "RailOne replaces the UTS app for unreserved, platform & season tickets. See the GPS distance limits that block bookings, R-Wallet setup, and migration steps."
+title: "RailOne App: Ticket Validity, UTS Migration & GPS (2026)"
+description: "Check RailOne unreserved ticket validity (1-hour vs 3-hour & 2-hour platform rules), UTS R-Wallet migration, geofence limits, 3% discount, and ₹500 fines."
 date: "2026-06-23"
-updated: 2026-08-13
+updated: "2026-12-13"
 tags:
   - train booking
   - irctc
+  - railone app
   - uts app
+  - unreserved ticket validity
   - platform ticket
   - unreserved ticket
 ---
 
-> **Planning your train journey?** Search confirmed train options on [Smart Seats](/).
-
 ## TL;DR
 
-On March 1, 2026, Indian Railways decommissioned the standalone UTS app and migrated all unreserved ticketing to the new integrated RailOne "super app". Account details and wallet balances transferred automatically, and users enjoy a 3% discount on digital payments. Paperless booking requires being outside station premises (the outer distance limit was abolished in April 2024, leaving only the inner station-boundary limit).
+On **March 1, 2026**, Indian Railways retired the standalone UTS app and moved unreserved, platform, and season tickets into the official **RailOne** super app with automatic R-Wallet migration and a **3% digital payment discount**. A **paperless RailOne unreserved ticket requires starting your journey within 1 hour** of booking, whereas printed unreserved tickets under 200 km allow 3 hours (or the first train), and platform tickets stay valid for **2 hours**. You must book outside station premises because the inner GPS geofence blocks platform and onboard bookings.
+
+> **Important Information Tool Disclaimer:** LastBerth is an independent rail discovery and seat finding tool. It is **not IRCTC, not Indian Railways, and not affiliated with the Ministry of Railways**. Complete all official unreserved and reserved ticket bookings directly via RailOne, IRCTC portals, or railway counters.
+
+> ### Waitlist on Reserved Trains? Check Confirmed Seats Before Travelling General
+>
+> Don't crowd into an unreserved coach or risk a ₹500 Section 138 fine by boarding Sleeper with a general ticket. Check split-leg confirmed berths on the same train or post-chart 10% discounted seats:
+>
+> - [Search New Delhi ➔ Patna Jn Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_railone_uts) | [Delhi to Patna Trains](/routes/delhi-to-patna)
+> - [Search Mumbai CSMT ➔ Pune Intercity Seats](/?from=CSMT&to=PUNE&fromName=Mumbai%20CSMT&toName=Pune%20Jn&src=blog_railone_uts)
+> - [Search KSR Bengaluru ➔ MGR Chennai Seats](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_railone_uts)
+> - [Search Howrah ➔ Puri Confirmed Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_railone_uts)
+> - Track open post-chart berths on [Chart Vacancy](/chart-vacancy) or check charting times on [Chart Times](/chart-times).
 
 ---
 
-## What is the RailOne App and When Was UTS Decommissioned?
+## What Is the RailOne App and When Was UTS Decommissioned?
 
-**RailOne** is the new integrated Indian Railways "super app" launched to replace the standalone UTS application, which was officially **decommissioned on March 1, 2026**. All unreserved ticketing services, including general, platform, and season tickets, have migrated to RailOne, consolidating multiple digital railway services into a single unified platform.
+**RailOne is Indian Railways' official CRIS-built super app that replaced the standalone UTS mobile app when UTS was decommissioned on March 1, 2026. All unreserved general, platform, and season ticket services now operate inside RailOne alongside reserved PRS bookings, PNR tracking, and e-catering.**
 
-Before this transition, passengers had to use separate apps for booking unreserved tickets, tracking trains, and checking reservations. The transition to the RailOne app simplifies passenger travel by combining these tools. You can download the new application from the Google Play Store or Apple App Store.
+Before this transition, passengers had to juggle separate apps for unreserved tickets, live running status, and seat reservations. RailOne consolidates those workflows into one verified app on the Google Play Store and Apple App Store, removing the need to maintain standalone UTS downloads.
+
+---
+
+## How Long Is a RailOne Unreserved Ticket Valid? (1-Hour vs 3-Hour Rules)
+
+**A paperless RailOne unreserved ticket requires your journey to commence within 1 hour of booking, whereas printed unreserved tickets for journeys up to 199 km allow 3 hours or up to the first available train. Platform tickets issued on RailOne remain valid strictly for 2 hours.**
+
+Many commuters confuse mobile paperless rules with station counter rules and get fined during ticket checks. Use the table below to match your ticket format and distance before leaving for the station:
+
+| Ticket Type on RailOne / UTS                | Distance / Scope       | Commencement & Validity Window                                     | Cancellable? |
+| :------------------------------------------ | :--------------------- | :----------------------------------------------------------------- | :----------- |
+| **Paperless Unreserved (Mobile App)**       | General / Non-suburban | Must **commence journey within 1 hour** of booking                 | No           |
+| **Printed Paper Unreserved (ATVM/Counter)** | Up to **199 km**       | Must start **within 3 hours** or until **first train** (later one) | Partial/Rule |
+| **Advance Unreserved Paper Ticket**         | **200 km and above**   | Bookable up to **3 days in advance** (excluding journey date)      | Partial/Rule |
+| **Platform Ticket (Paperless / Paper)**     | Single station entry   | Valid strictly for **2 hours** from time of issue                  | No           |
+
+For paperless unreserved tickets, avoid booking too early from home if traffic could delay you past the 1-hour boarding cutoff. Book right before approaching the station perimeter, while still outside the station boundary.
 
 ---
 
 ## How Do You Migrate Your UTS Wallet Balance to RailOne?
 
-Your **UTS Wallet (R-Wallet)** balances and account details have been **migrated automatically** to the new RailOne app. To access your migrated funds and booking history, you simply need to **log in or register** on the RailOne app using the exact same mobile number linked to your old UTS account.
+**Your old UTS R-Wallet balance and booking history migrate automatically to RailOne when you log in using the exact same mobile number registered on UTS. No counter visit, KYC form, or manual transfer request is needed unless you change your mobile number.**
 
-If you register with a different number, a new empty wallet will be created instead. You do not need to submit any physical paperwork or visit a station counter to complete this transfer. Once logged in, your active balance will show up immediately in the payments section of the new interface.
+If you sign up with a different phone number, RailOne opens a fresh zero-balance wallet instead. Once you authenticate with your original UTS mobile number, existing funds and season pass records appear immediately inside the RailOne payments section.
 
 ---
 
-## What is the Geofencing Location Rule for RailOne App Booking?
+## What Does Geofenced Restricted Ticket Booking Area Mean in RailOne?
 
-To book paperless tickets on the RailOne app, you must be located **outside the station premises**. Indian Railways **abolished the outer distance limit** (which previously restricted bookings to 5–20 km) in April 2024, allowing passengers to book paperless tickets from any distance. However, the **inner geofencing limit** remains strictly enforced to prevent booking once inside station premises or onboard the train.
+**The "geofenced restricted ticket booking area" error in RailOne means your device GPS places you inside the prohibited inner station boundary, on a platform, or onboard a moving train. Indian Railways abolished the outer distance limit in April 2024, so you can book paperless tickets from anywhere outside station premises.**
 
-The app's location system blocks transactions if you are inside station boundaries or on a platform, preventing fare evasion after entering restricted areas. For bookings outside this range, choose the paper ticket option, which must be printed at the station.
+The app enforces this inner boundary lock to prevent fare evaders from buying cheap unreserved tickets only after spotting a Travelling Ticket Examiner (TTE) on the platform or inside a coach:
+
+- **Outer Distance Limit Abolished:** Since April 2024, you are no longer blocked for being more than 5 km or 20 km away from your departure station.
+- **Inner Station Boundary Active:** Standing within roughly 15 to 30 meters of station tracks, concourses, or platforms triggers the geofenced restriction message.
+- **How to Fix It:** Step outside the station entry gate onto the approach road with high-accuracy GPS enabled, or choose the **Book & Print (Paper)** mode if you are already inside and print at an ATVM kiosk before boarding.
 
 ---
 
 ## What Features and Incentives Does the RailOne App Offer?
 
-The **RailOne app** integrates UTS ticket booking, PNR checks, live train status tracking, and food delivery in one platform. Furthermore, users receive a **3% discount** on all ticket bookings made via digital payment methods like UPI, net banking, or debit cards, promoting paperless transactions across Indian Railways.
-
-This consolidated approach means you no longer need to jump between multiple apps during your journey. The 3% incentive applies directly to your fare during checkout when selecting digital payment options. It makes digital unreserved ticketing cheaper than buying paper tickets at station windows.
-
-Here is a summary comparing the old UTS app and the new RailOne platform:
+**RailOne combines unreserved UTS ticketing, reserved PRS seat booking, PNR prediction, live train tracking, and e-catering in one app while offering a 3% discount on digital unreserved ticket payments. Paying via UPI, R-Wallet, cards, or net banking lowers fares below counter cash prices.**
 
 | Feature / Detail              | Old UTS App                                                 | New RailOne App                                             |
 | :---------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------- |
-| **Status**                    | Decommissioned (March 1, 2026)                              | Active & Official Super App                                 |
-| **Services Offered**          | Unreserved tickets only                                     | UTS, PNR checks, live tracking, food orders                 |
-| **Digital Booking Incentive** | None / No standard discounts                                | **3% discount** on digital payments                         |
+| **Status**                    | Decommissioned (March 1, 2026)                              | Active & Official CRIS Super App                            |
+| **Services Offered**          | Unreserved tickets only                                     | Unreserved, Reserved PRS, PNR, tracking, RailMadad, food    |
+| **Digital Booking Incentive** | R-Wallet bonus on recharge                                  | **3% discount** on digital unreserved bookings              |
 | **GPS Distance Rule**         | Outside station premises (outer limit abolished April 2024) | Outside station premises (outer limit abolished April 2024) |
-| **Account Migration**         | Manual registration needed                                  | **Automatic** via mobile number login                       |
+| **Account Migration**         | Standalone UTS login                                        | **Automatic** via registered mobile number                  |
 
 ---
 
 ## What Are the Rules for Booking Unreserved Tickets on RailOne?
 
-An unreserved (general) ticket booked on RailOne is **paperless and time-bound**: your journey must **commence within one hour** of booking, GPS/location must be switched on, and the ticket is valid **only in unreserved (general) coaches**. It cannot be cancelled once issued.
+**A paperless unreserved ticket booked on RailOne is strictly non-cancellable, requires active GPS outside station boundaries, mandates starting travel within one hour, and permits boarding only unreserved general coaches. Entering a Sleeper or AC coach on an unreserved ticket attracts a ₹500 Section 138 penalty plus fare difference.**
 
-The core UTS rules carry over unchanged to RailOne:
+Keep these five compliance rules in mind every time you tap book:
 
-- **Start within 1 hour.** A paperless journey ticket expires if you don't begin travelling within an hour of booking, so book only when you are ready to move.
-- **GPS must be on.** The app uses your location to confirm you are near the origin station (15 m–5 km) and not already on the train — location permission is mandatory.
-- **General coach only.** A RailOne unreserved ticket does **not** entitle you to a Sleeper, AC or reserved seat. Boarding a reserved coach invites a penalty of **₹250 plus the fare difference**.
-- **No cancellation.** Paperless unreserved and platform tickets **cannot be cancelled or refunded** once booked — double-check your stations before paying.
-- **Distance cap.** Unreserved tickets are meant for shorter, walk-up journeys; for long-distance travel you should book a reserved ticket instead.
+- **Start within 1 hour:** Paperless unreserved tickets expire if travel does not begin within 60 minutes of issue.
+- **GPS must stay enabled at booking:** Location services verify you are outside the inner geofenced station boundary (the outer 5 km cap no longer blocks you).
+- **General coach only:** Under the Jan Vishwas Act 2026 update to Section 138, boarding a reserved Sleeper or AC coach on an unreserved ticket incurs a **flat ₹500 penalty** plus the fare difference from origin.
+- **Zero cancellation:** Paperless general and platform tickets cannot be cancelled or refunded once issued.
+- **Night Maintenance Window:** Avoid booking reserved PRS tickets during IRCTC's daily **11:45 PM to 12:20 AM IST** maintenance blackout.
 
 ---
 
 ## How Long Is a RailOne Platform Ticket Valid, and What Does It Cost?
 
-A **platform ticket booked on RailOne is valid for two hours** from the time of issue and lets you enter the platforms of a single station. The standard fare is **₹10**, though busy or festival-season stations may charge more. A platform ticket does **not** permit you to board or travel on any train.
+**A RailOne platform ticket costs ₹10 at standard stations (higher during festival crowd-control surges) and remains valid for exactly 2 hours from the moment of issue. It authorizes entry onto station platforms only and strictly prohibits boarding any passenger train.**
 
-Buying it in-app means you skip the counter queue and the QR/digital ticket is shown to staff at the entry gate. If you end up boarding a train in an emergency on a platform ticket, you must pay the fare from the originating station plus the applicable penalty to the TTE — the platform ticket only legalises your presence on the platform, not the journey.
+Buying your platform ticket digitally lets you skip ticket counter queues and present the QR code directly at exit gates. If an emergency forces you to board a train holding only a platform pass, locate the TTE immediately before departure to pay the full journey fare plus excess charges, or risk a ₹500 penalty.
 
 ---
 
 ## Where Do You Find Your UTS Number and Booking History in RailOne?
 
-Your **RailOne login is the same mobile number** that was registered on your old UTS account, so there is no separate "UTS number" to hunt for. Your past unreserved tickets, season passes and R-Wallet transactions all appear under **Booking History** (and **Profile**) once you sign in with that number.
+**Your RailOne login uses the same registered mobile number from UTS, and every unreserved booking ID (often called the UTS number) appears inside the Booking History tab. Open any active ticket there to display the offline QR code and journey details to ticket examiners.**
 
-The reference people call the "UTS number" is simply the **booking/ticket ID** printed on each unreserved ticket (it begins with a UTS prefix). Open any ticket from Booking History to see its full ID, class, distance and QR code — this is what the TTE scans or notes during checking. If your history looks empty, you have most likely logged in with a different mobile number than the one linked to UTS; log out and sign back in with the original number to restore it.
+If your past season passes or ticket logs look missing, verify that you signed in with the exact phone number linked to your old UTS profile rather than a secondary SIM.
 
 ---
 
 ## Can You Book Reserved Tickets and See AI Waitlist Predictions on RailOne?
 
-Yes. RailOne isn't only for unreserved travel — it also runs the **reserved booking system (PRS)**, so you can book Sleeper, AC and Tatkal tickets, check PNR status, and even see an **AI-based prediction of your waitlist confirmation chance** built into the app. It uses your existing IRCTC RailConnect login for reserved bookings.
+**Yes, RailOne connects directly to the Indian Railways Passenger Reservation System (PRS) using your IRCTC credentials so you can book Sleeper, AC, and Tatkal tickets while viewing built-in waitlist predictions. Always cross-check tight waitlists against alternate seat tools before relying on confirmation.**
 
-That prediction is a helpful first read, but for a serious confirmation decision you want a second opinion and a concrete backup plan:
+That built-in prediction gives a quick estimate, but when direct routes show high waitlists or `REGRET`, LastBerth tools help you avoid crowded general coaches:
 
-- [Smart Seats & PNR Status](/) checks your confirmation probability and surfaces alternate confirmed booking paths across segments of the same train.
-- [Get Confirmed Tickets](/) shows a visual coach map of berths still empty after chart preparation — ideal when your waitlist is borderline.
-- [Get Confirmed Tickets](/) reveals vacant berths on a running train that you can ask the TTE to assign.
+- [Smart Seats & PNR Status](/) surfaces confirmed split-ticket segments across stations on the exact same train.
+- [Chart Vacancy](/chart-vacancy) displays empty berths released coach by coach after charting.
+- [Chart Times](/chart-times) tracks historical chart finalization schedules (~8 to 10 hours prior, or 20:00–21:00 IST the previous evening for pre-14:00 departures).
 
 ---
 
 ## Should You Use RailOne Tickets When Reserved Tickets Are Waitlisted?
 
-If your reserved seat remains waitlisted, booking an unreserved ticket via RailOne is a legal travel alternative. A **waitlisted online ticket** is auto-cancelled after chart preparation, but you can buy a confirmed **current available ticket** on RailOne or travel legally in the unreserved coach using a general RailOne ticket.
+**Using a RailOne general ticket is a legal backup only if you board unreserved general coaches, because auto-cancelled waitlisted e-tickets hold zero boarding permission. Before defaulting to general compartments, check 10% discounted Current Availability (CURR_AVBL) berths released ~8 to 10 hours before departure.**
 
-When booking reserved tickets on IRCTC, your ticket status may show WL, where **WL full form is Waiting List**. A waitlisted ticket follows a strict progression queue: **WL (Waiting List) -> RAC (Reservation Against Cancellation) -> Confirmed**. If your ticket does not confirm, it is automatically cancelled and refunded, making travel on that ticket illegal.
+Remember that **WL full form is Waiting List**, and tickets follow the queue **WL (Waiting List) -> RAC (Reservation Against Cancellation) -> Confirmed**. Online waitlisted e-tickets cancel automatically after final charting (30 to 45 minutes prior to departure) and never permit entry into Sleeper or AC coaches.
 
-Before resorting to crowded general coaches, you should use LastBerth's key features to secure a better journey:
-
-- [Finding Smart Seats](/) helps you find a confirmed path by splitting the journey into contiguous segments on the same train.
-- [PNR Status Search](/) checks your confirmation probability and provides alternate booking options immediately.
-- [Get Confirmed Tickets](/) helps you find vacant berths on running trains that you can request the TTE to assign to you.
-
-Remember that a **current available ticket** is a **fully confirmed seat** with an assigned coach and berth. This becomes available for booking online or at counters after chart preparation (~8 hours before departure) until 30 minutes before train departure. If all confirmed seats are gone, a RailOne unreserved ticket is your safest legal fallback.
+When direct trains show WL or `REGRET`, check [Smart Seats](/) for contiguous confirmed legs on the same train, inspect post-chart open berths on [Chart Vacancy](/chart-vacancy), or verify station-to-station availability on [Seat Status](/seat-status) before settling for an unreserved coach.
 
 ---
 
 ## How Close to the Railway Track or Station Can You Book a UTS Ticket?
 
-For paperless tickets, you must be outside the geo-fenced station premises—typically between 20 meters and 5 kilometers away from the railway track or station. This strict distance restriction prevents passengers from attempting to book a ticket on the platform or inside the coach right after spotting a TTE (Travelling Ticket Examiner). If you are inside the station boundary or further than 5 km away, paperless booking will be blocked in the app.
+**You can book a paperless unreserved ticket on RailOne from any distance away from the station, provided you stand outside the inner station geofence (typically 15 to 30 meters clear of platforms and tracks). Bookings fail only when GPS detects you inside station premises or onboard a moving train.**
+
+Because Indian Railways removed the old 5 km outer distance restriction in April 2024, passengers commuting from suburbs or offices miles away can purchase paperless tickets smoothly. Just remember the **1-hour journey commencement timer** starts ticking the moment payment succeeds.
 
 ---
 
-## Can You Show UTS Paperless Ticket Without an Active Mobile Internet Connection?
+## Can You Show a UTS Paperless Ticket Without an Active Mobile Internet Connection?
 
-Yes, once booked, UTS paperless tickets are saved locally on your device in the app's offline Ticket History section. You can present your active ticket to ticket examiners without needing an active mobile internet data connection. However, generating the ticket initially requires internet access and active GPS location services.
+**Yes, once issued, RailOne paperless unreserved and platform tickets save locally inside your device's Booking History for completely offline inspection. You only need internet data and active GPS during the initial booking step, though a dead phone battery counts as ticketless travel.**
+
+Keep a power bank handy during long commutes because showing a screenshot or claiming a drained battery is invalid during TTE checks.
 
 ---
 
 ## Common RailOne Booking Questions (FAQ)
+
+### How long is a RailOne unreserved ticket valid?
+
+A paperless unreserved ticket booked on the RailOne app requires you to start your journey within **1 hour** of booking. For printed paper unreserved tickets under 200 km, travel must commence within **3 hours** or before the first available train departs, while platform tickets remain valid for **2 hours**.
+
+### What does geofenced restricted ticket booking area mean in RailOne?
+
+It means your phone's GPS detects that you are standing inside the inner restricted boundary of a railway station, platform, or moving train. Step outside the station gate onto the approach road with GPS enabled to book paperless tickets, as there is no outer distance limit.
 
 ### What is the full form of UTS?
 
@@ -139,11 +174,11 @@ UTS stands for Unreserved Ticketing System. It remains the core framework used b
 
 ### Can I travel in Sleeper Class with a RailOne UTS ticket?
 
-No, general tickets booked on RailOne are strictly valid only for unreserved (general) coaches. Boarding a reserved Sleeper or AC coach with a general ticket will result in a penalty of ₹250 plus the fare difference.
+No, general tickets booked on RailOne are strictly valid only for unreserved (general) coaches. Under Section 138 (Jan Vishwas Act 2026), boarding a reserved Sleeper or AC coach with a general ticket attracts a flat **₹500 penalty** plus the fare difference.
 
-### Why does the RailOne app say I am out of range?
+### Why does the RailOne app say I am out of range or restricted?
 
-The app uses GPS geofencing to ensure you are outside station premises (inner boundary limit). If you are too close (on the platform/tracks) or too far (over 5 km away), the app blocks paperless bookings to prevent misuse.
+RailOne enforces an inner GPS geofence around station tracks and platforms so passengers cannot buy tickets after spotting a ticket examiner. Move roughly 20 to 30 meters outside the station building with high-accuracy GPS active, or use Book & Print mode at an ATVM kiosk.
 
 ### Do I need to print a paperless ticket booked on RailOne?
 
@@ -155,41 +190,26 @@ No, the GPS geofencing rules prevent you from booking once you are inside the st
 
 ### What happens to my old UTS account history?
 
-Your old UTS account history, profile settings, and wallet balances are migrated automatically to RailOne. Simply log into the new app using the same registered mobile number to restore your data.
+Your old UTS account history, profile settings, and wallet balances migrated automatically to RailOne. Simply log into the app using the same registered mobile number to restore your data.
 
 ### What payment methods get the 3% discount on RailOne?
 
-You get a 3% discount on unreserved tickets by paying through any online payment method, such as UPI, debit/credit cards, or net banking. This discount is applied automatically at the checkout screen.
-
-### Can I order food on the train using RailOne?
-
-Yes, the RailOne app integrates e-catering services directly into its platform. You can enter your PNR number to browse restaurant menus and order food delivered to your berth at upcoming stations.
+You receive a 3% discount on unreserved tickets by paying through digital payment methods such as UPI, R-Wallet, debit/credit cards, or net banking, applied automatically at checkout.
 
 ### Is RailOne the same as the IRCTC Rail Connect app?
 
-No, they are separate apps, but they share the same account. RailOne is a unified "super app" that bundles reserved booking (the same PRS system IRCTC Rail Connect uses), unreserved/UTS tickets, platform tickets, live tracking and complaints. You log in to RailOne with your existing IRCTC RailConnect or UTS credentials.
+No, they are separate CRIS/IRCTC apps, though RailOne links with your IRCTC credentials to run reserved PRS bookings alongside unreserved UTS tickets, platform passes, and live tracking.
 
 ### Can I still use the old UTS app to book tickets?
 
-No. The standalone UTS app has been retired and unreserved, platform and season tickets are now booked through RailOne. Your UTS account, booking history and R-Wallet balance carry over automatically when you sign in with the same registered mobile number.
-
-### Who developed RailOne and is it an official app?
-
-RailOne is an official Indian Railways app developed by **CRIS (Centre for Railway Information Systems)** and launched on **1 July 2025**. Download only the CRIS-published app from the Google Play Store or Apple App Store — avoid look-alike third-party apps that copy the name.
+No. The standalone UTS app was retired on March 1, 2026, and all unreserved, platform, and season tickets are now booked through RailOne.
 
 ### What happens if your phone battery dies while travelling with a UTS paperless ticket?
 
-Travelling with a dead phone is treated as travelling without a ticket under Indian Railways rules, subjecting you to standard unreserved class fines.
-
-### How do you transfer UTS R-Wallet balance when changing your phone number?
-
-Submit an R-Wallet surrender or mobile number change request at a railway booking counter along with ID proof to transfer your balance to the new registered mobile number.
+Travelling with a dead phone is treated as travelling without a ticket under Indian Railways rules, subjecting you to standard unreserved class penalties.
 
 ---
 
-## Related Guides
+## Bottom line
 
-- [RAC vs WL vs Confirmed Train Tickets](/blog/rac-vs-wl-explained)
-- [IRCTC Current Availability Explained: How to Find Last-Minute Seats](/blog/irctc-current-availability-explained)
-- [Can you travel in Sleeper/AC with a General/Platform ticket](/blog/travel-sleeper-ac-class-general-platform-ticket)
-- [How to Check Vacant Berths After Chart Preparation](/blog/how-to-check-vacant-berths-after-chart-preparation)
+With UTS retired on March 1, 2026, **RailOne** is the sole official app for unreserved and platform tickets, carrying over your R-Wallet balance and offering a 3% digital discount. Remember the **1-hour paperless commencement timer** (3 hours for printed tickets under 200 km, 2 hours for platform passes) and book outside the station geofence before stepping onto the platform. Before squeezing into a general coach on a sold-out route, check split-leg confirmed berths on [Smart Seats](/), explore [RAC vs WL rules](/blog/rac-vs-wl-explained), or spot empty post-chart seats on [Chart Vacancy](/chart-vacancy) and [Current Availability](/blog/irctc-current-availability-explained).
