@@ -1,39 +1,43 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
+import { ArrowRight, LogOut } from "lucide-react";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
-import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
+import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import {
   FREE_SEARCHES_PER_IP,
+  buildAuthLogoutUrl,
   describeFreeReset,
   fetchSearchCreditsHistory,
   notifySearchCreditsUpdated,
+  signOutContactSession,
   verifyPurchase,
   type SearchCreditsHistoryResponse,
 } from "@/lib/search-credits";
+import { WalletOfferCard } from "./WalletOfferCard";
+import { WalletActivityCard } from "./WalletActivityCard";
 
-function statusPillClass(status: string): string {
-  switch (status) {
-    case "PAID":
-    case "SUCCESS":
-    case "SETTLED":
-      return "border-emerald-200 bg-emerald-50 text-emerald-700";
-    case "FAILED":
-    case "EXPIRED":
-      return "border-red-200 bg-red-50 text-red-700";
-    default:
-      return "border-amber-200 bg-amber-50 text-amber-800";
-  }
+function WalletSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading wallet"
+      className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
+    >
+      <div className="h-[460px] animate-pulse rounded-2xl border border-slate-200 bg-white lg:col-span-7" />
+      <div className="space-y-5 lg:col-span-5">
+        <div className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+      </div>
+    </div>
+  );
 }
 
 export function SearchCreditsDashboardClient() {
-  const purchasesHeadingId = useId();
-  const searchesHeadingId = useId();
   const {
     balance,
     signedIn,
@@ -50,6 +54,7 @@ export function SearchCreditsDashboardClient() {
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [verifyingRef, setVerifyingRef] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   const loadHistory = useCallback(async (authenticated: boolean) => {
     if (!authenticated) {
@@ -99,41 +104,41 @@ export function SearchCreditsDashboardClient() {
     }
   };
 
+  const handleSignOut = async () => {
+    if (!balance?.guest) {
+      window.location.assign(buildAuthLogoutUrl());
+      return;
+    }
+    setSigningOut(true);
+    setError(null);
+    try {
+      await signOutContactSession();
+      setHistory(null);
+      await refreshSession();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not sign out.");
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   const authenticated = Boolean(balance?.authenticated);
   const creditOffer = useSearchCreditBonus();
-  const packCredits = creditOffer.credits + creditOffer.bonus;
-  const showBootLoading =
-    booting || (signedIn && !balance && !balanceFailed);
+  const showBootLoading = booting || (signedIn && !balance && !balanceFailed);
+  const accountContact = balance?.user?.phone || balance?.user?.email || null;
+  const paidBalance = balance?.paidBalance ?? 0;
+  const freeRemaining = balance?.freeRemaining ?? FREE_SEARCHES_PER_IP;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-            Search Credits Wallet
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            1 credit = 1 successful confirmed-seat alternate search. Failed
-            searches are never deducted. Credits never expire.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Search trains
-          </Link>
-          {authenticated && (
-            <button
-              type="button"
-              onClick={() => setPaywallOpen(true)}
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Buy {packCredits} credits (₹{creditOffer.price})
-            </button>
-          )}
-        </div>
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+          Search Credits Wallet
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+          1 credit = 1 successful confirmed-seat alternate search. Failed
+          searches are never deducted. Credits never expire.
+        </p>
       </div>
 
       {error && (
@@ -145,253 +150,161 @@ export function SearchCreditsDashboardClient() {
         </p>
       )}
 
-      {showBootLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Loading wallet…
+      {balanceFailed && !balance && !booting && (
+        <div
+          role="alert"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <span>Could not refresh your wallet balance right now.</span>
+          <button
+            type="button"
+            onClick={() => void refreshSession()}
+            className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+          >
+            Retry
+          </button>
         </div>
-      ) : !authenticated ? (
-        <section className="shadow-xs rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h2 className="text-lg font-bold text-slate-900">
-            Sign in to view your credits &amp; purchase packs
-          </h2>
-          <CreditBonusOffer className="mt-4" />
-          <p className="mt-2 text-sm text-slate-600">
-            Guest visitors get {FREE_SEARCHES_PER_IP} free searches (
-            {balance?.freeRemaining ?? FREE_SEARCHES_PER_IP} remaining on this
-            network). Sign in with your mobile number or email — no OTP — to buy
-            or restore your {packCredits}-credit pack across devices.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSignInOpen(true)}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Sign in with mobile or email
-            </button>
-            <Link
-              href="/"
-              className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Try a train search
-            </Link>
-          </div>
-          <CreditSignInHelp className="mt-4" />
-          <ContactSignInDialog
-            open={signInOpen}
-            onClose={() => setSignInOpen(false)}
-            source="wallet_page"
-            onSignedIn={() => {
-              void refreshSession().then((next) =>
-                loadHistory(Boolean(next?.authenticated)),
-              );
-            }}
-          />
-        </section>
+      )}
+
+      {showBootLoading ? (
+        <WalletSkeleton />
       ) : (
-        <div className="space-y-8">
-          {historyLoading && !history ? (
-            <p className="text-sm text-slate-500">Loading purchases…</p>
-          ) : null}
-          <CreditBonusOffer />
-          <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
-                Available Credits
-              </p>
-              <p className="mt-1 text-3xl font-extrabold text-slate-900">
-                {balance?.paidBalance ?? 0}
-              </p>
-              <p className="mt-1 text-xs text-slate-600">
-                Total purchased: {balance?.totalPurchased ?? 0}
-              </p>
-            </div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <WalletOfferCard
+              offer={creditOffer}
+              onBuyClick={() => setPaywallOpen(true)}
+            />
+          </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Free Trial Quota
-              </p>
-              <p className="mt-1 text-lg font-bold text-slate-900">
-                {balance?.freeRemaining ?? 0} / {FREE_SEARCHES_PER_IP} remaining
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {balance?.enforced === false
-                  ? "Search paywall currently bypassed"
-                  : balance?.adminBypass
-                    ? "Admin bypass active"
-                    : describeFreeReset(balance?.freeResetsAt)}
-              </p>
-            </div>
-          </section>
+          <aside className="space-y-5 lg:col-span-5">
+            {authenticated ? (
+              <>
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Available Balance
+                    </h2>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                      Synced
+                    </span>
+                  </div>
 
-          <CreditSignInHelp className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3" />
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-bold tabular-nums tracking-tight text-slate-900">
+                      {paidBalance}
+                    </span>
+                    <span className="text-base font-medium text-slate-500">
+                      {paidBalance === 1 ? "credit" : "credits"}
+                    </span>
+                  </div>
 
-          <section className="shadow-xs rounded-2xl border border-slate-200 bg-white p-5">
-            <h2
-              id={purchasesHeadingId}
-              className="mb-3 text-base font-bold text-slate-900"
-            >
-              Purchases
-            </h2>
-            <div
-              tabIndex={0}
-              role="region"
-              aria-labelledby={purchasesHeadingId}
-              className="overflow-x-auto rounded-lg border border-slate-100"
-            >
-              <table className="w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Reference
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Pack
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Status
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Date
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {!history || history.purchases.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="px-3 py-4 text-center text-slate-500"
+                  <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                    {accountContact
+                      ? `Credits sync automatically across all devices signed in with ${accountContact}.`
+                      : "Credits sync automatically across your signed-in account."}
+                  </p>
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    {(balance?.totalPurchased ?? 0) > 0 && (
+                      <span>
+                        Total purchased: {balance?.totalPurchased} &middot;{" "}
+                      </span>
+                    )}
+                    {balance?.enforced === false
+                      ? "Search paywall currently bypassed"
+                      : balance?.adminBypass
+                        ? "Admin bypass active"
+                        : `Free quota: ${freeRemaining} / ${FREE_SEARCHES_PER_IP} remaining`}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-slate-500 sm:text-sm">
+                        {paidBalance > 0
+                          ? "Ready to search"
+                          : "Ready to top up"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleSignOut()}
+                        disabled={signingOut}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:opacity-50"
                       >
-                        No credit packs purchased yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    history.purchases.map((p) => (
-                      <tr key={p.purchaseRef}>
-                        <th
-                          scope="row"
-                          className="bg-white px-3 py-2.5 font-mono text-[11px] font-medium text-slate-900"
-                        >
-                          {p.purchaseRef}
-                        </th>
-                        <td className="px-3 py-2.5 text-slate-700">
-                          {p.creditQuantity} credits (₹{p.amount})
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusPillClass(p.status)}`}
-                          >
-                            {p.status}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2.5 text-slate-500">
-                          {new Date(p.createdAt).toLocaleString()}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          {p.status === "PENDING" ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleManualVerify(p.purchaseRef)
-                              }
-                              disabled={verifyingRef === p.purchaseRef}
-                              className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
-                            >
-                              {verifyingRef === p.purchaseRef
-                                ? "Checking…"
-                                : "Verify payment"}
-                            </button>
-                          ) : (
-                            <span className="text-slate-400">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                        <LogOut aria-hidden="true" className="h-3 w-3" />
+                        <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+                      </button>
+                    </div>
 
-          <section className="shadow-xs rounded-2xl border border-slate-200 bg-white p-5">
-            <h2
-              id={searchesHeadingId}
-              className="mb-3 text-base font-bold text-slate-900"
-            >
-              Recent Searches
-            </h2>
-            <div
-              tabIndex={0}
-              role="region"
-              aria-labelledby={searchesHeadingId}
-              className="overflow-x-auto rounded-lg border border-slate-100"
-            >
-              <table className="w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Train &amp; Route
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Journey Date
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Source
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Outcome
-                    </th>
-                    <th className="border-b border-slate-200 px-3 py-2.5 font-semibold">
-                      Debit
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {!history || history.searches.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="px-3 py-4 text-center text-slate-500"
-                      >
-                        No search history on this account yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    history.searches.map((s) => (
-                      <tr key={s.requestId}>
-                        <th
-                          scope="row"
-                          className="bg-white px-3 py-2.5 font-medium text-slate-900"
-                        >
-                          {s.trainNumber} · {s.fromStation}→{s.toStation}
-                        </th>
-                        <td className="px-3 py-2.5 text-slate-700">
-                          {s.journeyDate}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-700">
-                          {s.source === "PAID" ? "Paid credit" : "Free IP"}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusPillClass(s.outcome)}`}
-                          >
-                            {s.outcome}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600">
-                          {s.debitStatus}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:text-sm"
+                    >
+                      <span>Search trains</span>
+                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                <WalletActivityCard
+                  history={history}
+                  loading={historyLoading}
+                  verifyingRef={verifyingRef}
+                  onVerifyPurchase={(ref) => void handleManualVerify(ref)}
+                />
+              </>
+            ) : (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Your Wallet
+                  </h2>
+                  <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                    Guest session
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-bold tabular-nums tracking-tight text-slate-900">
+                    {freeRemaining}
+                  </span>
+                  <span className="text-base font-medium text-slate-500">
+                    / {FREE_SEARCHES_PER_IP} free searches left
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                  {describeFreeReset(balance?.freeResetsAt)} Sign in with your
+                  mobile number or email — no OTP — to view paid credits and
+                  restore your wallet across devices.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setSignInOpen(true)}
+                  className="mt-5 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                >
+                  Sign in with mobile or email
+                </button>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <span className="text-xs text-slate-500 sm:text-sm">
+                    Already have an account?
+                  </span>
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:text-sm"
+                  >
+                    <span>Search trains</span>
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <CreditSignInHelp className="px-1" />
+          </aside>
         </div>
       )}
 
@@ -409,6 +322,17 @@ export function SearchCreditsDashboardClient() {
           );
         }}
       />
-    </main>
+
+      <ContactSignInDialog
+        open={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        source="wallet_page"
+        onSignedIn={() => {
+          void refreshSession().then((next) =>
+            loadHistory(Boolean(next?.authenticated)),
+          );
+        }}
+      />
+    </div>
   );
 }

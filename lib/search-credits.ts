@@ -620,6 +620,44 @@ export type SearchCreditsHistoryResponse = {
   searches: CreditHistorySearch[];
 };
 
+export type WalletActivityItem =
+  | {
+      kind: "purchase";
+      id: string;
+      createdAt: string;
+      purchase: CreditHistoryPurchase;
+    }
+  | {
+      kind: "search";
+      id: string;
+      createdAt: string;
+      search: CreditHistorySearch;
+    };
+
+/** Merge purchases and searches newest-first for the unified wallet activity feed. */
+export function mergeWalletActivity(
+  purchases: CreditHistoryPurchase[],
+  searches: CreditHistorySearch[],
+): WalletActivityItem[] {
+  const items: WalletActivityItem[] = [
+    ...purchases.map((purchase) => ({
+      kind: "purchase" as const,
+      id: `purchase-${purchase.purchaseRef}`,
+      createdAt: purchase.createdAt,
+      purchase,
+    })),
+    ...searches.map((search) => ({
+      kind: "search" as const,
+      id: `search-${search.requestId}`,
+      createdAt: search.createdAt,
+      search,
+    })),
+  ];
+  return items.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+}
+
 export async function fetchSearchCreditsHistory(): Promise<SearchCreditsHistoryResponse> {
   const r = await apiClient.get<SearchCreditsHistoryResponse>(
     "/api/search-credits/history",

@@ -8,6 +8,7 @@ import {
   parseSearchCreditBonus,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   consumePendingCreditResume,
+  mergeWalletActivity,
   normalizeCreditsError,
   peekLastReturnToUrl,
   peekPendingCreditResume,
@@ -184,5 +185,49 @@ describe("search-credits client helpers", () => {
 
     saveLastReturnToUrl("/?from=NDLS&to=MMCT");
     assert.equal(peekLastReturnToUrl(), "/?from=NDLS&to=MMCT");
+  });
+
+  test("mergeWalletActivity sorts purchases and searches newest-first", () => {
+    const merged = mergeWalletActivity(
+      [
+        {
+          purchaseRef: "SC-1",
+          amount: 199,
+          creditQuantity: 15,
+          currency: "INR",
+          status: "PAID",
+          paidAt: "2026-12-01T10:00:00.000Z",
+          createdAt: "2026-12-01T10:00:00.000Z",
+        },
+      ],
+      [
+        {
+          requestId: "req-old",
+          trainNumber: "12951",
+          fromStation: "NDLS",
+          toStation: "MMCT",
+          journeyDate: "2026-12-05",
+          source: "FREE",
+          outcome: "SUCCESS",
+          debitStatus: "SETTLED",
+          createdAt: "2026-11-30T09:00:00.000Z",
+        },
+        {
+          requestId: "req-new",
+          trainNumber: "12952",
+          fromStation: "NDLS",
+          toStation: "MMCT",
+          journeyDate: "2026-12-06",
+          source: "PAID",
+          outcome: "SUCCESS",
+          debitStatus: "SETTLED",
+          createdAt: "2026-12-02T08:00:00.000Z",
+        },
+      ],
+    );
+    assert.deepEqual(
+      merged.map((m) => m.id),
+      ["search-req-new", "purchase-SC-1", "search-req-old"],
+    );
   });
 });
