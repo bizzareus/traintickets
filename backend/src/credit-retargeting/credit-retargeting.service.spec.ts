@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { buildCreditCheckoutUrl } from '../search-credits/credit-checkout-link';
 import { CreditRetargetingService } from './credit-retargeting.service';
 
@@ -41,11 +41,17 @@ describe('CreditRetargetingService.runOnce', () => {
         findUniqueOrThrow: jest.fn(),
       },
       creditRetargeting: {
+        count: jest.fn().mockResolvedValue(0),
         findMany: jest.fn().mockResolvedValue([]),
+        findUnique: jest.fn(),
         create: jest.fn().mockResolvedValue({}),
         update: jest.fn().mockResolvedValue({}),
       },
-      cronRunLog: { create: jest.fn().mockResolvedValue({}) },
+      cronRunLog: {
+        create: jest.fn().mockResolvedValue({}),
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
+      $queryRaw: jest.fn().mockResolvedValue([{ count: 0 }]),
     };
     notifications = {
       sendCreditRetargetingEmail: jest.fn().mockResolvedValue(true),
@@ -200,5 +206,87 @@ describe('CreditRetargetingService.runOnce', () => {
     leader.isLeader.mockResolvedValue(false);
     expect((await service.runOnce()).errors).toEqual(['Not leader instance']);
     expect((await service.runOnce({ force: true })).errors).toEqual([]);
+  });
+
+  it('includes the signed discount payment link in the overview when an offer exists', async () => {
+    prisma.creditRetargeting.findMany.mockResolvedValue([
+      {
+        id: 'j1',
+        userId: 'u1',
+        email: 'user@example.com',
+        reminderSentAt: minutesAgo(700),
+        quotaExtendedAt: null,
+        discountOfferedAt: minutesAgo(10),
+        anchorPurchase: {
+          purchaseRef: 'SC-1',
+          createdAt: minutesAgo(730),
+          status: 'PENDING',
+        },
+        offerPurchase: {
+          purchaseRef: 'SC-OFFER',
+          amount: 80,
+          payUrl: 'https://pay/offer',
+        },
+        user: { name: 'Asha', creditPurchases: [] },
+      },
+      {
+        id: 'j2',
+        userId: 'u2',
+        email: 'other@example.com',
+        reminderSentAt: minutesAgo(20),
+        quotaExtendedAt: null,
+        discountOfferedAt: null,
+        anchorPurchase: {
+          purchaseRef: 'SC-2',
+          createdAt: minutesAgo(40),
+          status: 'PENDING',
+        },
+        offerPurchase: null,
+        user: { name: 'Vikram', creditPurchases: [] },
+      },
+    ]);
+
+    const overview = await service.getOverview();
+    expect(overview.journeys[0].offerPayUrl).toBe(
+      buildCreditCheckoutUrl('SC-OFFER'),
+    );
+    expect(overview.journeys[1].offerPayUrl).toBeNull();
+  });
+
+  it('creates and returns a discount payment link on demand for an unpaid journey', async () => {
+    prisma.creditRetargeting.findUnique.mockResolvedValue(
+      inProgress({ amount: 100 })[0],
+    );
+    purchases.createDiscountedOffer.mockResolvedValue({
+      id: 'offer1',
+      purchaseRef: 'SC-OFFER-1',
+      payUrl: 'https://pay/offer',
+      amount: 80,
+      creditQuantity: 100,
+    });
+
+    const link = await service.createDiscountLink('j1');
+    expect(link).toEqual({
+      offerRef: 'SC-OFFER-1',
+      offerAmount: 80,
+      offerPayUrl: buildCreditCheckoutUrl('SC-OFFER-1'),
+    });
+    expect(prisma.creditRetargeting.update).toHaveBeenCalledWith({
+      where: { id: 'j1' },
+      data: { offerPurchaseId: 'offer1' },
+    });
+  });
+
+  it('rejects discount link creation for missing or already-paid journeys', async () => {
+    prisma.creditRetargeting.findUnique.mockResolvedValue(null);
+    await expect(service.createDiscountLink('missing')).rejects.toThrow(
+      NotFoundException,
+    );
+
+    prisma.creditRetargeting.findUnique.mockResolvedValue(inProgress()[0]);
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue({ id: 'paid-1' });
+    await expect(service.createDiscountLink('j1')).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });

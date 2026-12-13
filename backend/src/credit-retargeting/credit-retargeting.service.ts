@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import type {
   CreditRetargeting,
   Prisma,
@@ -25,6 +30,11 @@ type Anchor = SearchCreditPurchase & { user: { email: string | null } };
 type Candidate = { journey: CreditRetargeting | null; anchor: Anchor };
 
 const withUserEmail = { user: { select: { email: true } } } as const;
+
+const offerCheckoutUrl = (
+  offer: { purchaseRef: string; payUrl: string | null } | null | undefined,
+): string | null =>
+  offer?.payUrl ? buildCreditCheckoutUrl(offer.purchaseRef) : null;
 
 @Injectable()
 export class CreditRetargetingService {
@@ -87,7 +97,9 @@ export class CreditRetargetingService {
             anchorPurchase: {
               select: { purchaseRef: true, createdAt: true, status: true },
             },
-            offerPurchase: { select: { purchaseRef: true, amount: true } },
+            offerPurchase: {
+              select: { purchaseRef: true, amount: true, payUrl: true },
+            },
           },
         }),
       ]);
@@ -114,6 +126,7 @@ export class CreditRetargetingService {
           anchorStatus: anchorPurchase.status,
           offerRef: offerPurchase?.purchaseRef ?? null,
           offerAmount: offerPurchase?.amount ?? null,
+          offerPayUrl: offerCheckoutUrl(offerPurchase),
           converted: user.creditPurchases.some(
             (p) => p.paidAt && p.paidAt >= anchorPurchase.createdAt,
           ),
@@ -326,6 +339,28 @@ export class CreditRetargetingService {
       data: { discountOfferedAt: new Date() },
     });
     return true;
+  }
+
+  /** Returns the discounted offer checkout URL, creating one if not yet generated. */
+  async createDiscountLink(journeyId: string) {
+    const journey = await this.prisma.creditRetargeting.findUnique({
+      where: { id: journeyId },
+      include: { anchorPurchase: { include: withUserEmail } },
+    });
+    if (!journey) throw new NotFoundException('Retargeting journey not found');
+    if (
+      !journey.offerPurchaseId &&
+      (await this.hasPaidSince(journey.anchorPurchase))
+    ) {
+      throw new BadRequestException('User has already paid');
+    }
+
+    const offer = await this.findOrCreateOffer(journey, journey.anchorPurchase);
+    return {
+      offerRef: offer.purchaseRef,
+      offerAmount: offer.amount,
+      offerPayUrl: offerCheckoutUrl(offer),
+    };
   }
 
   /** Reuses the stored offer so a failed email never mints a second purchase. */

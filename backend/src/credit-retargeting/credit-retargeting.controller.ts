@@ -6,6 +6,7 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Put,
   Req,
@@ -57,5 +58,16 @@ export class CreditRetargetingController {
   ) {
     assertAdminAuth({ headerPw: pw, req });
     return this.retargeting.runOnce({ force: true });
+  }
+
+  @Post('journeys/:id/discount-link')
+  @HttpCode(HttpStatus.OK)
+  createDiscountLink(
+    @Headers(ADMIN_PASSWORD_HEADER) pw: string | undefined,
+    @Req() req: Request,
+    @Param('id') id: string,
+  ) {
+    assertAdminAuth({ headerPw: pw, req });
+    return this.retargeting.createDiscountLink(id);
   }
 }
