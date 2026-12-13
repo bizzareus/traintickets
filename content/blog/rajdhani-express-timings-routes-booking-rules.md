@@ -1,8 +1,8 @@
 ---
 title: "Rajdhani Express Chart: Timings, Food Menu & Rules (2026)"
-description: "Rajdhani Express chart timings, morning day charts, exact 3A/2A/1A meal timings, free delay food rules, 1AC coupe allotment, and confirmed seat booking."
+description: "Check your Rajdhani chart time, morning day chart cutoff, 3A/2A/1A meal hours, free 2-hour delay meals, and 10% discounted post-chart vacant berths."
 date: "2026-07-01"
-updated: "2026-11-17"
+updated: "2026-12-13"
 tags:
   - train booking
   - irctc
@@ -14,7 +14,7 @@ tags:
 
 ## TL;DR
 
-Rajdhani Express reservation charts are finalized in two distinct phases: the first chart prepares approximately 8 to 10 hours before departure (or by 8:00 PM to 9:00 PM the previous evening for morning departures before 2:00 PM), while the second and final chart closes strictly 30 to 45 minutes before departure. Catering meal timings across all classes (1AC, 2AC, and 3AC) are synchronized: morning tea (06:00 to 06:45), breakfast (07:30 to 08:30), lunch (12:45 to 13:45), evening snacks (16:30 to 17:15), and dinner (19:45 to 20:45). Food charges are bundled into tickets by default but can be opted out during booking to save ₹300 to ₹500, while delays over 2 hours entitle all passengers to free meals. If waitlisted after charting, online e-tickets auto-cancel with a full refund, while vacant berths release as Current Availability at a 10% base discount.
+Rajdhani Express first charts finalize **8 to 10 hours before departure** (or **20:00–21:00 IST** the previous evening for morning trains before 14:00), and the final chart locks **30 to 45 minutes** prior. Catering runs uniformly across 1A, 2A, and 3A (breakfast 07:30–08:30, lunch 12:45–13:45, dinner 19:45–20:45), with optional "No Food" savings of ₹300–₹500 and free meals on **2+ hour delays**. Post-chart vacant berths drop as **10% off `CURR_AVBL`**, while waitlisted e-tickets auto-refund in full.
 
 ---
 
@@ -53,7 +53,7 @@ After the first chart is prepared, unallocated emergency and official quotas ret
 | **Evening Departures (18:00 to 23:59)**   | Morning/Midday (09:00 to 11:00 IST)     | 30 to 45 minutes before departure | Open ~8 to 10 hours until second chart |
 | **Night Departures (00:00 to 04:59)**     | Previous Evening (14:00 to 16:00 IST)   | 30 to 45 minutes before departure | Open ~8 hours until second chart       |
 
-> **Insider Timing Tip:** For early departures like the Bilaspur or Howrah morning specials, the chart is finalized the previous evening at 8:00 PM. Check your PNR status before the 11:45 PM to 12:20 AM IRCTC daily maintenance window to know your final coach assignment.
+> **Insider Timing Tip:** For early departures like the Bilaspur or Chennai morning Rajdhanis, the chart is finalized the previous evening at 8:00 PM. Set a free chart alert on [Rajdhani Express Chart Times](/chart-times/rajdhani-express) and check your PNR before the 11:45 PM to 12:20 AM IRCTC daily maintenance window. Searching for a last-minute berth? Inspect live released berths on [Chart Vacancy](/chart-vacancy) or search confirmed split seats from [New Delhi to Mumbai](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_rajdhani_inline) and [New Delhi to Howrah](/?from=NDLS&to=HWH&fromName=New%20Delhi&toName=Howrah%20Jn&src=blog_rajdhani_inline).
 
 ---
 
@@ -97,7 +97,7 @@ Whether you are in a 3-Tier coach or a 1AC coupe, catering carts move bay by bay
 
 **Meals on Rajdhani Express are optional, allowing passengers to uncheck catering during booking to save ₹300 to ₹500 per passenger depending on class and journey duration. 1AC passengers receive expanded executive menus with soup and salad, while 2AC and 3AC passengers receive standardized IRCTC base-kitchen casserole thalis.**
 
-Catering charges are pre-selected by default when booking on IRCTC. Selecting the "Opt Out of Catering" checkbox removes meal charges entirely from your final payment. If you decide to order meals onboard after opting out, you can request them from the pantry car manager, subject to extra food availability, at standard menu rates plus a mandatory ₹50 onboard service fee per meal.
+Catering charges are pre-selected by default when booking on IRCTC. Selecting the "Opt Out of Catering" checkbox removes meal charges entirely from your final payment. If you decide to order meals onboard after opting out, you can request them from the pantry car manager subject to extra stock: standard tea and coffee carry no ₹50 service charge, while full meals ordered onboard attract standard menu tariffs plus the ₹50 service fee. Check official catering slabs and complaint lines anytime on the [IRCTC Train Food Menu Registry](/irctc-train-food-menu).
 
 ### Detailed Menu Differences by Class:
 
@@ -192,7 +192,7 @@ Direct routes from end to end may have exhausted quotas, while intermediate segm
 
 ### 2. Current Availability (`CURR_AVBL`) Post-Charting
 
-Once the first reservation chart generates roughly 8 hours before departure, all unutilized VIP quotas, defense quotas, and unbooked Tatkal seats return to the open pool. These tickets sell at a **10% discount on the base fare**. Monitor IRCTC or LastBerth right after chart preparation to book these confirmed seats.
+Once the first reservation chart generates roughly **8 to 10 hours** before departure, all unutilized VIP quotas, defense quotas, and unbooked Tatkal seats return to the open pool. These tickets sell at a **10% discount on the base fare**. Monitor [Chart Vacancy](/chart-vacancy) or [Chart Times](/chart-times) right after chart preparation to book these confirmed seats, or check our [Delhi to Mumbai Route Guide](/routes/delhi-to-mumbai) and [Delhi to Patna Route Guide](/routes/delhi-to-patna) for alternative trains.
 
 ### 3. Live Coach Layout on Chart Vacancy
 
@@ -245,7 +245,7 @@ Berths and coupes in AC First Class (1AC) are not assigned at booking because ra
 
 ### Can I opt out of food catering on Rajdhani Express?
 
-Yes, catering is optional on Rajdhani Express. You can select "No Food" during the booking process on IRCTC, which reduces your total ticket price by deducting the catering fee (saving ₹300 to ₹500). If you change your mind onboard, you can purchase meals from the pantry manager by paying standard tariffs plus a ₹50 service fee.
+Yes, catering is optional on Rajdhani Express. You can select "No Food" during the booking process on IRCTC, which reduces your total ticket price by deducting the catering fee (saving ₹300 to ₹500). If you change your mind onboard, tea and coffee have no service surcharge, while full meals ordered onboard incur standard tariffs plus a ₹50 service fee subject to pantry stock.
 
 ### Can I travel on Rajdhani Express with a waitlisted ticket?
 
