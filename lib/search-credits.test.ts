@@ -1,6 +1,8 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  CREDIT_PACK_PRICE_INR,
+  CREDIT_PACK_QUANTITY,
   ExhaustedError,
   describeFreeReset,
   parseSearchCreditBonus,
@@ -52,15 +54,15 @@ describe("search-credits client helpers", () => {
     assert.deepEqual(
       parseSearchCreditBonus({ bonus: 0, reason: "Diwali Sale" }),
       {
-        price: 100,
-        credits: 100,
+        price: CREDIT_PACK_PRICE_INR,
+        credits: CREDIT_PACK_QUANTITY,
         bonus: 0,
         reason: "",
       },
     );
     assert.deepEqual(parseSearchCreditBonus(null), {
-      price: 100,
-      credits: 100,
+      price: CREDIT_PACK_PRICE_INR,
+      credits: CREDIT_PACK_QUANTITY,
       bonus: 0,
       reason: "",
     });

@@ -11,6 +11,7 @@ import {
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainByNumber } from "@/lib/trainCatalog";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 
@@ -122,7 +123,7 @@ export default async function TrainDetailPage({ params }: Props) {
     permanentRedirect(`/trains/${canonicalSlug}`);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/trains/${canonicalSlug}`;
   const displayName = trainName || `Train ${trainNumber}`;
 

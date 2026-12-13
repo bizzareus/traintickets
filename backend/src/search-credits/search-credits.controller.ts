@@ -7,6 +7,7 @@ import {
   Headers,
   Param,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
@@ -118,6 +119,14 @@ export class SearchCreditsController {
   @Throttle({ global: { limit: 10, ttl: 60_000 } })
   async createPurchase(@Req() req: Request, @Body() body: CreatePurchaseDto) {
     return this.purchases.createPurchase(req, body ?? {});
+  }
+
+  @Get('purchases/:ref/checkout')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
+  @Throttle({ global: { limit: 40, ttl: 60_000 } })
+  async emailCheckout(@Param('ref') ref: string, @Query('t') token?: string) {
+    if (!ref?.trim()) throw new BadRequestException('ref is required');
+    return this.purchases.getEmailCheckout(ref.trim(), token ?? '');
   }
 
   @Get('purchases/:ref')

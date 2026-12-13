@@ -6,6 +6,7 @@ import {
   buildOpenGraph,
   buildTwitterCard,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 type BlogIndexPageProps = {
   searchParams?: Promise<{ lang?: string }>;
@@ -49,7 +50,7 @@ export default async function BlogIndexPage({
     redirect(`/blog/${lang}`);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",

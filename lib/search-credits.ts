@@ -6,12 +6,12 @@ import { getAccessToken } from "@auth0/nextjs-auth0/client";
 
 export const SEARCH_CREDITS_EXHAUSTED_CODE = "SEARCH_CREDITS_EXHAUSTED";
 export const FREE_SEARCHES_PER_IP = 3;
-export const CREDIT_PACK_PRICE_INR = 100;
-export const CREDIT_PACK_QUANTITY = 100;
+export const CREDIT_PACK_PRICE_INR = 99;
+export const CREDIT_PACK_QUANTITY = 20;
 
 /**
  * PostHog payload flag.
- * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
+ * `{ "price": 99, "credits": 15, "bonus": 5, "reason": "Starter pack" }`.
  */
 export const SEARCH_CREDITS_BONUS_FLAG_KEY = "search-credits-bonus";
 /** Multivariate pricing experiment. Payload matches the bonus flag. */
@@ -46,7 +46,7 @@ const positiveInt = (value: unknown, fallback: number, max: number): number => {
 
 /**
  * Pack price, base credits, and optional bonus from the PostHog payload.
- * Missing or invalid price/credits stay at ₹100 for 100 credits.
+ * Missing or invalid price/credits stay at ₹99 for 20 credits.
  * `bonus: 0` adds nothing extra.
  */
 export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
@@ -115,9 +115,7 @@ export function clearGuestCreditToken(): void {
 }
 
 /** Unverified email/phone sign-in for the credits wallet. */
-export async function signInWithContact(args: {
-  contact: string;
-}): Promise<{
+export async function signInWithContact(args: { contact: string }): Promise<{
   sessionToken: string;
   user: { id: string; email: string | null; phone: string | null };
 }> {
@@ -399,6 +397,20 @@ export async function createCreditPurchase(args: {
         : {}),
     },
     { headers: await authHeaders() },
+  );
+  return r.data;
+}
+
+export type CreditCheckout = PurchaseStatus & { payUrl: string | null };
+
+/** Email checkout. Token authorizes the stored Muzobox link for this purchase. */
+export async function fetchCreditCheckout(
+  purchaseRef: string,
+  token: string,
+): Promise<CreditCheckout> {
+  const r = await apiClient.get<CreditCheckout>(
+    `/api/search-credits/purchases/${encodeURIComponent(purchaseRef)}/checkout`,
+    { params: { t: token } },
   );
   return r.data;
 }

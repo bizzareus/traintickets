@@ -211,33 +211,25 @@ export default async function GlossarySlugPage({ params }: Props) {
 
           <section className="mt-10 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-6">
             <h2 className="text-lg font-bold text-slate-900">
-              Using {item.term} on IRCTC &amp; LastBerth Railway Glossary
+              Key Rules &amp; Travel Facts for {item.term}
             </h2>
+            {item.practicalPoints && item.practicalPoints.length > 0 && (
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
+                {item.practicalPoints.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            )}
             <p className="text-sm leading-relaxed text-slate-600">
-              Understanding {item.term} helps when checking live ticket
-              availability, tracking reservation chart preparation, or deciding
-              whether to wait for confirmation versus booking an alternate
-              split-berth or current-availability seat. Across the Indian
-              Railways reservation network, waiting-list clearance follows quota
-              priority: General Waiting List (GNWL) clears first from the
-              originating station, followed by Remote Location (RLWL) and Pooled
-              Quota (PQWL).
-            </p>
-            <p className="text-sm leading-relaxed text-slate-600">
-              The first reservation chart is normally finalized around eight
-              hours before origin departure (or 21:00 IST the previous evening
-              for trains departing before 14:00), with a second chart prepared
-              30 to 60 minutes before departure. Unbooked berths released after
-              charting appear under Current Availability (CURR_AVBL) and can be
-              spotted instantly using LastBerth&apos;s live seat and chart tools
-              or explored further in the{" "}
+              Explore more terms in the{" "}
               <Link
                 href={canonicalFor(lang)}
                 className="font-medium text-blue-700 hover:underline"
               >
                 Indian Railway Glossary
-              </Link>
-              .
+              </Link>{" "}
+              or use LastBerth&apos;s live tools to check confirmation chances,
+              chart schedules, and post-chart empty berths.
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-sm font-medium">
               <Link

@@ -14,6 +14,7 @@ import {
 import { formatClock12h } from "@/lib/chartTimeDisplay";
 import { formatJourneyDateUtcLabel } from "@/lib/stationChartMetaSummary";
 import { buildPageMetadata, composeMetaDescription } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { buildTrainSlug } from "@/lib/trainSlug";
 import ChartTimesTable from "./ChartTimesTable";
 import ChartTimeAlertCTA from "./ChartTimeAlertCTA";
@@ -133,7 +134,7 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
     permanentRedirect(`/chart-times/${data.slug}`);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/chart-times/${data.slug}`;
   const firstStation = data.stations[0];
   const originWithChart =
@@ -287,28 +288,8 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
 
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-          {data.trainNumber} Chart Preparation Time — {data.trainName}
+          {data.trainNumber} | {data.trainName} Chart Preparation Time
         </h1>
-        <p className="mt-2 text-slate-600">{answerLead}</p>
-        <p className="mt-2 text-slate-600">
-          Station-by-station reservation chart preparation times for{" "}
-          <span className="font-medium">{data.trainName}</span> running from{" "}
-          <span className="font-medium">{data.originStation}</span> to{" "}
-          <span className="font-medium">{data.destinationStation}</span>
-          {family ? (
-            <>
-              . Part of{" "}
-              <Link
-                href={`/chart-times/${family.slug}`}
-                className="font-medium text-blue-700 hover:underline"
-              >
-                {family.name} chart preparation times
-              </Link>
-            </>
-          ) : (
-            "."
-          )}
-        </p>
         {journeyDateLabel && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-800">
             Train starts from{" "}
@@ -322,9 +303,9 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
       </header>
 
       <section className="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 p-5 text-sm leading-relaxed text-slate-800 shadow-sm">
-        <h2 className="mb-2 text-base font-semibold text-slate-900">
+        {/* <h2 className="mb-2 text-base font-semibold text-slate-900">
           {data.trainNumber} chart preparation time at a glance
-        </h2>
+        </h2> */}
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">

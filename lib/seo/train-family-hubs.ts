@@ -26,7 +26,7 @@ export const TRAIN_FAMILY_HUBS: readonly TrainFamilyHub[] = [
     name: "Duronto Express",
     title: "Duronto Express: Routes & Chart Times",
     description:
-      "Duronto Express train list with non-stop or limited-halt routes, chart preparation times, and confirmed seat search.",
+      "Duronto Express train list with non-stop or limited-halt routes, timetables, IRCTC chart preparation times, and confirmed seat search for every rake.",
     intro:
       "Duronto Express trains are end-to-end services with few commercial halts. Open a train for its timetable and reservation chart times, or search confirmed berths when the direct quota is waitlisted.",
     pattern: /\bduronto\b/i,
@@ -36,7 +36,7 @@ export const TRAIN_FAMILY_HUBS: readonly TrainFamilyHub[] = [
     name: "Tejas Express",
     title: "Tejas Express: Routes & Chart Times",
     description:
-      "Tejas Express train list with routes, chart preparation times, and confirmed seat search on each corridor.",
+      "Tejas Express train list with routes, timetables, IRCTC chart preparation times, and confirmed seat search on every active day-express corridor.",
     intro:
       "Tejas Express trains are premium day services. Each row links to the train timetable, station chart times, and a confirmed-berth search for that origin and destination.",
     pattern: /\btejas\b/i,
@@ -46,7 +46,7 @@ export const TRAIN_FAMILY_HUBS: readonly TrainFamilyHub[] = [
     name: "Amrit Bharat Express",
     title: "Amrit Bharat: Routes & Chart Times",
     description:
-      "Amrit Bharat Express train list with routes, chart preparation times, and confirmed seat search.",
+      "Amrit Bharat Express train list with routes, timetables, IRCTC chart preparation times, and confirmed berth search across push-pull sleeper services.",
     intro:
       "Amrit Bharat Express trains are push-pull non-AC and sleeper services on long-distance corridors. Use the chart-time link to see when the reservation chart is prepared for each rake.",
     pattern: /amrit\s*bharat/i,

@@ -7,6 +7,7 @@ import {
 } from "@/lib/seo/train-family-hubs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
+import { chunkArray } from "@/lib/utils";
 
 export function trainFamilyMetadata(slug: TrainFamilySlug) {
   const hub = getTrainFamilyHub(slug);
@@ -110,45 +111,52 @@ export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
           </p>
         </section>
 
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {rows.map((row) => (
-            <li key={row.trainNumber} className="px-4 py-4 sm:px-6">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <Link
-                    href={row.trainUrl}
-                    className="font-semibold text-slate-900 hover:text-blue-700"
-                  >
-                    {row.trainName} ({row.trainNumber})
-                  </Link>
-                  <p className="text-sm text-slate-500">
-                    {row.origin} to {row.destination}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3 text-sm font-semibold">
-                  <Link
-                    href={row.chartUrl}
-                    className="text-blue-700 hover:underline"
-                  >
-                    Chart times
-                  </Link>
-                  <Link
-                    href={row.confirmedUrl}
-                    className="text-blue-700 hover:underline"
-                  >
-                    Confirmed tickets
-                  </Link>
-                  <Link
-                    href={`/?from=${row.origin}&to=${row.destination}&src=train_family_${hub.slug}`}
-                    className="text-blue-700 hover:underline"
-                  >
-                    Search seats
-                  </Link>
-                </div>
-              </div>
-            </li>
+        <div className="space-y-4">
+          {chunkArray(rows, 40).map((chunk, chunkIdx) => (
+            <ul
+              key={chunk[0]?.trainNumber ?? chunkIdx}
+              className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            >
+              {chunk.map((row) => (
+                <li key={row.trainNumber} className="px-4 py-4 sm:px-6">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <Link
+                        href={row.trainUrl}
+                        className="font-semibold text-slate-900 hover:text-blue-700"
+                      >
+                        {row.trainName} ({row.trainNumber})
+                      </Link>
+                      <p className="text-sm text-slate-500">
+                        {row.origin} to {row.destination}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-sm font-semibold">
+                      <Link
+                        href={row.chartUrl}
+                        className="text-blue-700 hover:underline"
+                      >
+                        Chart times
+                      </Link>
+                      <Link
+                        href={row.confirmedUrl}
+                        className="text-blue-700 hover:underline"
+                      >
+                        Confirmed tickets
+                      </Link>
+                      <Link
+                        href={`/?from=${row.origin}&to=${row.destination}&src=train_family_${hub.slug}`}
+                        className="text-blue-700 hover:underline"
+                      >
+                        Search seats
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );

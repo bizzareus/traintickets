@@ -99,7 +99,7 @@ export const CHART_TIMES_FAMILIES: readonly ChartTimesFamilyConfig[] = [
     shortName: "Vande Bharat",
     title: "Vande Bharat Chart Preparation Time",
     description:
-      "Vande Bharat Express chart preparation time for every rake — station-wise 1st & 2nd IRCTC chart timings.",
+      "Vande Bharat Express chart preparation time for every rake — station-wise 1st & 2nd IRCTC chart timings, boarding halts, and post-chart vacancy windows.",
     keywords: [
       "vande bharat chart preparation time",
       "vande bharat chart time",

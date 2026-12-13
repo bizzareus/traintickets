@@ -4,9 +4,9 @@ export const FREE_SEARCHES_PER_IP = 3;
 /** Free searches refresh lazily on the first request after this window. */
 export const FREE_SEARCH_WINDOW_MS = 24 * 60 * 60_000;
 
-/** Introductory pack: ₹100 buys 100 non-expiring search credits. */
-export const CREDIT_PACK_PRICE_INR = 100;
-export const CREDIT_PACK_QUANTITY = 100;
+/** Default pack: ₹99 buys 20 non-expiring search credits. */
+export const CREDIT_PACK_PRICE_INR = 99;
+export const CREDIT_PACK_QUANTITY = 20;
 export const CREDIT_PACK_CURRENCY = 'INR';
 
 /** Retargeting offer: percentage taken off the abandoned pack price. */
@@ -16,7 +16,7 @@ export const discountedPrice = (amount: number): number =>
 
 /**
  * PostHog payload flag.
- * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
+ * `{ "price": 99, "credits": 15, "bonus": 5, "reason": "Starter pack" }`.
  */
 export const SEARCH_CREDITS_BONUS_FLAG_KEY = 'search-credits-bonus';
 /** Multivariate pricing experiment. Payload matches the bonus flag. */

@@ -78,7 +78,7 @@ export const CHART_VACANCY_COPY: Record<"en" | "hi", ChartVacancyCopy> = {
     lang: "hi",
     title: "चार्ट वेकेंसी: खाली बर्थ और कोच मैप",
     description:
-      "भारतीय रेल की चार्ट वेकेंसी और खाली बर्थ कोच-दर-कोच देखें। चार्ट के बाद current availability टिकट खोजें।",
+      "भारतीय रेल की चार्ट वेकेंसी और खाली बर्थ कोच-दर-कोच मैप पर देखें। चार्ट तैयार होने के बाद current availability (CURR_AVBL) कन्फर्म टिकट खोजें।",
     canonical: "/hi/chart-vacancy",
     h1: "ट्रेन चार्ट वेकेंसी",
     subtitle: "भारतीय रेलवे का चार्ट और खाली बर्थ की उपलब्धता",

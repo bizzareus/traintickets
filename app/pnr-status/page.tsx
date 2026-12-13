@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchPnrPanel } from "@/components/booking-v2/SearchPnrPanel";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const siteUrl = getBaseUrl();
 const canonicalUrl = `${siteUrl}/pnr-status`;
 
 export const metadata: Metadata = buildPageMetadata({

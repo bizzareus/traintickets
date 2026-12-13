@@ -12,6 +12,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { buildSearchUrl, type TrainEntry } from "@/lib/trainCatalog";
+import { chunkArray } from "@/lib/utils";
 
 type Props = {
   trains: TrainEntry[];
@@ -138,143 +139,151 @@ export function TrainCatalogListClient({
           </button>
         </div>
       ) : (
-        <ul className="space-y-3.5 sm:space-y-4" role="list">
-          {filteredTrains.map((train) => {
-            const bookUrl = buildSearchUrl(train);
-            return (
-              <li
-                key={train.trainNumber}
-                onClick={() => router.push(bookUrl)}
-                className="hover:shadow-xs group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:p-5"
-              >
-                <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
-                  {/* Left: Train Info */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2 pb-2">
-                      <Link
-                        href={train.trainDetailUrl}
-                        onClick={(e) => e.stopPropagation()}
-                        className="min-w-0 truncate text-base font-bold text-slate-900 transition-colors hover:underline group-hover:text-blue-600 sm:text-lg"
-                      >
-                        {train.trainNumber} {train.trainName}
-                      </Link>
-                    </div>
-
-                    {/* Timings */}
-                    <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
-                      <div className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
-                          {train.departureTime || "--:--"}
-                        </span>
-                        <span
-                          className="mt-0.5 truncate text-xs font-semibold text-slate-600"
-                          title={`${train.originStation.code} - ${train.originStation.name}`}
-                        >
-                          <span className="font-bold text-slate-800">
-                            {train.originStation.code}
-                          </span>
-                          <span className="font-normal text-slate-500">
-                            {" "}
-                            - {train.originStation.name}
-                          </span>
-                        </span>
-                      </div>
-
-                      <div className="flex shrink-0 flex-col items-center px-1">
-                        <span className="text-[11px] font-medium text-slate-400 sm:text-xs">
-                          {train.duration}
-                        </span>
-                        <div className="relative my-1 flex w-16 items-center justify-center sm:w-28">
-                          <div className="h-0.5 w-full bg-slate-200" />
-                          <span className="absolute bg-white px-1 text-[10px] text-slate-400">
-                            ——
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-medium text-slate-400">
-                          {train.halts > 0
-                            ? `${train.halts} stops`
-                            : "Non-stop"}
-                        </span>
-                      </div>
-
-                      <div className="flex min-w-0 flex-1 flex-col items-end text-right">
-                        <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
-                          {train.arrivalTime || "--:--"}
-                        </span>
-                        <span
-                          className="mt-0.5 max-w-full truncate text-xs font-semibold text-slate-600"
-                          title={`${train.destinationStation.code} - ${train.destinationStation.name}`}
-                        >
-                          <span className="font-bold text-slate-800">
-                            {train.destinationStation.code}
-                          </span>
-                          <span className="font-normal text-slate-500">
-                            {" "}
-                            - {train.destinationStation.name}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Classes & Links */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-slate-500">
-                          Classes:
-                        </span>
-                        {train.classes.map((cls) => (
-                          <span
-                            key={cls}
-                            className="rounded-sm border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700"
-                          >
-                            {cls}
-                          </span>
-                        ))}
-                        {train.distance && (
-                          <span className="ml-1 text-[11px] text-slate-400">
-                            • {train.distance}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3 text-xs">
-                        <Link
-                          href={train.chartTimesUrl}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 font-semibold text-slate-600 transition-colors hover:text-blue-600"
-                        >
-                          <Clock className="h-3 w-3 text-slate-400" />
-                          <span>Chart Times</span>
-                        </Link>
-                        {train.foodMenuUrl && (
+        <div className="space-y-3.5 sm:space-y-4">
+          {chunkArray(filteredTrains, 40).map((chunk, chunkIdx) => (
+            <ul
+              key={chunk[0]?.trainNumber ?? chunkIdx}
+              className="space-y-3.5 sm:space-y-4"
+              role="list"
+            >
+              {chunk.map((train) => {
+                const bookUrl = buildSearchUrl(train);
+                return (
+                  <li
+                    key={train.trainNumber}
+                    onClick={() => router.push(bookUrl)}
+                    className="hover:shadow-xs group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:p-5"
+                  >
+                    <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
+                      {/* Left: Train Info */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2 pb-2">
                           <Link
-                            href={train.foodMenuUrl}
+                            href={train.trainDetailUrl}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 font-semibold text-amber-700 transition-colors hover:text-amber-800"
+                            className="min-w-0 truncate text-base font-bold text-slate-900 transition-colors hover:underline group-hover:text-blue-600 sm:text-lg"
                           >
-                            <Utensils className="h-3 w-3 text-amber-500" />
-                            <span>Food Menu</span>
+                            {train.trainNumber} {train.trainName}
                           </Link>
-                        )}
+                        </div>
+
+                        {/* Timings */}
+                        <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
+                          <div className="flex min-w-0 flex-1 flex-col">
+                            <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                              {train.departureTime || "--:--"}
+                            </span>
+                            <span
+                              className="mt-0.5 truncate text-xs font-semibold text-slate-600"
+                              title={`${train.originStation.code} - ${train.originStation.name}`}
+                            >
+                              <span className="font-bold text-slate-800">
+                                {train.originStation.code}
+                              </span>
+                              <span className="font-normal text-slate-500">
+                                {" "}
+                                - {train.originStation.name}
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="flex shrink-0 flex-col items-center px-1">
+                            <span className="text-[11px] font-medium text-slate-400 sm:text-xs">
+                              {train.duration}
+                            </span>
+                            <div className="relative my-1 flex w-16 items-center justify-center sm:w-28">
+                              <div className="h-0.5 w-full bg-slate-200" />
+                              <span className="absolute bg-white px-1 text-[10px] text-slate-400">
+                                ——
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-medium text-slate-400">
+                              {train.halts > 0
+                                ? `${train.halts} stops`
+                                : "Non-stop"}
+                            </span>
+                          </div>
+
+                          <div className="flex min-w-0 flex-1 flex-col items-end text-right">
+                            <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                              {train.arrivalTime || "--:--"}
+                            </span>
+                            <span
+                              className="mt-0.5 max-w-full truncate text-xs font-semibold text-slate-600"
+                              title={`${train.destinationStation.code} - ${train.destinationStation.name}`}
+                            >
+                              <span className="font-bold text-slate-800">
+                                {train.destinationStation.code}
+                              </span>
+                              <span className="font-normal text-slate-500">
+                                {" "}
+                                - {train.destinationStation.name}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Classes & Links */}
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-medium text-slate-500">
+                              Classes:
+                            </span>
+                            {train.classes.map((cls) => (
+                              <span
+                                key={cls}
+                                className="rounded-sm border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700"
+                              >
+                                {cls}
+                              </span>
+                            ))}
+                            {train.distance && (
+                              <span className="ml-1 text-[11px] text-slate-400">
+                                • {train.distance}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-3 text-xs">
+                            <Link
+                              href={train.chartTimesUrl}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 font-semibold text-slate-600 transition-colors hover:text-blue-600"
+                            >
+                              <Clock className="h-3 w-3 text-slate-400" />
+                              <span>Chart Times</span>
+                            </Link>
+                            {train.foodMenuUrl && (
+                              <Link
+                                href={train.foodMenuUrl}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 font-semibold text-amber-700 transition-colors hover:text-amber-800"
+                              >
+                                <Utensils className="h-3 w-3 text-amber-500" />
+                                <span>Food Menu</span>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: CTA */}
+                      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                        <Link
+                          href={bookUrl}
+                          onClick={(e) => e.stopPropagation()}
+                          className="shadow-xs inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700 sm:text-sm"
+                        >
+                          Find Confirmed Seats →
+                        </Link>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Right: CTA */}
-                  <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
-                    <Link
-                      href={bookUrl}
-                      onClick={(e) => e.stopPropagation()}
-                      className="shadow-xs inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700 sm:text-sm"
-                    >
-                      Find Confirmed Seats →
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
       )}
     </div>
   );

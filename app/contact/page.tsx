@@ -12,16 +12,26 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ContactPage() {
   const baseUrl = getBaseUrl();
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: `${baseUrl}/` },
-    { name: "Contact Us", item: `${baseUrl}/contact` },
-  ]);
+  const contactPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${baseUrl}/contact#webpage`,
+    name: "Contact LastBerth Support & Feedback",
+    description:
+      "Get in touch with the LastBerth team for support, chart alert inquiries, train timetable data corrections, partnerships, or feedback.",
+    url: `${baseUrl}/contact`,
+    mainEntity: { "@id": `${baseUrl}/#organization` },
+    breadcrumb: buildBreadcrumbJsonLd([
+      { name: "Home", item: `${baseUrl}/` },
+      { name: "Contact Us", item: `${baseUrl}/contact` },
+    ]),
+  };
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageJsonLd) }}
       />
       <nav className="mb-8 flex text-sm text-slate-500">
         <Link href="/" className="hover:text-blue-600 hover:underline">
@@ -72,9 +82,9 @@ export default function ContactPage() {
         </div>
 
         <div className="mt-8 rounded-lg border border-blue-100 bg-blue-50 p-6">
-          <h3 className="text-md mb-2 font-semibold text-blue-900">
+          <h2 className="mb-2 text-base font-semibold text-blue-900">
             Booking & Payment Support
-          </h3>
+          </h2>
           <p className="text-sm text-blue-800">
             LastBerth is a meta search engine — we don&apos;t book tickets for
             you. When you find your seats, we take you straight to IRCTC to

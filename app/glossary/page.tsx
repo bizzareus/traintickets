@@ -7,6 +7,7 @@ import {
 import { glossaryUi } from "@/lib/seo/glossary-ui";
 import { buildLocalizedHreflang, buildPageMetadata } from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
+import { getBaseUrl } from "@/lib/site-url";
 
 const ui = glossaryUi("en");
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function GlossaryIndexPage() {
   const terms = getAllGlossaryTermsForLang("en");
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",

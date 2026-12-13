@@ -141,7 +141,8 @@ export function PaymentCompleteClient() {
             <p className="mt-2 text-sm text-slate-600">
               {journey ? (
                 <>
-                  We&apos;ll notify you when the chart for{" "}
+                  We&apos;ll notify you (from email notification@lastberth.com)
+                  when the chart for{" "}
                   <strong className="text-slate-800">
                     {journey.trainName ?? journey.trainNumber} (
                     {journey.trainNumber})

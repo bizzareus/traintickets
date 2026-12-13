@@ -13,6 +13,7 @@ import {
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainCachedSeats } from "@/lib/dynamodb";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 // Availability must not be frozen into build-time or hourly ISR HTML.
@@ -86,7 +87,7 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
   const dest =
     train?.destinationStation || local?.destinationStation || "Destination";
   const cachedSeats = await getTrainCachedSeats(trainNumber, origin, dest);
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/train/confirmed_tickets/${canonicalSlug}`;
 
   const displayName = trainName || `Train ${trainNumber}`;
@@ -105,6 +106,12 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
         {
           "@type": "ListItem",
           position: 2,
+          name: `${displayName} (${trainNumber})`,
+          item: `${siteUrl}/trains/${canonicalSlug}`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
           name: "Confirmed Tickets",
           item: canonicalUrl,
         },

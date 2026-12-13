@@ -4,6 +4,7 @@ import { listPopularChartTimes } from "@/lib/chartTimes";
 import { CHART_TIMES_FAMILIES } from "@/lib/chartTimesFamilies";
 import { TRAIN_FAMILY_HUBS } from "@/lib/seo/train-family-hubs";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import ChartTimesFinder from "./ChartTimesFinder";
 
 export const dynamicParams = true;
@@ -12,7 +13,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildPageMetadata({
   title: "IRCTC Train Chart Preparation Times by Station",
   description:
-    "Check station-by-station 1st and 2nd reservation chart preparation times for Indian Railways trains — including Rajdhani, Shatabdi, and Vande Bharat — and spot post-chart vacant berths.",
+    "Check station-by-station 1st and 2nd IRCTC reservation chart preparation times for Indian Railways trains, including Rajdhani, Shatabdi, and Vande Bharat.",
   canonical: "/chart-times",
   keywords: [
     "chart preparation time",
@@ -26,7 +27,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ChartTimesIndexPage() {
   const trains = listPopularChartTimes();
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const datasetJsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",

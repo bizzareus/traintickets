@@ -20,10 +20,7 @@ import {
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
-import {
-  isValidEmail,
-  normalizeEmailInput,
-} from '../common/validation.utils';
+import { isValidEmail, normalizeEmailInput } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import {
   SearchCreditsService,
@@ -36,6 +33,7 @@ import {
   parseSearchCreditBonus,
   type SearchCreditOffer,
 } from './search-credits-bonus';
+import { verifyCreditCheckoutToken } from './credit-checkout-link';
 import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
@@ -50,7 +48,7 @@ const newPurchaseRef = (): string =>
   `SC-${Date.now().toString(36).toUpperCase()}${randomUUID().slice(0, 4).toUpperCase()}`;
 
 /**
- * ₹100 / 100-credit pack checkout via the shared Muzobox proxy.
+ * ₹99 / 20-credit default pack checkout via the shared Muzobox proxy.
  * Browser callbacks/redirects are verification hints only; credits are
  * granted after server-to-server verification, atomically, exactly once.
  */
@@ -388,22 +386,32 @@ export class SearchCreditPurchasesService {
     }
   }
 
+  /**
+   * Email checkout. The link is a LastBerth URL; the Muzobox pay URL is
+   * returned only to the holder of the signed token, and only while pending.
+   */
+  async getEmailCheckout(purchaseRef: string, token: string) {
+    if (!verifyCreditCheckoutToken(purchaseRef, token)) {
+      throw new UnauthorizedException('Invalid payment link');
+    }
+    const purchase = await this.findPurchase(purchaseRef);
+    const status = await this.resolveStatus(purchase);
+    return {
+      ...status,
+      payUrl: status.status === 'PENDING' ? (purchase.payUrl ?? null) : null,
+    };
+  }
+
   async getStatus(purchaseRef: string, req?: Request) {
     const purchase = await this.findPurchase(purchaseRef);
     if (req) await this.assertOwner(purchase.userId, req);
-    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
-      return this.reverify(purchase);
-    }
-    return this.toStatus(purchase);
+    return this.resolveStatus(purchase);
   }
 
   async verify(purchaseRef: string, req: Request) {
     const purchase = await this.findPurchase(purchaseRef);
     await this.assertOwner(purchase.userId, req);
-    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
-      return this.reverify(purchase);
-    }
-    return this.toStatus(purchase);
+    return this.resolveStatus(purchase);
   }
 
   /** Provider callbacks are hints: re-read the stored payment server-side. */
@@ -445,6 +453,15 @@ export class SearchCreditPurchasesService {
       else if (status.status === 'FAILED') failed += 1;
     }
     return { checked: pending.length, granted, failed };
+  }
+
+  private resolveStatus(
+    purchase: Awaited<ReturnType<typeof this.findPurchase>>,
+  ) {
+    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
+      return this.reverify(purchase);
+    }
+    return this.toStatus(purchase);
   }
 
   private async findPurchase(purchaseRef: string) {

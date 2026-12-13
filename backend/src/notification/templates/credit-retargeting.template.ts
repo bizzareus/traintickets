@@ -5,6 +5,7 @@ export type CreditRetargetingStage =
 
 export interface CreditRetargetingTemplateParams {
   stage: CreditRetargetingStage;
+  /** LastBerth checkout page. The Muzobox link is loaded inside that page. */
   payUrl: string;
   /** Amount payable for the pack behind `payUrl`, in rupees. */
   amount: number;
@@ -94,7 +95,7 @@ export function renderCreditRetargetingHtml(
           <tr>
             <td style="padding:20px 26px 28px;" align="center">
               <a href="${escapeHtml(params.payUrl)}" target="_blank" style="display:block; background:#2563eb; color:#ffffff; text-align:center; padding:15px 24px; border-radius:12px; font-size:16px; font-weight:800; text-decoration:none;">${escapeHtml(copy.cta)} &rarr;</a>
-              <p style="margin:8px 0 0; font-size:12px; color:#64748b;">Opens the secure payment page directly.</p>
+              <p style="margin:8px 0 0; font-size:12px; color:#64748b;">Opens your secure LastBerth checkout.</p>
             </td>
           </tr>
           <tr>

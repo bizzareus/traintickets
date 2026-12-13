@@ -32,7 +32,7 @@ const positiveInt = (value: unknown, fallback: number, max: number): number => {
 
 /**
  * Pack price, base credits, and optional bonus from the PostHog payload.
- * Missing or invalid price/credits stay at ₹100 for 100 credits.
+ * Missing or invalid price/credits stay at ₹99 for 20 credits.
  * `bonus: 0` adds nothing extra.
  */
 export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {

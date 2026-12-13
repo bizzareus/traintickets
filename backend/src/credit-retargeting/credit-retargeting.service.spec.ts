@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { buildCreditCheckoutUrl } from '../search-credits/credit-checkout-link';
 import { CreditRetargetingService } from './credit-retargeting.service';
 
 const MINUTE = 60_000;
@@ -96,7 +97,7 @@ describe('CreditRetargetingService.runOnce', () => {
     expect(notifications.sendCreditRetargetingEmail).toHaveBeenCalledWith({
       to: 'user@example.com',
       stage: 'REMINDER',
-      payUrl: 'https://pay/p1',
+      payUrl: buildCreditCheckoutUrl('SC-1'),
       amount: 100,
       credits: 100,
     });
@@ -152,6 +153,7 @@ describe('CreditRetargetingService.runOnce', () => {
   it('creates one discounted offer at 12 hours and emails its link', async () => {
     purchases.createDiscountedOffer.mockResolvedValue({
       id: 'offer1',
+      purchaseRef: 'SC-OFFER',
       payUrl: 'https://pay/offer',
       amount: 160,
       creditQuantity: 50,
@@ -169,7 +171,7 @@ describe('CreditRetargetingService.runOnce', () => {
     expect(notifications.sendCreditRetargetingEmail).toHaveBeenCalledWith({
       to: 'user@example.com',
       stage: 'DISCOUNT_OFFER',
-      payUrl: 'https://pay/offer',
+      payUrl: buildCreditCheckoutUrl('SC-OFFER'),
       amount: 160,
       originalAmount: 200,
       credits: 50,
@@ -179,6 +181,7 @@ describe('CreditRetargetingService.runOnce', () => {
   it('reuses the stored offer instead of creating another', async () => {
     prisma.searchCreditPurchase.findUniqueOrThrow.mockResolvedValue({
       id: 'offer1',
+      purchaseRef: 'SC-OFFER',
       payUrl: 'https://pay/offer',
       amount: 80,
       creditQuantity: 100,

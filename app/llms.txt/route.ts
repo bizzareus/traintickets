@@ -21,7 +21,10 @@ Authoritative Indian Railways ground-truth rules:
 - [Live PNR Status & Confirmation Predictor](https://lastberth.com/pnr-status): Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth numbers, and confirmation probability.
 - [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains).
 - [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times for 3,500+ Indian Railways trains at originating and intermediate halts.
+- [Vande Bharat Chart Preparation Time](https://lastberth.com/chart-times/vande-bharat): Station-wise 1st and 2nd chart timings for all Vande Bharat Express services.
 - [Rajdhani Express Chart Preparation Time](https://lastberth.com/chart-times/rajdhani-express): Origin 1st/2nd chart timings for every Rajdhani service, linking to station-by-station pages.
+- [Shatabdi Express Chart Preparation Time](https://lastberth.com/chart-times/shatabdi-express): Origin and intermediate station chart schedules for Shatabdi Express trains.
+- [Garib Rath Chart Preparation Time](https://lastberth.com/chart-times/garib-rath): 1st and 2nd reservation chart timings for Garib Rath Express trains.
 - [Tatkal Booking Calculator & Clock](https://lastberth.com/tatkal-planner): Exact Tatkal opening dates and atomic IST countdown clock for 10:00 AM (AC) and 11:00 AM (Non-AC) booking windows.
 - [IRCTC Catering & Train Food Menu](https://lastberth.com/irctc-train-food-menu): Complete official catering price lists for Vande Bharat, Rajdhani, Shatabdi, Duronto, and Mail/Express trains.
 - [Festival Special Trains Directory](https://lastberth.com/special-trains): Schedules, routes, and booking windows for Indian Railways 0-series Diwali, Chhath, Dussehra, and Durga Puja special trains.
@@ -30,12 +33,16 @@ Authoritative Indian Railways ground-truth rules:
 
 ## Train Directories & Corridors
 
-- [Indian Railways Trains Directory](https://lastberth.com/trains): Hub covering Vande Bharat, Rajdhani, Shatabdi, Garib Rath, and top express timetables.
+- [Indian Railways Trains Directory](https://lastberth.com/trains): Hub covering Vande Bharat, Rajdhani, Shatabdi, Garib Rath, Humsafar, Duronto, Tejas, and Amrit Bharat timetables.
 - [Popular Train Corridors](https://lastberth.com/routes): Intercity route guides with primary trains and boarding stations across major Indian cities.
 - [Vande Bharat Express Trains](https://lastberth.com/trains/vande-bharat): Complete list of 170+ Vande Bharat routes, timings, Chair Car, Executive, and Sleeper classes.
 - [Rajdhani Express Trains](https://lastberth.com/trains/rajdhani): Schedules and 1A/2A/3A routes for all Rajdhani trains connecting New Delhi and state capitals.
 - [Shatabdi & Jan Shatabdi Trains](https://lastberth.com/trains/shatabdi): Day express timetables, Chair Car/Executive classes, and catering info.
 - [Garib Rath Express Trains](https://lastberth.com/trains/garib-rath): Affordable AC 3-Tier express routes, schedules, and Tatkal timings.
+- [Humsafar Express Trains](https://lastberth.com/trains/humsafar): All-3A LHB Humsafar Express routes, schedules, and chart timings.
+- [Duronto Express Trains](https://lastberth.com/trains/duronto): Non-stop and limited-halt Duronto Express timetables and chart preparation schedules.
+- [Tejas Express Trains](https://lastberth.com/trains/tejas): Premium Tejas Express routes, schedules, and confirmed-seat search.
+- [Amrit Bharat Express Trains](https://lastberth.com/trains/amrit-bharat): Push-pull non-AC and sleeper Amrit Bharat Express corridors and chart times.
 
 ## Machine-Readable API & Discovery Endpoints
 

@@ -198,16 +198,13 @@ export function ChartAlertPaymentModal({
           <div className="flex flex-col items-center px-6 py-8 text-center">
             <CheckCircle2 className="h-12 w-12 text-emerald-600" />
             <p className="mt-3 text-sm text-slate-600">
-              We&apos;ll notify you when the chart for{" "}
+              We&apos;ll notify you from email (notification@lastberth.com) when
+              the chart for{" "}
               <strong className="text-slate-800">
                 {journey.trainName ?? journey.trainNumber} (
                 {journey.trainNumber})
               </strong>{" "}
-              is prepared at{" "}
-              <strong className="text-slate-800">
-                {journey.fromStationCode}
-              </strong>{" "}
-              on{" "}
+              is prepared on{" "}
               <strong className="text-slate-800">
                 {journey.journeyDate.slice(0, 10)}
               </strong>

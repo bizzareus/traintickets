@@ -10,6 +10,7 @@ import { NotificationService } from '../notification/notification.service';
 import { NotificationUnsubscribeService } from '../notification/notification-unsubscribe.service';
 import type { CreditRetargetingStage } from '../notification/templates';
 import { SearchCreditsService } from '../search-credits/search-credits.service';
+import { buildCreditCheckoutUrl } from '../search-credits/credit-checkout-link';
 import { SearchCreditPurchasesService } from '../search-credits/search-credit-purchases.service';
 import {
   CREDIT_RETARGETING_CRON_NAME,
@@ -260,14 +261,15 @@ export class CreditRetargetingService {
     to: string,
     purchase: Pick<
       SearchCreditPurchase,
-      'payUrl' | 'amount' | 'creditQuantity'
+      'purchaseRef' | 'payUrl' | 'amount' | 'creditQuantity'
     >,
     originalAmount?: number,
   ): Promise<boolean> {
+    if (!purchase.payUrl) return Promise.resolve(false);
     return this.notifications.sendCreditRetargetingEmail({
       to,
       stage,
-      payUrl: purchase.payUrl!,
+      payUrl: buildCreditCheckoutUrl(purchase.purchaseRef),
       amount: purchase.amount,
       ...(originalAmount != null ? { originalAmount } : {}),
       credits: purchase.creditQuantity,

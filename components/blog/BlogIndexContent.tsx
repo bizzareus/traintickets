@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listBlogPosts, getLanguageName } from "@/lib/blog";
 import { getBlogTranslation } from "@/lib/blog-translations";
 import { BlogIndexLanguageSelector } from "@/components/blog/BlogIndexLanguageSelector";
+import { chunkArray } from "@/lib/utils";
 
 function formatYmd(ymd: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd;
@@ -72,59 +73,72 @@ export function BlogIndexContent({ lang = "en" }: { lang?: string }) {
           {getBlogTranslation("noPosts", lang)}
         </div>
       ) : (
-        <ol className="space-y-4" aria-label="Blog posts">
-          {displayPosts.map((p) => {
-            const href =
-              displayLang === "en"
-                ? `/blog/${p.slug}`
-                : `/blog/${displayLang}/${p.slug}`;
-            return (
-              <li
-                key={p.slug}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <Link
-                      href={href}
-                      className="text-lg font-bold text-slate-950 hover:underline"
-                    >
-                      {p.title}
-                    </Link>
-                    {p.description ? (
-                      <p className="mt-1 text-sm text-slate-600">
-                        {p.description}
-                      </p>
-                    ) : null}
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
-                      <span className="rounded-md bg-slate-100 px-2 py-1">
-                        {formatYmd(p.date)}
-                      </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-1">
-                        {p.readingTimeMinutes}{" "}
-                        {getBlogTranslation("minRead", lang)}
-                      </span>
-                      {p.tags.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-md bg-blue-50 px-2 py-1 text-blue-800"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <Link
-                    href={href}
-                    className="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-600 bg-white px-4 py-2 text-sm font-bold text-blue-600 hover:bg-blue-600 hover:text-white"
+        <div className="space-y-4">
+          {chunkArray(displayPosts, 40).map((chunk, chunkIdx) => (
+            <ol
+              key={chunk[0]?.slug ?? chunkIdx}
+              start={chunkIdx * 40 + 1}
+              className="space-y-4"
+              aria-label={
+                chunkIdx === 0
+                  ? "Blog posts"
+                  : `Blog posts (page ${chunkIdx + 1})`
+              }
+            >
+              {chunk.map((p) => {
+                const href =
+                  displayLang === "en"
+                    ? `/blog/${p.slug}`
+                    : `/blog/${displayLang}/${p.slug}`;
+                return (
+                  <li
+                    key={p.slug}
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
                   >
-                    {getBlogTranslation("read", lang).replace(" →", "")}
-                  </Link>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
+                        <Link
+                          href={href}
+                          className="text-lg font-bold text-slate-950 hover:underline"
+                        >
+                          {p.title}
+                        </Link>
+                        {p.description ? (
+                          <p className="mt-1 text-sm text-slate-600">
+                            {p.description}
+                          </p>
+                        ) : null}
+                        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
+                          <span className="rounded-md bg-slate-100 px-2 py-1">
+                            {formatYmd(p.date)}
+                          </span>
+                          <span className="rounded-md bg-slate-100 px-2 py-1">
+                            {p.readingTimeMinutes}{" "}
+                            {getBlogTranslation("minRead", lang)}
+                          </span>
+                          {p.tags.slice(0, 4).map((t) => (
+                            <span
+                              key={t}
+                              className="rounded-md bg-blue-50 px-2 py-1 text-blue-800"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <Link
+                        href={href}
+                        className="inline-flex shrink-0 items-center justify-center rounded-lg border border-blue-600 bg-white px-4 py-2 text-sm font-bold text-blue-600 hover:bg-blue-600 hover:text-white"
+                      >
+                        {getBlogTranslation("read", lang).replace(" →", "")}
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ))}
+        </div>
       )}
     </div>
   );
