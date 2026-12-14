@@ -20,7 +20,7 @@ Authoritative Indian Railways ground-truth rules:
 - [Smart Seat Finder](https://lastberth.com/): Discovers contiguous split-berth combinations on the same train when direct tickets show Regret or deep waitlists; bookings complete on IRCTC.
 - [Live PNR Status & Confirmation Predictor](https://lastberth.com/pnr-status): Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth numbers, and confirmation probability.
 - [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains).
-- [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times for 3,500+ Indian Railways trains at originating and intermediate halts.
+- [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times across 3,500+ Indian Railways trains (2,800+ published station schedules).
 - [Vande Bharat Chart Preparation Time](https://lastberth.com/chart-times/vande-bharat): Station-wise 1st and 2nd chart timings for all Vande Bharat Express services.
 - [Rajdhani Express Chart Preparation Time](https://lastberth.com/chart-times/rajdhani-express): Origin 1st/2nd chart timings for every Rajdhani service, linking to station-by-station pages.
 - [Shatabdi Express Chart Preparation Time](https://lastberth.com/chart-times/shatabdi-express): Origin and intermediate station chart schedules for Shatabdi Express trains.
@@ -30,6 +30,7 @@ Authoritative Indian Railways ground-truth rules:
 - [Festival Special Trains Directory](https://lastberth.com/special-trains): Schedules, routes, and booking windows for Indian Railways 0-series Diwali, Chhath, Dussehra, and Durga Puja special trains.
 - [Railway Travel Guides](https://lastberth.com/blog): In-depth, 7-language guides on IRCTC booking limits, Jan Vishwas Act penalties, refund rules, and travel policies.
 - [Indian Railway Glossary](https://lastberth.com/glossary): Authoritative definitions for railway abbreviations (GNWL, RLWL, PQWL, RAC, TTE, HHT, EFT, ARP).
+- [Cancellation & Refund Support](https://lastberth.com/cancel-booking): IRCTC cancellation charge slabs, TDR timelines, and split-booking cancellation guidance ([Chart Alert Refunds](https://lastberth.com/refund)).
 
 ## Train Directories & Corridors
 

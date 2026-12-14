@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildLocalizedHreflang,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
   composeMetaDescription,
   truncateMetaDescription,
   truncateTitle,
@@ -64,4 +65,37 @@ test("buildLocalizedHreflang - emits lang, lang-IN, and x-default", () => {
     "hi-IN": "/glossary/hi",
     "x-default": "/glossary",
   });
+});
+
+test("buildTrainTripItemListJsonLd - maps Trip entries with url and provider", () => {
+  const list = buildTrainTripItemListJsonLd({
+    name: "Rajdhani Express Trains",
+    baseUrl: "https://lastberth.com",
+    familyLabel: "Rajdhani Express",
+    limit: 1,
+    trains: [
+      {
+        trainName: "MUMBAI RAJDHANI",
+        trainNumber: "12951",
+        trainDetailUrl: "/trains/12951-mumbai-rajdhani",
+        originStation: { name: "Mumbai Central" },
+        destinationStation: { name: "New Delhi" },
+      },
+      {
+        trainName: "HOWRAH RAJDHANI",
+        trainNumber: "12301",
+        trainDetailUrl: "/trains/12301-howrah-rajdhani",
+        originStation: { name: "Howrah" },
+        destinationStation: { name: "New Delhi" },
+      },
+    ],
+  });
+  assert.equal(list["@type"], "ItemList");
+  assert.equal(list.numberOfItems, 2);
+  assert.equal(list.itemListElement.length, 1);
+  assert.equal(
+    list.itemListElement[0].item.url,
+    "https://lastberth.com/trains/12951-mumbai-rajdhani",
+  );
+  assert.equal(list.itemListElement[0].item.provider.name, "Indian Railways");
 });

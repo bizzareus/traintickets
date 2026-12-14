@@ -6,6 +6,7 @@ import type {
 } from "@/lib/chartTimesFamilies";
 import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
+import { chunkArray } from "@/lib/utils";
 
 export function ChartTimesFamilyHub({
   family,
@@ -140,41 +141,46 @@ export function ChartTimesFamilyHub({
                 <th className="px-4 py-3 font-semibold">2nd chart</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {rows.map((row) => (
-                <tr
-                  key={row.train.trainNumber}
-                  className="hover:bg-slate-50/80"
-                >
-                  <td className="px-4 py-3">
-                    <Link
-                      href={row.train.chartTimesUrl}
-                      className="font-medium text-blue-700 hover:underline"
-                    >
-                      {row.train.trainNumber} {row.train.trainName}
-                    </Link>
-                    <span className="mt-0.5 block text-xs text-slate-500">
-                      Chart preparation time →
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {row.train.originStation.name} →{" "}
-                    {row.train.destinationStation.name}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">
-                    {row.originChartOne ?? "See train page"}
-                    {row.originChartOne ? (
-                      <span className="mt-0.5 block text-xs font-normal text-slate-500">
-                        at {row.originStationName}
+            {chunkArray(rows, 30).map((chunk, chunkIdx) => (
+              <tbody
+                key={chunk[0]?.train.trainNumber ?? chunkIdx}
+                className="divide-y divide-slate-100 border-t border-slate-100 first:border-t-0"
+              >
+                {chunk.map((row) => (
+                  <tr
+                    key={row.train.trainNumber}
+                    className="hover:bg-slate-50/80"
+                  >
+                    <td className="px-4 py-3">
+                      <Link
+                        href={row.train.chartTimesUrl}
+                        className="font-medium text-blue-700 hover:underline"
+                      >
+                        {row.train.trainNumber} {row.train.trainName}
+                      </Link>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        Chart preparation time →
                       </span>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {row.originChartTwo ?? "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {row.train.originStation.name} →{" "}
+                      {row.train.destinationStation.name}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-slate-900">
+                      {row.originChartOne ?? "See train page"}
+                      {row.originChartOne ? (
+                        <span className="mt-0.5 block text-xs font-normal text-slate-500">
+                          at {row.originStationName}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {row.originChartTwo ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       </section>

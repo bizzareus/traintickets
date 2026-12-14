@@ -14,6 +14,7 @@ import {
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -56,11 +57,29 @@ export default async function LocalizedHomePage({ params }: Props) {
   const { lang } = await params;
   // English lives at "/"; only the regional locales render here.
   if (!isHomeLang(lang) || lang === "en") notFound();
+  const strings = getHomeStrings(lang);
+  const baseUrl = getBaseUrl();
+  const webPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${baseUrl}/${lang}#webpage`,
+    name: `${strings.hero.titleHighlight} & ${strings.nav.pnrStatus}`,
+    description: strings.seo.subtitle,
+    url: `${baseUrl}/${lang}`,
+    inLanguage: `${lang}-IN`,
+    isPartOf: { "@id": `${baseUrl}/#website` },
+  };
   return (
-    <HomeClient
-      lang={lang}
-      t={getHomeStrings(lang)}
-      featuredGuides={listFeaturedGuides(lang)}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
+      <HomeClient
+        lang={lang}
+        t={strings}
+        featuredGuides={listFeaturedGuides(lang)}
+      />
+    </>
   );
 }

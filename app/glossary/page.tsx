@@ -5,7 +5,11 @@ import {
   GLOSSARY_LANGS,
 } from "@/lib/seo/glossary-db";
 import { glossaryUi } from "@/lib/seo/glossary-ui";
-import { buildLocalizedHreflang, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedHreflang,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
 import { getBaseUrl } from "@/lib/site-url";
 
@@ -33,21 +37,13 @@ export default function GlossaryIndexPage() {
     description:
       "Decode Indian Railway booking jargon in plain English: RLWL, PQWL, GNWL, RAC, CNF, Tatkal, chart preparation, current availability, and class codes.",
     url: `${siteUrl}/glossary`,
+    inLanguage: "en-IN",
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Railway Glossary",
-        item: `${siteUrl}/glossary`,
-      },
-    ],
-  };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${siteUrl}/` },
+    { name: "Railway Glossary", item: `${siteUrl}/glossary` },
+  ]);
 
   const grouped: Record<string, typeof terms> = {};
   for (const term of terms) {

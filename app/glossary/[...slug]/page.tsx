@@ -11,6 +11,7 @@ import {
 import { glossaryUi } from "@/lib/seo/glossary-ui";
 import {
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
@@ -18,6 +19,8 @@ import {
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = false;
 
@@ -150,26 +153,56 @@ export default async function GlossarySlugPage({ params }: Props) {
       .map((id) => getGlossaryTermForLang(id, lang))
       .filter(Boolean) as (typeof item)[];
 
+    const baseUrl = getBaseUrl();
+    const termCanonicalUrl = `${baseUrl}${canonicalFor(lang, termId)}`;
+    const setCanonicalUrl = `${baseUrl}${canonicalFor(lang)}`;
+    const inLanguage = lang === "en" ? "en-IN" : `${lang}-IN`;
+
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-      { name: "Home", item: "https://lastberth.com/" },
+      { name: "Home", item: `${baseUrl}/` },
       {
         name: lang === "en" ? "Glossary" : ui.crumb,
-        item: `https://lastberth.com${canonicalFor(lang)}`,
+        item: setCanonicalUrl,
       },
       {
         name: item.term,
-        item: `https://lastberth.com${canonicalFor(lang, termId)}`,
+        item: termCanonicalUrl,
       },
     ]);
 
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "DefinedTerm",
+      "@id": `${termCanonicalUrl}#term`,
       name: item.term,
       description: item.definition,
-      url: `https://lastberth.com${canonicalFor(lang, termId)}`,
-      inLanguage: lang === "en" ? "en-IN" : `${lang}-IN`,
-      inDefinedTermSet: `https://lastberth.com${canonicalFor(lang)}`,
+      url: termCanonicalUrl,
+      inLanguage,
+      inDefinedTermSet: {
+        "@type": "DefinedTermSet",
+        "@id": `${setCanonicalUrl}#terms`,
+        name: ui.title,
+        url: setCanonicalUrl,
+      },
+    };
+
+    const shortTerm = item.term.replace(/\s*\([^)]*\)$/, "").trim();
+    const firstPracticalPoint = item.practicalPoints?.[0];
+    const termFaqs = [
+      {
+        question: `What does ${shortTerm} mean on an Indian Railways ticket?`,
+        answer: item.definition,
+      },
+      {
+        question: `How does ${shortTerm} affect IRCTC booking and chart preparation?`,
+        answer: `${
+          firstPracticalPoint ? `${firstPracticalPoint} ` : ""
+        }Indian Railways prepares the first reservation chart roughly 8 hours before origin departure (or at 21:00 IST the previous evening for trains departing before 14:00), and the second chart 30 to 60 minutes prior to departure.`.trim(),
+      },
+    ];
+    const faqJsonLd = {
+      ...buildFaqPageJsonLd(termFaqs),
+      inLanguage,
     };
 
     return (
@@ -279,6 +312,12 @@ export default async function GlossarySlugPage({ params }: Props) {
           )}
         </article>
 
+        <FaqSection
+          title={`Frequently Asked Questions — ${shortTerm}`}
+          faqs={termFaqs}
+          className="mt-8"
+        />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -286,6 +325,10 @@ export default async function GlossarySlugPage({ params }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       </div>
     );
@@ -298,7 +341,8 @@ export default async function GlossarySlugPage({ params }: Props) {
     const letter = term.term[0].toUpperCase();
     (grouped[letter] ||= []).push(term);
   }
-  const indexCanonical = `https://lastberth.com${canonicalFor(lang)}`;
+  const baseUrl = getBaseUrl();
+  const indexCanonical = `${baseUrl}${canonicalFor(lang)}`;
   const indexJsonLd = {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
@@ -309,7 +353,7 @@ export default async function GlossarySlugPage({ params }: Props) {
     inLanguage: `${lang}-IN`,
   };
   const indexBreadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com/" },
+    { name: "Home", item: `${baseUrl}/` },
     { name: ui.crumb, item: indexCanonical },
   ]);
 

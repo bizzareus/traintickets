@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
 import {
+  buildBreadcrumbJsonLd,
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
@@ -59,21 +60,14 @@ export default async function BlogIndexPage({
     description:
       "Read practical guides, tips, and insights on finding confirmed train tickets, understanding railway charting preparation, and planning smarter journeys with LastBerth.",
     url: `${siteUrl}/blog`,
+    inLanguage: "en-IN",
     publisher: {
       "@id": `${siteUrl}/#organization`,
     },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Blog",
-          item: `${siteUrl}/blog`,
-        },
-      ],
-    },
+    breadcrumb: buildBreadcrumbJsonLd([
+      { name: "Home", item: `${siteUrl}/` },
+      { name: "Blog", item: `${siteUrl}/blog` },
+    ]),
   };
 
   return (

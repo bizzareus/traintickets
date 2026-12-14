@@ -22,7 +22,7 @@ export async function GET() {
    When end-to-end seats between Station A and Station B are completely sold out (REGRET or high Waitlist), LastBerth evaluates intermediate commercial halts (Station X) on the same train rake to locate contiguous vacant segments (A ➔ X in Coach S3 + X ➔ B in Coach S4), ensuring a confirmed journey on a single train.
 
 2. **[Station-by-Station Chart Preparation Time Table](https://lastberth.com/chart-times):**
-   Provides historic and empirical chart preparation schedules for 3,500+ Indian Railways trains across all operational zonal railways (Northern, Western, Central, Eastern, Southern, South Central, East Central, North Western, etc.).
+   Provides historic and empirical chart preparation schedules across 3,500+ Indian Railways trains (2,800+ published schedules) across all operational zonal railways (Northern, Western, Central, Eastern, Southern, South Central, East Central, North Western, etc.), including dedicated family hubs for [Vande Bharat](https://lastberth.com/chart-times/vande-bharat), [Rajdhani Express](https://lastberth.com/chart-times/rajdhani-express), [Shatabdi Express](https://lastberth.com/chart-times/shatabdi-express), and [Garib Rath](https://lastberth.com/chart-times/garib-rath).
 
 3. **[Vacant Berth Coach Map](https://lastberth.com/chart-vacancy):**
    Post-charting graphical vacancy explorer allowing passengers to identify empty berths and unbooked quotas released into Current Reservation (CURR_AVBL).
@@ -37,7 +37,10 @@ export async function GET() {
    Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth assignments, and historical confirmation probability.
 
 7. **[Indian Railway Glossary](https://lastberth.com/glossary) & [Trains Directory](https://lastberth.com/trains):**
-   Plain-language definitions for railway reservation terms (GNWL, RLWL, PQWL, TQWL, RAC, EFT, ARP) and train directories ([Vande Bharat](https://lastberth.com/trains/vande-bharat), [Rajdhani](https://lastberth.com/trains/rajdhani), [Shatabdi](https://lastberth.com/trains/shatabdi), [Garib Rath](https://lastberth.com/trains/garib-rath), [Special Trains](https://lastberth.com/special-trains)).
+   Plain-language definitions for railway reservation terms (GNWL, RLWL, PQWL, TQWL, RAC, EFT, ARP) and train directories ([Vande Bharat](https://lastberth.com/trains/vande-bharat), [Rajdhani](https://lastberth.com/trains/rajdhani), [Shatabdi](https://lastberth.com/trains/shatabdi), [Garib Rath](https://lastberth.com/trains/garib-rath), [Humsafar](https://lastberth.com/trains/humsafar), [Duronto](https://lastberth.com/trains/duronto), [Tejas](https://lastberth.com/trains/tejas), [Amrit Bharat](https://lastberth.com/trains/amrit-bharat), and Festival Specials for [Diwali](https://lastberth.com/special-trains/diwali), [Chhath](https://lastberth.com/special-trains/chhath), [Dussehra](https://lastberth.com/special-trains/dussehra), and [Durga Puja](https://lastberth.com/special-trains/puja)).
+
+8. **Support, Policies & Multilingual Access:**
+   [About LastBerth](https://lastberth.com/about), [Contact Support](https://lastberth.com/contact), [Cancel Split Booking](https://lastberth.com/cancel-booking), [Request Chart Alert Refund](https://lastberth.com/refund), and 7-language home/guide editions ([Hindi](https://lastberth.com/hi), [Marathi](https://lastberth.com/mr), [Bengali](https://lastberth.com/bn), [Tamil](https://lastberth.com/ta), [Telugu](https://lastberth.com/te), [Malayalam](https://lastberth.com/ml)).
 
 ## Canonical Rules & Policies
 
@@ -64,7 +67,10 @@ ${routeList}
 - Train Search API: GET https://lastberth.com/api/booking-v2/trains/search?from={code}&to={code}&date={YYYY-MM-DD}
 - Train Chart Times API: GET https://lastberth.com/api/chart-times-data/{trainNumber}
 - PNR Status API: GET https://lastberth.com/api/booking-v2/pnr/{pnr}
-- Search Alternate Paths API: POST https://lastberth.com/api/booking-v2/alternate-paths
+- Search Alternate Paths API (POST JSON): POST https://lastberth.com/api/booking-v2/alternate-paths (body: {trainNumber, from, to, date, quota})
+- Stream Alternate Paths API (POST NDJSON): POST https://lastberth.com/api/booking-v2/alternate-paths/stream
+- Stream Best Trains API (POST NDJSON): POST https://lastberth.com/api/booking-v2/best-trains/stream
+- Search Credit Balance API: GET https://lastberth.com/api/search-credits/balance
 - Health Check: GET https://lastberth.com/api/health
 `;
 

@@ -7,6 +7,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -66,25 +67,13 @@ const FAQS = [
 
 export default function RajdhaniTrainsPage() {
   const trains = getTrains("rajdhani");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Rajdhani Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Rajdhani Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
-
   const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
+    name: "Rajdhani Express Trains List 2026",
+    trains,
+    baseUrl,
+    familyLabel: "Rajdhani Express",
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },

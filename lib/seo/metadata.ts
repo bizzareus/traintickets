@@ -237,3 +237,46 @@ export function buildBreadcrumbJsonLd(
     })),
   };
 }
+
+/** Build schema.org ItemList JSON-LD for train family hub pages. */
+export function buildTrainTripItemListJsonLd({
+  name,
+  trains,
+  baseUrl,
+  familyLabel,
+  limit = 20,
+}: {
+  name: string;
+  trains: ReadonlyArray<{
+    trainName: string;
+    trainNumber: string;
+    trainDetailUrl: string;
+    originStation: { name: string };
+    destinationStation: { name: string };
+  }>;
+  baseUrl: string;
+  familyLabel: string;
+  limit?: number;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: trains.length,
+    itemListElement: trains.slice(0, limit).map((t, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Trip",
+        name: t.trainName,
+        identifier: t.trainNumber,
+        url: `${baseUrl}${t.trainDetailUrl}`,
+        description: `${familyLabel} from ${t.originStation.name} to ${t.destinationStation.name}`,
+        provider: {
+          "@type": "Organization",
+          name: "Indian Railways",
+        },
+      },
+    })),
+  };
+}

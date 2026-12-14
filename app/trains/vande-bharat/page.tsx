@@ -7,6 +7,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -70,25 +71,14 @@ const FAQS = [
 
 export default function VandeBharatTrainsPage() {
   const trains = getTrains("vande-bharat");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Vande Bharat Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 30).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Vande Bharat Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
-
   const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
+    name: "Vande Bharat Express Trains List 2026",
+    trains,
+    baseUrl,
+    familyLabel: "Vande Bharat Express",
+    limit: 30,
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },

@@ -639,6 +639,7 @@ export default function TrainDetailClient({
         <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <Link
             href={primarySearchUrl}
+            rel="nofollow"
             className="shadow-xs inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
           >
             <Ticket className="h-4 w-4" />
@@ -867,6 +868,7 @@ export default function TrainDetailClient({
             <div className="flex justify-center gap-3 pt-1">
               <Link
                 href={primarySearchUrl}
+                rel="nofollow"
                 className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
               >
                 Search Tickets
@@ -1019,6 +1021,7 @@ export default function TrainDetailClient({
                         {!isDestination ? (
                           <Link
                             href={`/?from=${encodeURIComponent(station.stationCode)}&to=${encodeURIComponent(destCode)}`}
+                            rel="nofollow"
                             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
                           >
                             <span>Book</span>
@@ -1097,6 +1100,7 @@ export default function TrainDetailClient({
                         {!isDestination && (
                           <Link
                             href={`/?from=${encodeURIComponent(station.stationCode)}&to=${encodeURIComponent(destCode)}`}
+                            rel="nofollow"
                             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
                           >
                             <span>Book to {destCode}</span>
@@ -1356,6 +1360,7 @@ export default function TrainDetailClient({
           </Link>
           <Link
             href={primarySearchUrl}
+            rel="nofollow"
             className="shadow-xs rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-700"
           >
             Find Seats

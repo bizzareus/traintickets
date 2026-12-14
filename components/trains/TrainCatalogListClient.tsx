@@ -271,6 +271,7 @@ export function TrainCatalogListClient({
                       <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
                         <Link
                           href={bookUrl}
+                          rel="nofollow"
                           onClick={(e) => e.stopPropagation()}
                           className="shadow-xs inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700 sm:text-sm"
                         >

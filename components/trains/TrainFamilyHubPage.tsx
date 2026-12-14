@@ -146,6 +146,7 @@ export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
                       </Link>
                       <Link
                         href={`/?from=${row.origin}&to=${row.destination}&src=train_family_${hub.slug}`}
+                        rel="nofollow"
                         className="text-blue-700 hover:underline"
                       >
                         Search seats

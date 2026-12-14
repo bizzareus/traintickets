@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
-import { buildOpenGraph, buildTwitterCard } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { FoodMenuList } from "./FoodMenuList";
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const SITE_URL = getBaseUrl();
 
 const FOOD_INDEX_TITLE = "IRCTC Train Food Menu & Prices: Is Food Free?";
 const FOOD_INDEX_DESCRIPTION =
@@ -57,32 +63,32 @@ export default function TrainFoodMenuIndexPage() {
     trainType: r.trainType,
   }));
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
+  const faqJsonLd = buildFaqPageJsonLd(
+    FAQS.map((f) => ({ question: f.q, answer: f.a })),
+  );
 
-  const breadcrumbJsonLd = {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Train Food Menu", item: `${SITE_URL}/irctc-train-food-menu` },
+  ]);
+
+  const webPageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Train Food Menu",
-        item: `${SITE_URL}/irctc-train-food-menu`,
-      },
-    ],
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/irctc-train-food-menu#webpage`,
+    name: FOOD_INDEX_TITLE,
+    description: FOOD_INDEX_DESCRIPTION,
+    url: `${SITE_URL}/irctc-train-food-menu`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
   };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

@@ -2199,7 +2199,7 @@ function BookingV2PageContent({
                       copy={t.landing.guides}
                       blogHref={lang === "en" ? "/blog" : `/blog/${lang}`}
                     />
-                    <HomeSeoContent t={t.seo} />
+                    <HomeSeoContent t={t.seo} lang={lang} />
                   </>
                 )}
                 <HomeBannerAd zoneId="12090034" />

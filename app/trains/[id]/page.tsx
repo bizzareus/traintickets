@@ -255,6 +255,7 @@ export default async function TrainDetailPage({ params }: Props) {
     name: `${displayName} (${trainNumber}) Schedule, Route & Stops`,
     description: `Timetable, station halts, platforms, Tatkal booking windows and chart preparation times for ${displayName} (${trainNumber}).`,
     url: canonicalUrl,
+    inLanguage: "en-IN",
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
