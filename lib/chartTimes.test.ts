@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getCachedChartTimeStation,
   getChartTimesPageData,
+  getChartTimesTrainAvailability,
   listChartTimesSlugs,
   listPopularChartTimes,
   CURATED_POPULAR_CHART_TIMES,
@@ -45,6 +46,42 @@ test("getChartTimesPageData - resolves page data for known train using O(1) cach
 test("getChartTimesPageData - returns null for non-existent train", async () => {
   const data = await getChartTimesPageData("9999999");
   assert.equal(data, null);
+});
+
+test("getChartTimesTrainAvailability - missing schedule is missing, transport errors stay unknown", async () => {
+  const original = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.includes("/00888")) {
+      return new Response(
+        JSON.stringify({ trainNumber: "00888", schedule: { stationList: [] } }),
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        },
+      );
+    }
+    if (url.includes("/00777")) {
+      return new Response(null, { status: 503 });
+    }
+    return new Response(null, { status: 404 });
+  }) as typeof fetch;
+  try {
+    assert.equal(await getChartTimesTrainAvailability("00961"), "missing");
+    assert.equal(await getChartTimesTrainAvailability("00888"), "missing");
+    assert.equal(await getChartTimesTrainAvailability("00777"), "unknown");
+    assert.equal(await getChartTimesTrainAvailability(""), "missing");
+    assert.ok(calls.some((url) => url.includes("/00961")));
+    assert.equal(
+      calls.filter((url) => url.includes("/00961")).length,
+      1,
+      "react cache should reuse the train lookup",
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("listChartTimesSlugs - returns cached list of chart times slugs", () => {

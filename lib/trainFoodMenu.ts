@@ -81,6 +81,17 @@ export type TrainFoodMenuIndexRow = {
   hasCustomMenu?: boolean;
 };
 
+/** Fields the food-menu index search UI needs. Kept off the HTML page. */
+export type TrainFoodMenuSearchRow = Pick<
+  TrainFoodMenuIndexRow,
+  | "slug"
+  | "trainNumber"
+  | "trainNumberPair"
+  | "trainName"
+  | "route"
+  | "trainType"
+>;
+
 let cachedRegistryMap: {
   bySlug: Map<string, TrainRegistryEntry>;
   byNumber: Map<string, TrainRegistryEntry>;
@@ -234,6 +245,21 @@ export function listTrainFoodMenuSlugs(): string[] {
 
 // Performance Optimization: Persistent module-level array cache prevents repeated array allocations and .map() projections across requests (~150x speedup).
 let cachedIndexRows: TrainFoodMenuIndexRow[] | null = null;
+let cachedSearchRows: TrainFoodMenuSearchRow[] | null = null;
+
+/** Slim search index. Served as its own JSON response so it is not inlined into the HTML. */
+export function listTrainFoodMenuSearchRows(): TrainFoodMenuSearchRow[] {
+  if (cachedSearchRows) return cachedSearchRows;
+  cachedSearchRows = listTrainFoodMenuIndex().map((t) => ({
+    slug: t.slug,
+    trainNumber: t.trainNumber,
+    trainNumberPair: t.trainNumberPair,
+    trainName: t.trainName,
+    route: t.route,
+    trainType: t.trainType,
+  }));
+  return cachedSearchRows;
+}
 
 /** Lightweight metadata for every menu page, sorted by number. */
 export const listTrainFoodMenuIndex = cache((): TrainFoodMenuIndexRow[] => {

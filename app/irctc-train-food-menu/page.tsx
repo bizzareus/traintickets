@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
+import { listTrainFoodMenuSearchRows } from "@/lib/trainFoodMenu";
 import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
@@ -54,14 +54,7 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export default function TrainFoodMenuIndexPage() {
-  const rows = listTrainFoodMenuIndex().map((r) => ({
-    slug: r.slug,
-    trainNumber: r.trainNumber,
-    trainNumberPair: r.trainNumberPair,
-    trainName: r.trainName,
-    route: r.route,
-    trainType: r.trainType,
-  }));
+  const rows = listTrainFoodMenuSearchRows();
 
   const faqJsonLd = buildFaqPageJsonLd(
     FAQS.map((f) => ({ question: f.q, answer: f.a })),
@@ -129,7 +122,7 @@ export default function TrainFoodMenuIndexPage() {
           <h2 className="mb-3 text-lg font-bold text-slate-900">
             Find Food Menu by Train
           </h2>
-          <FoodMenuList rows={rows} />
+          <FoodMenuList initialRows={rows.slice(0, 60)} />
         </section>
       ) : (
         <p className="text-slate-600">

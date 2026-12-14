@@ -16,6 +16,7 @@ import {
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { FaqSection } from "@/components/seo/FaqSection";
+import { getChartTimesCanonicalSlug } from "@/lib/chartTimes";
 
 export const dynamicParams = true;
 
@@ -125,6 +126,7 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   }
 
   const canonicalUrl = `${SITE_URL}/irctc-train-food-menu/${menu.slug}`;
+  const chartTimesSlug = getChartTimesCanonicalSlug(menu.trainNumber);
   const services = serviceOrder(menu);
   const prices = allPrices(menu);
   const min = prices.length ? Math.min(...prices) : null;
@@ -290,14 +292,19 @@ export default async function TrainFoodMenuPage({ params }: Props) {
           className="font-medium text-blue-700 hover:underline"
         >
           all train food menus
-        </Link>{" "}
-        or the{" "}
-        <Link
-          href={`/chart-times/${menu.trainNumber}`}
-          className="font-medium text-blue-700 hover:underline"
-        >
-          {menu.trainNumber} chart preparation times
         </Link>
+        {chartTimesSlug ? (
+          <>
+            {" "}
+            or the{" "}
+            <Link
+              href={`/chart-times/${chartTimesSlug}`}
+              className="font-medium text-blue-700 hover:underline"
+            >
+              {menu.trainNumber} chart preparation times
+            </Link>
+          </>
+        ) : null}
         .
       </p>
     </>

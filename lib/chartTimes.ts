@@ -287,22 +287,56 @@ function isStale(data: ChartTimesPageData): boolean {
   return Date.now() - t > maxAge;
 }
 
+export type ChartTimesTrainAvailability = "ready" | "missing" | "unknown";
+
+const lookupTrain = cache(
+  async (
+    trainNumber: string,
+  ): Promise<
+    | { availability: "ready"; train: TrainApiResponse }
+    | { availability: "missing" | "unknown" }
+  > => {
+    try {
+      const res = await fetch(`${apiBaseUrl()}/api/trains/${trainNumber}`, {
+        next: { revalidate: 3600 },
+      });
+      if (res.status === 404 || res.status === 400) {
+        return { availability: "missing" };
+      }
+      if (!res.ok) return { availability: "unknown" };
+      const train = (await res.json()) as TrainApiResponse;
+      const stations = train?.schedule?.stationList ?? [];
+      if (!train || stations.length === 0) return { availability: "missing" };
+      return { availability: "ready", train };
+    } catch (err) {
+      console.warn(
+        `[chart-times] train fetch failed for ${trainNumber}:`,
+        err instanceof Error ? err.message : err,
+      );
+      return { availability: "unknown" };
+    }
+  },
+);
+
 async function fetchTrainData(
   trainNumber: string,
 ): Promise<TrainApiResponse | null> {
-  try {
-    const res = await fetch(`${apiBaseUrl()}/api/trains/${trainNumber}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as TrainApiResponse;
-  } catch (err) {
-    console.warn(
-      `[chart-times] train fetch failed for ${trainNumber}:`,
-      err instanceof Error ? err.message : err,
-    );
-    return null;
-  }
+  const result = await lookupTrain(trainNumber);
+  return result.availability === "ready" ? result.train : null;
+}
+
+/**
+ * Whether this train can render a chart-times page.
+ * Does not generate station chart times. A committed JSON file counts as ready
+ * so a backend blip cannot 404 a page we already publish.
+ */
+export async function getChartTimesTrainAvailability(
+  trainNumber: string,
+): Promise<ChartTimesTrainAvailability> {
+  const num = String(trainNumber || "").trim();
+  if (!num) return "missing";
+  if (getChartTimesCanonicalSlug(num)) return "ready";
+  return (await lookupTrain(num)).availability;
 }
 
 import {

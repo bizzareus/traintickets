@@ -44,28 +44,11 @@ export default async function RoutesDirectoryPage() {
     { name: "Train Routes", item: canonicalUrl },
   ]);
 
-  const itemListJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Popular Indian Railways Train Corridors",
-    numberOfItems: routes.length,
-    itemListElement: routes.map((route, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      name: `${route.originCity} to ${route.destinationCity} Trains`,
-      url: `${baseUrl}/routes/${route.slug}`,
-    })),
-  };
-
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
       <nav
         className="mb-6 flex text-xs font-medium text-slate-500 sm:text-sm"
@@ -97,23 +80,20 @@ export default async function RoutesDirectoryPage() {
               <h2 className="mb-3 text-lg font-bold text-slate-900">
                 From {city}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {cityRoutes.map((route) => (
                   <li key={route.slug}>
                     <Link
                       href={`/routes/${route.slug}`}
-                      className="block rounded-xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-blue-300 hover:bg-white hover:shadow-sm"
+                      className="block rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-blue-300"
                     >
-                      <div className="text-base font-bold text-slate-900">
+                      <span className="font-semibold text-slate-900">
                         {route.originCity} to {route.destinationCity}
-                      </div>
-                      <div className="mt-1 text-xs font-medium text-slate-600">
-                        {route.origin.name} ({route.origin.code}) →{" "}
-                        {route.destination.name} ({route.destination.code})
-                      </div>
-                      <div className="mt-2 text-xs text-blue-700">
-                        {route.trainCount} trains →
-                      </div>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {route.origin.code} → {route.destination.code} ·{" "}
+                        {route.trainCount} trains
+                      </span>
                     </Link>
                   </li>
                 ))}
