@@ -2,7 +2,7 @@
 title: "IRCTC Maintenance Time & Downtime Today: Hours (2026)"
 description: "IRCTC login or booking failing? Check daily 35-minute maintenance hours, Tatkal crash fixes, RailOne unreserved app access, and debited payment refunds."
 date: "2026-06-18"
-updated: "2026-12-13"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -76,20 +76,20 @@ If the IRCTC website (`irctc.co.in`) throws a "503 Service Unavailable", "Transa
 
 To avoid getting caught by daily server maintenance cutoffs or missing high-demand opening windows, keep this official 24-hour operational timetable handy:
 
-| Service / Booking Window         | Daily Operating Hours (IST)        | Advance Window  | Key Rules & System Restrictions                                                       |
-| :------------------------------- | :--------------------------------- | :-------------- | :------------------------------------------------------------------------------------ |
-| **Night Server Maintenance**     | 11:45 PM – 12:20 AM                | Daily (35 mins) | All booking, cancellations, PNR lookups and logins completely offline                 |
-| **General Booking Window**       | 12:20 AM – 11:45 PM                | Daily (23h 25m) | Normal reservations across active quotas, classes, and express trains                 |
-| **Opening Day ARP Booking**      | 8:00 AM IST                        | 60 Days prior   | **Aadhaar-authenticated profiles only** on opening day                                |
-| **Subsequent ARP Days**          | 12:20 AM – 11:45 PM                | Days 59 to 1    | Open to both verified and unverified user accounts                                    |
-| **AC Tatkal Booking**            | 10:00 AM IST                       | 1 Day prior     | 2A, 3A, 3E, CC, EC (No 1A; agents blocked 10:00–10:30 AM)                             |
-| **Non-AC Tatkal Booking**        | 11:00 AM IST                       | 1 Day prior     | Sleeper (SL) and 2S (Agents blocked 11:00–11:30 AM)                                   |
-| **Premium Tatkal (PT)**          | 10:00 AM / 11:00 AM                | 1 Day prior     | Dynamic pricing; opens concurrently with regular Tatkal                               |
-| **Authorized Agent Tatkal**      | 10:30 AM / 11:30 AM                | 1 Day prior     | 30-minute anti-tout embargo applies to all registered ticketing agents                |
-| **First Chart Preparation**      | ~8–10 Hours prior (or 20:00–21:00) | Departure day   | Primary waitlists finalized; Current Availability opens                               |
-| **Current Availability Booking** | Post 1st Chart to -30 mins         | Departure day   | Vacant berths sold online and at counters at up to 10% base fare discount             |
-| **Second / Final Chart**         | 30–45 mins prior                   | Departure day   | Online bookings close; final passenger lists transfer to TTE Handheld Terminals (HHT) |
-| **Boarding Station Change**      | Up to 2nd Charting                 | Departure day   | Permitted online until second chart preparation (~30 mins before train departure)     |
+| Service / Booking Window         | Daily Operating Hours (IST)   | Advance Window  | Key Rules & System Restrictions                                                       |
+| :------------------------------- | :---------------------------- | :-------------- | :------------------------------------------------------------------------------------ |
+| **Night Server Maintenance**     | 11:45 PM – 12:20 AM           | Daily (35 mins) | All booking, cancellations, PNR lookups and logins completely offline                 |
+| **General Booking Window**       | 12:20 AM – 11:45 PM           | Daily (23h 25m) | Normal reservations across active quotas, classes, and express trains                 |
+| **Opening Day ARP Booking**      | 8:00 AM IST                   | 60 Days prior   | **Aadhaar-authenticated profiles only** on opening day                                |
+| **Subsequent ARP Days**          | 12:20 AM – 11:45 PM           | Days 59 to 1    | Open to both verified and unverified user accounts                                    |
+| **AC Tatkal Booking**            | 10:00 AM IST                  | 1 Day prior     | 2A, 3A, 3E, CC, EC (No 1A; agents blocked 10:00–10:30 AM)                             |
+| **Non-AC Tatkal Booking**        | 11:00 AM IST                  | 1 Day prior     | Sleeper (SL) and 2S (Agents blocked 11:00–11:30 AM)                                   |
+| **Premium Tatkal (PT)**          | 10:00 AM / 11:00 AM           | 1 Day prior     | Dynamic pricing; opens concurrently with regular Tatkal                               |
+| **Authorized Agent Tatkal**      | 10:30 AM / 11:30 AM           | 1 Day prior     | 30-minute anti-tout embargo applies to all registered ticketing agents                |
+| **First Chart Preparation**      | ~8 Hours prior (or 21:00 IST) | Departure day   | Primary waitlists finalized; Current Availability opens                               |
+| **Current Availability Booking** | Post 1st Chart to -30 mins    | Departure day   | Vacant berths sold online and at counters at up to 10% base fare discount             |
+| **Second / Final Chart**         | 30–45 mins prior              | Departure day   | Online bookings close; final passenger lists transfer to TTE Handheld Terminals (HHT) |
+| **Boarding Station Change**      | Up to 2nd Charting            | Departure day   | Permitted online until second chart preparation (~30 mins before train departure)     |
 
 For route schedules and coach formations on major trunk routes, check our dedicated [Delhi to Mumbai Train Route](/routes/delhi-to-mumbai) and [Delhi to Patna Train Schedule](/routes/delhi-to-patna).
 
@@ -213,7 +213,7 @@ For complete suburban and general ticket booking rules, consult our [RailOne & U
 
 ## What Time Does Current Availability Booking Open After Charting?
 
-**Current availability ticket booking opens immediately following first chart preparation, approximately 8 to 10 hours before train departure from origin (or 20:00 to 21:00 IST the previous evening for morning departures before 14:00). Current availability seats remain bookable online and at counters until 30 minutes before train departure.**
+**Current availability ticket booking opens immediately following first chart preparation, approximately 8 hours before train departure from origin (or at 21:00 IST / 9:00 PM the previous evening for morning departures before 14:00). Current availability seats remain bookable online and at counters until 30 minutes before train departure.**
 
 When train berths remain unsold after primary reservation charts are finalized, Indian Railways releases them as **Current Availability** tickets. Unlike waitlisted tickets, a current availability ticket guarantees a **100% fully confirmed berth** with designated coach and berth numbers.
 
@@ -283,7 +283,7 @@ Yes. The RailOne super app (which replaced the standalone UTS app on March 1, 20
 
 ### What time does Current Availability booking open on IRCTC?
 
-Current availability booking opens immediately following first chart preparation, roughly 8 to 10 hours before train departure (or 8:00 PM to 9:00 PM IST the previous evening for morning departures before 14:00), and stays open until 30 minutes before train departure.
+Current availability booking opens immediately following first chart preparation, roughly 8 hours before train departure (or at 9:00 PM / 21:00 IST the previous evening for morning departures before 14:00), and stays open until 30 minutes before train departure.
 
 ### What is the penalty for boarding a reserved train coach without a confirmed ticket?
 

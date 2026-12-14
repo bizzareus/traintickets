@@ -2,7 +2,7 @@
 title: "IRCTC Booking Failed, Money Deducted? Refund Rules (2026)"
 description: "IRCTC payment failed but money debited or shows Refund Status ₹0? Check 2026 UPI, card & net banking refund timelines, ARN tracking, and RBI ₹100/day rule."
 date: "2026-07-05"
-updated: "2026-12-13"
+updated: "2026-12-14"
 tags:
   - irctc refund
   - failed booking
@@ -14,7 +14,7 @@ tags:
 
 ## TL;DR
 
-If IRCTC deducted money without generating a PNR, **your refund is automatic and you must never file a TDR** (which requires an active 10-digit PNR). Refunds clear in **instant to 24 hours** on IRCTC iPay/e-Wallet, **1 to 3 working days** on standard UPI, and **3 to 7 working days** on net banking or cards, while a **"Refund Status ₹0"** note simply resets after nightly 11:30 PM reconciliation. Under RBI TAT rules, banks owe **₹100 per day** for reversals delayed past `T+1` business days.
+If IRCTC deducted money without generating a PNR, **your refund is automatic and you must never file a TDR** (which requires an active 10-digit PNR). Refunds clear in **instant to 24 hours** on IRCTC iPay/e-Wallet, **1 to 3 working days** on standard UPI, and **3 to 7 working days** on net banking or cards, while a **"Refund Status ₹0"** note simply resets after nightly 11:30 PM reconciliation. Under RBI TAT rules, failed UPI merchant (P2M) and e-commerce card payments must auto-reverse within **`T+5` calendar days** (**`T+1` calendar day** for on-us wallet/PPI transactions), with **₹100 per day** compensation for delays beyond that outer limit.
 
 > **Important Information Tool Disclaimer:** LastBerth is an independent rail discovery and seat finding tool. It is **not IRCTC, not Indian Railways, and not affiliated with the Ministry of Railways**. Official ticket payments, failed transaction refunds, and ARN enquiries must be processed directly through IRCTC (`care@irctc.co.in`) or your issuing bank.
 
@@ -106,12 +106,12 @@ If your refund has not reflected in your bank account after 5 business days, fol
 
 ## How Do You Claim the RBI ₹100 Per Day Delay Compensation for Pending Refunds?
 
-**Under the Reserve Bank of India (RBI) Harmonisation of Turnaround Time (TAT) circular, banks and payment aggregators must auto-reverse failed electronic payment debits within T+1 business days. If the reversal is delayed beyond this regulatory window, the failing banking institution must compensate you ₹100 per day of delay without requiring an application.**
+**Under the Reserve Bank of India (RBI) Harmonisation of Turnaround Time (TAT) circular (DPSS.CO.PD No.629/02.01.014/2019-20), banks and payment operators must auto-reverse failed UPI merchant (P2M) and e-commerce card debits within T+5 calendar days (and on-us wallet/PPI merchant debits within T+1 calendar day). If reversal is delayed beyond this regulatory window, the failing banking institution must compensate you ₹100 per day suo motu without requiring a claim.**
 
 The RBI framework sets clear accountability rules for failed transactions where the customer's account is debited but the merchant service is not delivered:
 
-- **Authorized Reversal Window:** T+1 business days (where T is the date of transaction). For example, if a booking fails on Monday, the credit must reach your account by Tuesday evening.
-- **Mandatory Compensation:** ₹100 per calendar day of delay beyond the T+1 window, credited automatically to your bank account.
+- **Authorized Reversal Window:** **T+5 calendar days** for UPI merchant payments (P2M) and Card Not Present (e-commerce) debits, and **T+1 calendar day** for on-us PPI/wallet transactions (where `T` is the calendar date of transaction).
+- **Mandatory Compensation:** ₹100 per calendar day of delay beyond the applicable **T+5** (or **T+1** for on-us wallets) window, credited _suo motu_ (automatically) to your account.
 - **Who Pays the Compensation:** If IRCTC's payment gateway delayed releasing the funds, the merchant aggregator is liable. If the gateway released the funds on time but your issuing bank failed to credit your ledger, your bank must pay the penalty.
 
 ### How to File an Escalation for Delayed Refunds and Compensation
@@ -119,7 +119,7 @@ The RBI framework sets clear accountability rules for failed transactions where 
 If your money remains blocked past 7 working days and your bank offers generic excuses, initiate a formal dispute:
 
 1. **Register an Official Bank Grievance:** Log in to your bank's net banking portal and submit an online complaint under "Failed Electronic Merchant Transaction / Non-Reversal." Paste the IRCTC Transaction ID and Bank Reference Number.
-2. **Request RBI TAT Compensation:** Specifically cite **RBI Circular DPSS.CO.PD No.629/02.01.014/2019-20** regarding customer compensation for failed digital transactions. Demand the ₹100 per day compensation for every day elapsed past T+1.
+2. **Request RBI TAT Compensation:** Specifically cite **RBI Circular DPSS.CO.PD No.629/02.01.014/2019-20** regarding customer compensation for failed digital transactions. Demand the ₹100 per day compensation for every day elapsed past the mandated T+5 calendar-day limit (or T+1 for on-us wallets).
 3. **Escalate to the RBI Banking Ombudsman:** If your bank does not resolve the complaint or pay the statutory penalty within 30 days, file an online dispute on the RBI Complaint Management System portal (`cms.rbi.org.in`). Attach your IRCTC failed transaction receipt and bank account statement.
 
 ---
@@ -143,7 +143,7 @@ Tatkal booking windows (10:00 AM for AC classes, 11:00 AM for Sleeper) represent
 When a booking fails and your journey date is approaching, you do not have time to wait for a 5-day bank refund before arranging your travel. Here are three reliable strategies to secure a journey immediately:
 
 1. **Search Split Combinations on [Smart Seats](/):** Long-distance express trains often show `REGRET` or high waiting lists for end-to-end trips, while intermediate sectors on the same train have vacant berths. Smart Seats scans all station permutations on your train and pairs two consecutive confirmed tickets together, letting you stay on the same train without getting stranded.
-2. **Check Post-Charting Openings on [Chart Vacancy](/chart-vacancy):** When the first reservation chart prepares (**~8 to 10 hours before train departure**, or **20:00 to 21:00 IST** the previous evening for pre-14:00 trains), unallocated emergency quotas, VIP berths, and cancelled seats convert into `CURR_AVBL` (Current Availability) tickets. You can book these confirmed seats directly on IRCTC at a 10% base fare discount up to **30 to 45 minutes** before departure.
+2. **Check Post-Charting Openings on [Chart Vacancy](/chart-vacancy):** When the first reservation chart prepares (**~8 hours before train departure**, or **21:00 IST / 9:00 PM** the previous evening for pre-14:00 trains), unallocated emergency quotas, VIP berths, and cancelled seats convert into `CURR_AVBL` (Current Availability) tickets. You can book these confirmed seats directly on IRCTC at a 10% base fare discount up to **30 to 45 minutes** before departure.
 3. **Track Station Chart Preparation Times on [Chart Times](/chart-times):** Never guess when charts are generated. Check the exact charting schedules for your train and avoid submitting new IRCTC checkouts during the **11:45 PM to 12:20 AM IST** daily server maintenance window.
 
 ---
@@ -180,7 +180,7 @@ Yes, Indian Railways refunds 100% of the debited amount for failed ticket bookin
 
 ### What is the RBI penalty rule for delayed IRCTC refunds?
 
-Under Reserve Bank of India (RBI) Harmonisation of Turnaround Time (TAT) regulations, failed digital transactions must be reversed within T+1 business days. If the payment gateway or bank delays the reversal beyond this period, they are legally required to pay the customer compensation of ₹100 per calendar day of delay.
+Under Reserve Bank of India (RBI) Harmonisation of Turnaround Time (TAT) regulations (Circular DPSS.CO.PD No.629/02.01.014/2019-20), failed UPI merchant (P2M) and e-commerce card transactions must be auto-reversed within T+5 calendar days (T+1 calendar day for on-us wallet/PPI debits). If the payment gateway or bank delays the reversal beyond this outer limit, they are legally required to pay the customer ₹100 per day of delay suo motu.
 
 ### Can I get an instant refund for failed bookings on IRCTC?
 

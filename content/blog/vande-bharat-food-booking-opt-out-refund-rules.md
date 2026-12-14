@@ -2,7 +2,7 @@
 title: "Vande Bharat Food: Free or Paid, Charges & Opt-Out (2026)"
 description: "Is food free or compulsory on Vande Bharat? IRCTC rolled back mandatory meals on Dec 9, 2026. Check CC/EC charges, No Food opt-out steps, and sleeper menus."
 date: "2026-07-04"
-updated: "2026-12-13"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -86,20 +86,20 @@ Unlike daytime Chair Car routes, IRCTC's published PDF menus for Vande Bharat Sl
 
 Representative corridors named in the official annexure include:
 
-| Train Nos.        | Route (from -> to)                | Zone focus    |
-| :---------------- | :-------------------------------- | :------------ |
-| **26301 / 26302** | Danapur -> Jogbani                | East / Bihar  |
-| **22303 / 22304** | Howrah -> Gaya                    | Eastern       |
-| **20841 / 20842** | Bhubaneswar -> Visakhapatnam      | East Coast    |
-| **26651 / 26652** | KSR Bengaluru -> Ernakulam        | South Western |
-| **20607 / 20608** | MGR Chennai Central -> Mysuru     | Southern      |
-| **20643 / 20644** | MGR Chennai Central -> Coimbatore | Southern      |
-| **26101 / 26102** | Ajni -> Pune                      | Central / CR  |
-| **26901 / 26902** | Veraval -> Sabarmati              | Western       |
-| **22489 / 22490** | Varanasi -> Meerut City           | Northern      |
-| **20977 / 20978** | Ajmer -> Chandigarh               | North Western |
-| **26471 / 26472** | Bikaner -> Delhi Cantt            | North Western |
-| **26903 / 26904** | Surat -> Udaipur                  | Western       |
+| Train Nos.        | Route                            | Zone focus    |
+| :---------------- | :------------------------------- | :------------ |
+| **26301 / 26302** | Danapur ↔ Jogbani                | East / Bihar  |
+| **22303 / 22304** | Howrah ↔ Gaya                    | Eastern       |
+| **20841 / 20842** | Bhubaneswar ↔ Visakhapatnam      | East Coast    |
+| **26651 / 26652** | KSR Bengaluru ↔ Ernakulam        | South Western |
+| **20607 / 20608** | MGR Chennai Central ↔ Mysuru     | Southern      |
+| **20643 / 20644** | MGR Chennai Central ↔ Coimbatore | Southern      |
+| **26101 / 26102** | Ajni ↔ Pune                      | Central / CR  |
+| **26901 / 26902** | Veraval ↔ Sabarmati              | Western       |
+| **22489 / 22490** | Varanasi ↔ Meerut City           | Northern      |
+| **20977 / 20978** | Ajmer ↔ Chandigarh               | North Western |
+| **26471 / 26472** | Bikaner ↔ Delhi Cantt            | North Western |
+| **26903 / 26904** | Surat ↔ Udaipur                  | Western       |
 
 The full 39-entry annexure also covers additional Howrah, Tatanagar, Madurai, Hubballi–Pune, Kolhapur–Pune, Katra–Amritsar, Banaras–Agra/Khajuraho, Firozpur–Delhi, Mangaluru–Thiruvananthapuram, Thiruvananthapuram–Kasaragod, and Srinagar–SVDK pairs.
 
@@ -193,7 +193,7 @@ Handle service failures and seat availability issues cleanly with these official
 - **Ticket Cancellation vs. Sleeper Rules:** Ticket cancellation deductions follow IRCTC's class and timing slabs. Reports covering the November 2026 Vande Bharat Sleeper launch note stricter voluntary cancellation deductions (25% more than 72 hours out, 50% between 72 and 8 hours, and zero fare refund under 8 hours), so check your exact refund quote before cancelling.
 - **Catering Refunds:** If a train is cancelled by Indian Railways or prepaid meal service is omitted, refund processing follows IRCTC's catering cancellation module. Keep your ERS and any catering receipt for claims.
 - **No Waitlist Boarding:** Under Section 138 of the Railways Act (Jan Vishwas Act 2026), passengers cannot board reserved Vande Bharat coaches on an auto-cancelled online waitlist ticket; doing so triggers a **₹500 flat penalty** plus fare difference.
-- **Charting & Night Maintenance:** First reservation charts prepare **~8 to 10 hours before departure** (20:00–21:00 IST the previous evening for pre-14:00 departures), and final charts close **30 to 45 minutes before departure**. Avoid booking between **11:45 PM and 12:20 AM IST**, when IRCTC servers shut down for nightly maintenance.
+- **Charting & Night Maintenance:** First reservation charts prepare **~8 hours before departure** (**21:00 IST / 9:00 PM** the previous evening for pre-14:00 departures), and final charts close **30 to 45 minutes before departure**. Avoid booking between **11:45 PM and 12:20 AM IST**, when IRCTC servers shut down for nightly maintenance.
 
 > **Don't leave your seat to chance:** Check historical charting patterns for your train on [Chart Times](/chart-times), view live empty berths released after chart preparation at a 10% base fare discount on [Chart Vacancy](/chart-vacancy), or find confirmed split-leg seats on [LastBerth Smart Seats](/).
 
@@ -252,4 +252,4 @@ Before you pay, check three things: (1) whether you actively switched IRCTC's ca
 - [Check Mumbai Central ➔ Ahmedabad Seats](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_food)
 - [Check KSR Bengaluru ➔ Chennai Seats](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_vande_food)
 
-For last-minute travel, use [Chart Times](/chart-times) to track when reservation charts prepare (~8–10 hours prior) and [Chart Vacancy](/chart-vacancy) to spot open berths released after charting.
+For last-minute travel, use [Chart Times](/chart-times) to track when reservation charts prepare (~8 hours prior) and [Chart Vacancy](/chart-vacancy) to spot open berths released after charting.

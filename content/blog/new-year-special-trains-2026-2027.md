@@ -2,7 +2,7 @@
 title: "New Year Special Trains 2026-2027: List, Routes & Booking"
 description: "Check New Year 2027 & Christmas 2026 special trains across SR, SCR, SWR, CR & WR routes, 0-series booking dates, TOSF fares, and winter fog refund rules."
 date: "2026-12-13"
-updated: "2026-12-13"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -87,8 +87,9 @@ Fares on `0xxxx` holiday specials match Tatkal-level surcharges without requirin
 | :------------------------ | :-------------------- | :-------------------- | :------------------------ | :------------------------------------ |
 | **Second Sitting (`2S`)** | **+10%** of base fare | ₹10                   | ₹15                       | Train-specific notification only      |
 | **Sleeper Class (`SL`)**  | **+30%** of base fare | ₹100                  | ₹200                      | Often General Quota only; check IRCTC |
+| **AC Chair Car (`CC`)**   | **+30%** of base fare | ₹125                  | ₹225                      | Train-specific (+ 5% GST on total AC) |
 | **AC 3-Tier / 3E**        | **+30%** of base fare | ₹300                  | ₹400                      | Train-specific (+ 5% GST on total AC) |
-| **AC 2-Tier / CC / EC**   | **+30%** of base fare | ₹400                  | ₹500                      | Train-specific (+ 5% GST on total AC) |
+| **AC 2-Tier / EC**        | **+30%** of base fare | ₹400                  | ₹500                      | Train-specific (+ 5% GST on total AC) |
 
 Look at the **Quota** dropdown on IRCTC before waiting for a Tatkal opening. Many Christmas and New Year `0xxxx` trains sell 100% of berths under the General (`GN`) quota from day one, with no separate Tatkal or Premium Tatkal pool.
 
@@ -96,11 +97,11 @@ Look at the **Quota** dropdown on IRCTC before waiting for a Tatkal opening. Man
 
 ## When Are Reservation Charts Prepared for New Year and Winter Special Trains?
 
-**First reservation charts for New Year and Christmas special trains finalize approximately 8 to 10 hours before scheduled departure from the originating station, or between 20:00 and 21:00 IST the previous evening for trains departing before 14:00. Second and final charts close 30 to 45 minutes prior to departure.**
+**First reservation charts for New Year and Christmas special trains finalize approximately 8 hours before scheduled departure from the originating station, or at 21:00 IST (9:00 PM) the previous evening for trains departing before 14:00. Second and final charts close 30 to 45 minutes prior to departure.**
 
 That charting window unlocks your best last-minute chance at a confirmed holiday seat:
 
-- **First Chart Release (~8–10 hours prior):** Unallocated emergency, VIP, and roadside quotas clear remaining RAC and GNWL passengers first, then drop leftover berths into **Current Availability (`CURR_AVBL`)**.
+- **First Chart Release (~8 hours prior):** Unallocated emergency, VIP, and roadside quotas clear remaining RAC and GNWL passengers first, then drop leftover berths into **Current Availability (`CURR_AVBL`)**.
 - **10% Current Booking Discount:** `CURR_AVBL` tickets carry a **10% discount on basic fare** and zero Tatkal surcharge, giving you a 100% confirmed berth number immediately.
 - **Second Chart Cutoff (30–45 minutes prior):** Online IRCTC bookings close right before the train leaves the platform, handing remaining vacant seats to the TTE's Handheld Terminal (HHT).
 
@@ -132,7 +133,7 @@ Under the Jan Vishwas Act 2026 update to **Section 138 of the Railways Act**, bo
 Follow this practical checklist instead of risking an unconfirmable `PQWL` or `WL 50+` ticket:
 
 1. **Split-Leg Seats on the Same Train:** Search your corridor on [LastBerth Smart Seats](/) (for example, [Chennai Egmore to Kanniyakumari](/?from=MS&to=CAPE&fromName=Chennai%20Egmore&toName=Kanniyakumari&src=blog_new_year_specials) or [New Delhi to Dehradun](/?from=NDLS&to=DDN&fromName=New%20Delhi&toName=Dehradun&src=blog_new_year_specials)) to combine two confirmed segments on the same train without switching rakes.
-2. **Grab 10% Off `CURR_AVBL` After Charting:** Check IRCTC 8–10 hours before departure (or 8:00–9:00 PM the night prior for morning specials) when unallocated quotas release to `CURR_AVBL`.
+2. **Grab 10% Off `CURR_AVBL` After Charting:** Check IRCTC ~8 hours before departure (or 9:00 PM / 21:00 IST the night prior for morning specials before 14:00) when unallocated quotas release to `CURR_AVBL`.
 3. **Spot Empty Coach Berths Visually:** Use [Chart Vacancy](/chart-vacancy) after first charting to see exact vacant berth numbers by coach before approaching the booking portal or TTE.
 4. **Verify Intermediate Berth Gaps:** Use [Seat Status](/seat-status) to inspect station-to-station occupancy for individual seats on running trains.
 
@@ -170,7 +171,7 @@ South Western Railway notified Train `06233/06234` between Mangaluru Central and
 
 ### How can I check empty seats on New Year special trains after charting?
 
-Once first charts finalize roughly **8 to 10 hours before departure** (or `20:00–21:00 IST` the evening prior for morning trains), inspect live coach layouts on [Chart Vacancy](/chart-vacancy) or search split-leg confirmed combinations on [LastBerth Smart Seats](/).
+Once first charts finalize roughly **8 hours before departure** (or `21:00 IST` / 9:00 PM the evening prior for pre-14:00 morning trains), inspect live coach layouts on [Chart Vacancy](/chart-vacancy) or search split-leg confirmed combinations on [LastBerth Smart Seats](/).
 
 ---
 

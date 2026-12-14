@@ -2,7 +2,7 @@
 title: "সুরাত উদয়পুর বন্দে ভারত: সময় ও ভাড়া (2026)"
 description: "সুরাত–উদয়পুর বন্দে ভারত (26903/26904): 06:10–13:40 সময়সূচি, Asarva হয়ে 9 স্টপ, CC ₹1,515 / EC ₹2,720 ভাড়া, মঙ্গলবার বন্ধ ও বুকিং নিয়ম।"
 date: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -40,8 +40,8 @@ tags:
 
 ওয়েস্টার্ন রেলওয়ে অক্টোবর 2026-এর শুরুতে করিডর চিহ্নিত করে (উদ্বোধন প্রায় 2 অক্টোবর, নিয়মিত 26904 3 অক্টোবর থেকে এবং 26903 4 অক্টোবর থেকে)। দিনের সময়সূচি সাউথ গুজরাট ও উদয়পুরের মধ্যে একই দিনের পর্যটন ও ব্যবসায়িক ট্রিপের জন্য উপযোগী।
 
-| Train | Direction | Departure | Arrival | Duration | Weekly Off |
-| :---- | :-------- | :-------- | :------ | :------- | :--------- |
+| Train     | Direction                           | Departure     | Arrival       | Duration    | Weekly Off  |
+| :-------- | :---------------------------------- | :------------ | :------------ | :---------- | :---------- |
 | **26903** | Surat (`ST`) ➔ Udaipur City (`UDZ`) | **06:10 IST** | **13:40 IST** | **~7h 30m** | **Tuesday** |
 | **26904** | Udaipur City (`UDZ`) ➔ Surat (`ST`) | **15:35 IST** | **23:00 IST** | **~7h 25m** | **Tuesday** |
 
@@ -55,19 +55,19 @@ tags:
 
 **26903**-এর নির্ধারিত হল্ট প্যাটার্ন (লাইভ মিনিট NTES-এ কনফার্ম করুন):
 
-| Station | Code | Approx. 26903 time | Notes |
-| :------ | :--- | :----------------- | :---- |
-| **Surat** | `ST` | Origin **06:10** | Primary WR maintenance base |
-| **Bharuch Jn** | `BH` | ~06:46 / 06:48 | South Gujarat industrial stop |
-| **Vadodara Jn** | `BRC` | ~07:35 / 07:40 | Longer 5-minute halt |
-| **Anand** | `ANND` | ~08:06 / 08:08 | Charotar belt |
-| **Maninagar** | `MAN` | ~08:41 / 08:43 | South Ahmedabad boarding |
-| **Asarva** | `ASV` | ~09:25 / 09:30 | Ahmedabad east / 5-minute halt |
-| **Himmatnagar** | `HMT` | ~10:38 / 10:40 | North Gujarat |
-| **Shamlaji Road** | `SJS` | ~11:08 / 11:10 | Near Gujarat–Rajasthan border |
-| **Dungarpur** | `DNRP` | ~11:42 / 11:44 | South Rajasthan |
-| **Zawar** | `ZW` | ~12:45 / 12:47 | Mining belt stop |
-| **Udaipur City** | `UDZ` | **13:40** terminus | City terminal (not Ranapratapnagar only) |
+| Station           | Code   | Approx. 26903 time | Notes                                    |
+| :---------------- | :----- | :----------------- | :--------------------------------------- |
+| **Surat**         | `ST`   | Origin **06:10**   | Primary WR maintenance base              |
+| **Bharuch Jn**    | `BH`   | ~06:46 / 06:48     | South Gujarat industrial stop            |
+| **Vadodara Jn**   | `BRC`  | ~07:35 / 07:40     | Longer 5-minute halt                     |
+| **Anand**         | `ANND` | ~08:06 / 08:08     | Charotar belt                            |
+| **Maninagar**     | `MAN`  | ~08:41 / 08:43     | South Ahmedabad boarding                 |
+| **Asarva**        | `ASV`  | ~09:25 / 09:30     | Ahmedabad east / 5-minute halt           |
+| **Himmatnagar**   | `HMT`  | ~10:38 / 10:40     | North Gujarat                            |
+| **Shamlaji Road** | `SJS`  | ~11:08 / 11:10     | Near Gujarat–Rajasthan border            |
+| **Dungarpur**     | `DNRP` | ~11:42 / 11:44     | South Rajasthan                          |
+| **Zawar**         | `ZW`   | ~12:45 / 12:47     | Mining belt stop                         |
+| **Udaipur City**  | `UDZ`  | **13:40** terminus | City terminal (not Ranapratapnagar only) |
 
 ### স্টেশন সতর্কতা (`UDZ` vs `RPZ`, এবং `ASV` vs `ADI`)
 
@@ -80,24 +80,24 @@ tags:
 
 **প্রকাশিত ফুল-রান ভাড়া 26903 সুরাত থেকে উদয়পুর সিটিতে প্রায় AC Chair Car (CC) ₹1,515 এবং Executive Class (EC) ₹2,720; ফিরতি 26904 প্রায়শই IRCTC-এর লাইভ ব্রেকআপ অনুযায়ী প্রায় ₹1,460 CC / ₹2,670 EC থাকে। ভাড়ায় রিজার্ভেশন, সুপারফাস্ট, GST এবং যাত্রার সঙ্গে যুক্ত প্রিপেইড ক্যাটারিং স্লট অন্তর্ভুক্ত।**
 
-| Class | Surat ➔ Udaipur (26903) | Typical inclusions |
-| :---- | ----------------------: | :----------------- |
-| **AC Chair Car (`CC`)** | **₹1,515** | Daytime chair seat + journey meal slots |
-| **Executive Class (`EC`)** | **₹2,720** | Wider 2x2 seating + higher catering tariff |
+| Class                      | Surat ➔ Udaipur (26903) | Typical inclusions                         |
+| :------------------------- | ----------------------: | :----------------------------------------- |
+| **AC Chair Car (`CC`)**    |              **₹1,515** | Daytime chair seat + journey meal slots    |
+| **Executive Class (`EC`)** |              **₹2,720** | Wider 2x2 seating + higher catering tariff |
 
-এই জোড়া রেলওয়ে বোর্ডের **39-ট্রেন ডিফল্ট ক্যাটারিং পাইলট অ্যানেক্সচারে**ও আছে, তাই আপনার নির্দিষ্ট রেক 2027-এর ধাপে ধাপে রোলআউটে যোগ দিলে **"No Food"** পাওয়া যায় কিনা দেখুন। বিস্তারিত [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules)-এ।
+এই জোড়া রেলওয়ে বোর্ডের 3 ডিসেম্বর 2026-এর **39-ট্রেন ক্যাটারিং পাইলট অ্যানেক্সচারে** থাকলেও, IRCTC **9 ডিসেম্বর 2026**-এ বাধ্যতামূলক খাবারের নিয়ম প্রত্যাহার করে এবং পেমেন্টের আগে **"No Food"** opt-out বিকল্প বহাল রাখে। বিস্তারিত [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules)-এ।
 
 ---
 
 ## 26903/26904 কীভাবে বুক করবেন এবং কোন নিয়ম জানবেন?
 
-**IRCTC, Rail Connect বা RailOne-এ 60-দিন ARP-এর মধ্যে অনলাইনে বুক করুন, অথবা মূল ফটো ID নিয়ে PRS কাউন্টারে। পরিষেবা শুধু CC/EC, কোনো RAC ক্যাটাগরি নেই; AC Tatkal মূল যাত্রার তারিখের এক দিন আগে 10:00 AM IST-এ খোলে, এবং প্রথম রিজার্ভেশন চার্ট সাধারণত ছাড়ার প্রায় 8 থেকে 10 ঘণ্টা আগে তৈরি হয়।**
+**IRCTC, Rail Connect বা RailOne-এ 60-দিন ARP-এর মধ্যে অনলাইনে বুক করুন, অথবা মূল ফটো ID নিয়ে PRS কাউন্টারে। পরিষেবা শুধু CC/EC, কোনো RAC ক্যাটাগরি নেই; AC Tatkal মূল যাত্রার তারিখের এক দিন আগে 10:00 AM IST-এ খোলে, এবং প্রথম রিজার্ভেশন চার্ট সাধারণত ছাড়ার প্রায় 8 ঘণ্টা আগে (14:00-এর আগে ছাড়া ট্রেনের জন্য আগের সন্ধ্যায় 21:00 IST-এ) তৈরি হয়।**
 
 প্রধান যাত্রী নিয়ম:
 
 1. **মঙ্গলবার বন্ধ:** কোনো দিকেই মঙ্গলবারে একই দিনের সুরাত–উদয়পুর বন্দে ভারত ভ্রমণ পরিকল্পনা করবেন না।
 2. **মূল ID:** বুকিংয়ে ব্যবহৃত যাত্রী ID সঙ্গে রাখুন; ছাড়/কোটা টিকিটে নির্ধারিত ID না থাকলে টিকিট-চেকিং অবৈধ যাত্রা ধরে।
-3. **চার্টিং ও CURR_AVBL:** প্রথম চার্ট প্রায় **8–10 ঘণ্টা** আগে; দ্বিতীয় চার্ট ছাড়ার **30–45 মিনিট** আগে। চার্ট-পরবর্তী খোলা সিট [Chart Vacancy](/chart-vacancy)-তে দেখা যেতে পারে।
+3. **চার্টিং ও CURR_AVBL:** প্রথম চার্ট প্রায় **8 ঘণ্টা** আগে (14:00-এর আগের ট্রেনের জন্য আগের সন্ধ্যায় **21:00 IST / 9:00 PM**); দ্বিতীয় চার্ট ছাড়ার **30–45 মিনিট** আগে। চার্ট-পরবর্তী খোলা সিট [Chart Vacancy](/chart-vacancy)-তে দেখা যেতে পারে।
 4. **WL বোর্ডিং নয়:** অটো-ক্যানসেল ওয়েটলিস্ট ই-টিকিট দিয়ে সংরক্ষিত কোচে ওঠা যায় না; ধারা 138 ন্যূনতম জরিমানা **₹500**।
 5. **রাতের রক্ষণাবেক্ষণ:** IRCTC বুকিং প্রায়ই **11:45 PM–12:20 AM IST** থেমে যায়।
 
@@ -129,7 +129,7 @@ tags:
 
 ### 26903/26904-এ খাবার কি বাধ্যতামূলক?
 
-আজকের বেশিরভাগ দিনের বন্দে ভারত টিকিটে এখনও প্রিপেইড মিলের সঙ্গে সম্ভব **"No Food"** টগল দেখা যায়, কিন্তু **26903/26904** 39-ট্রেন ডিফল্ট মিল পাইলট অ্যানেক্সচারে তালিকাভুক্ত। আপনার লাইভ বুকিং স্ক্রিন ও [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) দেখুন।
+না। **26903/26904** 3 ডিসেম্বর 2026-এর 39-ট্রেন ক্যাটারিং পাইলট অ্যানেক্সচারে তালিকাভুক্ত থাকলেও, IRCTC 9 ডিসেম্বর 2026-এ বাধ্যতামূলক মিলের নিয়ম প্রত্যাহার করে নিশ্চিত করেছে যে পেমেন্টের আগে **"No Food"** opt-out চালু থাকে ([food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) দেখুন)।
 
 ### ওয়েটিং-লিস্ট টিকিটে ভ্রমণ করা যায় কি?
 
