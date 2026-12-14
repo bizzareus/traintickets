@@ -1,92 +1,122 @@
 ---
-title: "Indian Railways Cloak Room Rules: Luggage Storage Guide"
-description: "Confused about storing your bags at the station? Learn the latest Indian Railways Cloak Room rules, charges, locker prices, and how to keep your luggage safe."
+title: "Railway Cloak Room Rules: Charges, Lockers & Booking (2026)"
+description: "Need to store bags at a railway station? Check 2026 Indian Railways cloakroom rules, 24-hour & smart locker rates, ticket rules, padlocks, and time limits."
 date: "2026-06-27"
-updated: "2026-07-14"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
   - cloak room
   - luggage storage
+  - railway station lockers
 ---
 
 ## TL;DR
 
-Yes, you can leave your bags at any major Indian railway station's cloakroom or automated locker for up to 30 days. But here is the catch: all your bags must be locked with padlocks, and you must present a valid train ticket or platform ticket. Daily fees range from ₹20 to ₹100 per bag.
+**Indian Railways cloakrooms and digital smart lockers** let passengers store locked luggage at major stations for up to **30 days**, provided every bag is secured with a physical padlock and accompanied by a **valid train ticket or platform ticket** plus government photo ID. Manned railway cloakrooms typically charge **₹20 to ₹100 per bag per 24 hours**, while automated OTP-based smart lockers charge **₹30 to ₹150 per time slot** depending on locker size and station category.
+
+> **Planning a layover or waiting on a connecting train?** Check confirmed split-ticket routes or live post-chart empty seats across major railway terminals on LastBerth:
+>
+> - [Check New Delhi ➔ Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_cloak_room)
+> - [Search Mumbai CSMT ➔ Pune Express Trains](/?from=CSMT&to=PUNE&fromName=Mumbai%20CSMT&toName=Pune%20Jn&src=blog_cloak_room)
+> - [Find Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_cloak_room)
+> - [Check Bengaluru ➔ Chennai Trains](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_cloak_room)
+> - [Search New Delhi ➔ Mumbai Central Berths](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_cloak_room)
+> - Track charting windows on [Chart Times](/chart-times), spot empty berths on [Chart Vacancy](/chart-vacancy), or look up [Coach Journey Seats](/seat-status).
+>
+> _Disclaimer: LastBerth is an independent search and discovery tool. It is not affiliated with IRCTC, CRIS, or Indian Railways. All cloakroom bookings and train tickets must be completed through authorized railway counters or official IRCTC channels._
 
 ---
 
-## What Are the Rules for Storing Luggage in Indian Railways Cloak Rooms?
+## What Is a Cloak Room in a Railway Station and What Are the Rules?
 
-**To store luggage in an Indian Railways cloakroom, your bags must be securely locked, and you must hold a valid train ticket or platform ticket. Luggage can be stored for up to 30 days. However, do not keep valuables, cash, or food in the deposited bags.**
+**A railway station cloakroom (also labeled Left Luggage Office) is a secure station-run storage facility where passengers with a valid ticket can deposit locked suitcases and backpacks for up to 30 days. Staff strictly reject unlocked bags, perishable food items, cash, and high-value electronics.**
 
-If you are planning to leave your luggage at a station, there is one golden rule you absolutely cannot ignore: your bags _must_ be locked. I have seen travelers get turned away at the cloakroom counter simply because they had a backpack with no lock or a handbag with an open zip. The staff will not accept it. It is a strict security measure to prevent theft and keep things safe, so buy a cheap padlock before you head to the station.
+Whether you arrive hours before hotel check-in or have a six-hour rail layover, leaving heavy bags at the station lets you explore the city freely. However, station clerks enforce four non-negotiable rules before accepting any item:
 
-To deposit your bags, you need to show some proof of travel. A confirmed ticket, an RAC ticket, or even a waitlisted one will do. You might know that WL full form is Waiting List. In the Indian Railways booking system, your reservation status progress follows a specific track: **WL (Waiting List) → RAC (Reservation Against Cancellation) → Confirmed**.
-
-Now, if you booked an e-ticket online and it remains waitlisted—for instance, starting at `WL/10` and only clearing to `WL/1` by the time the chart is prepared—the system will trigger an automatic refund and cancel it. In that case, you cannot use it because it is no longer valid. However, physical counter waitlist tickets (which do not get auto-cancelled) or a simple platform ticket are perfectly fine for cloakroom deposits. Just make sure you do not leave any cash, laptops, or expensive jewelry in your bags, as the railways will not take responsibility for lost valuables.
-
----
-
-## How Much Do Indian Railways Cloak Rooms and Lockers Cost?
-
-**Traditional Indian Railways cloakrooms charge ₹20 to ₹100 per bag for every 24-hour block, depending on the station category. Automated smart lockers charge hourly or time-blocked rates, usually starting from ₹30 to ₹75 depending on locker size.**
-
-The price you pay depends on whether you are using the traditional manned cloakroom or the newer automated smart lockers. Traditional cloakrooms are run directly by the station, and Divisional Railway Managers (DRMs) set the rates based on local demand. This means storing a bag at a major terminal like New Delhi, Howrah, or Mumbai CSMT will cost you slightly more than at a smaller, rural station.
-
-At many upgraded stations, you will find digital smart lockers (often operated by private partners). These are great because you do not have to wait in long queues. Instead of a flat 24-hour charge, smart lockers let you rent a slot for 3, 6, or 12 hours. The price goes up depending on whether you need a Small, Medium, or Large locker.
-
-Here is a quick look at what you can expect to pay:
-
-| Luggage Storage Type      | First 24 Hours Cost    | Every Next 24 Hours | Key Rules & Features                  |
-| ------------------------- | ---------------------- | ------------------- | ------------------------------------- |
-| **Traditional Cloakroom** | ₹20 - ₹50 per bag      | ₹25 - ₹80 per bag   | Run by railways; lock required        |
-| **Smart Locker (Small)**  | ₹30 - ₹50 (time slot)  | ₹40 - ₹60           | OTP/PIN access; fits small backpacks  |
-| **Smart Locker (Medium)** | ₹50 - ₹75 (time slot)  | ₹60 - ₹80           | Fits standard luggage bags            |
-| **Smart Locker (Large)**  | ₹80 - ₹120 (time slot) | ₹100 - ₹150         | Fits huge rucksacks or multiple items |
+1. **Physical Padlocks Are Mandatory:** Every zipper opening on suitcases, duffels, and backpacks must be locked with a padlock or integrated TSA lock. Clerks routinely turn away travelers carrying unlocked backpacks with no exceptions.
+2. **Valid Ticket Proof Required:** You must present a confirmed, `RAC`, valid counter waitlisted ticket, or a platform ticket. Note that in Indian Railways, **WL full form is Waiting List**, following the **WL (Waiting List) → RAC (Reservation Against Cancellation) → Confirmed** queue. If an online e-ticket remains waitlisted after charting (`WL/1` or `WL/10`), IRCTC auto-cancels it, making it invalid for cloakroom use.
+3. **Prohibited & Uninsured Contents:** Never store loose cash, gold jewelry, laptops, passports, explosives, flammable liquids, or cooked food. Indian Railways assumes zero liability for undeclared valuables inside deposited bags.
+4. **30-Day Maximum Cap:** Bags left unclaimed beyond 30 days are treated as unclaimed property, transferred to the Lost Property Office, and eligible for public auction to recover unpaid fees.
 
 ---
 
-## How to Use a Station Cloak Room: A Step-by-Step Guide?
+## How Much Do Indian Railways Cloak Rooms and Smart Lockers Cost?
 
-**To use a station cloakroom, lock your bags, locate the cloakroom office, show your train ticket and photo ID, fill out the deposit card, and collect your receipt. Pay the charges upon collection, where you must present the original receipt.**
+**Traditional manned railway cloakrooms charge ₹20 to ₹100 per bag for each 24-hour block, varying by station tier and Divisional Railway Manager (DRM) tariffs. Automated smart lockers installed at A1/A-category hubs charge ₹30 to ₹150 for 3-hour, 6-hour, 12-hour, or 24-hour digital slots.**
 
-Depositing your bags at a station is pretty easy if you follow the right steps. First, grab a small padlock and lock every single zipper on your bags. Then, look for signs directing you to the "Cloak Room" or "Left Luggage Office"—these are usually near the main entrance or Platform 1.
+Major terminals like New Delhi (`NDLS`), Mumbai CSMT (`CSMT`), Howrah (`HWH`), Bengaluru (`SBC`), and Chennai Central (`MAS`) set slightly higher tariffs than smaller junctions. Many major stations also operate digital smart lockers through IRCTC or RailTel-partnered kiosks, which accept UPI payments and unlock via mobile OTP or QR codes without counter queues.
 
-Hand your ticket and a government photo ID (like Aadhaar card, Passport, or PAN card) to the clerk. They will give you a small paper form to write down your journey details, home address, and a description of the luggage. Once you hand it back, they will paste a sticker on your luggage and give you a passenger receipt foil. Do not lose this receipt! If you misplace it, retrieving your bags involves writing applications to the station master, proving ownership, paying a penalty, and signing an indemnity bond.
+| Storage Facility Type            | First 24 Hours / Short Slot | Subsequent 24 Hours | Key Requirements & Access                         |
+| :------------------------------- | :-------------------------- | :------------------ | :------------------------------------------------ |
+| **Traditional Manned Cloakroom** | ₹20 – ₹50 per bag           | ₹25 – ₹80 per bag   | Padlock required; paper receipt foil issued       |
+| **Smart Locker (Small)**         | ₹30 – ₹50 (3h–12h slot)     | ₹40 – ₹70           | OTP / QR access; fits backpacks & cabin bags      |
+| **Smart Locker (Medium)**        | ₹50 – ₹75 (3h–12h slot)     | ₹60 – ₹100          | Fits standard 24-inch strolley suitcases          |
+| **Smart Locker (Large)**         | ₹80 – ₹120 (3h–12h slot)    | ₹100 – ₹150         | Fits large 28-inch suitcases or multi-bag bundles |
 
----
-
-## Can You Use a Current Available Ticket for Cloak Room Storage?
-
-**Yes, you can use a current available ticket to store luggage in the cloakroom. A current available ticket is a fully confirmed seat with coach/berth numbers that opens 8 hours before departure and closes 30 minutes before, serving as a valid journey ticket.**
-
-What if you just arrived in a city, want to sightsee for a day, but do not have a pre-booked train ticket? You can buy a **current available ticket** at the booking window or online. This is a **fully confirmed seat** complete with a coach and berth number. These tickets open for booking exactly 8 hours before a train departs (right after chart preparation) and close 30 minutes before departure.
-
-Since this counts as a valid journey ticket, the cloakroom staff will happily accept it. You can show your current available ticket, deposit your heavy bags, and explore the city hands-free.
-
-If you ever need to check your seat confirmation chances or keep tabs on your waitlist, you can head over to [LastBerth](/) and do a quick [PNR Status](/) search. It gives you a clear idea of your confirmation probability and lists other options. If your ticket looks like it will not confirm, the **Finding Smart Seats** feature is a lifesaver—it helps you get a confirmed seat by splitting your journey across different coaches or stations. And if you are already on the train and want to see if there are any empty berths to sit on, the **Get Confirmed Tickets** tells you exactly which seats are vacant between any two stations on your route.
+> **Pro-Tip on Multi-Bag Fees:** Traditional cloakrooms charge **per individual piece of luggage**, not per passenger. If you carry two small backpacks and a tote bag, strapping or placing the smaller pouches inside one locked main duffel before approaching the counter immediately cuts your 24-hour fee by two-thirds.
 
 ---
 
-## Common Cloak Room and Luggage Storage Questions (FAQ)
+## How to Book a Cloak Room or Smart Locker at a Railway Station?
 
-### Can I store an unlocked bag in the railway cloakroom?
+**To book a traditional cloakroom, lock all zippers, bring your train ticket and original government photo ID to the Left Luggage counter, fill out the deposit slip, and retain the receipt foil. For automated smart lockers, scan the kiosk QR code, choose a locker size, pay via UPI, and store your bags.**
 
-No, the railway staff will reject your bag immediately if it is not locked. Every bag, suitcase, or backpack must have a physical lock on its zippers. This is a strict security requirement to prevent theft.
+Follow these steps to clear the counter in under five minutes:
 
-### What documents do I need to show at the cloakroom?
+1. **Secure Every Bag First:** Snap a small padlock onto each bag before joining the queue. Station platform bookstalls usually sell inexpensive brass locks if you forgot yours.
+2. **Locate the Facility:** Follow station signboards for **"Cloak Room / Left Luggage Office"** (usually near Platform 1, the main concourse, or retiring rooms). Automated smart lockers are often positioned near AC waiting halls or metro interchange gates.
+3. **Verify Ticket & Photo ID:** Present your train ticket (or a ₹10–₹20 platform ticket bought via the RailOne app or counter) alongside original Aadhaar, Passport, Voter ID, or Driving Licence.
+4. **Guard Your Receipt Foil:** At manned counters, the clerk affixes a numbered tag to your bag and hands you a counterfoil slip; you pay the total storage fee upon collection. Never lose this slip: retrieving luggage without the original receipt requires a written Station Master application, ID copies, contents verification, a fine, and a legal indemnity bond.
 
-You must show a valid travel ticket (which can be a confirmed, RAC, waitlisted, or current available ticket) or a platform ticket. You also need to show a government-issued photo ID like Aadhaar, Passport, Voter ID, or PAN card.
+---
 
-### What should I do if I lose my cloakroom receipt?
+## Can You Use a Current Available Ticket or Platform Ticket for Cloak Room Storage?
 
-If you lose your receipt, you cannot get your bags back immediately. You will have to write an official application to the Station Master, submit a copy of your ID, verify the contents of the bags to prove they are yours, pay a fine, and sign a legal indemnity bond.
+**Yes, both a current available ticket (`CURR_AVBL`) and a valid platform ticket satisfy railway cloakroom rules. A current available ticket is a 100% confirmed seat with assigned coach and berth details released after first chart preparation (~8 hours before departure) at a 10% base fare discount.**
 
-### How long can I keep my bags in the station cloakroom?
+If you just stepped off a morning train or need same-day return travel, check post-charting `CURR_AVBL` vacancies right after the 8-hour chart drops (or 20:00–21:00 IST the previous evening for trains departing before 14:00). Note that IRCTC pauses online bookings and PNR queries daily during its **11:45 PM to 12:20 AM IST** maintenance blackout, so grab late-night tickets outside those 35 minutes.
 
-You can store your luggage for a maximum of 30 days. If you do not collect your bags within 30 days, the railways will classify them as unclaimed property and sell them off in a public auction to clear the unpaid storage fees.
+> **Waiting on a connecting train or holding a waitlisted ticket?** Use [LastBerth Smart Seats](/) to find confirmed split-leg berths on the same train, spot live empty seats post-charting on [Chart Vacancy](/chart-vacancy), or track finalization schedules on [Chart Times](/chart-times).
 
-### What is the full form of WL in railway booking?
+---
 
-WL full form is Waiting List. It means your ticket is not confirmed and you are in a queue. If the status does not change to RAC or Confirmed before the train departs, waitlisted e-tickets are automatically cancelled and refunded.
+## Common Booking Questions (FAQ)
+
+### What is a cloak room in a railway station?
+
+A railway station cloakroom (Left Luggage Office) is a secure, staffed storage room operated by Indian Railways where ticketed travelers can safely deposit locked bags for several hours or up to 30 days for a daily fee.
+
+### Can I store an unlocked bag or backpack in the railway cloakroom?
+
+No. Railway cloakroom staff strictly reject any bag, suitcase, or backpack that lacks a physical lock on its zippers. Every deposited item must be securely locked for theft prevention and security compliance.
+
+### How can I book a cloak room or locker online at a railway station?
+
+Traditional manned cloakrooms are walk-in only at the station counter. However, automated smart lockers at major terminals (such as New Delhi, Mumbai CSMT, Pune, and Bengaluru) allow instant digital self-booking via QR code or UPI kiosks outside waiting halls.
+
+### What documents are required to use a railway cloakroom?
+
+You must show a valid train ticket (confirmed, `RAC`, `CURR_AVBL`, or valid counter WL ticket) or a station platform ticket, paired with an original government-issued photo ID such as Aadhaar, Passport, PAN card, or Driving Licence.
+
+### Can I use a cloak room with a waitlisted e-ticket?
+
+Only before charting or if you hold a physical counter waitlist ticket. Once final charting cancels an unconfirmed online e-ticket, that PNR becomes invalid; buy a low-cost platform ticket if you still need short-term storage.
+
+### What should I do if I lose my cloakroom luggage receipt?
+
+Report immediately to the Cloak Room supervisor and Station Master. You will need to submit a written claim application, furnish government ID proof, verify exact items inside the bag, pay a penalty fee, and execute an indemnity bond.
+
+### How long can luggage be stored in an Indian Railways cloakroom?
+
+Passengers can store luggage for a maximum of 30 days. Bags left unclaimed beyond 30 days are forwarded to the Zonal Lost Property Office and may be auctioned under railway commercial rules.
+
+### Can I keep laptops or jewelry inside cloakroom bags?
+
+Indian Railways prohibits storing cash, gold, jewelry, and high-value electronics in cloakrooms and disclaims financial liability if undeclared valuables go missing. Keep laptops, passports, and valuables in a small personal daypack with you.
+
+---
+
+## Bottom line
+
+**Indian Railways cloakrooms and smart lockers** offer an affordable ₹20–₹150 way to drop heavy luggage during layovers, provided every zipper is locked with a padlock, valuables stay with you, and your receipt foil stays safe. While exploring the city luggage-free, keep tabs on your onward departure using [Chart Times](/chart-times), find empty berths on [Chart Vacancy](/chart-vacancy), or unlock confirmed split seats on [LastBerth Smart Seats](/).
