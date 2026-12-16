@@ -190,9 +190,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Impact requires a non-standard `value` attribute (not `content`). */}
         <meta
           name="impact-site-verification"
-          value="fffae77c-881a-4913-bce4-e89467af91ef"
+          {...({
+            value: "fffae77c-881a-4913-bce4-e89467af91ef",
+          } as Record<string, string>)}
         />
         {/* Adcash ads temporarily disabled
         <Script
