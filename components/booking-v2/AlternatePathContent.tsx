@@ -956,9 +956,9 @@ export function AlternatePathContent({
                 </p>
               )}
 
-            {/* Admin debug trace */}
-            {isAdminUser &&
-              altResult.debugLog &&
+            {/* Admin-only: never render debug traces for customers */}
+            {isAdminUser === true &&
+              Array.isArray(altResult.debugLog) &&
               altResult.debugLog.length > 0 && (
                 <details className="rounded-md border border-gray-200 bg-gray-50 p-3">
                   <summary className="cursor-pointer text-sm font-semibold text-gray-800">

@@ -25,6 +25,13 @@ const TEST_SCHEDULES = [
       { stationCode: 'BSB', stationName: 'Varanasi Jn', distance: '2226' },
     ],
   },
+  {
+    stationList: [
+      { stationCode: 'NDLS', stationName: 'New Delhi', distance: '0' },
+      { stationCode: 'MB', stationName: 'Moradabad', distance: '161' },
+      { stationCode: 'LKO', stationName: 'Lucknow Nr', distance: '492' },
+    ],
+  },
 ];
 
 describe('ConnectingTrainsService', () => {
@@ -440,8 +447,88 @@ describe('ConnectingTrainsService', () => {
       const j = res.journeys[0];
       expect(j.layoverMinutes).toBe(60);
       expect(j.legs[0].boardingDate).toBe('2026-11-10');
+      expect(j.legs[0].departureTime).toBe('20:05');
+      expect(j.legs[0].arrivalTime).toBe('01:00');
       expect(j.legs[1].boardingDate).toBe('2026-11-11');
+      expect(j.legs[1].departureTime).toBe('02:00');
+      expect(j.legs[1].arrivalTime).toBe('09:00');
+      expect(j.departureTime).toBe('20:05');
+      expect(j.arrivalTime).toBe('09:00');
+      expect(j.arrivalDate).toBe('2026-11-11');
       expect(j.isFullyConfirmed).toBe(true);
+    });
+
+    it('keeps IST arrival clocks when the host TZ is UTC (no 5h30 shift)', async () => {
+      (mockBookingV2.searchTrains as jest.Mock).mockImplementation(
+        (from: string, to: string) => {
+          if (from === 'NDLS' && to === 'MB') {
+            return Promise.resolve({
+              data: {
+                trainList: [
+                  {
+                    trainNumber: '15128',
+                    trainName: 'Kashi Express',
+                    fromStnCode: 'NZM',
+                    toStnCode: 'MB',
+                    departureTime: '11:35',
+                    arrivalTime: '15:05',
+                    duration: 210,
+                    avlClasses: ['SL'],
+                    availabilityCache: {
+                      SL: {
+                        fare: 200,
+                        availabilityDisplayName: 'AVAILABLE 10',
+                        availablityType: 1,
+                      },
+                    },
+                  },
+                ],
+              },
+            });
+          }
+          if (from === 'MB' && to === 'LKO') {
+            return Promise.resolve({
+              data: {
+                trainList: [
+                  {
+                    trainNumber: '12392',
+                    trainName: 'Shramjeevi Express',
+                    fromStnCode: 'MB',
+                    toStnCode: 'LKO',
+                    departureTime: '16:05',
+                    arrivalTime: '02:10',
+                    duration: 605,
+                    avlClasses: ['SL'],
+                    availabilityCache: {
+                      SL: {
+                        fare: 300,
+                        availabilityDisplayName: 'AVAILABLE 8',
+                        availablityType: 1,
+                      },
+                    },
+                  },
+                ],
+              },
+            });
+          }
+          return Promise.resolve({ data: { trainList: [] } });
+        },
+      );
+
+      const res = await service.searchConnectingTrains({
+        from: 'NDLS',
+        to: 'LKO',
+        date: '2026-03-15',
+      });
+
+      expect(res.journeys).toHaveLength(1);
+      const j = res.journeys[0];
+      expect(j.legs[0].from).toBe('NZM');
+      expect(j.legs[0].arrivalTime).toBe('15:05');
+      expect(j.departureTime).toBe('11:35');
+      expect(j.arrivalTime).toBe('02:10');
+      expect(j.arrivalDate).toBe('2026-03-16');
+      expect(j.layoverMinutes).toBe(60);
     });
   });
 });

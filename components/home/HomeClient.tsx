@@ -48,6 +48,7 @@ import {
 } from "@/lib/trainSearchV2Sort";
 import { normalizeClassCodes } from "@/lib/trainClasses";
 import { getJourneyDateError } from "@/lib/advanceReservation";
+import { isAdminUser as checkIsAdminUser } from "@/lib/admin";
 import { HomeBannerAd } from "@/components/home/HomeSideAd";
 // Nari advert temporarily disabled
 // import { SideAdvert, MobileAdvert } from "@/components/ads/SideAdvert";
@@ -760,7 +761,7 @@ function BookingV2PageContent({
 
   useEffect(() => {
     try {
-      setIsAdminUser(window.localStorage.getItem("admin") === "true");
+      setIsAdminUser(checkIsAdminUser());
 
       // Auto-render injected data for headless screenshots
       const botRenderStr = window.localStorage.getItem("bot_render_alt");

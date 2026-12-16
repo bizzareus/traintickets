@@ -100,8 +100,15 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
   const leg1 = journey.legs[0];
   const leg2 = journey.legs[1];
 
-  const fromCode = (journey.from || searchFrom || "").trim().toUpperCase();
-  const toCode = (journey.to || searchTo || "").trim().toUpperCase();
+  // Prefer actual boarding/alighting stations (e.g. NZM), not search codes (NDLS).
+  const searchFromCode = (searchFrom || "").trim().toUpperCase();
+  const searchToCode = (searchTo || "").trim().toUpperCase();
+  const fromCode = (leg1.from || journey.from || searchFromCode)
+    .trim()
+    .toUpperCase();
+  const toCode = (leg2.to || journey.to || searchToCode).trim().toUpperCase();
+  const displayFromName = fromCode === searchFromCode ? fromName : undefined;
+  const displayToName = toCode === searchToCode ? toName : undefined;
 
   // Extract available common classes across both legs
   const commonClasses = useMemo(() => {
@@ -651,13 +658,13 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </span>
                 <span
                   className="mt-0.5 truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
-                  title={`${fromCode}${fromName ? ` - ${fromName}` : ""}`}
+                  title={`${fromCode}${displayFromName ? ` - ${displayFromName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{fromCode}</span>
-                  {fromName && (
+                  {displayFromName && (
                     <span className="font-normal text-slate-500">
                       {" "}
-                      - {fromName}
+                      - {displayFromName}
                     </span>
                   )}
                 </span>
@@ -697,13 +704,13 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </div>
                 <span
                   className="mt-0.5 max-w-full truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
-                  title={`${toCode}${toName ? ` - ${toName}` : ""}`}
+                  title={`${toCode}${displayToName ? ` - ${displayToName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{toCode}</span>
-                  {toName && (
+                  {displayToName && (
                     <span className="font-normal text-slate-500">
                       {" "}
-                      - {toName}
+                      - {displayToName}
                     </span>
                   )}
                 </span>
@@ -782,8 +789,8 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                         {leg1.trainNumber} {leg1.trainName}
                       </span>
                       <span className="text-slate-500">
-                        ({leg1.from} {leg1.departureTime} ➔ {leg1.to}{" "}
-                        {leg1.arrivalTime})
+                        ({leg1.from} {formatTimeAmPm(leg1.departureTime) ?? "—"}{" "}
+                        ➔ {leg1.to} {formatTimeAmPm(leg1.arrivalTime) ?? "—"})
                       </span>
                     </div>
                     {baseFare1 > 0 && (
@@ -813,8 +820,8 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                         {leg2.trainNumber} {leg2.trainName}
                       </span>
                       <span className="text-slate-500">
-                        ({leg2.from} {leg2.departureTime} ➔ {leg2.to}{" "}
-                        {leg2.arrivalTime})
+                        ({leg2.from} {formatTimeAmPm(leg2.departureTime) ?? "—"}{" "}
+                        ➔ {leg2.to} {formatTimeAmPm(leg2.arrivalTime) ?? "—"})
                       </span>
                     </div>
                     {baseFare2 > 0 && (
