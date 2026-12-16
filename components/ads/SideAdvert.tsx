@@ -18,6 +18,10 @@ interface SideAdvertProps {
   utmMedium?: AdvertUtmMedium;
   utmSource?: string;
   utmCampaign?: string;
+  /** Full destination URL. When set, UTM params are not appended. */
+  href?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 interface MobileAdvertProps {
@@ -25,9 +29,42 @@ interface MobileAdvertProps {
   utmMedium?: AdvertUtmMedium;
   utmSource?: string;
   utmCampaign?: string;
+  href?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
+
+export const MAKEMYTRIP_HOTELS_HREF =
+  "https://www.gopaisa.com/go2store/id/639?utm_retailer=makemytrip-hotels-coupons-offers-on-booking-today&utm_category=getcashback&wetype=Retailer%20Cashback%20Rate&wecaption=Get%20Cashback";
+
+export const MAKEMYTRIP_ADVERT = {
+  href: MAKEMYTRIP_HOTELS_HREF,
+  imageSrc: "/advert-makemytrip.png",
+  imageAlt: "Book hotels with MakeMyTrip and save up to ₹5,000",
+  utmCampaign: "makemytrip_hotels",
+} as const;
+
+/** Homepage MakeMyTrip hotels vertical advert with PostHog impression/click tracking. */
+export function MakeMyTripSideAdvert({
+  className,
+  utmMedium = "external_website_homepage",
+}: {
+  className?: string;
+  utmMedium?: AdvertUtmMedium;
+} = {}) {
+  return (
+    <SideAdvert
+      className={className}
+      utmMedium={utmMedium}
+      utmCampaign={MAKEMYTRIP_ADVERT.utmCampaign}
+      href={MAKEMYTRIP_ADVERT.href}
+      imageSrc={MAKEMYTRIP_ADVERT.imageSrc}
+      imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+    />
+  );
+}
 
 export function getAdvertHref({
   utmMedium = "external_website_homepage",
@@ -43,6 +80,21 @@ export function getAdvertHref({
   if (utmMedium) url.searchParams.set("utm_medium", utmMedium);
   if (utmCampaign) url.searchParams.set("utm_campaign", utmCampaign);
   return url.toString();
+}
+
+function resolveAdvertHref({
+  href,
+  utmMedium,
+  utmSource,
+  utmCampaign,
+}: {
+  href?: string;
+  utmMedium?: string;
+  utmSource?: string;
+  utmCampaign?: string;
+}) {
+  if (href) return href;
+  return getAdvertHref({ utmMedium, utmSource, utmCampaign });
 }
 
 function useAdvertImpression({
@@ -112,17 +164,24 @@ function useAdvertImpression({
 
 /**
  * Vertical skyscraper side advertisement banner (220x600).
- * Displays advert.jpeg with sponsored link to Nari Velvet Collection.
- * Accepts `utmMedium` to differentiate traffic between homepage and blogs.
+ * Defaults to the Nari Velvet creative; pass overrides for other sponsors.
  */
 export function SideAdvert({
   className,
   utmMedium = "external_website_homepage",
   utmSource = "lastberth",
   utmCampaign = "velvet",
+  href: hrefOverride,
+  imageSrc = "/advert.png",
+  imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
 }: SideAdvertProps) {
   const adRef = useRef<HTMLElement>(null);
-  const href = getAdvertHref({ utmMedium, utmSource, utmCampaign });
+  const href = resolveAdvertHref({
+    href: hrefOverride,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+  });
 
   useAdvertImpression({
     ref: adRef,
@@ -161,8 +220,8 @@ export function SideAdvert({
           className="shadow-xs group block aspect-[220/600] w-[220px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 transition-all duration-200 hover:border-slate-300 hover:shadow-md"
         >
           <Image
-            src="/advert.png"
-            alt="Nāri Velvet Collection — A jacket, worth keeping"
+            src={imageSrc}
+            alt={imageAlt}
             width={220}
             height={600}
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.01]"
@@ -176,16 +235,24 @@ export function SideAdvert({
 
 /**
  * Horizontal banner advertisement for mobile devices (1600x400 / 4:1 ratio).
- * Displays advert_mobile.png with sponsored link to Nari Velvet Collection.
+ * Defaults to the Nari Velvet creative; pass overrides for other sponsors.
  */
 export function MobileAdvert({
   className,
   utmMedium = "external_website_homepage",
   utmSource = "lastberth",
   utmCampaign = "velvet",
+  href: hrefOverride,
+  imageSrc = "/advert_mobile.png",
+  imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
-  const href = getAdvertHref({ utmMedium, utmSource, utmCampaign });
+  const href = resolveAdvertHref({
+    href: hrefOverride,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+  });
 
   useAdvertImpression({
     ref: adRef,
@@ -224,8 +291,8 @@ export function MobileAdvert({
           className="shadow-2xs hover:shadow-xs group block aspect-[4/1] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-1 transition-all duration-200 hover:border-slate-300"
         >
           <Image
-            src="/advert_mobile.png"
-            alt="Nāri Velvet Collection — A jacket, worth keeping"
+            src={imageSrc}
+            alt={imageAlt}
             width={1600}
             height={400}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"

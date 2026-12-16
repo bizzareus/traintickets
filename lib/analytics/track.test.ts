@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trackAdvertClicked, trackAdvertImpression } from "./track";
-import { getAdvertHref } from "@/components/ads/SideAdvert";
+import {
+  getAdvertHref,
+  MAKEMYTRIP_HOTELS_HREF,
+} from "@/components/ads/SideAdvert";
+
+test("MakeMyTrip hotel advert keeps the GoPaisa destination URL", () => {
+  assert.equal(
+    MAKEMYTRIP_HOTELS_HREF,
+    "https://www.gopaisa.com/go2store/id/639?utm_retailer=makemytrip-hotels-coupons-offers-on-booking-today&utm_category=getcashback&wetype=Retailer%20Cashback%20Rate&wecaption=Get%20Cashback",
+  );
+});
 
 test("getAdvertHref builds destination URL with default UTM parameters", () => {
   const href = getAdvertHref();

@@ -50,8 +50,7 @@ import { normalizeClassCodes } from "@/lib/trainClasses";
 import { getJourneyDateError } from "@/lib/advanceReservation";
 import { isAdminUser as checkIsAdminUser } from "@/lib/admin";
 import { HomeBannerAd } from "@/components/home/HomeSideAd";
-// Nari advert temporarily disabled
-// import { SideAdvert, MobileAdvert } from "@/components/ads/SideAdvert";
+import { MakeMyTripSideAdvert } from "@/components/ads/SideAdvert";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 const SearchPnrPanel = dynamic(
@@ -1805,8 +1804,9 @@ function BookingV2PageContent({
                         jugaadText={chrome.trustJugaad}
                         ariaLabel={chrome.trustAria}
                       />
-                      {/* Nari advert temporarily disabled */}
-                      {/* <MobileAdvert utmMedium="external_website_homepage" /> */}
+                      <div className="mt-3 flex justify-center xl:hidden">
+                        <MakeMyTripSideAdvert utmMedium="external_website_homepage" />
+                      </div>
                     </>
                   )
                 ) : (
@@ -2208,10 +2208,9 @@ function BookingV2PageContent({
             )}
           </div>
 
-          {/* Nari advert temporarily disabled */}
-          {/* <aside className="sticky top-20 hidden shrink-0 pt-8 xl:block">
-            <SideAdvert utmMedium="external_website_homepage" />
-          </aside> */}
+          <aside className="sticky top-20 hidden shrink-0 pt-8 xl:block">
+            <MakeMyTripSideAdvert utmMedium="external_website_homepage" />
+          </aside>
         </div>
       </div>
       <TrainScheduleBottomSheet
