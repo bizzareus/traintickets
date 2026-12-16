@@ -283,13 +283,8 @@ export const bnLanding: HomeLandingCopy = {
     directAvailable: "{n} ডাইরেক্ট পাওয়া যাচ্ছে",
   },
   connecting: {
-    hideDetails: "বিবরণ লুকান",
-    routeDetails: "রুটের বিবরণ",
-    bothConfirmed: "দুটিই কনফার্ম",
-    oneStopVia: "১ স্টপ · {station} হয়ে",
     oneStopDuration: "১ স্টপ ({time} {station})",
     searching: "টিকিট খোঁজা হচ্ছে...",
-    layover: "{station} ({code})-এ {time} লেওভার",
     seatsConfirmed: "{n}টি সিট কনফার্ম",
     bothLegs: "দুই অংশই কনফার্ম ({cls})",
     bookNow: "এখনই বুক করুন",

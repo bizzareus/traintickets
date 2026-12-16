@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect, useRef, memo } from "react";
-import { ChevronDown, ChevronUp, Clock, Train } from "lucide-react";
 import { formatTimeAmPm } from "./alternatePathHelpers";
 import {
   formatDuration,
@@ -86,7 +85,6 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
     useState<SplitTicketBookingFlowProps | null>(null);
 
   const selectedClass = journey.preferredClass;
-  const [isExpanded, setIsExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [foundSeats, setFoundSeats] = useState<FoundSeatNotice[]>([]);
@@ -585,8 +583,6 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
       handleOpenPopupOrBooking();
     } else if (!loading) {
       void executeScan();
-    } else {
-      setIsExpanded((prev) => !prev);
     }
   };
 
@@ -597,57 +593,23 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
         className="group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:p-5"
       >
         <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
-          {/* Left Section: Train Info, Stopover Badges, Timing, Route Stations */}
+          {/* Left Section: Train Info, Timing, Route Stations */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-1.5 pb-2 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
-              <h2 className="w-full min-w-0 truncate whitespace-nowrap text-sm font-bold text-slate-900 transition-colors group-hover:text-blue-600 sm:flex-1 sm:text-lg">
-                <span className="font-mono text-slate-800">
-                  {leg1.trainNumber}
-                </span>{" "}
-                <span className="font-semibold text-slate-700">
-                  {leg1.trainName}
-                </span>
-                <span className="mx-2 text-slate-400">➔</span>
-                <span className="font-mono text-slate-800">
-                  {leg2.trainNumber}
-                </span>{" "}
-                <span className="font-semibold text-slate-700">
-                  {leg2.trainName}
-                </span>
-              </h2>
-
-              <div className="flex w-full shrink-0 items-center gap-1.5 sm:w-auto">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsExpanded((prev) => !prev);
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600 sm:text-xs"
-                >
-                  <span>
-                    {isExpanded ? copy.hideDetails : copy.routeDetails}
-                  </span>
-                  {isExpanded ? (
-                    <ChevronUp className="h-3 w-3" />
-                  ) : (
-                    <ChevronDown className="h-3 w-3" />
-                  )}
-                </button>
-
-                {isBothConfirmed ? (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 sm:text-xs">
-                    {copy.bothConfirmed}
-                  </span>
-                ) : (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 sm:text-xs">
-                    {fillTemplate(copy.oneStopVia, {
-                      station: journey.intermediateStation,
-                    })}
-                  </span>
-                )}
-              </div>
-            </div>
+            <h2 className="pb-2 text-[11px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-600 sm:text-xs md:text-sm">
+              <span className="font-mono text-slate-800">
+                {leg1.trainNumber}
+              </span>{" "}
+              <span className="font-semibold text-slate-700">
+                {leg1.trainName}
+              </span>
+              <span className="mx-1.5 text-slate-400 sm:mx-2">➔</span>
+              <span className="font-mono text-slate-800">
+                {leg2.trainNumber}
+              </span>{" "}
+              <span className="font-semibold text-slate-700">
+                {leg2.trainName}
+              </span>
+            </h2>
 
             {/* Timing & Route Row (Flight Style: Departure -> 1 Stop Duration -> Arrival) */}
             <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
@@ -771,66 +733,6 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                     {combinedResult.summary}
                   </span>
                 </span>
-              </div>
-            )}
-
-            {/* Expandable Route Details Drawer */}
-            {isExpanded && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="mt-4 rounded-xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4"
-              >
-                <div className="space-y-2.5">
-                  {/* Leg 1 Summary */}
-                  <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200/60 bg-white p-2.5 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Train className="h-4 w-4 shrink-0 text-blue-600" />
-                      <span className="font-bold text-slate-900">
-                        {leg1.trainNumber} {leg1.trainName}
-                      </span>
-                      <span className="text-slate-500">
-                        ({leg1.from} {formatTimeAmPm(leg1.departureTime) ?? "—"}{" "}
-                        ➔ {leg1.to} {formatTimeAmPm(leg1.arrivalTime) ?? "—"})
-                      </span>
-                    </div>
-                    {baseFare1 > 0 && (
-                      <span className="text-right text-xs text-slate-500">
-                        ₹{baseFare1}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Transfer Layover Indicator */}
-                  <div className="flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-amber-800">
-                    <Clock className="h-3.5 w-3.5 text-amber-600" />
-                    <span>
-                      {fillTemplate(copy.layover, {
-                        time: formatLayover(journey.layoverMinutes),
-                        station: journey.intermediateStationName,
-                        code: journey.intermediateStation,
-                      })}
-                    </span>
-                  </div>
-
-                  {/* Leg 2 Summary */}
-                  <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200/60 bg-white p-2.5 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Train className="h-4 w-4 shrink-0 text-indigo-600" />
-                      <span className="font-bold text-slate-900">
-                        {leg2.trainNumber} {leg2.trainName}
-                      </span>
-                      <span className="text-slate-500">
-                        ({leg2.from} {formatTimeAmPm(leg2.departureTime) ?? "—"}{" "}
-                        ➔ {leg2.to} {formatTimeAmPm(leg2.arrivalTime) ?? "—"})
-                      </span>
-                    </div>
-                    {baseFare2 > 0 && (
-                      <span className="text-right text-xs text-slate-500">
-                        ₹{baseFare2}
-                      </span>
-                    )}
-                  </div>
-                </div>
               </div>
             )}
           </div>

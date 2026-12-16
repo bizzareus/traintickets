@@ -282,13 +282,8 @@ export const mrLanding: HomeLandingCopy = {
     directAvailable: "{n} डायरेक्ट उपलब्ध",
   },
   connecting: {
-    hideDetails: "तपशील लपवा",
-    routeDetails: "मार्ग तपशील",
-    bothConfirmed: "दोन्ही कन्फर्म",
-    oneStopVia: "1 थांबा · {station} मार्गे",
     oneStopDuration: "1 थांबा ({time} {station})",
     searching: "तिकिटे शोधली जात आहेत...",
-    layover: "{station} ({code}) येथे {time} लेओव्हर",
     seatsConfirmed: "{n} सीट कन्फर्म",
     bothLegs: "दोन्ही खंड कन्फर्म ({cls})",
     bookNow: "आता बुक करा",

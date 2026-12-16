@@ -244,13 +244,8 @@ export type HomeProgressCopy = {
 };
 
 export type HomeConnectingCopy = {
-  hideDetails: string;
-  routeDetails: string;
-  bothConfirmed: string;
-  oneStopVia: string;
   oneStopDuration: string;
   searching: string;
-  layover: string;
   seatsConfirmed: string;
   bothLegs: string;
   bookNow: string;
