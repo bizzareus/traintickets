@@ -291,13 +291,8 @@ export const taLanding: HomeLandingCopy = {
     directAvailable: "{n} நேரடி இருப்பு",
   },
   connecting: {
-    hideDetails: "விவரத்தை மறை",
-    routeDetails: "வழித்தட விவரம்",
-    bothConfirmed: "இரண்டும் உறுதி",
-    oneStopVia: "1 நிறுத்தம் · {station} வழியாக",
     oneStopDuration: "1 நிறுத்தம் ({time} {station})",
     searching: "டிக்கெட்டுகள் தேடப்படுகின்றன...",
-    layover: "{station} ({code}) இல் {time} லேஓவர்",
     seatsConfirmed: "{n} இருக்கைகள் உறுதி",
     bothLegs: "இரண்டு பகுதிகளும் உறுதி ({cls})",
     bookNow: "இப்போது பதிவு செய்",

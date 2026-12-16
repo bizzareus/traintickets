@@ -287,13 +287,8 @@ export const enLanding: HomeLandingCopy = {
     directAvailable: "{n} Direct Available",
   },
   connecting: {
-    hideDetails: "Hide details",
-    routeDetails: "Route details",
-    bothConfirmed: "Both Confirmed",
-    oneStopVia: "1 Stop · via {station}",
     oneStopDuration: "1 stop ({time} {station})",
     searching: "Searching tickets...",
-    layover: "{time} layover at {station} ({code})",
     seatsConfirmed: "{n} seats confirmed",
     bothLegs: "Both legs confirmed ({cls})",
     bookNow: "Book Now",

@@ -289,13 +289,8 @@ export const mlLanding: HomeLandingCopy = {
     directAvailable: "{n} ഡയറക്ട് ലഭ്യം",
   },
   connecting: {
-    hideDetails: "വിശദാംശം മറയ്ക്കുക",
-    routeDetails: "റൂട്ട് വിശദാംശം",
-    bothConfirmed: "രണ്ടും കൺഫേംഡ്",
-    oneStopVia: "1 സ്റ്റോപ്പ് · {station} വഴി",
     oneStopDuration: "1 സ്റ്റോപ്പ് ({time} {station})",
     searching: "ടിക്കറ്റുകൾ തിരയുന്നു...",
-    layover: "{station} ({code})-ൽ {time} ലേ ഓവർ",
     seatsConfirmed: "{n} സീറ്റുകൾ കൺഫേംഡ്",
     bothLegs: "രണ്ട് ഭാഗങ്ങളും കൺഫേംഡ് ({cls})",
     bookNow: "ഇപ്പോൾ ബുക്ക് ചെയ്യുക",

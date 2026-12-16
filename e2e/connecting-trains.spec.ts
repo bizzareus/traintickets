@@ -124,14 +124,18 @@ test("stop filters preserve results and simplified connection details", async ({
   await expect(oneStopFilter).toBeChecked();
 
   const card = connections.getByRole("listitem").last();
-  await card.getByRole("button", { name: "Route Details" }).click();
+  await expect(
+    card.getByRole("heading", {
+      name: /12302 HWH RAJDHANI.*12318 AKAL TAKHAT EXP/,
+    }),
+  ).toBeVisible();
   await expect(card.getByText(/Regret|WL 22/)).toHaveCount(0);
   await expect(card.getByText("Select Class:")).toHaveCount(0);
+  await expect(connections.getByText("Route details")).toHaveCount(0);
+  await expect(connections.getByText("Both Confirmed")).toHaveCount(0);
   await expect(card.getByRole("button", { name: /^(3A|2A|1A)$/ })).toHaveCount(
     0,
   );
-  await expect(card.getByText("₹2140", { exact: true })).toBeVisible();
-  await expect(card.getByText("₹565", { exact: true })).toBeVisible();
   await expect(
     card.getByRole("button", { name: "Find Tickets" }),
   ).toBeEnabled();
@@ -160,7 +164,9 @@ test("stop filters preserve results and simplified connection details", async ({
   await oneStopFilter.check();
   await expect(connections).toBeVisible();
   await expect(
-    card.getByRole("button", { name: "Hide Details" }),
+    card.getByRole("heading", {
+      name: /12302 HWH RAJDHANI.*12318 AKAL TAKHAT EXP/,
+    }),
   ).toBeVisible();
   expect(searchRequests).toHaveLength(0);
 

@@ -286,13 +286,8 @@ export const hiLanding: HomeLandingCopy = {
     directAvailable: "{n} डायरेक्ट उपलब्ध",
   },
   connecting: {
-    hideDetails: "विवरण छिपाएँ",
-    routeDetails: "रूट विवरण",
-    bothConfirmed: "दोनों कन्फर्म",
-    oneStopVia: "1 स्टॉप · {station} के रास्ते",
     oneStopDuration: "1 स्टॉप ({time} {station})",
     searching: "टिकटें खोजी जा रही हैं...",
-    layover: "{station} ({code}) पर {time} लेओवर",
     seatsConfirmed: "{n} सीटें कन्फर्म",
     bothLegs: "दोनों खंड कन्फर्म ({cls})",
     bookNow: "अभी बुक करें",

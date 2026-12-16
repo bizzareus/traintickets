@@ -289,13 +289,8 @@ export const teLanding: HomeLandingCopy = {
     directAvailable: "{n} డైరెక్ట్ అందుబాటు",
   },
   connecting: {
-    hideDetails: "వివరాలు దాచండి",
-    routeDetails: "మార్గ వివరాలు",
-    bothConfirmed: "రెండూ కన్ఫర్మ్",
-    oneStopVia: "1 స్టాప్ · {station} మీదుగా",
     oneStopDuration: "1 స్టాప్ ({time} {station})",
     searching: "టికెట్లు వెతుకుతున్నాం...",
-    layover: "{station} ({code}) వద్ద {time} లేఓవర్",
     seatsConfirmed: "{n} సీట్లు కన్ఫర్మ్",
     bothLegs: "రెండు భాగాలు కన్ఫర్మ్ ({cls})",
     bookNow: "ఇప్పుడే బుక్ చేయండి",
