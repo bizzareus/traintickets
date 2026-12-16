@@ -189,6 +189,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta
+          name="impact-site-verification"
+          value="fffae77c-881a-4913-bce4-e89467af91ef"
+        />
         {/* Adcash ads temporarily disabled
         <Script
           id="aclib"
