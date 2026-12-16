@@ -33,6 +33,8 @@ export function TrainSearchV2ProgressBar({
   const totalSeatsDiscovered = directAvailableCount + splitSeatsFoundCount;
 
   if (totalTrains === 0) return null;
+  // Avoid "Found 0 trains with confirmed options" above a full results list.
+  if (!isLoading && totalSeatsDiscovered === 0) return null;
 
   return (
     <div className="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
