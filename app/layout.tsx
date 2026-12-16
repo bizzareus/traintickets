@@ -125,6 +125,7 @@ export const metadata: Metadata = {
   },
   other: {
     "msvalidate.01": "A5FB463C1706FB1DE5F75D9D754846D4",
+    "cuelinks-verification": "VERIFY-CL-L3VF8U94",
   },
 };
 
