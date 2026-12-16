@@ -167,18 +167,38 @@ export type ExhaustionInfo = {
   paidBalance: number;
 };
 
-/** User-facing note about the 24h free refresh, with the next reset time when known. */
-export function describeFreeReset(freeResetsAt?: string | null): string {
-  const base = "Free searches reset every 24 hours";
+const FREE_RESET_FALLBACK = "every Monday at 12:00 am IST";
+
+/** IST date and time of the next weekly refresh, or null when unknown. */
+export function formatFreeResetAt(freeResetsAt?: string | null): string | null {
   const resetsAt = freeResetsAt ? new Date(freeResetsAt) : null;
-  if (!resetsAt || Number.isNaN(resetsAt.getTime())) return `${base}.`;
-  const when = resetsAt.toLocaleString("en-IN", {
+  if (!resetsAt || Number.isNaN(resetsAt.getTime())) return null;
+  return resetsAt.toLocaleString("en-IN", {
+    weekday: "short",
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+    timeZoneName: "short",
   });
-  return `${base}. Next reset: ${when}.`;
+}
+
+/** Wallet note: when the 3 free searches come back. */
+export function describeFreeReset(freeResetsAt?: string | null): string {
+  const when = formatFreeResetAt(freeResetsAt);
+  return when
+    ? `Free searches refresh on ${when}.`
+    : `Free searches refresh ${FREE_RESET_FALLBACK}.`;
+}
+
+/** Paywall line: wait for the weekly refresh, or buy a pack to search now. */
+export function freeSearchRefreshOffer(freeResetsAt?: string | null): string {
+  const when = formatFreeResetAt(freeResetsAt);
+  const refresh = when
+    ? `Your free searches refresh on ${when}`
+    : `Your free searches refresh ${FREE_RESET_FALLBACK}`;
+  return `${refresh}. Buy a credit pack now to search before then.`;
 }
 
 type ExhaustionBody = Partial<ExhaustionInfo> & { code?: string };
@@ -325,7 +345,7 @@ export class ExhaustedError extends Error {
   info: ExhaustionInfo;
   constructor(info: ExhaustionInfo) {
     super(
-      `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
+      `You've used your ${FREE_SEARCHES_PER_IP} free searches. They refresh weekly. Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
     );
     this.name = "ExhaustedError";
     this.info = info;

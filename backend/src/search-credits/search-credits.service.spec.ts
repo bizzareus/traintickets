@@ -7,6 +7,7 @@ import {
 } from './search-credits.service';
 import { hashIp } from './ip.util';
 import { SEARCH_CREDITS_EXHAUSTED_CODE } from './search-credits.constants';
+import { freeWeekStart, nextFreeRefresh } from './free-search-window';
 
 const authedReq = (_sub = 'sms|xyz', ip = '1.2.3.4'): Request =>
   ({
@@ -138,11 +139,9 @@ describe('SearchCreditsService', () => {
       expect(prisma.searchUsageLog.create).not.toHaveBeenCalled();
     });
 
-    describe('24h free window', () => {
-      const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
-
-      it('keeps rejecting inside the window and reports when it resets', async () => {
-        const windowStartedAt = hoursAgo(23);
+    describe('weekly free window', () => {
+      it('keeps rejecting inside the IST week and reports the next Monday', async () => {
+        const windowStartedAt = new Date(freeWeekStart().getTime() + 60_000);
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 3,
           windowStartedAt,
@@ -154,17 +153,17 @@ describe('SearchCreditsService', () => {
 
         expect((err as HttpException).getStatus()).toBe(402);
         expect((err as HttpException).getResponse()).toMatchObject({
-          freeResetsAt: new Date(
-            windowStartedAt.getTime() + 24 * 3_600_000,
-          ).toISOString(),
+          freeResetsAt: nextFreeRefresh().toISOString(),
+          message: expect.stringContaining('Buy a credit pack now'),
         });
         expect(prisma.searchIpQuota.updateMany).not.toHaveBeenCalled();
       });
 
-      it('refreshes the limit on the request after 24h and admits as FREE', async () => {
+      it('refreshes the limit on the first request of a new IST week', async () => {
+        const weekStart = freeWeekStart();
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 3,
-          windowStartedAt: hoursAgo(25),
+          windowStartedAt: new Date(weekStart.getTime() - 60_000),
         });
 
         const admission = await service.admitSearch({
@@ -174,20 +173,20 @@ describe('SearchCreditsService', () => {
 
         expect(admission.source).toBe('FREE');
         expect(admission.freeRemaining).toBe(3);
-        expect(admission.freeResetsAt).toBeNull();
+        expect(admission.freeResetsAt).toBe(nextFreeRefresh().toISOString());
         expect(prisma.searchIpQuota.updateMany).toHaveBeenCalledWith({
           where: {
             ipHash: hashIp('1.2.3.4'),
-            windowStartedAt: { lte: expect.any(Date) },
+            windowStartedAt: { lt: weekStart },
           },
           data: { freeUsed: 0, windowStartedAt: null },
         });
       });
 
-      it('does not write when the window is still open on a balance read', async () => {
+      it('does not write when the week is still open on a balance read', async () => {
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 1,
-          windowStartedAt: hoursAgo(1),
+          windowStartedAt: new Date(freeWeekStart().getTime() + 60_000),
         });
 
         const balance = await service.getBalance(anonReq());

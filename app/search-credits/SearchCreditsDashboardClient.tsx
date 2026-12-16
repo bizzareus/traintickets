@@ -210,7 +210,7 @@ export function SearchCreditsDashboardClient() {
                       ? "Search paywall currently bypassed"
                       : balance?.adminBypass
                         ? "Admin bypass active"
-                        : `Free quota: ${freeRemaining} / ${FREE_SEARCHES_PER_IP} remaining`}
+                        : `Free quota: ${freeRemaining} / ${FREE_SEARCHES_PER_IP} remaining. ${describeFreeReset(balance?.freeResetsAt)}`}
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

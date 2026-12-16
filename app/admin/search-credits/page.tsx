@@ -398,7 +398,7 @@ export default function AdminSearchCreditsPage() {
               id={ipCaptionId}
               className="mb-3 text-base font-bold text-slate-900"
             >
-              IP Free Quotas (reset every 24h)
+              IP Free Quotas (reset Monday 12:00 am IST)
             </h2>
             <div
               tabIndex={0}

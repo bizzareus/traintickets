@@ -14,6 +14,8 @@ import { getApiErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {
   FREE_SEARCHES_PER_IP,
+  describeFreeReset,
+  freeSearchRefreshOffer,
   createCreditPurchase,
   fetchPurchaseStatus,
   notifySearchCreditsUpdated,
@@ -45,7 +47,7 @@ export type SearchCreditsPaywallProps = {
 
 /**
  * Native top-layer modal paywall shown when a visitor exhausts their
- * free searches for the current 24h window (HTTP 402) or manually tops up from their wallet.
+ * free searches for the current IST week (HTTP 402) or manually tops up from their wallet.
  */
 export function SearchCreditsPaywall({
   open,
@@ -86,6 +88,12 @@ export function SearchCreditsPaywall({
   const creditOffer = useSearchCreditBonus();
   const packCredits = creditOffer.credits + creditOffer.bonus;
   const packPrice = creditOffer.price;
+  const resetsAt = exhaustion?.freeResetsAt ?? balance?.freeResetsAt;
+  const freeLeft = exhaustion?.freeRemaining ?? balance?.freeRemaining ?? 0;
+  const refreshNote =
+    freeLeft <= 0
+      ? freeSearchRefreshOffer(resetsAt)
+      : describeFreeReset(resetsAt);
 
   const stopPolling = useCallback(() => {
     if (pollTimer.current) {
@@ -358,237 +366,238 @@ export function SearchCreditsPaywall({
 
   return (
     <>
-    <dialog
-      ref={dialogRef}
-      // Native light-dismiss where supported; pointerdown/up fallback handles Safari.
-      closedby="any"
-      aria-labelledby={titleId}
-      onClose={handleClose}
-      className={cn(
-        "backdrop:backdrop-blur-xs m-auto overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50",
-        checkoutOpen
-          ? "w-[min(100vw-0.5rem,28rem)]"
-          : "w-[min(100vw-1.5rem,28rem)]",
-      )}
-    >
-      {/* Omit copy while closed so crawlers do not treat paywall text as page content. */}
-      {!open ? null : checkoutOpen && payUrl ? (
-        <div className="relative">
-          <h2 id={titleId} className="sr-only">
-            Pay ₹{packPrice} for {packCredits} credits
-          </h2>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close payment modal"
-            className="absolute right-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-sm font-medium text-slate-600 shadow-sm hover:bg-white hover:text-slate-800"
-          >
-            ✕
-          </button>
-          <MuzoboxPaymentFrame
-            payUrl={payUrl}
-            onPaymentComplete={() => void handleManualVerify()}
-            fillPopup
-          />
-        </div>
-      ) : (
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-                LastBerth Credits
-              </p>
-              <h2
-                id={titleId}
-                className="mt-1 text-lg font-bold text-slate-900"
-              >
-                {authenticated
-                  ? `Unlock ${packCredits} confirmed-seat searches`
-                  : `Your ${FREE_SEARCHES_PER_IP} free searches are used`}
-              </h2>
-            </div>
+      <dialog
+        ref={dialogRef}
+        // Native light-dismiss where supported; pointerdown/up fallback handles Safari.
+        closedby="any"
+        aria-labelledby={titleId}
+        onClose={handleClose}
+        className={cn(
+          "backdrop:backdrop-blur-xs m-auto overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50",
+          checkoutOpen
+            ? "w-[min(100vw-0.5rem,28rem)]"
+            : "w-[min(100vw-1.5rem,28rem)]",
+        )}
+      >
+        {/* Omit copy while closed so crawlers do not treat paywall text as page content. */}
+        {!open ? null : checkoutOpen && payUrl ? (
+          <div className="relative">
+            <h2 id={titleId} className="sr-only">
+              Pay ₹{packPrice} for {packCredits} credits
+            </h2>
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close payment modal"
-              className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-sm font-medium text-slate-600 shadow-sm hover:bg-white hover:text-slate-800"
             >
               ✕
             </button>
+            <MuzoboxPaymentFrame
+              payUrl={payUrl}
+              onPaymentComplete={() => void handleManualVerify()}
+              fillPopup
+            />
           </div>
-
-          <p className="mt-2 text-sm text-slate-600">
-            {authenticated
-              ? paidBalance > 0
-                ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
-                : "Every train search across alternate dates and stations takes live upstream calls."
-              : `Pay with your mobile number. Sign in later with that same mobile or email — no OTP needed.`}
-          </p>
-
-          <CreditBonusOffer className="mt-4" />
-
-          <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-900">
-                {packCredits} Search Credits Pack
-              </span>
-              <span className="text-xl font-bold text-blue-700">
-                ₹{packPrice}
-              </span>
-            </div>
-            <p className="text-bold mt-1 text-xs text-slate-600">
-              1 credit = 1 train search. Credits never expire.
-            </p>
-            <p className="mt-2 text-xs text-slate-700">
-              {`₹${packPrice} for ${creditOffer.credits} credits${
-                creditOffer.bonus > 0
-                  ? `, plus ${creditOffer.bonus} bonus credits${creditOffer.reason ? ` (${creditOffer.reason})` : ""}`
-                  : ""
-              }.`}
-            </p>
-          </div>
-
-          {phase === "account" ? (
-            <div className="mt-5 space-y-3">
-              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-                Payment received. These credits are on the account for{" "}
-                <span className="font-semibold">
-                  {effectiveMobile || effectiveEmail}
-                </span>
-                . Sign in with that mobile or email to use them on any device.
-              </p>
-              <button
-                type="button"
-                onClick={openSignIn}
-                className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-              >
-                Sign in with mobile or email
-              </button>
-              <CreditSignInHelp className="text-center" />
-            </div>
-          ) : (
-            <div className="mt-5 space-y-4">
-              {authenticated && <CreditSignInHelp />}
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor={mobileId}
-                    className="block text-xs font-medium text-slate-700"
-                  >
-                    Mobile number
-                    {authenticated || hasSavedContact ? " (optional)" : ""}
-                  </label>
-                  <input
-                    id={mobileId}
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={mobile}
-                    onChange={(e) => setMobileDraft(e.target.value)}
-                    placeholder="9876543210"
-                    aria-invalid={
-                      Boolean(error) && !effectiveMobile && !effectiveEmail
-                    }
-                    aria-describedby={error ? errorId : undefined}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={emailId}
-                    className="block text-xs font-medium text-slate-700"
-                  >
-                    Receipt email{hasSavedContact ? " (optional)" : ""}
-                  </label>
-                  <input
-                    id={emailId}
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmailDraft(e.target.value)}
-                    placeholder="you@example.com"
-                    aria-invalid={
-                      Boolean(error) && !effectiveMobile && !effectiveEmail
-                    }
-                    aria-describedby={error ? errorId : undefined}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                  />
-                </div>
-              </div>
-
-              {paidBalance > 0 && exhaustion === null && (
-                <button
-                  type="button"
-                  onClick={onUnlocked}
-                  className="w-full rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+        ) : (
+          <div className="p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+                  LastBerth Credits
+                </p>
+                <h2
+                  id={titleId}
+                  className="mt-1 text-lg font-bold text-slate-900"
                 >
-                  Continue with existing {paidBalance} credits
-                </button>
-              )}
-
+                  {authenticated
+                    ? `Unlock ${packCredits} confirmed-seat searches`
+                    : `Your ${FREE_SEARCHES_PER_IP} free searches are used`}
+                </h2>
+              </div>
               <button
                 type="button"
-                onClick={() => void startPurchase()}
-                disabled={phase === "paying"}
-                className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleClose}
+                aria-label="Close payment modal"
+                className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
-                {phase === "paying"
-                  ? "Starting checkout…"
-                  : `Pay ₹${packPrice} for ${packCredits} credits`}
+                ✕
               </button>
-              {!authenticated && (
+            </div>
+
+            <p className="mt-2 text-sm text-slate-600">
+              {authenticated
+                ? paidBalance > 0
+                  ? `You currently have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} remaining.`
+                  : "Every train search across alternate dates and stations takes live upstream calls."
+                : `Pay with your mobile number. Sign in later with that same mobile or email — no OTP needed.`}
+            </p>
+            <p className="mt-2 text-sm font-medium text-slate-800">
+              {refreshNote}
+            </p>
+
+            <CreditBonusOffer className="mt-4" />
+
+            <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold text-slate-900">
+                  {packCredits} Search Credits Pack
+                </span>
+                <span className="text-xl font-bold text-blue-700">
+                  ₹{packPrice}
+                </span>
+              </div>
+              <p className="text-bold mt-1 text-xs text-slate-600">
+                1 credit = 1 train search. Credits never expire.
+              </p>
+              <p className="mt-2 text-xs text-slate-700">
+                {`₹${packPrice} for ${creditOffer.credits} credits${
+                  creditOffer.bonus > 0
+                    ? `, plus ${creditOffer.bonus} bonus credits${creditOffer.reason ? ` (${creditOffer.reason})` : ""}`
+                    : ""
+                }.`}
+              </p>
+            </div>
+
+            {phase === "account" ? (
+              <div className="mt-5 space-y-3">
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                  Payment received. These credits are on the account for{" "}
+                  <span className="font-semibold">
+                    {effectiveMobile || effectiveEmail}
+                  </span>
+                  . Sign in with that mobile or email to use them on any device.
+                </p>
                 <button
                   type="button"
                   onClick={openSignIn}
-                  className="block w-full text-center text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                  className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Already paid? Sign in with mobile or email
+                  Sign in with mobile or email
                 </button>
-              )}
-              {!authenticated && (
                 <CreditSignInHelp className="text-center" />
-              )}
-            </div>
-          )}
-          {error && (
-            <p
-              id={errorId}
-              role="alert"
-              aria-live="polite"
-              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-            >
-              {error}
-            </p>
-          )}
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4">
+                {authenticated && <CreditSignInHelp />}
 
-          <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
-            <Link
-              href="/search-credits"
-              className="underline hover:text-slate-700"
-            >
-              Wallet &amp; history
-            </Link>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-800"
-            >
-              Not now
-            </button>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor={mobileId}
+                      className="block text-xs font-medium text-slate-700"
+                    >
+                      Mobile number
+                      {authenticated || hasSavedContact ? " (optional)" : ""}
+                    </label>
+                    <input
+                      id={mobileId}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={mobile}
+                      onChange={(e) => setMobileDraft(e.target.value)}
+                      placeholder="9876543210"
+                      aria-invalid={
+                        Boolean(error) && !effectiveMobile && !effectiveEmail
+                      }
+                      aria-describedby={error ? errorId : undefined}
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={emailId}
+                      className="block text-xs font-medium text-slate-700"
+                    >
+                      Receipt email{hasSavedContact ? " (optional)" : ""}
+                    </label>
+                    <input
+                      id={emailId}
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmailDraft(e.target.value)}
+                      placeholder="you@example.com"
+                      aria-invalid={
+                        Boolean(error) && !effectiveMobile && !effectiveEmail
+                      }
+                      aria-describedby={error ? errorId : undefined}
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                    />
+                  </div>
+                </div>
+
+                {paidBalance > 0 && exhaustion === null && (
+                  <button
+                    type="button"
+                    onClick={onUnlocked}
+                    className="w-full rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                  >
+                    Continue with existing {paidBalance} credits
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void startPurchase()}
+                  disabled={phase === "paying"}
+                  className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {phase === "paying"
+                    ? "Starting checkout…"
+                    : `Pay ₹${packPrice} for ${packCredits} credits`}
+                </button>
+                {!authenticated && (
+                  <button
+                    type="button"
+                    onClick={openSignIn}
+                    className="block w-full text-center text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                  >
+                    Already paid? Sign in with mobile or email
+                  </button>
+                )}
+                {!authenticated && <CreditSignInHelp className="text-center" />}
+              </div>
+            )}
+            {error && (
+              <p
+                id={errorId}
+                role="alert"
+                aria-live="polite"
+                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="mt-4 flex items-center justify-between gap-2 text-xs text-slate-500">
+              <Link
+                href="/search-credits"
+                className="underline hover:text-slate-700"
+              >
+                Wallet &amp; history
+              </Link>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-800"
+              >
+                Not now
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-    </dialog>
-    <ContactSignInDialog
-      open={signInOpen}
-      onClose={() => setSignInOpen(false)}
-      source={source ?? "paywall"}
-      onSignedIn={() => {
-        notifySearchCreditsUpdated();
-        onUnlocked();
-      }}
-    />
+        )}
+      </dialog>
+      <ContactSignInDialog
+        open={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        source={source ?? "paywall"}
+        onSignedIn={() => {
+          notifySearchCreditsUpdated();
+          onUnlocked();
+        }}
+      />
     </>
   );
 }

@@ -5,6 +5,7 @@ import {
   CREDIT_PACK_QUANTITY,
   ExhaustedError,
   describeFreeReset,
+  freeSearchRefreshOffer,
   parseSearchCreditBonus,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   consumePendingCreditResume,
@@ -69,18 +70,22 @@ describe("search-credits client helpers", () => {
     });
   });
 
-  test("free reset note always mentions 24 hours and adds the next reset when known", () => {
+  test("free reset note names Monday and the IST refresh when known", () => {
     assert.equal(
       describeFreeReset(null),
-      "Free searches reset every 24 hours.",
+      "Free searches refresh every Monday at 12:00 am IST.",
     );
     assert.equal(
       describeFreeReset("not-a-date"),
-      "Free searches reset every 24 hours.",
+      "Free searches refresh every Monday at 12:00 am IST.",
     );
-    assert.match(
-      describeFreeReset("2026-12-02T10:00:00.000Z"),
-      /^Free searches reset every 24 hours\. Next reset: .+\.$/,
+    assert.equal(
+      describeFreeReset("2026-12-13T18:30:00.000Z"),
+      "Free searches refresh on Mon, 14 Dec, 12:00 am IST.",
+    );
+    assert.equal(
+      freeSearchRefreshOffer("2026-12-13T18:30:00.000Z"),
+      "Your free searches refresh on Mon, 14 Dec, 12:00 am IST. Buy a credit pack now to search before then.",
     );
   });
 

@@ -1,8 +1,5 @@
-/** Free ticket searches per client IP in each 24h window. */
+/** Free ticket searches per client IP each Monday-start IST week. */
 export const FREE_SEARCHES_PER_IP = 3;
-
-/** Free searches refresh lazily on the first request after this window. */
-export const FREE_SEARCH_WINDOW_MS = 24 * 60 * 60_000;
 
 /** Default pack: ₹99 buys 20 non-expiring search credits. */
 export const CREDIT_PACK_PRICE_INR = 99;
