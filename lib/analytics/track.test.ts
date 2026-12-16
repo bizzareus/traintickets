@@ -19,6 +19,10 @@ test("MakeMyTrip hotel advert keeps the GoPaisa destination URL", () => {
   );
   assert.equal(MAKEMYTRIP_ADVERT.aspectClassName, "aspect-[1/3]");
   assert.equal(MAKEMYTRIP_ADVERT.mobileAspectClassName, "aspect-[4/1]");
+  assert.equal(MAKEMYTRIP_ADVERT.imageWidth, 440);
+  assert.equal(MAKEMYTRIP_ADVERT.imageHeight, 1320);
+  assert.equal(MAKEMYTRIP_ADVERT.mobileImageWidth, 1600);
+  assert.equal(MAKEMYTRIP_ADVERT.mobileImageHeight, 400);
 });
 
 test("getAdvertHref builds destination URL with default UTM parameters", () => {

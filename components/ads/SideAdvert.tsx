@@ -26,6 +26,8 @@ interface SideAdvertProps {
   aspectClassName?: string;
   imageWidth?: number;
   imageHeight?: number;
+  /** Serve the static asset directly (skip `/_next/image`). */
+  unoptimized?: boolean;
 }
 
 interface MobileAdvertProps {
@@ -40,6 +42,8 @@ interface MobileAdvertProps {
   aspectClassName?: string;
   imageWidth?: number;
   imageHeight?: number;
+  /** Serve the static asset directly (skip `/_next/image`). */
+  unoptimized?: boolean;
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
@@ -53,13 +57,13 @@ export const MAKEMYTRIP_ADVERT = {
   mobileImageSrc: "/advert-makemytrip-mobile.jpg",
   imageAlt: "Book hotels with MakeMyTrip and save up to ₹5,000",
   utmCampaign: "makemytrip_hotels",
-  /** Native creative size: 1152×3456 (1:3). */
-  imageWidth: 1152,
-  imageHeight: 3456,
+  /** Web-optimized 2× sidebar creative (1:3). */
+  imageWidth: 440,
+  imageHeight: 1320,
   aspectClassName: "aspect-[1/3]",
-  /** Native mobile creative size: 4096×1024 (4:1). */
-  mobileImageWidth: 4096,
-  mobileImageHeight: 1024,
+  /** Web-optimized mobile banner (4:1). */
+  mobileImageWidth: 1600,
+  mobileImageHeight: 400,
   mobileAspectClassName: "aspect-[4/1]",
 } as const;
 
@@ -82,6 +86,7 @@ export function MakeMyTripSideAdvert({
       aspectClassName={MAKEMYTRIP_ADVERT.aspectClassName}
       imageWidth={MAKEMYTRIP_ADVERT.imageWidth}
       imageHeight={MAKEMYTRIP_ADVERT.imageHeight}
+      unoptimized
     />
   );
 }
@@ -105,6 +110,7 @@ export function MakeMyTripMobileAdvert({
       aspectClassName={MAKEMYTRIP_ADVERT.mobileAspectClassName}
       imageWidth={MAKEMYTRIP_ADVERT.mobileImageWidth}
       imageHeight={MAKEMYTRIP_ADVERT.mobileImageHeight}
+      unoptimized
     />
   );
 }
@@ -220,6 +226,7 @@ export function SideAdvert({
   aspectClassName = "aspect-[220/600]",
   imageWidth = 220,
   imageHeight = 600,
+  unoptimized = false,
 }: SideAdvertProps) {
   const adRef = useRef<HTMLElement>(null);
   const href = resolveAdvertHref({
@@ -275,6 +282,7 @@ export function SideAdvert({
             height={imageHeight}
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.01]"
             priority={false}
+            unoptimized={unoptimized}
           />
         </a>
       </div>
@@ -297,6 +305,7 @@ export function MobileAdvert({
   aspectClassName = "aspect-[4/1]",
   imageWidth = 1600,
   imageHeight = 400,
+  unoptimized = false,
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const href = resolveAdvertHref({
@@ -353,6 +362,7 @@ export function MobileAdvert({
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.005]"
             priority={false}
+            unoptimized={unoptimized}
           />
         </a>
       </div>
