@@ -32,6 +32,10 @@ interface MobileAdvertProps {
   href?: string;
   imageSrc?: string;
   imageAlt?: string;
+  /** Tailwind aspect utility, e.g. aspect-[4/1] or aspect-[2/1]. */
+  aspectClassName?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
@@ -42,6 +46,7 @@ export const MAKEMYTRIP_HOTELS_HREF =
 export const MAKEMYTRIP_ADVERT = {
   href: MAKEMYTRIP_HOTELS_HREF,
   imageSrc: "/advert-makemytrip.png",
+  mobileImageSrc: "/advert-makemytrip-mobile.jpg",
   imageAlt: "Book hotels with MakeMyTrip and save up to ₹5,000",
   utmCampaign: "makemytrip_hotels",
 } as const;
@@ -62,6 +67,29 @@ export function MakeMyTripSideAdvert({
       href={MAKEMYTRIP_ADVERT.href}
       imageSrc={MAKEMYTRIP_ADVERT.imageSrc}
       imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+    />
+  );
+}
+
+/** Homepage MakeMyTrip hotels horizontal mobile banner (original creative). */
+export function MakeMyTripMobileAdvert({
+  className,
+  utmMedium = "external_website_homepage",
+}: {
+  className?: string;
+  utmMedium?: AdvertUtmMedium;
+} = {}) {
+  return (
+    <MobileAdvert
+      className={className}
+      utmMedium={utmMedium}
+      utmCampaign={MAKEMYTRIP_ADVERT.utmCampaign}
+      href={MAKEMYTRIP_ADVERT.href}
+      imageSrc={MAKEMYTRIP_ADVERT.mobileImageSrc}
+      imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+      aspectClassName="aspect-[2/1]"
+      imageWidth={1440}
+      imageHeight={720}
     />
   );
 }
@@ -245,6 +273,9 @@ export function MobileAdvert({
   href: hrefOverride,
   imageSrc = "/advert_mobile.png",
   imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
+  aspectClassName = "aspect-[4/1]",
+  imageWidth = 1600,
+  imageHeight = 400,
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const href = resolveAdvertHref({
@@ -288,13 +319,16 @@ export function MobileAdvert({
           onClick={handleClick}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="shadow-2xs hover:shadow-xs group block aspect-[4/1] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-1 transition-all duration-200 hover:border-slate-300"
+          className={cn(
+            "shadow-2xs hover:shadow-xs group block w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-1 transition-all duration-200 hover:border-slate-300",
+            aspectClassName,
+          )}
         >
           <Image
             src={imageSrc}
             alt={imageAlt}
-            width={1600}
-            height={400}
+            width={imageWidth}
+            height={imageHeight}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.005]"
             priority={false}
