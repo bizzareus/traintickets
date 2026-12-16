@@ -8,7 +8,13 @@ import {
   trackAlertRequested,
 } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
-import { buildAlternatePathDisplayItems } from "@/lib/bookingV2AlternatePathsDisplay";
+import {
+  alternatePathItemSpan,
+  alternatePathItemTrainNumber,
+  buildAlternatePathDisplayItems,
+  groupConnectingTrainTickets,
+  type AlternatePathDisplayItem,
+} from "@/lib/bookingV2AlternatePathsDisplay";
 import {
   getLegClassOptions,
   hasClassFare,
@@ -40,6 +46,7 @@ import {
   type SplitTicketBookingFlowProps,
 } from "./SplitTicketBookingFlow";
 import type {
+  AlternateLeg,
   AlternatePathProgressEvent,
   AlternatePathsResponse,
 } from "./alternatePathsTypes";
@@ -47,8 +54,6 @@ import {
   chartMomentHasPassedIst,
   collapsedAlternatePathTimingSummary,
   formatChartMomentIst,
-  formatDurationMinutes,
-  formatTimeAmPm,
   getStationDisplayName,
   isLegAlertSet,
   markLegAlertSet,
@@ -709,6 +714,276 @@ function CompactLegChartCta({
   );
 }
 
+function countStationsBetween(
+  route: string[] | undefined,
+  fromStationCode: string,
+  toStationCode: string,
+): number | null {
+  if (!route?.length) return null;
+  const from = fromStationCode.trim().toUpperCase();
+  const to = toStationCode.trim().toUpperCase();
+  const fromIndex = route.findIndex((code) => code.toUpperCase() === from);
+  const toIndex = route.findIndex((code) => code.toUpperCase() === to);
+  if (fromIndex < 0 || toIndex <= fromIndex) return null;
+  const between = toIndex - fromIndex - 1;
+  return between > 0 ? between : null;
+}
+
+function segmentTrainName(
+  item: AlternatePathDisplayItem<AlternateLeg>,
+): string | null {
+  const leg = item.kind === "single" ? item.leg : item.legs[0];
+  return leg?.trainName?.trim() || null;
+}
+
+function SegmentTiming({
+  timing,
+}: {
+  timing: ReturnType<typeof collapsedAlternatePathTimingSummary>;
+}) {
+  if (!timing) return null;
+  return (
+    <span className="text-[11px] tabular-nums text-gray-500 sm:text-xs">
+      {timing.timePart}
+      {timing.durationLabel && (
+        <span className="text-gray-400">
+          {timing.timePart ? " · " : ""}
+          {timing.durationLabel}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function JourneyStepMarker({
+  index,
+  confirmed,
+  isLast,
+}: {
+  index: number;
+  confirmed: boolean;
+  isLast: boolean;
+}) {
+  return (
+    <div className="hidden w-8 shrink-0 flex-col items-center sm:flex sm:w-10">
+      <span
+        className={cn(
+          "relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold tabular-nums text-white ring-2 sm:h-8 sm:w-8 sm:text-xs",
+          confirmed
+            ? "bg-emerald-600 ring-emerald-200"
+            : "bg-slate-500 ring-slate-200",
+        )}
+      >
+        {index}
+      </span>
+      {!isLast && <div className="w-0.5 flex-1 bg-gray-200" />}
+    </div>
+  );
+}
+
+function JourneySegmentCard({
+  item,
+  label,
+  altResult,
+  altTrainName,
+  altAvlClasses,
+  journeyDate,
+  fromCode,
+  toCode,
+  showTrainBadge,
+  showEarlierHint,
+  showFurtherHint,
+  embedded,
+  canStartBooking,
+  onOpenSchedule,
+  source,
+}: {
+  item: AlternatePathDisplayItem<AlternateLeg>;
+  label: string;
+  altResult: AlternatePathsResponse;
+  altTrainName: string | null;
+  altAvlClasses: string[] | undefined;
+  journeyDate: string | null;
+  fromCode?: string;
+  toCode?: string;
+  showTrainBadge: boolean;
+  showEarlierHint: boolean;
+  showFurtherHint: boolean;
+  embedded: boolean;
+  canStartBooking: boolean;
+  onOpenSchedule: (trainNumber: string, from: string, to: string) => void;
+  source?: string;
+}) {
+  const isSingle = item.kind === "single";
+  const leg = isSingle ? item.leg : null;
+  const isConfirmed = leg?.segmentKind === "confirmed";
+  const primaryLeg = item.kind === "single" ? item.leg : item.legs[0];
+  const span = alternatePathItemSpan(item);
+  const trainNumber = alternatePathItemTrainNumber(item) || null;
+  const trainName = segmentTrainName(item);
+  const stationsBetween = countStationsBetween(
+    altResult.stationCodesOnRoute,
+    span.from,
+    span.to,
+  );
+  const timing = collapsedAlternatePathTimingSummary(
+    item.kind === "single" ? [item.leg] : item.legs,
+  );
+  const classOptions = isConfirmed && leg ? getLegClassOptions(leg) : [];
+
+  return (
+    <div
+      className={cn(
+        "min-w-0 overflow-hidden",
+        embedded
+          ? "w-full"
+          : isSingle && !isConfirmed
+            ? "mb-3 flex-1 rounded-lg border border-slate-300 bg-slate-50/50 shadow-sm"
+            : isConfirmed
+              ? "mb-3 flex-1 rounded-lg border border-emerald-200 bg-white"
+              : "mb-3 flex-1 rounded-lg border border-slate-300 bg-white shadow-sm",
+      )}
+    >
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4",
+          embedded
+            ? "border-b border-slate-100"
+            : isConfirmed
+              ? "border-b border-emerald-100 bg-emerald-50/80"
+              : isSingle
+                ? "border-b border-slate-200 bg-slate-100/50"
+                : "border-b border-slate-200 bg-slate-50/60",
+        )}
+      >
+        <span
+          className={cn(
+            "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]",
+            isConfirmed ? "bg-emerald-600" : "bg-slate-500",
+          )}
+        >
+          {label}
+        </span>
+        {showTrainBadge && trainNumber && (
+          <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+            Train {trainNumber}
+            {trainName ? ` · ${trainName}` : ""}
+          </span>
+        )}
+        {stationsBetween != null && (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenSchedule(
+                trainNumber || altResult.trainNumber,
+                span.from,
+                span.to,
+              );
+            }}
+            className="text-[10px] font-bold uppercase tracking-wider text-blue-600/80 transition-colors hover:text-blue-800"
+          >
+            {stationsBetween} {stationsBetween === 1 ? "Station" : "Stations"}
+          </button>
+        )}
+        <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
+          {getStationDisplayName(span.from, altResult.stationNameMap)} →{" "}
+          {getStationDisplayName(span.to, altResult.stationNameMap)}
+        </span>
+        {leg &&
+          showEarlierHint &&
+          fromCode &&
+          leg.from.toUpperCase() !== fromCode.toUpperCase() && (
+            <span className="shrink-0 rounded-md border border-amber-200/60 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-sm">
+              💡 Book from earlier station: {leg.from}
+            </span>
+          )}
+        {leg &&
+          showFurtherHint &&
+          toCode &&
+          leg.to.toUpperCase() !== toCode.toUpperCase() && (
+            <span className="shrink-0 rounded-md border border-amber-200/60 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-sm">
+              💡 Book to further station: {leg.to}
+            </span>
+          )}
+        <SegmentTiming timing={timing} />
+      </div>
+      {leg && isConfirmed && classOptions.length > 0 && (
+        <div className="min-w-0 divide-y divide-gray-100">
+          {classOptions.map((opt) => {
+            const optHref = irctcBookingRedirect({
+              from: leg.from,
+              to: leg.to,
+              trainNo: trainNumber || altResult.trainNumber,
+              classCode: opt.travelClass,
+            });
+            return (
+              <div
+                key={opt.travelClass}
+                className="flex items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 sm:px-4"
+              >
+                <div className="flex min-w-0 items-center gap-x-2.5 gap-y-0.5">
+                  <span className="shrink-0 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
+                    {opt.travelClass}
+                  </span>
+                  <span className="text-xs font-semibold text-emerald-800 sm:text-sm">
+                    {opt.availabilityDisplayName ??
+                      opt.railDataStatus ??
+                      "Available"}
+                  </span>
+                  {hasClassFare(opt) && (
+                    <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
+                      ₹{opt.fare.toFixed(0)}
+                    </span>
+                  )}
+                </div>
+                {canStartBooking ? (
+                  <span className="shrink-0 rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    Available
+                  </span>
+                ) : (
+                  <a
+                    href={optHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackAnalyticsEvent({
+                        name: "alternate_paths_irctc_clicked",
+                        properties: {
+                          train_number: altResult.trainNumber,
+                          from_code: leg.from,
+                          to_code: leg.to,
+                          class_code: opt.travelClass,
+                          trainStartDate: altResult.trainStartDate ?? undefined,
+                          ...(source ? { source } : {}),
+                        },
+                      })
+                    }
+                    className="shrink-0 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:px-4 sm:py-2"
+                  >
+                    Book Now
+                  </a>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!isConfirmed && (
+        <CompactLegChartCta
+          trainNumber={trainNumber || altResult.trainNumber}
+          trainName={trainName ?? altTrainName}
+          journeyDate={primaryLeg?.boardingDate || journeyDate || ""}
+          legFrom={span.from}
+          legTo={span.to}
+          classCode={primaryLeg?.travelClass ?? altAvlClasses?.[0] ?? "SL"}
+          stationNameMap={altResult.stationNameMap}
+          trainStartDate={trainNumber ? undefined : altResult.trainStartDate}
+        />
+      )}
+    </div>
+  );
+}
+
 export interface AlternatePathContentProps {
   // Alt-path state (from useAlternatePaths)
   altForTrain: string | null;
@@ -791,6 +1066,12 @@ export function AlternatePathContent({
     [altResult],
   );
 
+  /** Same-train segments grouped into one ticket when the journey changes trains. */
+  const connectingTrainTickets = useMemo(
+    () => groupConnectingTrainTickets(alternatePathDisplayItems),
+    [alternatePathDisplayItems],
+  );
+
   /** Bookable legs only — realtime filler hops are not tickets. */
   const confirmedLegCount = useMemo(
     () => countConfirmedAlternateLegs(altResult?.legs, altResult?.legCount),
@@ -806,6 +1087,34 @@ export function AlternatePathContent({
   /** Booking is enabled only if enabled in PostHog flag AND has at least 1 AC leg. */
   const canStartBooking =
     isSplitBookingEnabled && confirmedLegCount >= 1 && hasAcLeg;
+
+  const renderSegment = (
+    item: AlternatePathDisplayItem<AlternateLeg>,
+    options: {
+      label: string;
+      showTrainBadge: boolean;
+      embedded: boolean;
+      showEarlierHint: boolean;
+      showFurtherHint: boolean;
+    },
+  ) => {
+    if (!altResult) return null;
+    return (
+      <JourneySegmentCard
+        item={item}
+        altResult={altResult}
+        altTrainName={altTrainName}
+        altAvlClasses={altAvlClasses}
+        journeyDate={journeyDate}
+        fromCode={fromCode}
+        toCode={toCode}
+        canStartBooking={canStartBooking}
+        onOpenSchedule={onOpenSchedule}
+        source={source}
+        {...options}
+      />
+    );
+  };
 
   // One-click "search all other trains" for the same route/date — shown once the
   // search is done and this train can't fully confirm the journey (no complete
@@ -987,336 +1296,126 @@ export function AlternatePathContent({
               role="list"
               aria-label="Journey segments"
             >
-              {alternatePathDisplayItems.map((item, i) => {
-                const stepTotal = alternatePathDisplayItems.length;
-                const stepIndex = i + 1;
-                const isLast = i === alternatePathDisplayItems.length - 1;
-
-                /** Count stations between two codes on the route. */
-                const countStationsBetween = (
-                  fromStationCode: string,
-                  toStationCode: string,
-                ): number | null => {
-                  const route = altResult.stationCodesOnRoute;
-                  if (!route || route.length === 0) return null;
-                  const f = fromStationCode.trim().toUpperCase();
-                  const t = toStationCode.trim().toUpperCase();
-                  const fi = route.findIndex((c) => c.toUpperCase() === f);
-                  const ti = route.findIndex((c) => c.toUpperCase() === t);
-                  if (fi < 0 || ti < 0 || ti <= fi) return null;
-                  const between = ti - fi - 1;
-                  return between > 0 ? between : null;
-                };
-
-                if (item.kind === "single") {
-                  const leg = item.leg;
-                  const isConfirmed = leg.segmentKind === "confirmed";
-                  const dep = formatTimeAmPm(leg.departureTime);
-                  const arr = formatTimeAmPm(leg.arrivalTime);
-                  const stationsBetween = countStationsBetween(
-                    leg.from,
-                    leg.to,
-                  );
-                  const timeLine =
-                    dep && arr
-                      ? `${dep} → ${arr}`
-                      : dep
-                        ? `Dep ${dep}`
-                        : arr
-                          ? `Arr ${arr}`
-                          : null;
-
-                  const classOptions = getLegClassOptions(leg);
-
-                  return (
-                    <li key={i} className="relative flex gap-0">
-                      {/* Timeline connector (desktop only, hidden on mobile to maximize card width) */}
-                      <div className="hidden w-8 shrink-0 flex-col items-center sm:flex sm:w-10">
-                        <span
-                          className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold tabular-nums sm:h-8 sm:w-8 sm:text-xs ${
-                            isConfirmed
-                              ? "bg-emerald-600 text-white ring-2 ring-emerald-200"
-                              : "bg-slate-500 text-white ring-2 ring-slate-200"
-                          }`}
-                        >
-                          {stepIndex}
-                        </span>
-                        {!isLast && (
-                          <div className="w-0.5 flex-1 bg-gray-200" />
-                        )}
-                      </div>
-                      {/* Card */}
-                      <div
-                        className={`mb-3 min-w-0 flex-1 overflow-hidden rounded-lg border ${
-                          isConfirmed
-                            ? "border-emerald-200 bg-white"
-                            : "border-slate-300 bg-slate-50/50 shadow-sm"
-                        }`}
+              {connectingTrainTickets
+                ? connectingTrainTickets.map((group, groupIndex, groups) => {
+                    const flatStart = groups
+                      .slice(0, groupIndex)
+                      .reduce(
+                        (count, current) => count + current.segments.length,
+                        0,
+                      );
+                    const lead = group.segments[0];
+                    if (!lead) return null;
+                    const trainName = segmentTrainName(lead.item);
+                    const confirmed = group.segments.some(
+                      (segment) =>
+                        segment.item.kind === "single" &&
+                        segment.item.leg.segmentKind === "confirmed",
+                    );
+                    const combined = group.segments.length > 1;
+                    const legs = group.segments.flatMap((segment) =>
+                      segment.item.kind === "single"
+                        ? [segment.item.leg]
+                        : segment.item.legs,
+                    );
+                    const timing = collapsedAlternatePathTimingSummary(legs);
+                    return (
+                      <li
+                        key={`${group.trainNumber}-${group.from}-${group.to}`}
+                        className="relative flex gap-0"
                       >
-                        {/* Leg header */}
+                        <JourneyStepMarker
+                          index={groupIndex + 1}
+                          confirmed={confirmed}
+                          isLast={groupIndex === groups.length - 1}
+                        />
                         <div
-                          className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 ${
-                            isConfirmed
-                              ? "border-b border-emerald-100 bg-emerald-50/80"
-                              : "border-b border-slate-200 bg-slate-100/50"
-                          }`}
+                          className={cn(
+                            "mb-3 min-w-0 flex-1 overflow-hidden rounded-lg border bg-white",
+                            confirmed
+                              ? "border-emerald-200"
+                              : "border-slate-300 shadow-sm",
+                          )}
                         >
-                          <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide sm:text-[11px] ${
-                              isConfirmed
-                                ? "bg-emerald-600 text-white"
-                                : "bg-slate-500 text-white"
-                            }`}
+                          <div
+                            className={cn(
+                              "flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-2.5 sm:px-4",
+                              confirmed
+                                ? "border-b border-emerald-100 bg-emerald-50/80"
+                                : "border-b border-slate-200 bg-slate-50/60",
+                            )}
                           >
-                            Leg {stepIndex} of {stepTotal}
-                          </span>
-                          {leg.trainNumber && (
                             <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                              Train {leg.trainNumber}
-                              {leg.trainName ? ` · ${leg.trainName}` : ""}
+                              Train {group.trainNumber}
+                              {trainName ? ` · ${trainName}` : ""}
                             </span>
-                          )}
-                          {stationsBetween != null && (
-                            <button
-                              onClick={() => {
-                                onOpenSchedule(
-                                  leg.trainNumber || altResult.trainNumber,
-                                  leg.from,
-                                  leg.to,
-                                );
-                              }}
-                              className="text-[10px] font-bold uppercase tracking-wider text-blue-600/80 transition-colors hover:text-blue-800"
-                            >
-                              {stationsBetween}{" "}
-                              {stationsBetween === 1 ? "Station" : "Stations"}
-                            </button>
-                          )}
-                          <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
-                            {getStationDisplayName(
-                              leg.from,
-                              altResult.stationNameMap,
-                            )}{" "}
-                            →{" "}
-                            {getStationDisplayName(
-                              leg.to,
-                              altResult.stationNameMap,
-                            )}
-                          </span>
-                          {stepIndex === 1 &&
-                            fromCode &&
-                            leg.from.toUpperCase() !==
-                              fromCode.toUpperCase() && (
-                              <span className="shrink-0 rounded-md border border-amber-200/60 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-sm">
-                                💡 Book from earlier station: {leg.from}
+                            {combined && (
+                              <span className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                                Combined ticket
                               </span>
                             )}
-                          {isLast &&
-                            toCode &&
-                            leg.to.toUpperCase() !== toCode.toUpperCase() && (
-                              <span className="shrink-0 rounded-md border border-amber-200/60 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-sm">
-                                💡 Book to further station: {leg.to}
+                            {combined && (
+                              <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
+                                {getStationDisplayName(
+                                  group.from,
+                                  altResult.stationNameMap,
+                                )}{" "}
+                                →{" "}
+                                {getStationDisplayName(
+                                  group.to,
+                                  altResult.stationNameMap,
+                                )}
                               </span>
                             )}
-                          {timeLine && (
-                            <span className="text-[11px] tabular-nums text-gray-500 sm:text-xs">
-                              {timeLine}
-                              {leg.durationMinutes != null && (
-                                <span className="text-gray-400">
-                                  {" · "}
-                                  {formatDurationMinutes(leg.durationMinutes)}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </div>
-                        {/* Class rows for confirmed */}
-                        {isConfirmed && classOptions.length > 0 && (
-                          <div className="min-w-0 divide-y divide-gray-100">
-                            {classOptions.map((opt) => {
-                              const optHref = irctcBookingRedirect({
-                                from: leg.from,
-                                to: leg.to,
-                                trainNo:
-                                  leg.trainNumber || altResult.trainNumber,
-                                classCode: opt.travelClass,
-                              });
+                            {combined && <SegmentTiming timing={timing} />}
+                          </div>
+                          <ol className="list-none divide-y divide-slate-100">
+                            {group.segments.map((segment, segmentIndex) => {
+                              const flatIndex = flatStart + segmentIndex;
                               return (
-                                <div
-                                  key={opt.travelClass}
-                                  className="flex items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 sm:px-4"
-                                >
-                                  <div className="flex min-w-0 items-center gap-x-2.5 gap-y-0.5">
-                                    <span className="shrink-0 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
-                                      {opt.travelClass}
-                                    </span>
-                                    <span className="text-xs font-semibold text-emerald-800 sm:text-sm">
-                                      {opt.availabilityDisplayName ??
-                                        opt.railDataStatus ??
-                                        "Available"}
-                                    </span>
-                                    {hasClassFare(opt) && (
-                                      <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
-                                        ₹{opt.fare.toFixed(0)}
-                                      </span>
-                                    )}
-                                  </div>
-                                  {canStartBooking ? (
-                                    <span className="shrink-0 rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                                      Available
-                                    </span>
-                                  ) : (
-                                    <a
-                                      href={optHref}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={() =>
-                                        trackAnalyticsEvent({
-                                          name: "alternate_paths_irctc_clicked",
-                                          properties: {
-                                            train_number: altResult.trainNumber,
-                                            from_code: leg.from,
-                                            to_code: leg.to,
-                                            class_code: opt.travelClass,
-                                            trainStartDate:
-                                              altResult.trainStartDate ??
-                                              undefined,
-                                            ...(source ? { source } : {}),
-                                          },
-                                        })
-                                      }
-                                      className="shrink-0 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:px-4 sm:py-2"
-                                    >
-                                      Book Now
-                                    </a>
-                                  )}
-                                </div>
+                                <li key={segment.label}>
+                                  {renderSegment(segment.item, {
+                                    label: segment.label,
+                                    showTrainBadge: false,
+                                    embedded: true,
+                                    showEarlierHint: flatIndex === 0,
+                                    showFurtherHint:
+                                      flatIndex ===
+                                      alternatePathDisplayItems.length - 1,
+                                  })}
+                                </li>
                               );
                             })}
-                          </div>
-                        )}
-                        {/* No tickets row */}
-                        {!isConfirmed && (
-                          <CompactLegChartCta
-                            trainNumber={
-                              leg.trainNumber || altResult.trainNumber
-                            }
-                            trainName={leg.trainName ?? altTrainName}
-                            journeyDate={leg.boardingDate || journeyDate || ""}
-                            legFrom={leg.from}
-                            legTo={leg.to}
-                            classCode={
-                              leg.travelClass ?? altAvlClasses?.[0] ?? "SL"
-                            }
-                            stationNameMap={altResult.stationNameMap}
-                            trainStartDate={
-                              leg.trainNumber
-                                ? undefined
-                                : altResult.trainStartDate
-                            }
-                          />
-                        )}
-                      </div>
-                    </li>
-                  );
-                }
-
-                // Collapsed unavailable span (≥2 chained check_realtime legs)
-                const timingSummary = collapsedAlternatePathTimingSummary(
-                  item.legs,
-                );
-                const stationsBetween = countStationsBetween(
-                  item.from,
-                  item.to,
-                );
-                const collapsedTrainNumber = item.legs[0]?.trainNumber || null;
-                const collapsedTrainName = item.legs[0]?.trainName ?? null;
-                return (
-                  <li key={i} className="relative flex gap-0">
-                    {/* Timeline connector (desktop only) */}
-                    <div className="hidden w-8 shrink-0 flex-col items-center sm:flex sm:w-10">
-                      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-slate-500 text-[11px] font-bold tabular-nums text-white ring-2 ring-slate-200 sm:h-8 sm:w-8 sm:text-xs">
-                        {stepIndex}
-                      </span>
-                      {!isLast && <div className="w-0.5 flex-1 bg-gray-200" />}
-                    </div>
-                    {/* Card */}
-                    <div className="mb-3 min-w-0 flex-1 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-slate-200 bg-slate-50/60 px-3 py-2 sm:px-4">
-                        <span className="shrink-0 rounded-full bg-slate-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]">
-                          Leg {stepIndex} of {stepTotal}
-                        </span>
-                        {collapsedTrainNumber && (
-                          <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                            Train {collapsedTrainNumber}
-                            {collapsedTrainName
-                              ? ` · ${collapsedTrainName}`
-                              : ""}
-                          </span>
-                        )}
-                        {stationsBetween != null && (
-                          <button
-                            onClick={() => {
-                              onOpenSchedule(
-                                collapsedTrainNumber || altResult.trainNumber,
-                                item.from,
-                                item.to,
-                              );
-                            }}
-                            className="text-[10px] font-bold uppercase tracking-wider text-blue-600/80 transition-colors hover:text-blue-800"
-                          >
-                            {stationsBetween}{" "}
-                            {stationsBetween === 1 ? "Station" : "Stations"}
-                          </button>
-                        )}
-                        <span className="text-xs font-bold tabular-nums text-gray-900 sm:text-sm">
-                          {getStationDisplayName(
-                            item.from,
-                            altResult.stationNameMap,
-                          )}{" "}
-                          →{" "}
-                          {getStationDisplayName(
-                            item.to,
-                            altResult.stationNameMap,
-                          )}
-                        </span>
-                        {timingSummary && (
-                          <span className="text-[11px] tabular-nums text-gray-500 sm:text-xs">
-                            {timingSummary.timePart}
-                            {timingSummary.durationLabel && (
-                              <span className="text-gray-400">
-                                {timingSummary.timePart ? " · " : ""}
-                                {timingSummary.durationLabel}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                      <CompactLegChartCta
-                        trainNumber={
-                          collapsedTrainNumber || altResult.trainNumber
-                        }
-                        trainName={collapsedTrainName ?? altTrainName}
-                        journeyDate={
-                          item.legs[0]?.boardingDate || journeyDate || ""
-                        }
-                        legFrom={item.from}
-                        legTo={item.to}
-                        classCode={
-                          item.legs[0]?.travelClass ??
-                          altAvlClasses?.[0] ??
-                          "SL"
-                        }
-                        stationNameMap={altResult.stationNameMap}
-                        trainStartDate={
-                          collapsedTrainNumber
-                            ? undefined
-                            : altResult.trainStartDate
-                        }
-                      />
-                    </div>
-                  </li>
-                );
-              })}
+                          </ol>
+                        </div>
+                      </li>
+                    );
+                  })
+                : alternatePathDisplayItems.map((item, i) => {
+                    const confirmed =
+                      item.kind === "single" &&
+                      item.leg.segmentKind === "confirmed";
+                    return (
+                      <li
+                        key={`${item.kind}-${i}`}
+                        className="relative flex gap-0"
+                      >
+                        <JourneyStepMarker
+                          index={i + 1}
+                          confirmed={confirmed}
+                          isLast={i === alternatePathDisplayItems.length - 1}
+                        />
+                        {renderSegment(item, {
+                          label: `Leg ${i + 1} of ${alternatePathDisplayItems.length}`,
+                          showTrainBadge: true,
+                          embedded: false,
+                          showEarlierHint: i === 0,
+                          showFurtherHint:
+                            i === alternatePathDisplayItems.length - 1,
+                        })}
+                      </li>
+                    );
+                  })}
             </ol>
           </div>
         )}

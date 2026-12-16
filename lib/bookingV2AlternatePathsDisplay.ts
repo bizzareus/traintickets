@@ -42,8 +42,79 @@ export type AlternatePathDisplayItemCollapsed<
 export type AlternatePathDisplayItem<T extends AlternatePathLegForPartition> =
   AlternatePathDisplayItemSingle<T> | AlternatePathDisplayItemCollapsed<T>;
 
+/** One train's tickets inside a connecting journey, in ride order. */
+export type ConnectingTrainTicketGroup<T extends AlternatePathLegForPartition> =
+  {
+    trainNumber: string;
+    from: string;
+    to: string;
+    /** A-B, B-C, … continuing across the whole connecting journey. */
+    segments: Array<{ label: string; item: AlternatePathDisplayItem<T> }>;
+  };
+
+const TICKET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
 function normCode(s: string): string {
   return s.trim().toUpperCase();
+}
+
+export function alternatePathItemSpan<T extends AlternatePathLegForPartition>(
+  item: AlternatePathDisplayItem<T>,
+): { from: string; to: string } {
+  return item.kind === "single"
+    ? { from: item.leg.from, to: item.leg.to }
+    : { from: item.from, to: item.to };
+}
+
+export function alternatePathItemTrainNumber<
+  T extends AlternatePathLegForPartition,
+>(item: AlternatePathDisplayItem<T>): string {
+  const raw =
+    item.kind === "single" ? item.leg.trainNumber : item.legs[0]?.trainNumber;
+  return (raw ?? "").trim();
+}
+
+/** Segment ticket name: 0 → "A-B", 1 → "B-C". */
+export function ticketSegmentLabel(index: number): string {
+  const letter = (n: number) => TICKET_LETTERS[n] ?? String(n + 1);
+  return `${letter(index)}-${letter(index + 1)}`;
+}
+
+/**
+ * When a result mixes two or more trains, group consecutive same-train
+ * segments into one ticket per train. A single-train alternate path (or any
+ * leg missing a train number) stays ungrouped.
+ */
+export function groupConnectingTrainTickets<
+  T extends AlternatePathLegForPartition,
+>(
+  items: AlternatePathDisplayItem<T>[],
+): ConnectingTrainTicketGroup<T>[] | null {
+  if (items.length < 2) return null;
+  const trainNumbers = items.map(alternatePathItemTrainNumber);
+  if (trainNumbers.some((trainNumber) => !trainNumber)) return null;
+  if (new Set(trainNumbers).size < 2) return null;
+
+  const groups: ConnectingTrainTicketGroup<T>[] = [];
+  items.forEach((item, index) => {
+    const trainNumber = trainNumbers[index];
+    const span = alternatePathItemSpan(item);
+    const segment = { label: ticketSegmentLabel(index), item };
+    const last = groups[groups.length - 1];
+    if (last?.trainNumber === trainNumber) {
+      last.to = span.to;
+      last.segments.push(segment);
+      return;
+    }
+    groups.push({
+      trainNumber,
+      from: span.from,
+      to: span.to,
+      segments: [segment],
+    });
+  });
+
+  return groups;
 }
 
 /**
