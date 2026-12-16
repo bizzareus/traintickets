@@ -27,6 +27,7 @@ import {
   type ChartAlertPaymentModalJourney,
 } from "@/components/payments/ChartAlertPaymentModal";
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
+import { ChartAlertSaleStrip } from "@/components/payments/ChartAlertDiscountPrice";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
 
 const FALLBACK_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
@@ -584,6 +585,7 @@ export default function ChartTimeAlertCTA({
             Cancel
           </button>
         </div>
+        {!isFreeAlerts && <ChartAlertSaleStrip price={alertPrice} />}
         <ChartAlertTrustFooter />
       </div>
 

@@ -17,3 +17,27 @@ export function ChartAlertDiscountPrice({
     </span>
   );
 }
+
+/** Full-width promo under a Set Alert button. */
+export function ChartAlertSaleStrip({
+  price,
+  className,
+}: {
+  price: number;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        "flex w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-center text-[11px] font-semibold text-emerald-900",
+        className,
+      )}
+    >
+      <span>50% sale on alerts</span>
+      <span className="font-medium text-emerald-800/80 line-through decoration-emerald-800/80">
+        ₹{price * 2}
+      </span>
+      <span className="text-sm font-bold">₹{price}</span>
+    </p>
+  );
+}
