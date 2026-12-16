@@ -48,11 +48,9 @@ export type ConnectingTrainTicketGroup<T extends AlternatePathLegForPartition> =
     trainNumber: string;
     from: string;
     to: string;
-    /** A-B, B-C, … continuing across the whole connecting journey. */
-    segments: Array<{ label: string; item: AlternatePathDisplayItem<T> }>;
+    /** Stable keys for same-train hops (e.g. HDP-MMR); not shown as A-B labels. */
+    segments: Array<{ key: string; item: AlternatePathDisplayItem<T> }>;
   };
-
-const TICKET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function normCode(s: string): string {
   return s.trim().toUpperCase();
@@ -74,10 +72,9 @@ export function alternatePathItemTrainNumber<
   return (raw ?? "").trim();
 }
 
-/** Segment ticket name: 0 → "A-B", 1 → "B-C". */
-export function ticketSegmentLabel(index: number): string {
-  const letter = (n: number) => TICKET_LETTERS[n] ?? String(n + 1);
-  return `${letter(index)}-${letter(index + 1)}`;
+/** Stable segment key from station codes (e.g. HDP-MMR). */
+export function ticketSegmentKey(from: string, to: string): string {
+  return `${normCode(from)}-${normCode(to)}`;
 }
 
 /**
@@ -99,7 +96,10 @@ export function groupConnectingTrainTickets<
   items.forEach((item, index) => {
     const trainNumber = trainNumbers[index];
     const span = alternatePathItemSpan(item);
-    const segment = { label: ticketSegmentLabel(index), item };
+    const segment = {
+      key: ticketSegmentKey(span.from, span.to),
+      item,
+    };
     const last = groups[groups.length - 1];
     if (last?.trainNumber === trainNumber) {
       last.to = span.to;

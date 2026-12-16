@@ -108,7 +108,76 @@ export function formatDurationMinutes(mins: number | undefined): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   if (h <= 0) return `${m}m`;
-  return `${h}h ${m}m`;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+function hhMmToMinutes(time: string): number | null {
+  const match = time.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function padHhMm(time: string): string | null {
+  const match = time.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
+}
+
+/**
+ * Minutes between an arriving leg's arrival and the next departing leg's
+ * departure (connection layover). Uses boarding dates when present; otherwise
+ * assumes same calendar day with midnight wrap.
+ */
+export function connectionLayoverMinutes(
+  arriving: Pick<
+    AlternateLeg,
+    "arrivalTime" | "departureTime" | "boardingDate"
+  >,
+  departing: Pick<AlternateLeg, "departureTime" | "boardingDate">,
+): number | null {
+  const arrivalTime = arriving.arrivalTime?.trim();
+  const departureTime = departing.departureTime?.trim();
+  if (!arrivalTime || !departureTime) return null;
+
+  const arrivalPad = padHhMm(arrivalTime);
+  const departurePad = padHhMm(departureTime);
+  if (!arrivalPad || !departurePad) return null;
+
+  const arrivalBoard = arriving.boardingDate?.trim().slice(0, 10);
+  const departureBoard = departing.boardingDate?.trim().slice(0, 10);
+  const hasDates =
+    Boolean(arrivalBoard && /^\d{4}-\d{2}-\d{2}$/.test(arrivalBoard)) &&
+    Boolean(departureBoard && /^\d{4}-\d{2}-\d{2}$/.test(departureBoard));
+
+  if (hasDates && arrivalBoard && departureBoard) {
+    let arrivalDate = arrivalBoard;
+    const legDep = arriving.departureTime
+      ? hhMmToMinutes(arriving.departureTime)
+      : null;
+    const legArr = hhMmToMinutes(arrivalTime);
+    if (legDep != null && legArr != null && legArr < legDep) {
+      arrivalDate = moment
+        .parseZone(`${arrivalBoard}T12:00:00+05:30`)
+        .add(1, "day")
+        .format("YYYY-MM-DD");
+    }
+    const start = moment.parseZone(
+      `${arrivalDate}T${arrivalPad}:00+05:30`,
+    );
+    const end = moment.parseZone(
+      `${departureBoard}T${departurePad}:00+05:30`,
+    );
+    if (!start.isValid() || !end.isValid()) return null;
+    const mins = end.diff(start, "minutes");
+    return mins >= 0 ? mins : null;
+  }
+
+  const arrMins = hhMmToMinutes(arrivalTime);
+  const depMins = hhMmToMinutes(departureTime);
+  if (arrMins == null || depMins == null) return null;
+  let mins = depMins - arrMins;
+  if (mins < 0) mins += 24 * 60;
+  return mins;
 }
 
 export function getStationDisplayName(

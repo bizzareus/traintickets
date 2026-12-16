@@ -90,7 +90,7 @@ describe("buildAlternatePathDisplayItems", () => {
 });
 
 describe("groupConnectingTrainTickets", () => {
-  test("groups train 22590 A-B and B-C into one ticket, then the next train", () => {
+  test("groups train 22590 hops into one ticket, then the next train", () => {
     const legs: AlternatePathLegForPartition[] = [
       {
         from: "HDP",
@@ -123,20 +123,20 @@ describe("groupConnectingTrainTickets", () => {
         trainNumber: group.trainNumber,
         from: group.from,
         to: group.to,
-        labels: group.segments.map((segment) => segment.label),
+        keys: group.segments.map((segment) => segment.key),
       })),
       [
         {
           trainNumber: "22590",
           from: "HDP",
           to: "BSL",
-          labels: ["A-B", "B-C"],
+          keys: ["HDP-MMR", "MMR-BSL"],
         },
         {
           trainNumber: "12627",
           from: "BSL",
           to: "NGP",
-          labels: ["C-D", "D-E"],
+          keys: ["BSL-ET", "ET-NGP"],
         },
       ],
     );

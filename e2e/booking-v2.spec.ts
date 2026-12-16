@@ -203,23 +203,25 @@ test.describe("booking v2 (mocked API)", () => {
     const dialog = page.getByRole("dialog");
     await expect(
       dialog.getByText("Combined ticket", { exact: true }),
-    ).toHaveCount(2);
-    await expect(
-      dialog.getByText("Train 22590 · BNRS AMRITBHARAT", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      dialog.getByText("Train 12627 · KARNATAKA EXP", { exact: true }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     for (const label of ["A-B", "B-C", "C-D", "D-E"]) {
-      await expect(dialog.getByText(label, { exact: true })).toBeVisible();
+      await expect(dialog.getByText(label, { exact: true })).toHaveCount(0);
     }
+    await expect(dialog.getByText("BNRS AMRITBHARAT")).toBeVisible();
+    await expect(dialog.getByText("KARNATAKA EXP")).toBeVisible();
+    await expect(dialog.getByText("22590")).toBeVisible();
+    await expect(dialog.getByText("12627")).toBeVisible();
+    await expect(dialog.getByText("2 tickets on this train")).toHaveCount(2);
     await expect(dialog.getByText("HDP → BSL", { exact: true })).toBeVisible();
     await expect(dialog.getByText("BSL → NGP", { exact: true })).toBeVisible();
-    await expect(dialog.getByText(/Leg \d+ of \d+/i)).toHaveCount(0);
-    await expect(dialog.getByRole("link", { name: "Book Now" })).toHaveCount(2);
+    await expect(dialog.getByText("HDP → MMR", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("MMR → BSL", { exact: true })).toBeVisible();
     await expect(
-      dialog.getByRole("button", { name: "Get Ticket Alert" }),
-    ).toHaveCount(2);
+      dialog.getByText("Layover: 2h at BSL", { exact: true }),
+    ).toBeVisible();
+    await expect(dialog.getByText(/Leg \d+ of \d+/i)).toHaveCount(0);
+    await expect(dialog.getByRole("link", { name: /Book/ })).toHaveCount(2);
+    await expect(dialog.getByText("Not Available")).toHaveCount(2);
   });
 
   test("alternate path: two confirmed segments (short positive)", async ({
