@@ -50,7 +50,10 @@ import { normalizeClassCodes } from "@/lib/trainClasses";
 import { getJourneyDateError } from "@/lib/advanceReservation";
 import { isAdminUser as checkIsAdminUser } from "@/lib/admin";
 import { HomeBannerAd } from "@/components/home/HomeSideAd";
-import { MakeMyTripSideAdvert } from "@/components/ads/SideAdvert";
+import {
+  MakeMyTripMobileAdvert,
+  MakeMyTripSideAdvert,
+} from "@/components/ads/SideAdvert";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 const SearchPnrPanel = dynamic(
@@ -1804,9 +1807,7 @@ function BookingV2PageContent({
                         jugaadText={chrome.trustJugaad}
                         ariaLabel={chrome.trustAria}
                       />
-                      <div className="mt-3 flex justify-center xl:hidden">
-                        <MakeMyTripSideAdvert utmMedium="external_website_homepage" />
-                      </div>
+                      <MakeMyTripMobileAdvert utmMedium="external_website_homepage" />
                     </>
                   )
                 ) : (

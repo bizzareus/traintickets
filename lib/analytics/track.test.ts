@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { trackAdvertClicked, trackAdvertImpression } from "./track";
 import {
   getAdvertHref,
+  MAKEMYTRIP_ADVERT,
   MAKEMYTRIP_HOTELS_HREF,
 } from "@/components/ads/SideAdvert";
 
@@ -10,6 +11,11 @@ test("MakeMyTrip hotel advert keeps the GoPaisa destination URL", () => {
   assert.equal(
     MAKEMYTRIP_HOTELS_HREF,
     "https://www.gopaisa.com/go2store/id/639?utm_retailer=makemytrip-hotels-coupons-offers-on-booking-today&utm_category=getcashback&wetype=Retailer%20Cashback%20Rate&wecaption=Get%20Cashback",
+  );
+  assert.equal(MAKEMYTRIP_ADVERT.imageSrc, "/advert-makemytrip.png");
+  assert.equal(
+    MAKEMYTRIP_ADVERT.mobileImageSrc,
+    "/advert-makemytrip-mobile.jpg",
   );
 });
 
