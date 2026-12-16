@@ -12,11 +12,13 @@ test("MakeMyTrip hotel advert keeps the GoPaisa destination URL", () => {
     MAKEMYTRIP_HOTELS_HREF,
     "https://www.gopaisa.com/go2store/id/639?utm_retailer=makemytrip-hotels-coupons-offers-on-booking-today&utm_category=getcashback&wetype=Retailer%20Cashback%20Rate&wecaption=Get%20Cashback",
   );
-  assert.equal(MAKEMYTRIP_ADVERT.imageSrc, "/advert-makemytrip.png");
+  assert.equal(MAKEMYTRIP_ADVERT.imageSrc, "/advert-makemytrip.jpg");
   assert.equal(
     MAKEMYTRIP_ADVERT.mobileImageSrc,
     "/advert-makemytrip-mobile.jpg",
   );
+  assert.equal(MAKEMYTRIP_ADVERT.aspectClassName, "aspect-[1/3]");
+  assert.equal(MAKEMYTRIP_ADVERT.mobileAspectClassName, "aspect-[4/1]");
 });
 
 test("getAdvertHref builds destination URL with default UTM parameters", () => {

@@ -22,6 +22,10 @@ interface SideAdvertProps {
   href?: string;
   imageSrc?: string;
   imageAlt?: string;
+  /** Tailwind aspect utility, e.g. aspect-[220/600] or aspect-[1/3]. */
+  aspectClassName?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 interface MobileAdvertProps {
@@ -45,13 +49,21 @@ export const MAKEMYTRIP_HOTELS_HREF =
 
 export const MAKEMYTRIP_ADVERT = {
   href: MAKEMYTRIP_HOTELS_HREF,
-  imageSrc: "/advert-makemytrip.png",
+  imageSrc: "/advert-makemytrip.jpg",
   mobileImageSrc: "/advert-makemytrip-mobile.jpg",
   imageAlt: "Book hotels with MakeMyTrip and save up to ₹5,000",
   utmCampaign: "makemytrip_hotels",
+  /** Native creative size: 1152×3456 (1:3). */
+  imageWidth: 1152,
+  imageHeight: 3456,
+  aspectClassName: "aspect-[1/3]",
+  /** Native mobile creative size: 4096×1024 (4:1). */
+  mobileImageWidth: 4096,
+  mobileImageHeight: 1024,
+  mobileAspectClassName: "aspect-[4/1]",
 } as const;
 
-/** Homepage MakeMyTrip hotels vertical advert with PostHog impression/click tracking. */
+/** MakeMyTrip hotels vertical advert with PostHog impression/click tracking. */
 export function MakeMyTripSideAdvert({
   className,
   utmMedium = "external_website_homepage",
@@ -67,11 +79,14 @@ export function MakeMyTripSideAdvert({
       href={MAKEMYTRIP_ADVERT.href}
       imageSrc={MAKEMYTRIP_ADVERT.imageSrc}
       imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+      aspectClassName={MAKEMYTRIP_ADVERT.aspectClassName}
+      imageWidth={MAKEMYTRIP_ADVERT.imageWidth}
+      imageHeight={MAKEMYTRIP_ADVERT.imageHeight}
     />
   );
 }
 
-/** Homepage MakeMyTrip hotels horizontal mobile banner (original creative). */
+/** MakeMyTrip hotels horizontal mobile banner (native creative). */
 export function MakeMyTripMobileAdvert({
   className,
   utmMedium = "external_website_homepage",
@@ -87,9 +102,9 @@ export function MakeMyTripMobileAdvert({
       href={MAKEMYTRIP_ADVERT.href}
       imageSrc={MAKEMYTRIP_ADVERT.mobileImageSrc}
       imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
-      aspectClassName="aspect-[2/1]"
-      imageWidth={1440}
-      imageHeight={720}
+      aspectClassName={MAKEMYTRIP_ADVERT.mobileAspectClassName}
+      imageWidth={MAKEMYTRIP_ADVERT.mobileImageWidth}
+      imageHeight={MAKEMYTRIP_ADVERT.mobileImageHeight}
     />
   );
 }
@@ -202,6 +217,9 @@ export function SideAdvert({
   href: hrefOverride,
   imageSrc = "/advert.png",
   imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
+  aspectClassName = "aspect-[220/600]",
+  imageWidth = 220,
+  imageHeight = 600,
 }: SideAdvertProps) {
   const adRef = useRef<HTMLElement>(null);
   const href = resolveAdvertHref({
@@ -245,13 +263,16 @@ export function SideAdvert({
           onClick={handleClick}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="shadow-xs group block aspect-[220/600] w-[220px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+          className={cn(
+            "shadow-xs group block w-[220px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 transition-all duration-200 hover:border-slate-300 hover:shadow-md",
+            aspectClassName,
+          )}
         >
           <Image
             src={imageSrc}
             alt={imageAlt}
-            width={220}
-            height={600}
+            width={imageWidth}
+            height={imageHeight}
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.01]"
             priority={false}
           />
