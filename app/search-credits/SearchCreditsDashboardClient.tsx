@@ -302,6 +302,7 @@ export function SearchCreditsDashboardClient() {
         balance={balance}
         exhaustion={null}
         source="wallet_dashboard"
+        autoStartCheckout
         onClose={() => setPaywallOpen(false)}
         onUnlocked={() => {
           setPaywallOpen(false);

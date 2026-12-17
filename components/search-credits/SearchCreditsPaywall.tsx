@@ -41,6 +41,8 @@ export type SearchCreditsPaywallProps = {
   pendingResume?: PendingCreditResumeInput | null;
   source?: string;
   returnToOverride?: string;
+  /** Skip the pack form and open Muzobox checkout in the popup iframe when contact is known. */
+  autoStartCheckout?: boolean;
   onClose: () => void;
   onUnlocked: () => void;
 };
@@ -56,6 +58,7 @@ export function SearchCreditsPaywall({
   pendingResume,
   source,
   returnToOverride,
+  autoStartCheckout = false,
   onClose,
   onUnlocked,
 }: SearchCreditsPaywallProps) {
@@ -68,6 +71,7 @@ export function SearchCreditsPaywall({
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const needsSignInRef = useRef(false);
   const trackedOpenRef = useRef(false);
+  const autoStartAttemptedRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("info");
   const [payUrl, setPayUrl] = useState<string | null>(null);
@@ -290,73 +294,101 @@ export function SearchCreditsPaywall({
     email.trim() || storedEmail,
   ).toLowerCase();
   const hasSavedContact = Boolean(balance?.user?.phone || storedEmail);
-  const startPurchase = useCallback(async () => {
-    const signedIn = balance?.authenticated ?? false;
-    if (!signedIn && !effectiveMobile) {
-      setPhase("error");
-      setError("Enter a mobile number to pay.");
-      return;
-    }
-    if (!effectiveMobile && !effectiveEmail) {
-      setPhase("error");
-      setError("Enter a mobile number or email for your payment receipt.");
-      return;
-    }
-    if (effectiveEmail && !isValidEmail(effectiveEmail)) {
-      setPhase("error");
-      setError("Enter a valid receipt email address.");
-      return;
-    }
+  // Signed-in wallets already own an account; guests need a mobile for Muzobox.
+  const canStartCheckout =
+    (balance?.authenticated ?? false) || Boolean(effectiveMobile);
 
-    setError(null);
-    setPhase("paying");
-    saveLastReturnToUrl(currentReturnTo);
-    if (pendingResume) savePendingCreditResume(pendingResume);
+  const startPurchase = useCallback(
+    async (opts?: { autoStarted?: boolean }) => {
+      const signedIn = balance?.authenticated ?? false;
+      if (!signedIn && !effectiveMobile) {
+        setPhase("error");
+        setError("Enter a mobile number to pay.");
+        return;
+      }
+      if (effectiveEmail && !isValidEmail(effectiveEmail)) {
+        setPhase("error");
+        setError("Enter a valid receipt email address.");
+        return;
+      }
 
-    trackAnalyticsEvent({
-      name: "search_credits_checkout_started",
-      properties: {
-        amount: packPrice,
-        credits: packCredits,
-        has_email: Boolean(effectiveEmail),
-        has_mobile: Boolean(effectiveMobile),
-        authenticated: balance?.authenticated ?? false,
-        pricing_variant: creditOffer.variant,
-      },
-    });
+      setError(null);
+      setPhase("paying");
+      saveLastReturnToUrl(currentReturnTo);
+      if (pendingResume) savePendingCreditResume(pendingResume);
 
-    try {
-      const flagIdentity = readPosthogFlagIdentity();
-      const purchase = await createCreditPurchase({
-        ...(effectiveEmail ? { contactEmail: effectiveEmail } : {}),
-        ...(effectiveMobile ? { contactMobile: effectiveMobile } : {}),
-        ...flagIdentity,
+      trackAnalyticsEvent({
+        name: "search_credits_checkout_started",
+        properties: {
+          amount: packPrice,
+          credits: packCredits,
+          has_email: Boolean(effectiveEmail),
+          has_mobile: Boolean(effectiveMobile),
+          authenticated: balance?.authenticated ?? false,
+          pricing_variant: creditOffer.variant,
+          auto_started: opts?.autoStarted === true,
+        },
       });
-      if (purchase.guestToken) saveGuestCreditToken(purchase.guestToken);
-      needsSignInRef.current = purchase.needsSignIn === true;
-      setPurchaseRef(purchase.purchaseRef);
-      setPayUrl(purchase.payUrl);
-      setPhase("verifying");
-      pollUntilPaid(purchase.purchaseRef);
-    } catch (err) {
-      setPhase("error");
-      setError(getApiErrorMessage(err, "Could not start checkout."));
+
+      try {
+        const flagIdentity = readPosthogFlagIdentity();
+        const purchase = await createCreditPurchase({
+          ...(effectiveEmail ? { contactEmail: effectiveEmail } : {}),
+          ...(effectiveMobile ? { contactMobile: effectiveMobile } : {}),
+          ...flagIdentity,
+        });
+        if (purchase.guestToken) saveGuestCreditToken(purchase.guestToken);
+        needsSignInRef.current = purchase.needsSignIn === true;
+        setPurchaseRef(purchase.purchaseRef);
+        setPayUrl(purchase.payUrl);
+        setPhase("verifying");
+        pollUntilPaid(purchase.purchaseRef);
+      } catch (err) {
+        setPhase("error");
+        setError(getApiErrorMessage(err, "Could not start checkout."));
+      }
+    },
+    [
+      balance?.authenticated,
+      creditOffer.variant,
+      currentReturnTo,
+      effectiveEmail,
+      effectiveMobile,
+      packCredits,
+      packPrice,
+      pendingResume,
+      pollUntilPaid,
+    ],
+  );
+
+  // Wallet "Claim credits" CTA: jump straight into the Muzobox iframe when
+  // checkout can start immediately. Guests without a mobile still see the form.
+  useEffect(() => {
+    if (!open) {
+      autoStartAttemptedRef.current = false;
+      return;
     }
-  }, [
-    balance?.authenticated,
-    creditOffer.variant,
-    currentReturnTo,
-    effectiveEmail,
-    effectiveMobile,
-    packCredits,
-    packPrice,
-    pendingResume,
-    pollUntilPaid,
-  ]);
+    if (
+      !autoStartCheckout ||
+      autoStartAttemptedRef.current ||
+      phase !== "info"
+    ) {
+      return;
+    }
+    // Mark attempted even when we cannot start yet so typing a mobile later
+    // does not surprise-fire checkout — guests must tap Pay.
+    autoStartAttemptedRef.current = true;
+    if (!canStartCheckout) return;
+    const timer = window.setTimeout(() => {
+      void startPurchase({ autoStarted: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [autoStartCheckout, canStartCheckout, open, phase, startPurchase]);
 
   const paidBalance = exhaustion?.paidBalance ?? balance?.paidBalance ?? 0;
   const authenticated = balance?.authenticated ?? false;
   const checkoutOpen = phase === "verifying" && Boolean(payUrl);
+  const startingCheckout = phase === "paying";
 
   const openSignIn = () => {
     saveLastReturnToUrl(currentReturnTo);
@@ -398,6 +430,23 @@ export function SearchCreditsPaywall({
               onPaymentComplete={() => void handleManualVerify()}
               fillPopup
             />
+          </div>
+        ) : startingCheckout && autoStartCheckout ? (
+          <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 p-8 text-center">
+            <h2 id={titleId} className="text-lg font-bold text-slate-900">
+              Opening secure payment…
+            </h2>
+            <p className="text-sm text-slate-600">
+              Preparing ₹{packPrice} checkout for {packCredits} credits.
+            </p>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close payment modal"
+              className="mt-2 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            >
+              Cancel
+            </button>
           </div>
         ) : (
           <div className="p-6">
