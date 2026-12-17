@@ -1,5 +1,5 @@
 ---
-title: "Vande Bharat Sleeper Trains List: Running Routes & Fares 2026"
+title: "Vande Bharat Sleeper Trains: Running Routes & Fares (2026)"
 description: "Complete Vande Bharat Sleeper trains list: Delhi–Varanasi, Mumbai–Bengaluru & Howrah–Kamakhya. Check operating train numbers, upcoming routes, fares & timings."
 date: "2026-07-31"
 updated: "2026-12-01"

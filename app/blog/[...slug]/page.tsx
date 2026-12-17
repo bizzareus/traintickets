@@ -260,6 +260,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     },
     author: {
       "@type": "Person",
+      "@id": `${baseUrl}/#person-kartik-arora`,
       name: "Kartik Arora",
       url: `${baseUrl}/about`,
       jobTitle: "Railway Travel Expert",

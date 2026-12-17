@@ -1,5 +1,5 @@
 ---
-title: "Indian Railways Break Journey Rules: Eligibility & Booking Guide"
+title: "Indian Railways Break Journey Rules: Eligibility & Guide"
 description: "Planning a long train trip? Learn about the Indian Railways break journey rules, distance limits, endorsement process, and how to save money on fares."
 date: "2026-06-27"
 updated: "2026-06-27"

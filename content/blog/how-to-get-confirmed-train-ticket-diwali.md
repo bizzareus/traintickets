@@ -1,6 +1,6 @@
 ---
-title: "How to Get Confirmed Train Tickets During Diwali 2026: Ultimate Platform Guide"
-description: "Diwali 2026 train dates, IRCTC booking opening days, Tatkal timings & REGRET fixes. Split-ticket breaks for Delhi-Patna, Delhi-Mumbai, Mumbai-Ahmedabad with train numbers."
+title: "Confirmed Train Tickets for Diwali 2026: Route Guide"
+description: "Diwali 2026 train dates, IRCTC booking opening days, Tatkal timings & REGRET fixes. Split-ticket breaks for Delhi–Patna, Delhi–Mumbai & Mumbai–Ahmedabad."
 date: "2026-09-12"
 updated: "2026-09-21"
 tags:

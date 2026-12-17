@@ -1,6 +1,6 @@
 ---
-title: "Ernakulam to Bangalore Train Guide 2026: Vande Bharat & Fares"
-description: "Complete train travel guide from Ernakulam (Kochi) to Bangalore (SBC/SMVB). Compare Vande Bharat, Intercity Express timings, Tatkal hacks, and seat availability."
+title: "Ernakulam to Bangalore Trains 2026: Vande Bharat & Fares"
+description: "Ernakulam (Kochi) to Bangalore (SBC/SMVB) train travel guide. Compare Vande Bharat, Intercity Express timings, Tatkal hacks, and seat availability."
 date: "2026-07-27"
 updated: "2026-08-02"
 tags:

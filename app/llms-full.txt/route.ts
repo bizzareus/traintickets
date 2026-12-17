@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { listIndexedRoutes } from "@/lib/seo/route-timetable";
+import { getApiBaseUrl, getBaseUrl } from "@/lib/site-url";
 
 export const dynamic = "force-static";
 
 export async function GET() {
+  const baseUrl = getBaseUrl();
+  const apiBaseUrl = getApiBaseUrl();
   const routeList = listIndexedRoutes()
     .map(
       (r) =>
@@ -61,17 +64,18 @@ ${routeList}
 
 ## API Endpoints
 
-- API Catalog (RFC 9727): GET https://lastberth.com/.well-known/api-catalog
-- OpenAPI 3.1 Spec: GET https://lastberth.com/openapi.json
-- Station Autocomplete API: GET https://lastberth.com/api/booking-v2/stations/suggest?q={query}
-- Train Search API: GET https://lastberth.com/api/booking-v2/trains/search?from={code}&to={code}&date={YYYY-MM-DD}
-- Train Chart Times API: GET https://lastberth.com/api/chart-times-data/{trainNumber}
-- PNR Status API: GET https://lastberth.com/api/booking-v2/pnr/{pnr}
-- Search Alternate Paths API (POST JSON): POST https://lastberth.com/api/booking-v2/alternate-paths (body: {trainNumber, from, to, date, quota})
-- Stream Alternate Paths API (POST NDJSON): POST https://lastberth.com/api/booking-v2/alternate-paths/stream
-- Stream Best Trains API (POST NDJSON): POST https://lastberth.com/api/booking-v2/best-trains/stream
-- Search Credit Balance API: GET https://lastberth.com/api/search-credits/balance
-- Health Check: GET https://lastberth.com/api/health
+- API Catalog (RFC 9727): GET ${baseUrl}/.well-known/api-catalog
+- OpenAPI 3.1 Spec: GET ${baseUrl}/openapi.json
+- Station Autocomplete API: GET ${apiBaseUrl}/api/booking-v2/stations/suggest?q={query}
+- Train Search API: GET ${apiBaseUrl}/api/booking-v2/trains/search?from={code}&to={code}&date={YYYY-MM-DD}
+- Train Chart Times API: GET ${baseUrl}/api/chart-times-data/{trainNumber}
+- PNR Status API: GET ${apiBaseUrl}/api/booking-v2/pnr/{pnr}
+- Search Alternate Paths API (POST JSON): POST ${apiBaseUrl}/api/booking-v2/alternate-paths (body: {trainNumber, from, to, date, quota})
+- Stream Alternate Paths API (POST NDJSON): POST ${apiBaseUrl}/api/booking-v2/alternate-paths/stream
+- Stream Best Trains API (POST NDJSON): POST ${apiBaseUrl}/api/booking-v2/best-trains/stream
+- Search Credit Balance API: GET ${apiBaseUrl}/api/search-credits/balance
+- Health Check (Web): GET ${baseUrl}/api/health
+- Health Check (Backend API): GET ${apiBaseUrl}/api/health
 `;
 
   return new NextResponse(content, {

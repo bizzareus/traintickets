@@ -1,6 +1,6 @@
 ---
 title: "How Foreigners Book Indian Train Tickets: IRCTC & FTQ"
-description: "Can foreign tourists book Indian train tickets? Yes — learn how to register on IRCTC without an Indian mobile number, use the Foreign Tourist Quota (FTQ), and avoid payment failures."
+description: "Can foreign tourists book Indian train tickets? Learn how to register on IRCTC without an Indian mobile number, use Foreign Tourist Quota (FTQ), and pay."
 date: "2026-06-17"
 updated: "2026-07-14"
 tags:

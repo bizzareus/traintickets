@@ -1,6 +1,6 @@
 ---
-title: "How to Get Confirmed Train Tickets During Chhath Puja 2026: Platform Guide"
-description: "Chhath Puja 2026 train dates, IRCTC booking opening days & REGRET fixes for Bihar/UP routes. Split-ticket breaks for Delhi-Patna, Delhi-Darbhanga, Mumbai-Danapur with train numbers."
+title: "Confirmed Train Tickets for Chhath Puja 2026: Route Guide"
+description: "Chhath Puja 2026 train dates, IRCTC booking windows & REGRET fixes for Bihar/UP routes. Split-ticket breaks for Delhi–Patna, Darbhanga & Mumbai–Danapur."
 date: "2026-09-12"
 updated: "2026-09-21"
 tags:

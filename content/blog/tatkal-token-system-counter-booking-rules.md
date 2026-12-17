@@ -1,6 +1,6 @@
 ---
 title: "New Tatkal Token System 2026: PRS Counter Rules & Timings"
-description: "How does the new Tatkal token system work at railway counters? Learn morning token distribution times (8:30 AM AC / 9:00 AM non-AC) and online Aadhaar OTP rules."
+description: "How does the Tatkal token system work at railway counters? Check morning token distribution times (8:30 AM AC / 9:00 AM non-AC) and Aadhaar OTP rules."
 date: "2026-08-05"
 updated: "2026-08-07"
 tags:

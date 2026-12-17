@@ -1,5 +1,5 @@
 ---
-title: "Duronto Express Booking Rules 2026: Timings, Dynamic Fares & Seat Availability"
+title: "Duronto Express Booking Rules 2026: Timings & Fares"
 description: "Complete guide to IRCTC Duronto Express bookings, dynamic pricing, optional catering charges, Tatkal timings, seat layouts, and major routes."
 date: "2026-07-01"
 updated: "2026-07-21"

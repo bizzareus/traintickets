@@ -387,7 +387,7 @@ export default function RowAlertButton({
                 </span>
                 <div>
                   <h3 className="text-base font-bold leading-tight text-slate-900">
-                    Seat Alert from {stationName} ({stationCode})
+                    Confirmed Seats from {stationName} ({stationCode})
                   </h3>
                   <p className="text-xs font-medium text-slate-500">
                     {trainNumber} · {trainName}
@@ -405,7 +405,7 @@ export default function RowAlertButton({
             </div>
 
             <p className="mb-3 text-xs text-slate-600">
-              Select your destination — when the chart is prepared at{" "}
+              When the chart is prepared at{" "}
               <span className="font-semibold text-slate-800">
                 {stationName}
               </span>

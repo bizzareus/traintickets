@@ -7,6 +7,7 @@ import {
   buildFaqPageJsonLd,
   buildPageMetadata,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -18,13 +19,15 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TatkalPlannerPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/tatkal-planner`;
   const faqs = getTatkalFaqs();
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "Tatkal Booking Date Calculator",
-    url: "https://lastberth.com/tatkal-planner",
+    url: canonicalUrl,
     applicationCategory: "TravelApplication",
     operatingSystem: "All",
     offers: {
@@ -39,8 +42,8 @@ export default function TatkalPlannerPage() {
   const faqSchema = buildFaqPageJsonLd(faqs);
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com" },
-    { name: "Tatkal Planner", item: "https://lastberth.com/tatkal-planner" },
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Tatkal Planner", item: canonicalUrl },
   ]);
 
   return (

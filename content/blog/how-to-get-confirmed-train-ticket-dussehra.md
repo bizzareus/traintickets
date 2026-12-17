@@ -1,6 +1,6 @@
 ---
-title: "How to Get Confirmed Train Tickets During Dussehra & Durga Puja 2026"
-description: "Durga Puja & Dussehra 2026 train dates, IRCTC booking opening days, Tatkal timings & what to do on REGRET. Split-ticket breaks that work for Delhi-Howrah, Delhi-Patna, Mumbai-Ahmedabad."
+title: "Confirmed Train Tickets for Dussehra & Durga Puja 2026"
+description: "Durga Puja & Dussehra 2026 train dates, IRCTC booking opening days, Tatkal timings & REGRET fixes for Delhi–Howrah, Delhi–Patna & Mumbai–Ahmedabad."
 date: "2026-09-12"
 updated: "2026-09-12"
 tags:

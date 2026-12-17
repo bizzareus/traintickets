@@ -1,6 +1,6 @@
 ---
-title: "Securing Adjacent Berths on IRCTC: The Ultimate Family Booking Survival Guide"
-description: "Why does IRCTC split families across different train coaches? Learn how the seat allocation algorithm works and the specific booking preferences to ensure your group stays together."
+title: "Adjacent Berths on IRCTC: Family Train Booking Guide"
+description: "Why does IRCTC split families across coaches? Learn how the seat allocation algorithm works and which preferences keep your group together."
 date: "2026-05-31"
 updated: "2026-10-20"
 tags:

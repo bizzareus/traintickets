@@ -1,6 +1,6 @@
 ---
 title: "Delhi to Goa Train Guide: Best Trains, Fares & Booking Tips"
-description: "Which train from Delhi to Goa is best? Compare the fastest routes, fares, and travel times — plus how to find a confirmed seat when every train shows waitlisted."
+description: "Which train from Delhi to Goa is best? Compare fastest routes, fares, and travel times — plus how to find a confirmed seat when trains show waitlisted."
 date: "2026-06-30"
 updated: "2026-07-14"
 tags:

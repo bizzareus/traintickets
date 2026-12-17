@@ -1,5 +1,5 @@
 ---
-title: "Can I Book Train Tickets for Friends on Personal IRCTC ID? Rules"
+title: "Book Train Tickets for Friends on Personal IRCTC ID?"
 description: "Are you booking tickets for friends/family on your personal IRCTC account? Learn the rules of Section 143, passenger verification, and how to avoid penalties."
 date: "2026-07-04"
 updated: 2026-08-13

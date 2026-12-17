@@ -1,16 +1,8 @@
 import { listBlogPosts } from "@/lib/blog";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamic = "force-static";
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://lastberth.com");
-
-const baseUrl =
-  typeof siteUrl === "string" && siteUrl.startsWith("http")
-    ? siteUrl
-    : "https://lastberth.com";
+const baseUrl = getBaseUrl();
 
 function escapeXml(s: string): string {
   return s
@@ -36,7 +28,7 @@ export async function GET() {
   <title>${escapeXml(p.title)}</title>
   <link>${escapeXml(link)}</link>
   <guid>${escapeXml(link)}</guid>
-  <pubDate>${escapeXml(new Date(`${p.date}T00:00:00Z`).toUTCString())}</pubDate>
+  <pubDate>${escapeXml(new Date(`${p.date.slice(0, 10)}T00:00:00Z`).toUTCString())}</pubDate>
   <description>${escapeXml(p.description || "")}</description>
 </item>`;
     })
@@ -52,7 +44,7 @@ export async function GET() {
     )}</description>
     <language>en-IN</language>
     <lastBuildDate>${escapeXml(
-      new Date(`${updated}T00:00:00Z`).toUTCString(),
+      new Date(`${updated.slice(0, 10)}T00:00:00Z`).toUTCString(),
     )}</lastBuildDate>
     ${items}
   </channel>

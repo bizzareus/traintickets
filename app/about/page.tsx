@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About LastBerth — Indian Railways Seat Finder",
@@ -10,18 +11,20 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function AboutPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/about`;
   const aboutPageJsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "@id": "https://lastberth.com/about#webpage",
+    "@id": `${canonicalUrl}#webpage`,
     name: "About LastBerth — Indian Railways Seat Finder",
     description:
       "Independent meta search engine for Indian Railways helping passengers find confirmed split-berth seats, live PNR chances, and station chart preparation schedules.",
-    url: "https://lastberth.com/about",
-    mainEntity: { "@id": "https://lastberth.com/#organization" },
+    url: canonicalUrl,
+    mainEntity: { "@id": `${baseUrl}/#organization` },
     breadcrumb: buildBreadcrumbJsonLd([
-      { name: "Home", item: "https://lastberth.com" },
-      { name: "About Us", item: "https://lastberth.com/about" },
+      { name: "Home", item: `${baseUrl}/` },
+      { name: "About Us", item: canonicalUrl },
     ]),
   };
 

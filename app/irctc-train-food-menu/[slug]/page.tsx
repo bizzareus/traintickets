@@ -17,6 +17,7 @@ import {
 } from "@/lib/seo/metadata";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { getChartTimesCanonicalSlug } from "@/lib/chartTimes";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 
@@ -26,7 +27,7 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const SITE_URL = getBaseUrl();
 
 /** Service names in first-seen order across all classes (for the FAQ text). */
 function serviceOrder(menu: TrainFoodMenu): string[] {

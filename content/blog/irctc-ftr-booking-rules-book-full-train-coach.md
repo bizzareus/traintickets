@@ -1,6 +1,6 @@
 ---
-title: "IRCTC FTR Booking: Your Guide to Booking Full Trains or Coaches"
-description: "Got a big trip coming up, like a wedding or a group outing? Dive into the step-by-step guide for IRCTC FTR bookings, including costs, deposits, and cancellation info."
+title: "IRCTC FTR Booking: Book Full Trains or Coaches (2026)"
+description: "Step-by-step guide for IRCTC FTR full train and coach bookings for weddings or group travel, covering registration fees, security deposits, and refunds."
 date: "2026-06-29"
 updated: "2026-07-14"
 tags:

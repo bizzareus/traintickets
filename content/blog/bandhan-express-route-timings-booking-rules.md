@@ -1,6 +1,6 @@
 ---
 title: "Bandhan Express: Status, Timings, Route & Booking (2026)"
-description: "Is Bandhan Express (13129/13130) running? Check 2026 operational status, Kolkata to Khulna timetable, Petrapole border rules, 1AC/CC fares & travel alternatives."
+description: "Is Bandhan Express (13129/13130) running? Check 2026 operational status, Kolkata–Khulna timetable, Petrapole border rules, 1AC/CC fares & alternatives."
 date: "2026-11-08"
 updated: "2026-11-23"
 tags:

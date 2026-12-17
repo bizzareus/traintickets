@@ -12,17 +12,9 @@ import { listStandardMenuSlugs } from "@/lib/standardMenu";
 import { HOME_LANGS } from "@/lib/home/home-langs";
 import { buildLocalizedHreflang } from "@/lib/seo/metadata";
 import type { SitemapBucket } from "@/lib/seo/sitemap-buckets";
+import { getBaseUrl } from "@/lib/site-url";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://lastberth.com");
-
-export const SITEMAP_BASE_URL =
-  typeof siteUrl === "string" && siteUrl.startsWith("http")
-    ? siteUrl
-    : "https://lastberth.com";
+export const SITEMAP_BASE_URL = getBaseUrl();
 
 function url(pathname: string): string {
   const p = pathname.startsWith("/") ? pathname : `/${pathname}`;

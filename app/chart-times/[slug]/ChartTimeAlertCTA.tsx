@@ -426,9 +426,9 @@ export default function ChartTimeAlertCTA({
             Get seat availability alert
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Select your destination — when the chart is prepared, we scan your{" "}
-            {stationCode} &lt;&gt; {toStationCode || "…"} route for any ticket
-            that opens up and notify you instantly.
+            When the chart is prepared, we scan your {stationCode} &lt;&gt;{" "}
+            {toStationCode || "…"} route for any ticket that is made available
+            and notify you instantly.
           </p>
         </div>
         <button

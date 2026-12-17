@@ -1,6 +1,6 @@
 ---
 title: "IRCTC Circular Journey Ticket Rules 2026: Booking & Rates"
-description: "Complete IRCTC Circular Journey Ticket (CJT) rules guide. Learn telescopic fare calculation, 8 break-journey limits, 1,000 km minimum distance, and counter booking steps."
+description: "Complete IRCTC Circular Journey Ticket (CJT) rules guide: telescopic fare calculation, 8 break-journey limits, 1,000 km minimum distance, and counter booking."
 date: "2026-06-20"
 updated: "2026-07-29"
 tags:

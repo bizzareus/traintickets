@@ -152,9 +152,10 @@ const rootEntityJsonLd = {
         "Independent Indian Railways meta-search and seat discovery platform helping travellers find confirmed train tickets, station chart preparation times, and vacant berths.",
       founder: {
         "@type": "Person",
+        "@id": `${baseUrl}/#person-kartik-arora`,
         name: "Kartik Arora",
         jobTitle: "Railway Travel Expert",
-        url: "https://linkedin.com/in/kartikarora",
+        url: `${baseUrl}/about`,
         sameAs: ["https://linkedin.com/in/kartikarora"],
       },
       contactPoint: {

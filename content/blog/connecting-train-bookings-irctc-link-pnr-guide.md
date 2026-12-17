@@ -1,6 +1,6 @@
 ---
 title: "Connecting Train on IRCTC: Link PNR & Refund If You Miss It"
-description: "Booking two trains for one trip? Learn how to link PNRs for a connecting journey on IRCTC, the minimum layover to keep, and whether you get a refund if a delay makes you miss the connection."
+description: "Booking two trains for one trip? Learn how to link PNRs on IRCTC, the minimum layover needed, and how to claim a refund if a delay misses your connection."
 date: "2026-05-30"
 updated: "2026-08-09"
 tags:
