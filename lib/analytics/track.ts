@@ -64,6 +64,7 @@ export function trackAdvertImpression(params: {
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }): void {
   trackAnalyticsEvent({
     name: "advert_impression",
@@ -76,6 +77,7 @@ export function trackAdvertImpression(params: {
       utm_medium: params.utmMedium,
       utm_source: params.utmSource,
       utm_campaign: params.utmCampaign,
+      creative_id: params.creativeId,
     },
   });
 }
@@ -91,6 +93,7 @@ export function trackAdvertClicked(params: {
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }): void {
   trackAnalyticsEvent({
     name: "advert_clicked",
@@ -103,6 +106,7 @@ export function trackAdvertClicked(params: {
       utm_medium: params.utmMedium,
       utm_source: params.utmSource,
       utm_campaign: params.utmCampaign,
+      creative_id: params.creativeId,
     },
   });
 }
