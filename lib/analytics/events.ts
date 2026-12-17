@@ -760,6 +760,8 @@ export type AnalyticsEvent =
         has_mobile: boolean;
         authenticated: boolean;
         pricing_variant?: string | null;
+        /** True when wallet Claim CTA skipped the pack form. */
+        auto_started?: boolean;
       };
     }
   | {
