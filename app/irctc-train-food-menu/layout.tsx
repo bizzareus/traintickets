@@ -1,6 +1,5 @@
 import { Header } from "@/components/Header";
-// Nari advert temporarily disabled
-// import { SideAdvert } from "@/components/ads/SideAdvert";
+import { PageWithMakeMyTripAds } from "@/components/ads/PageWithMakeMyTripAds";
 
 export default function TrainFoodMenuLayout({
   children,
@@ -10,11 +9,9 @@ export default function TrainFoodMenuLayout({
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-gray-900 antialiased">
       <Header />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full min-w-0 max-w-3xl lg:max-w-4xl">
-          {children}
-        </div>
-      </div>
+      <PageWithMakeMyTripAds utmMedium="external_website_food_menu">
+        {children}
+      </PageWithMakeMyTripAds>
     </div>
   );
 }
