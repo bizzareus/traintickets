@@ -48,6 +48,14 @@ function nonEmptyString(value: unknown, max = 2048): string | null {
   return trimmed;
 }
 
+function creativeList(raw: unknown): unknown[] | null {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw !== "object" || raw === null || !("creatives" in raw)) {
+    return null;
+  }
+  return Array.isArray(raw.creatives) ? raw.creatives : null;
+}
+
 function parseCreative(raw: unknown): SideAdvertCreative | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return null;
@@ -57,8 +65,7 @@ function parseCreative(raw: unknown): SideAdvertCreative | null {
   const href = nonEmptyString(record.href);
   const imageSrc = nonEmptyString(record.imageSrc);
   const mobileImageSrc =
-    nonEmptyString(record.mobileImageSrc) ??
-    nonEmptyString(record.imageSrc);
+    nonEmptyString(record.mobileImageSrc) ?? nonEmptyString(record.imageSrc);
   const imageAlt =
     nonEmptyString(record.imageAlt, 200) ??
     DEFAULT_SIDE_ADVERT_CREATIVE.imageAlt;
@@ -92,14 +99,7 @@ export function parseSideAdvertCreatives(
     }
   }
 
-  const list: unknown = Array.isArray(raw)
-    ? raw
-    : typeof raw === "object" &&
-        raw !== null &&
-        Array.isArray((raw as { creatives?: unknown }).creatives)
-      ? (raw as { creatives: unknown[] }).creatives
-      : null;
-
+  const list = creativeList(raw);
   if (!list) return null;
 
   const creatives: SideAdvertCreative[] = [];
