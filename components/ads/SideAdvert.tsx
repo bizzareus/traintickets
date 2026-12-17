@@ -5,6 +5,11 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { trackAdvertClicked, trackAdvertImpression } from "@/lib/analytics";
+import {
+  DEFAULT_SIDE_ADVERT_CREATIVE,
+  isRemoteAdvertImageSrc,
+} from "@/lib/ads/side-advert-creatives";
+import { useSideAdvertCreative } from "@/lib/hooks/useSideAdvertCreative";
 
 export type AdvertUtmMedium =
   | "external_website_homepage"
@@ -28,6 +33,7 @@ interface SideAdvertProps {
   imageHeight?: number;
   /** Serve the static asset directly (skip `/_next/image`). */
   unoptimized?: boolean;
+  creativeId?: string;
 }
 
 interface MobileAdvertProps {
@@ -44,19 +50,19 @@ interface MobileAdvertProps {
   imageHeight?: number;
   /** Serve the static asset directly (skip `/_next/image`). */
   unoptimized?: boolean;
+  creativeId?: string;
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
 
-export const MAKEMYTRIP_HOTELS_HREF =
-  "https://www.gopaisa.com/go2store/id/639?utm_retailer=makemytrip-hotels-coupons-offers-on-booking-today&utm_category=getcashback&wetype=Retailer%20Cashback%20Rate&wecaption=Get%20Cashback";
+export const MAKEMYTRIP_HOTELS_HREF = DEFAULT_SIDE_ADVERT_CREATIVE.href;
 
 export const MAKEMYTRIP_ADVERT = {
-  href: MAKEMYTRIP_HOTELS_HREF,
-  imageSrc: "/advert-makemytrip.jpg",
-  mobileImageSrc: "/advert-makemytrip-mobile.jpg",
-  imageAlt: "Book hotels with MakeMyTrip and save up to ₹5,000",
-  utmCampaign: "makemytrip_hotels",
+  href: DEFAULT_SIDE_ADVERT_CREATIVE.href,
+  imageSrc: DEFAULT_SIDE_ADVERT_CREATIVE.imageSrc,
+  mobileImageSrc: DEFAULT_SIDE_ADVERT_CREATIVE.mobileImageSrc,
+  imageAlt: DEFAULT_SIDE_ADVERT_CREATIVE.imageAlt,
+  utmCampaign: DEFAULT_SIDE_ADVERT_CREATIVE.utmCampaign,
   /** Web-optimized 2× sidebar creative (1:3). */
   imageWidth: 440,
   imageHeight: 1320,
@@ -67,7 +73,57 @@ export const MAKEMYTRIP_ADVERT = {
   mobileAspectClassName: "aspect-[4/1]",
 } as const;
 
-/** MakeMyTrip hotels vertical advert with PostHog impression/click tracking. */
+function AdvertImage({
+  src,
+  alt,
+  width,
+  height,
+  className,
+  sizes,
+  unoptimized,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+  sizes?: string;
+  unoptimized?: boolean;
+}) {
+  // Remote URLs from PostHog may not be on an allowlisted host — use <img>.
+  if (isRemoteAdvertImageSrc(src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- arbitrary PostHog CDN hosts
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        className={className}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      sizes={sizes}
+      className={className}
+      priority={false}
+      unoptimized={unoptimized}
+    />
+  );
+}
+
+/**
+ * Vertical advert driven by PostHog `side-adverts` (random sticky creative),
+ * falling back to the hardcoded MakeMyTrip creative.
+ */
 export function MakeMyTripSideAdvert({
   className,
   utmMedium = "external_website_homepage",
@@ -75,23 +131,27 @@ export function MakeMyTripSideAdvert({
   className?: string;
   utmMedium?: AdvertUtmMedium;
 } = {}) {
+  const creative = useSideAdvertCreative();
   return (
     <SideAdvert
       className={className}
       utmMedium={utmMedium}
-      utmCampaign={MAKEMYTRIP_ADVERT.utmCampaign}
-      href={MAKEMYTRIP_ADVERT.href}
-      imageSrc={MAKEMYTRIP_ADVERT.imageSrc}
-      imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+      utmCampaign={creative.utmCampaign}
+      href={creative.href}
+      imageSrc={creative.imageSrc}
+      imageAlt={creative.imageAlt}
       aspectClassName={MAKEMYTRIP_ADVERT.aspectClassName}
       imageWidth={MAKEMYTRIP_ADVERT.imageWidth}
       imageHeight={MAKEMYTRIP_ADVERT.imageHeight}
+      creativeId={creative.id}
       unoptimized
     />
   );
 }
 
-/** MakeMyTrip hotels horizontal mobile banner (native creative). */
+/**
+ * Mobile banner driven by the same PostHog creative as the vertical ad.
+ */
 export function MakeMyTripMobileAdvert({
   className,
   utmMedium = "external_website_homepage",
@@ -99,17 +159,19 @@ export function MakeMyTripMobileAdvert({
   className?: string;
   utmMedium?: AdvertUtmMedium;
 } = {}) {
+  const creative = useSideAdvertCreative();
   return (
     <MobileAdvert
       className={className}
       utmMedium={utmMedium}
-      utmCampaign={MAKEMYTRIP_ADVERT.utmCampaign}
-      href={MAKEMYTRIP_ADVERT.href}
-      imageSrc={MAKEMYTRIP_ADVERT.mobileImageSrc}
-      imageAlt={MAKEMYTRIP_ADVERT.imageAlt}
+      utmCampaign={creative.utmCampaign}
+      href={creative.href}
+      imageSrc={creative.mobileImageSrc}
+      imageAlt={creative.imageAlt}
       aspectClassName={MAKEMYTRIP_ADVERT.mobileAspectClassName}
       imageWidth={MAKEMYTRIP_ADVERT.mobileImageWidth}
       imageHeight={MAKEMYTRIP_ADVERT.mobileImageHeight}
+      creativeId={creative.id}
       unoptimized
     />
   );
@@ -153,6 +215,7 @@ function useAdvertImpression({
   utmMedium,
   utmSource,
   utmCampaign,
+  creativeId,
 }: {
   ref: React.RefObject<HTMLElement | null>;
   href: string;
@@ -160,6 +223,7 @@ function useAdvertImpression({
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }) {
   const pathname = usePathname();
   const lastTrackedPageRef = useRef<string | null>(null);
@@ -185,6 +249,7 @@ function useAdvertImpression({
         utmMedium,
         utmSource,
         utmCampaign,
+        creativeId,
       });
     };
 
@@ -208,7 +273,16 @@ function useAdvertImpression({
     return () => {
       observer.disconnect();
     };
-  }, [ref, href, format, pathname, utmMedium, utmSource, utmCampaign]);
+  }, [
+    ref,
+    href,
+    format,
+    pathname,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+    creativeId,
+  ]);
 }
 
 /**
@@ -227,6 +301,7 @@ export function SideAdvert({
   imageWidth = 220,
   imageHeight = 600,
   unoptimized = false,
+  creativeId,
 }: SideAdvertProps) {
   const adRef = useRef<HTMLElement>(null);
   const href = resolveAdvertHref({
@@ -243,6 +318,7 @@ export function SideAdvert({
     utmMedium,
     utmSource,
     utmCampaign,
+    creativeId,
   });
 
   const handleClick = () => {
@@ -252,6 +328,7 @@ export function SideAdvert({
       utmMedium,
       utmSource,
       utmCampaign,
+      creativeId,
     });
   };
 
@@ -275,13 +352,12 @@ export function SideAdvert({
             aspectClassName,
           )}
         >
-          <Image
+          <AdvertImage
             src={imageSrc}
             alt={imageAlt}
             width={imageWidth}
             height={imageHeight}
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-            priority={false}
             unoptimized={unoptimized}
           />
         </a>
@@ -306,6 +382,7 @@ export function MobileAdvert({
   imageWidth = 1600,
   imageHeight = 400,
   unoptimized = false,
+  creativeId,
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const href = resolveAdvertHref({
@@ -322,6 +399,7 @@ export function MobileAdvert({
     utmMedium,
     utmSource,
     utmCampaign,
+    creativeId,
   });
 
   const handleClick = () => {
@@ -331,6 +409,7 @@ export function MobileAdvert({
       utmMedium,
       utmSource,
       utmCampaign,
+      creativeId,
     });
   };
 
@@ -354,14 +433,13 @@ export function MobileAdvert({
             aspectClassName,
           )}
         >
-          <Image
+          <AdvertImage
             src={imageSrc}
             alt={imageAlt}
             width={imageWidth}
             height={imageHeight}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.005]"
-            priority={false}
             unoptimized={unoptimized}
           />
         </a>

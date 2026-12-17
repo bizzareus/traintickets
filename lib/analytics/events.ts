@@ -48,6 +48,7 @@ export type AnalyticsEvent =
         utm_medium?: string;
         utm_source?: string;
         utm_campaign?: string;
+        creative_id?: string;
       };
     }
   | {
@@ -59,6 +60,7 @@ export type AnalyticsEvent =
         utm_medium?: string;
         utm_source?: string;
         utm_campaign?: string;
+        creative_id?: string;
       };
     }
   | {
