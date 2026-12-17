@@ -272,10 +272,12 @@ function CompactLegChartCta({
   classCode: string;
   stationNameMap?: Record<string, string>;
   trainStartDate?: string | null;
-  /** Skip horizontal padding when parent already provides it (embedded cards). */
+  /** Tighter padding inside nested mobile cards; no side pad on desktop embeds. */
   flush?: boolean;
 }) {
-  const shellPad = flush ? "py-2.5 sm:py-3" : "px-3 py-2.5 sm:px-4 sm:py-3";
+  const shellPad = flush
+    ? "px-2.5 py-2.5 sm:px-0 sm:py-3"
+    : "px-3 py-2.5 sm:px-4 sm:py-3";
   const [open, setOpen] = useState(false);
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
@@ -635,7 +637,7 @@ function CompactLegChartCta({
                   },
                 });
               }}
-              className="inline-flex w-full shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:w-auto sm:px-4 sm:py-2"
+              className="inline-flex w-full shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:w-auto sm:px-4 sm:py-2"
             >
               <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
               Get Ticket Alert
@@ -773,17 +775,31 @@ function SegmentTiming({
 
 function JourneyStepMarker({
   index,
+  confirmed = false,
   isLast,
 }: {
   index: number;
+  confirmed?: boolean;
   isLast: boolean;
 }) {
   return (
-    <div className="flex w-7 shrink-0 flex-col items-center sm:w-9">
-      <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-slate-700 text-[11px] font-bold tabular-nums text-white shadow-sm sm:h-8 sm:w-8 sm:text-xs">
+    <div className="flex w-6 shrink-0 flex-col items-center sm:w-9">
+      <span
+        className={cn(
+          "relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums text-white shadow-sm sm:h-8 sm:w-8 sm:text-xs",
+          confirmed ? "bg-emerald-600" : "bg-slate-700",
+        )}
+      >
         {index}
       </span>
-      {!isLast && <div className="w-0.5 flex-1 bg-slate-200" />}
+      {!isLast && (
+        <div
+          className={cn(
+            "w-0.5 flex-1",
+            confirmed ? "bg-emerald-500/70" : "bg-slate-200",
+          )}
+        />
+      )}
     </div>
   );
 }
@@ -813,11 +829,13 @@ function ConnectionLayoverBanner({
   stationNameMap?: Record<string, string>;
 }) {
   return (
-    <div className="mb-4 flex justify-center px-2 sm:ml-9 sm:justify-start sm:px-0">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 sm:text-xs">
+    <div className="mb-4 flex justify-center pl-8 pr-1 sm:ml-9 sm:justify-start sm:px-0">
+      <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-900 sm:py-1 sm:text-xs">
         <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden />
-        Layover: {formatDurationMinutes(minutes)} at{" "}
-        {getStationDisplayName(stationCode, stationNameMap)}
+        <span className="min-w-0 break-words">
+          Layover: {formatDurationMinutes(minutes)} at{" "}
+          {getStationDisplayName(stationCode, stationNameMap)}
+        </span>
       </span>
     </div>
   );
@@ -887,39 +905,37 @@ function JourneySegmentCard({
 
   const boardingHints =
     earlierHint || furtherHint ? (
-      <>
+      <div className="flex flex-wrap gap-1.5">
         {earlierHint ? (
-          <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:text-[11px]">
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:text-[11px]">
             Book from earlier station: {leg!.from}
           </span>
         ) : null}
         {furtherHint ? (
-          <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:text-[11px]">
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 sm:text-[11px]">
             Book to further station: {leg!.to}
           </span>
         ) : null}
-      </>
+      </div>
     ) : null;
 
   const routeLabel = (
-    <span className="text-xs font-bold tabular-nums text-slate-900 sm:text-sm">
+    <span className="text-xs font-bold leading-snug text-slate-900 sm:text-sm">
       {getStationDisplayName(span.from, altResult.stationNameMap)} →{" "}
       {getStationDisplayName(span.to, altResult.stationNameMap)}
     </span>
   );
-  const padX = embedded ? "px-0" : "px-3 sm:px-4";
+  const padX = embedded ? "px-2.5 sm:px-0" : "px-3 sm:px-4";
 
   return (
     <div
       className={cn(
         "min-w-0 overflow-hidden",
         embedded
-          ? "w-full"
-          : isSingle && !isConfirmed
-            ? "mb-3 flex-1 rounded-xl border border-slate-200 bg-white shadow-sm"
-            : isConfirmed
-              ? "mb-3 flex-1 rounded-xl border border-emerald-200 bg-white shadow-sm"
-              : "mb-3 flex-1 rounded-xl border border-slate-200 bg-white shadow-sm",
+          ? "w-full rounded-lg border border-slate-200 bg-white sm:rounded-none sm:border-0"
+          : isConfirmed
+            ? "mb-3 flex-1 rounded-xl border border-emerald-200 bg-white shadow-sm"
+            : "mb-3 flex-1 rounded-xl border border-slate-200 bg-white shadow-sm",
       )}
     >
       {showRouteHeader && (
@@ -934,51 +950,47 @@ function JourneySegmentCard({
                 : "border-b border-slate-100 bg-slate-50/50",
           )}
         >
-          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              {label ? (
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]",
-                    isConfirmed ? "bg-emerald-600" : "bg-slate-500",
-                  )}
-                >
-                  {label}
-                </span>
-              ) : null}
-              {showTrainBadge && trainNumber && (
-                <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                  Train {trainNumber}
-                  {trainName ? ` · ${trainName}` : ""}
-                </span>
-              )}
-              {stationsBetween != null && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onOpenSchedule(
-                      trainNumber || altResult.trainNumber,
-                      span.from,
-                      span.to,
-                    );
-                  }}
-                  className="text-[10px] font-bold uppercase tracking-wider text-blue-600/80 transition-colors hover:text-blue-800"
-                >
-                  {stationsBetween}{" "}
-                  {stationsBetween === 1 ? "Station" : "Stations"}
-                </button>
-              )}
-              {routeLabel}
-            </div>
-            {boardingHints}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {label ? (
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:text-[11px]",
+                  isConfirmed ? "bg-emerald-600" : "bg-slate-500",
+                )}
+              >
+                {label}
+              </span>
+            ) : null}
+            {showTrainBadge && trainNumber && (
+              <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                Train {trainNumber}
+                {trainName ? ` · ${trainName}` : ""}
+              </span>
+            )}
+            {stationsBetween != null && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenSchedule(
+                    trainNumber || altResult.trainNumber,
+                    span.from,
+                    span.to,
+                  );
+                }}
+                className="text-[10px] font-bold uppercase tracking-wider text-blue-600/80 transition-colors hover:text-blue-800"
+              >
+                {stationsBetween}{" "}
+                {stationsBetween === 1 ? "Station" : "Stations"}
+              </button>
+            )}
+            {routeLabel}
           </div>
           <SegmentTiming timing={timing} />
+          {boardingHints}
         </div>
       )}
       {!showRouteHeader && boardingHints ? (
-        <div className={cn("flex flex-wrap gap-1.5 pb-1 pt-2.5", padX)}>
-          {boardingHints}
-        </div>
+        <div className={cn("pb-1 pt-2.5", padX)}>{boardingHints}</div>
       ) : null}
       {leg && isConfirmed && classOptions.length > 0 && (
         <div className="min-w-0 divide-y divide-slate-100">
@@ -993,11 +1005,11 @@ function JourneySegmentCard({
               <div
                 key={opt.travelClass}
                 className={cn(
-                  "flex items-center justify-between gap-x-3 gap-y-1.5 py-2.5",
+                  "flex flex-wrap items-center justify-between gap-x-2 gap-y-2 py-2.5",
                   padX,
                 )}
               >
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="w-fit shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                     {opt.travelClass}
                   </span>
@@ -1034,10 +1046,9 @@ function JourneySegmentCard({
                         },
                       })
                     }
-                    className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:px-4 sm:py-2"
+                    className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98] sm:px-4"
                   >
-                    <span className="sm:hidden">Book</span>
-                    <span className="hidden sm:inline">Book Now</span>
+                    Book Now
                   </a>
                 )}
               </div>
@@ -1237,74 +1248,89 @@ export function AlternatePathContent({
     Boolean(searchAllTrainsHref) &&
     (Boolean(altError) || (Boolean(altResult) && !altResult?.isComplete));
 
+  const renderHeaderActions = (layout: "mobile" | "desktop") => (
+    <>
+      {onShare && (
+        <button
+          type="button"
+          className="rounded-md px-2 py-1.5 text-sm font-semibold text-teal-600 hover:bg-teal-50 disabled:opacity-50"
+          aria-label="Share journey as image (opens share sheet — choose WhatsApp)"
+          disabled={shareBusy || altLoading || !altResult}
+          onClick={() => onShare()}
+        >
+          {shareBusy ? "Sharing…" : "Share"}
+        </button>
+      )}
+      {isAdminUser && onRefresh && (
+        <button
+          type="button"
+          className="inline-flex touch-manipulation items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-all hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-600 active:scale-95 disabled:opacity-50"
+          aria-label="Refresh tickets from APIs (bypass cache)"
+          title="Admin: Bypass cache & fetch live tickets from APIs"
+          disabled={altLoading || isRefreshing}
+          onClick={() => void onRefresh()}
+        >
+          <RefreshCw
+            className={cn(
+              "h-3.5 w-3.5 text-slate-500",
+              (altLoading || isRefreshing) && "animate-spin text-blue-600",
+            )}
+          />
+          <span>{altLoading || isRefreshing ? "Refreshing…" : "Refresh"}</span>
+        </button>
+      )}
+      <button
+        type="button"
+        className={cn(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700",
+          layout === "mobile" && "ml-auto",
+        )}
+        onClick={onClose}
+        aria-label="Close"
+      >
+        <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fillRule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </button>
+    </>
+  );
+
   return (
     <div
       ref={captureRef}
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-base font-bold leading-snug text-slate-900 sm:text-lg">
-              {altLoading ? "Finding best seats on" : "Best seats on"}{" "}
-              {bestSeatsHeading}
-            </h3>
-            {journeyDateLabel && (
-              <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
-                Journey date: {journeyDateLabel}
-              </p>
-            )}
-          </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6">
+        <div className="mb-3 sm:mb-4">
+          {/* Mobile: Share/Refresh left, close right — title uses full width below */}
           <div
-            className="flex shrink-0 items-center gap-1.5"
+            className="mb-2.5 flex items-center gap-1 sm:hidden"
             data-screenshot-exclude=""
           >
-            {onShare && (
-              <button
-                type="button"
-                className="rounded-md px-2 py-1 text-sm font-semibold text-teal-600 hover:bg-teal-50 disabled:opacity-50"
-                aria-label="Share journey as image (opens share sheet — choose WhatsApp)"
-                disabled={shareBusy || altLoading || !altResult}
-                onClick={() => onShare()}
-              >
-                {shareBusy ? "Sharing…" : "Share"}
-              </button>
-            )}
-            {isAdminUser && onRefresh && (
-              <button
-                type="button"
-                className="inline-flex touch-manipulation items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-all hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-600 active:scale-95 disabled:opacity-50"
-                aria-label="Refresh tickets from APIs (bypass cache)"
-                title="Admin: Bypass cache & fetch live tickets from APIs"
-                disabled={altLoading || isRefreshing}
-                onClick={() => void onRefresh()}
-              >
-                <RefreshCw
-                  className={cn(
-                    "h-3.5 w-3.5 text-slate-500",
-                    (altLoading || isRefreshing) &&
-                      "animate-spin text-blue-600",
-                  )}
-                />
-                <span className="hidden sm:inline">
-                  {altLoading || isRefreshing ? "Refreshing…" : "Refresh"}
-                </span>
-              </button>
-            )}
-            <button
-              type="button"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700"
-              onClick={onClose}
-              aria-label="Close"
+            {renderHeaderActions("mobile")}
+          </div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-[15px] font-bold leading-snug text-slate-900 sm:text-lg">
+                {altLoading ? "Finding best seats on" : "Best seats on"}{" "}
+                {bestSeatsHeading}
+              </h3>
+              {journeyDateLabel && (
+                <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+                  Journey date: {journeyDateLabel}
+                </p>
+              )}
+            </div>
+            <div
+              className="hidden shrink-0 items-center gap-1.5 sm:flex"
+              data-screenshot-exclude=""
             >
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
+              {renderHeaderActions("desktop")}
+            </div>
           </div>
         </div>
         {showSearchAllTrains && searchAllTrainsHref && (
@@ -1415,6 +1441,11 @@ export function AlternatePathContent({
                     const lead = group.segments[0];
                     if (!lead) return null;
                     const trainName = segmentTrainName(lead.item);
+                    const confirmed = group.segments.some(
+                      (segment) =>
+                        segment.item.kind === "single" &&
+                        segment.item.leg.segmentKind === "confirmed",
+                    );
                     const multiTicket = group.segments.length > 1;
                     const legs = group.segments.flatMap((segment) =>
                       segment.item.kind === "single"
@@ -1445,15 +1476,16 @@ export function AlternatePathContent({
                         key={`${group.trainNumber}-${group.from}-${group.to}`}
                         className="relative list-none"
                       >
-                        <div className="relative flex gap-2.5 sm:gap-3">
+                        <div className="relative flex gap-2 sm:gap-3">
                           <JourneyStepMarker
                             index={groupIndex + 1}
+                            confirmed={confirmed}
                             isLast={groupIndex === groups.length - 1}
                           />
                           <div className="mb-3 min-w-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                            <div className="space-y-1.5 border-b border-slate-100 px-3 py-3 sm:px-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <h4 className="min-w-0 text-sm font-extrabold leading-snug text-slate-900 sm:text-base">
+                            <div className="space-y-1.5 border-b border-slate-100 px-2.5 py-2.5 sm:px-4 sm:py-3">
+                              <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
+                                <h4 className="min-w-0 text-[13px] font-extrabold leading-snug text-slate-900 sm:text-base">
                                   {trainName || `Train ${group.trainNumber}`}
                                   {trainName ? (
                                     <span className="font-bold text-slate-600">
@@ -1463,14 +1495,14 @@ export function AlternatePathContent({
                                   ) : null}
                                 </h4>
                                 {multiTicket ? (
-                                  <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 sm:text-[11px]">
+                                  <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 sm:px-2.5 sm:py-1 sm:text-[11px]">
                                     {group.segments.length} tickets on this
                                     train
                                   </span>
                                 ) : null}
                               </div>
                               <div className="flex flex-col gap-0.5">
-                                <span className="text-xs font-bold tabular-nums text-slate-900 sm:text-sm">
+                                <span className="text-xs font-bold leading-snug text-slate-900 sm:text-sm">
                                   {getStationDisplayName(
                                     group.from,
                                     altResult.stationNameMap,
@@ -1484,7 +1516,14 @@ export function AlternatePathContent({
                                 <SegmentTiming timing={timing} parenDuration />
                               </div>
                             </div>
-                            <ol className="list-none px-3 py-1 sm:px-4">
+                            <ol
+                              className={cn(
+                                "list-none",
+                                multiTicket
+                                  ? "space-y-2 px-2.5 py-2 sm:space-y-0 sm:px-4 sm:py-1"
+                                  : "px-0",
+                              )}
+                            >
                               {group.segments.map((segment, segmentIndex) => {
                                 const flatIndex = flatStart + segmentIndex;
                                 const isLastSegment =
@@ -1494,16 +1533,16 @@ export function AlternatePathContent({
                                     key={segment.key}
                                     className={cn(
                                       "relative",
-                                      multiTicket && "flex gap-2.5",
-                                      !isLastSegment &&
-                                        multiTicket &&
-                                        "border-b border-dashed border-slate-100",
+                                      multiTicket && "flex gap-2 sm:gap-2.5",
+                                      multiTicket &&
+                                        !isLastSegment &&
+                                        "sm:border-b sm:border-dashed sm:border-slate-100",
                                     )}
                                   >
                                     {multiTicket ? (
                                       <SubSegmentRail isLast={isLastSegment} />
                                     ) : null}
-                                    <div className="min-w-0 flex-1 py-1">
+                                    <div className="min-w-0 flex-1 sm:py-1">
                                       {renderSegment(segment.item, {
                                         label: null,
                                         showTrainBadge: false,
@@ -1530,42 +1569,50 @@ export function AlternatePathContent({
                         )}
                         {nextGroup &&
                           (layoverMins == null || !layoverStation) && (
-                            <div className="mb-4 flex justify-center px-2 sm:ml-9 sm:justify-start sm:px-0">
-                              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 sm:text-xs">
+                            <div className="mb-4 flex justify-center pl-8 pr-1 sm:ml-9 sm:justify-start sm:px-0">
+                              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-900 sm:py-1 sm:text-xs">
                                 <Clock
                                   className="h-3.5 w-3.5 shrink-0 text-amber-600"
                                   aria-hidden
                                 />
-                                Change trains at{" "}
-                                {getStationDisplayName(
-                                  layoverStation || nextGroup.from,
-                                  altResult.stationNameMap,
-                                )}
+                                <span className="min-w-0 break-words">
+                                  Change trains at{" "}
+                                  {getStationDisplayName(
+                                    layoverStation || nextGroup.from,
+                                    altResult.stationNameMap,
+                                  )}
+                                </span>
                               </span>
                             </div>
                           )}
                       </li>
                     );
                   })
-                : alternatePathDisplayItems.map((item, i) => (
-                    <li
-                      key={`${item.kind}-${i}`}
-                      className="relative flex gap-2.5 sm:gap-3"
-                    >
-                      <JourneyStepMarker
-                        index={i + 1}
-                        isLast={i === alternatePathDisplayItems.length - 1}
-                      />
-                      {renderSegment(item, {
-                        label: `Leg ${i + 1} of ${alternatePathDisplayItems.length}`,
-                        showTrainBadge: true,
-                        embedded: false,
-                        showEarlierHint: i === 0,
-                        showFurtherHint:
-                          i === alternatePathDisplayItems.length - 1,
-                      })}
-                    </li>
-                  ))}
+                : alternatePathDisplayItems.map((item, i) => {
+                    const confirmed =
+                      item.kind === "single" &&
+                      item.leg.segmentKind === "confirmed";
+                    return (
+                      <li
+                        key={`${item.kind}-${i}`}
+                        className="relative flex gap-2 sm:gap-3"
+                      >
+                        <JourneyStepMarker
+                          index={i + 1}
+                          confirmed={confirmed}
+                          isLast={i === alternatePathDisplayItems.length - 1}
+                        />
+                        {renderSegment(item, {
+                          label: `Leg ${i + 1} of ${alternatePathDisplayItems.length}`,
+                          showTrainBadge: true,
+                          embedded: false,
+                          showEarlierHint: i === 0,
+                          showFurtherHint:
+                            i === alternatePathDisplayItems.length - 1,
+                        })}
+                      </li>
+                    );
+                  })}
             </ol>
           </div>
         )}
@@ -1575,13 +1622,13 @@ export function AlternatePathContent({
       {Boolean(altResult) &&
         (canStartBooking || altResult!.totalFare != null) &&
         confirmedLegCount >= 1 && (
-          <div className="z-20 shrink-0 border-t border-slate-200 bg-white px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6">
+          <div className="z-20 shrink-0 border-t border-slate-200 bg-white px-3 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <span className="block truncate text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
                   Total ticket fare
                 </span>
-                <span className="mt-0.5 block truncate text-xl font-black tabular-nums text-slate-900 sm:text-2xl">
+                <span className="mt-0.5 block truncate text-lg font-black tabular-nums text-slate-900 sm:text-2xl">
                   {altResult!.totalFare === null
                     ? "Select classes at booking"
                     : `From ₹${altResult!.totalFare.toLocaleString("en-IN")}`}
