@@ -5,6 +5,8 @@ import { hostname } from 'node:os';
 import type Cronitor from 'cronitor';
 import { createCronitorClient } from './cronitor-client';
 import { CRONITOR_JOBS, type CronitorJob } from './cronitor.config';
+import { posthog } from '../instrument';
+import { METRIC } from '../common/metric-names';
 
 export type CronitorOutcome = { count?: number; errorCount?: number };
 
@@ -123,5 +125,25 @@ export function monitorCron<T>(
   work: () => Promise<T>,
   summarize?: (result: T) => CronitorOutcome,
 ): Promise<T> {
-  return monitoring ? monitoring.run(job, work, summarize) : work();
+  const startedAt = performance.now();
+  const record = (outcome: 'success' | 'error') => {
+    const attributes = { job, outcome };
+    posthog?.metrics.count(METRIC.JOB_RUNS, 1, { attributes });
+    posthog?.metrics.histogram(
+      METRIC.JOB_DURATION,
+      performance.now() - startedAt,
+      { unit: 'ms', attributes },
+    );
+  };
+  const run = monitoring ? monitoring.run(job, work, summarize) : work();
+  return run.then(
+    (result) => {
+      record('success');
+      return result;
+    },
+    (error: unknown) => {
+      record('error');
+      throw error;
+    },
+  );
 }

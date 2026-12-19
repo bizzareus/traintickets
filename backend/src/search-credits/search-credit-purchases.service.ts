@@ -14,6 +14,8 @@ import { isURL } from 'class-validator';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
+import { posthog } from '../instrument';
+import { METRIC } from '../common/metric-names';
 import {
   createMuzoboxClient,
   muzoboxAuthHeaders,
@@ -571,6 +573,7 @@ export class SearchCreditPurchasesService {
 
     if (!result.already) {
       this.capturePurchaseConversion(result.purchase);
+      posthog?.metrics.count(METRIC.SEARCH_CREDIT_PURCHASES);
       await this.sendPurchaseEmail(result.purchase);
     }
 

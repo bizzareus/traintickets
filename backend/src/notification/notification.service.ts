@@ -76,6 +76,8 @@ import type { BestTrainCandidateResult } from '../booking-v2/booking-v2.service'
 
 import { NotificationDeduplicationService } from './notification-deduplication.service';
 import { NotificationUnsubscribeService } from './notification-unsubscribe.service';
+import { posthog } from '../instrument';
+import { METRIC } from '../common/metric-names';
 
 const RESEND_FROM =
   process.env.RESEND_FROM ||
@@ -163,6 +165,12 @@ export class NotificationService {
       console.error('WhatsApp send thrown error:', err);
     }
 
+    posthog?.metrics.count(METRIC.NOTIFICATIONS_SENT, 1, {
+      attributes: {
+        channel: 'whatsapp',
+        outcome: sent ? 'success' : 'failure',
+      },
+    });
     return sent;
   }
 
@@ -217,9 +225,15 @@ export class NotificationService {
           response.error?.message || 'Resend did not return a message ID',
         );
       }
+      posthog?.metrics.count(METRIC.NOTIFICATIONS_SENT, 1, {
+        attributes: { channel: 'email', outcome: 'success' },
+      });
       return true;
     } catch (err) {
       console.error('Resend email send failed', err);
+      posthog?.metrics.count(METRIC.NOTIFICATIONS_SENT, 1, {
+        attributes: { channel: 'email', outcome: 'failure' },
+      });
       if (!isToAdmin && !options?.skipFailureReport) {
         const errMessage =
           err instanceof Error ? err.stack || err.message : String(err);

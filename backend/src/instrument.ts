@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nestjs';
 import { consoleLoggingIntegration, prismaIntegration } from '@sentry/node';
+import { PostHog } from 'posthog-node';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
 import { isBenignUpstreamErrorMessage } from './common/expected-upstream-errors';
 
@@ -121,3 +122,34 @@ if (dsn) {
     action: 'sentry_test_log',
   });
 }
+
+/**
+ * Shared PostHog client for `posthog.metrics` (count / gauge / histogram).
+ * Null when no project token is configured, so the app still boots.
+ * Import `posthog` from './instrument' (or a relative path) to record metrics.
+ */
+function createPostHogClient(): PostHog | null {
+  const token =
+    process.env.POSTHOG_PROJECT_API_KEY?.trim() ||
+    process.env.POSTHOG_API_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim() ||
+    process.env.POSTHOG_KEY?.trim();
+  if (!token) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(
+        'POSTHOG_PROJECT_API_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_API_KEY is configured',
+      );
+    }
+    return null;
+  }
+  const host =
+    process.env.POSTHOG_HOST?.trim() ||
+    process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
+  return new PostHog(token, {
+    ...(host ? { host } : {}),
+    enableExceptionAutocapture: true,
+    metrics: { serviceName: 'backend' },
+  });
+}
+
+export const posthog = createPostHogClient();
