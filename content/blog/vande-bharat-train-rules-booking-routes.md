@@ -2,7 +2,7 @@
 title: "Vande Bharat Booking: Chart Time, Tatkal & Fares (2026)"
 description: "Vande Bharat booking & chart preparation time 2026: 21:00 night rule, 10 AM AC Tatkal window, CC vs EC fares, 15-min current booking & No Food opt-out on IRCTC."
 date: "2026-06-30"
-updated: "2026-12-13"
+updated: "2026-12-20"
 tags:
   - vande bharat
   - vande bharat train
@@ -151,16 +151,16 @@ You can explore detailed station-by-station timing charts for individual rakes o
 
 ## Can You Opt Out of Food Catering on Vande Bharat to Save Money?
 
-**Yes, daytime Vande Bharat Chair Car (CC) and Executive Class (EC) passengers can select "No Food" during booking to remove prepaid catering charges from their ticket fare. On December 9, 2026, IRCTC rolled back its proposed 39-train compulsory meal trial and confirmed that the opt-out option stays available.**
+**Yes, daytime Vande Bharat Chair Car (CC) and Executive Class (EC) passengers can select "No Food" during booking to remove prepaid catering charges from their ticket fare. Following December 9 protests, the Railway Board issued Commercial Circular No. 21/2026 on December 17, 2026, formally withdrawing mandatory meal trials.**
 
 Indian Railways makes catering optional on daytime Vande Bharat and Shatabdi services so short-hop and self-packed travellers can skip trays. When booking on the IRCTC website or Rail Connect app, look for the "Catering Option" dropdown under Passenger Details and switch it from Veg or Non-Veg to **"No Food"** before paying.
 
 Keep these practical dining rules in mind:
 
-- **Opt-out preserved after Dec 9 rollback:** Although an early December 2026 Railway Board circular proposed default opt-in meals on 39 Vande Bharat pairs, IRCTC reversed the mandatory requirement on December 9, 2026 after passenger feedback. Always verify the live fare breakup before payment.
+- **Opt-out preserved under Circular 21/2026:** Although December 3 Circular No. 20/2026 proposed default opt-in meals on 39 Vande Bharat pairs, IRCTC rolled it back on December 9 and the Railway Board formally rescinded the clause via **Commercial Circular No. 21/2026 (December 17, 2026)**. Always verify the live fare breakup before payment.
 - **Onboard Ordering After Opt-Out:** If you opt out and later buy a full meal onboard, pantry stock is limited and unbooked meals usually cost more than prepaid rates.
 - **Delay Protection:** If your Vande Bharat is delayed by two hours or more, pantry staff must serve complimentary refreshments and drinking water regardless of your original catering choice.
-- **Full charge tables and sleeper menus:** See the dedicated [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for Chair Car tariffs, the Dec 9 rollback timeline, and Vande Bharat Sleeper menus.
+- **Full charge tables and sleeper menus:** See the dedicated [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for Chair Car tariffs, the Circular No. 21/2026 timeline, and Vande Bharat Sleeper menus.
 
 ---
 
@@ -231,7 +231,7 @@ AC Chair Car (CC) features a 3x2 seating configuration with ergonomic recline, w
 
 ### How much can I save by opting out of food on Vande Bharat?
 
-Selecting "No Food" on daytime Vande Bharat Chair Car or Executive Class bookings removes the prepaid meal slots attached to your journey, typically saving ₹15 to ₹425 depending on route duration and meal timings. IRCTC confirmed on December 9, 2026 that this opt-out choice remains active.
+Selecting "No Food" on daytime Vande Bharat Chair Car or Executive Class bookings removes the prepaid meal slots attached to your journey, typically saving ₹15 to ₹425 depending on route duration and meal timings. Railway Board Commercial Circular No. 21/2026 (December 17, 2026) formally restored this opt-out choice.
 
 ### When is the reservation chart prepared for morning Vande Bharat trains?
 

@@ -1,8 +1,8 @@
 ---
 title: "Vande Bharat Food: Free or Paid, Charges & Opt-Out (2026)"
-description: "Is food free or compulsory on Vande Bharat? IRCTC rolled back mandatory meals on Dec 9, 2026. Check CC/EC charges, No Food opt-out steps, and sleeper menus."
+description: "Is food free or compulsory on Vande Bharat? Railway Board Circular 21/2026 (Dec 17) restored No Food opt-out. Check CC/EC charges, opt-out & sleeper menus."
 date: "2026-07-04"
-updated: "2026-12-14"
+updated: "2026-12-20"
 tags:
   - train booking
   - irctc
@@ -15,7 +15,7 @@ tags:
 
 ## TL;DR
 
-**Food is not free on Vande Bharat Express, and it is NOT compulsory on daytime Chair Car routes.** On **December 9, 2026**, IRCTC rolled back its proposed 39-train default opt-in meal pilot and officially restored the **"No Food" opt-out option** for passengers. Prepaid catering is still added by default on `CC` and `EC` tickets unless you deselect it before checkout, while **Vande Bharat Sleeper** trains treat catering as an integral part of the ticket with one litre of Rail Neer.
+**Food is not free on Vande Bharat Express, and it is NOT compulsory on daytime Chair Car routes.** After initial passenger pushback on **December 9, 2026**, the Railway Board issued **Commercial Circular No. 21/2026 on December 17, 2026** (communicated December 18) formally withdrawing the mandatory default meal clause of Circular No. 20/2026 and restoring the **"No Food" opt-out option**. Prepaid catering is still pre-selected on `CC` and `EC` tickets unless you deselect it before checkout, while **Vande Bharat Sleeper** trains treat catering as an integral part of the ticket with one litre of Rail Neer.
 
 > **Important Information Tool Disclaimer:** LastBerth is an independent rail discovery and seat finding tool. It is **not IRCTC, not Indian Railways, and not affiliated with the Ministry of Railways**. Complete all official train reservations and meal selections directly on authorized IRCTC portals or railway counters.
 
@@ -38,10 +38,10 @@ tags:
 
 Passengers often assume meals are complimentary because catering staff distribute trays without collecting cash at your seat. In reality, IRCTC calculates which meal slots fall inside your journey window and adds those itemized charges to your base fare, reservation fee, and GST.
 
-| Service Type                         | Classes                                      | Is Food Free?                  | Opt-Out ("No Food") Policy                                                     |
-| :----------------------------------- | :------------------------------------------- | :----------------------------- | :----------------------------------------------------------------------------- |
-| **Daytime Vande Bharat (`CC`/`EC`)** | AC Chair Car (`CC`), Executive Class (`EC`)  | **No**, prepaid in ticket fare | **Optional (Restored Dec 9, 2026):** Select "No Food" before payment to remove |
-| **Vande Bharat Sleeper**             | `1A`, `2A`, `3A` (e.g., 27421, 27651, 27575) | **No**, integral to service    | Daytime opt-out does not automatically apply; verify ticket terms on IRCTC     |
+| Service Type                         | Classes                                      | Is Food Free?                  | Opt-Out ("No Food") Policy                                                         |
+| :----------------------------------- | :------------------------------------------- | :----------------------------- | :--------------------------------------------------------------------------------- |
+| **Daytime Vande Bharat (`CC`/`EC`)** | AC Chair Car (`CC`), Executive Class (`EC`)  | **No**, prepaid in ticket fare | **Optional (CC 21/2026, Dec 17, 2026):** Select "No Food" before payment to remove |
+| **Vande Bharat Sleeper**             | `1A`, `2A`, `3A` (e.g., 27421, 27651, 27575) | **No**, integral to service    | Daytime opt-out does not automatically apply; verify ticket terms on IRCTC         |
 
 For Vande Bharat Sleeper services launched in 2026, Railway Board rules describe catering as integral and provide one litre of Rail Neer drinking water without a separate extra bill. Always check the fare breakup screen before paying so you know exactly which meal services your ticket covers.
 
@@ -49,13 +49,13 @@ For Vande Bharat Sleeper services launched in 2026, Railway Board rules describe
 
 ## Did IRCTC Roll Back Compulsory Food on 39 Vande Bharat Trains?
 
-**Yes, on December 9, 2026, IRCTC officially reversed its proposed mandatory catering policy for 39 Vande Bharat Chair Car trains following passenger backlash. Although a December 3 Railway Board circular had proposed a two-year default opt-in trial, IRCTC confirmed that travelers retain full freedom to opt out of meals.**
+**Yes, following public backlash on December 9, 2026, the Railway Board issued Commercial Circular No. 21/2026 on December 17, 2026, formally withdrawing mandatory default catering across 39 Vande Bharat Chair Car trains. Although Circular No. 20/2026 had proposed a two-year default opt-in trial, travelers retain full freedom to select "No Food".**
 
-The timeline below clears up conflicting news reports from early December 2026:
+The timeline below clears up conflicting news reports from December 2026:
 
-1. **December 3, 2026 (Initial Trial Proposal):** Railway Board guidelines proposed making catering a default opt-in (compulsory) service on 39 Vande Bharat pairs for two years, citing airline-style planning and complaints about Ready-to-Eat (RTE) substitutes when the 15–18% of opt-out passengers changed their minds onboard.
-2. **December 4–8, 2026 (Passenger Pushback):** Short-distance commuters, senior passengers, and consumer groups criticized bundled meal charges for travelers carrying home-cooked food or riding 2-hour legs.
-3. **December 9, 2026 (Official Rollback):** IRCTC clarified publicly that the guidelines **allow the "No Food" opt-out option**, keeping catering choice voluntary for passenger convenience.
+1. **December 3, 2026 (Circular No. 20/2026):** Railway Board guidelines proposed making catering a default opt-in (compulsory) service under item (vi) across 39 Vande Bharat pairs for two years, citing airline-style planning and complaints about Ready-to-Eat (RTE) substitutes when the 15% to 18% of opt-out passengers changed their minds onboard.
+2. **December 4–9, 2026 (Passenger Pushback & Initial Rollback):** Short-distance commuters, senior citizens, and consumer groups criticized bundled meal charges for travelers carrying home-cooked food, prompting IRCTC to clarify on December 9 that opt-out remained open.
+3. **December 17–18, 2026 (Commercial Circular No. 21/2026):** The Railway Board issued Commercial Circular No. 21/2026 (communicated to IRCTC on December 18, 2026), officially rescinding item (vi) of Circular No. 20/2026 and restoring the voluntary **"No Food"** opt-out facility permanently during the trial.
 
 Even with opt-out preserved, always review your IRCTC payment summary screen carefully. The booking engine still pre-selects a Veg or Non-Veg meal by default, so you must actively switch the dropdown to **"No Food"** if you want zero catering charges.
 
@@ -82,7 +82,7 @@ Unlike daytime Chair Car routes, IRCTC's published PDF menus for Vande Bharat Sl
 
 ## Which 39 Vande Bharat Trains Were Listed in the December 2026 Catering Circular?
 
-**Railway Board Annexure II named 39 daytime Vande Bharat pairs for revised catering quality standards, spanning routes like Danapur–Jogbani, Howrah–Gaya, Chennai–Mysuru, Bengaluru–Ernakulam, Ajni–Pune, Ajmer–Chandigarh, and Surat–Udaipur. Following the December 9 rollback, passengers on these trains can still select "No Food" while benefiting from upgraded caterers.**
+**Railway Board Annexure II named 39 daytime Vande Bharat pairs for revised catering quality standards, spanning routes like Danapur–Jogbani, Howrah–Gaya, Chennai–Mysuru, Bengaluru–Ernakulam, Ajni–Pune, Ajmer–Chandigarh, and Surat–Udaipur. Under Circular No. 21/2026, passengers on these trains can select "No Food" while benefiting from upgraded caterers.**
 
 Representative corridors named in the official annexure include:
 
@@ -173,7 +173,7 @@ Notice that IRCTC does not specify a fixed day-of-week rotation in these sleeper
 
 **Yes, passengers who select "No Food" on a daytime Vande Bharat Express can still purchase beverages, ready-to-eat items, or full meals onboard subject to pantry stock. Under Railway Board rules, tea and coffee carry no extra ₹50 penalty surcharge, though full meals bought onboard cost more than prepaid bookings.**
 
-That short-notice demand is why IRCTC originally proposed default meals before rolling the requirement back on December 9, 2026. Keep these onboard rules in mind:
+That short-notice demand is why the Railway Board initially proposed default meals on December 3 before formally withdrawing the clause via Commercial Circular No. 21/2026 on December 17, 2026. Keep these onboard rules in mind:
 
 1. **Tea & Coffee:** The extra ₹50 service charge was removed for tea and coffee. Opt-out passengers pay the standard beverage tariff (such as ₹15) when available.
 2. **Full Meals (Breakfast, Lunch, Dinner):** Buying an unbooked meal directly onboard typically costs roughly **₹50 more** than the prepaid booking price reflected in the Railway Board's prepaid vs. onboard tariff columns.
@@ -207,7 +207,7 @@ No. Food is not free on Vande Bharat trains; IRCTC calculates meal charges based
 
 ### Are meals compulsory on Vande Bharat trains in 2026?
 
-No. Although a December 3, 2026 Railway Board pilot circular initially proposed making catering default opt-in on 39 Vande Bharat Chair Car pairs, IRCTC rolled back that compulsory rule on December 9, 2026 following passenger feedback and confirmed that the "No Food" opt-out option remains available.
+No. Although Commercial Circular No. 20/2026 (December 3, 2026) initially proposed making catering default opt-in on 39 Vande Bharat Chair Car pairs, IRCTC rolled back the rule on December 9 and the Railway Board formally withdrew it via Commercial Circular No. 21/2026 on December 17, 2026. The "No Food" opt-out option remains fully available.
 
 ### What are the Vande Bharat catering charges in Chair Car and Executive Class?
 
@@ -215,7 +215,7 @@ Depending on journey meal slots and train tariff tables, daytime Chair Car (`CC`
 
 ### Can I opt out of food on Vande Bharat while booking?
 
-Yes. On daytime AC Chair Car (`CC`) and Executive Class (`EC`) services, select **"No Food"** (or **"I don't want Food/Beverages"**) in the catering preference dropdown before payment. IRCTC confirmed on December 9, 2026 that passengers retain the opt-out option across Vande Bharat Chair Car bookings.
+Yes. On daytime AC Chair Car (`CC`) and Executive Class (`EC`) services, select **"No Food"** (or **"I don't want Food/Beverages"**) in the catering preference dropdown before payment. Railway Board Commercial Circular No. 21/2026 (December 17, 2026) formally restored and confirmed this opt-out choice across Vande Bharat Chair Car bookings.
 
 ### Can I opt out of food on Vande Bharat Sleeper trains?
 

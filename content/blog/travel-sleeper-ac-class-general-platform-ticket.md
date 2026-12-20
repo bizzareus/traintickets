@@ -1,8 +1,8 @@
 ---
-title: "General Ticket in Sleeper Class: ₹500 Fine & Rules (2026)"
-description: "Can you travel in Sleeper Class with a general or platform ticket? See the ₹500 Section 138 fine, TTE berth rules, night check limits, and legal fixes."
+title: "General Ticket in Sleeper Class: ₹500 Fine & TTE Rules 2026"
+description: "Caught with a general or platform ticket in Sleeper or 3A? Check the ₹500 Section 138 fine, when TTEs upgrade you onboard, night rules & legal seat fixes."
 date: "2026-06-12"
-updated: "2026-11-28"
+updated: "2026-12-20"
 tags:
   - general ticket
   - platform ticket
@@ -35,7 +35,7 @@ _Disclaimer: LastBerth is an independent rail discovery and seat optimization to
 
 **No, you cannot legally travel in a reserved Sleeper class coach using an unreserved general ticket. Under Section 138 of the Railways Act and the Jan Vishwas Act 2026, boarding a Sleeper coach with a general ticket incurs a flat ₹500 fine plus the exact fare difference between general second class and Sleeper class.**
 
-Unreserved tickets bought at station counters or through the RailOne and UTS mobile apps are valid exclusively in unreserved general compartments, marked on coach exteriors as `GS`, `GEN`, or `UR`. Entering a reserved Sleeper (`SL`) coach with a general ticket violates commercial reservation rules because you occupy space paid for by reserved passengers.
+Unreserved tickets bought at station counters or through the RailOne mobile app (which replaced the older UTS app in March 2026) are valid exclusively in unreserved general compartments, marked on coach exteriors as `GS`, `GEN`, or `UR`. Entering a reserved Sleeper (`SL`) coach with a general ticket violates commercial reservation rules because you occupy space paid for by reserved passengers.
 
 Travelling Ticket Examiners (TTEs) patrol Sleeper corridors continuously and cannot let unreserved passengers stand near doorways, sit on the floor, or share a relative's berth without an official Excess Fare Ticket (EFT). If berths are vacant after charting, the TTE can regularize your journey on their Handheld Terminal (HHT) by charging the fare difference plus ₹500. If the coach has zero vacancies, the TTE directs you back to the general coach or deboards you at the next scheduled halt.
 
@@ -133,7 +133,7 @@ Even during strict enforcement drives, commercial manuals protect passenger rest
 
 ## How to Travel Legally Without a Reservation in an Emergency?
 
-**If direct seats show Waitlist or Regret, you have four legal ways to travel without paying a ₹500 fine: buy a `GS` ticket on RailOne or UTS, book discounted Current Availability (`CURR_AVBL`) tickets after charting, use LastBerth Smart Seats for split berths, or inspect live empty seats on Chart Vacancy.**
+**If direct seats show Waitlist or Regret, you have four legal ways to travel without paying a ₹500 fine: buy a `GS` ticket on RailOne, book discounted Current Availability (`CURR_AVBL`) tickets after charting, use LastBerth Smart Seats for split berths, or inspect live empty seats on Chart Vacancy.**
 
 Compare the booking windows, prices, and confirmation guarantees of every legal last-minute option below:
 
@@ -144,9 +144,9 @@ Compare the booking windows, prices, and confirmation guarantees of every legal 
 | **Smart Seats Split Booking**          | Standard & post-chart windows  | Normal segment fares       | **100% confirmed** berths on same train | Bypassing direct `WL` / `REGRET`    |
 | **Onboard TTE EFT Regularization**     | After departure (if vacant)    | Fare diff + ₹500 fine      | Contingent on HHT vacancy               | Unavoidable medical emergencies     |
 
-### 1. Book General Tickets via RailOne or UTS Mobile App
+### 1. Book General Tickets via the RailOne Mobile App
 
-Skip station ticket lines by purchasing paperless unreserved tickets on the official RailOne or UTS mobile apps outside station premises. Remember that inner station geofences block paperless booking once you are inside platforms or aboard a moving train.
+Skip station ticket lines by purchasing paperless unreserved tickets on the official RailOne mobile app (which replaced UTS in March 2026) outside station premises. Remember that inner station geofences block paperless booking once you are inside platforms or aboard a moving train.
 
 ### 2. Grab Current Availability (`CURR_AVBL`) at a 10% Discount
 
