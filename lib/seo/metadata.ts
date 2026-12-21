@@ -238,6 +238,43 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
+/** Build schema.org WebPage / CollectionPage JSON-LD connected to the root #website entity. */
+export function buildWebPageJsonLd({
+  url,
+  name,
+  description,
+  baseUrl,
+  type = "WebPage",
+  inLanguage = "en-IN",
+  mainEntity,
+  breadcrumb,
+  dateModified,
+}: {
+  url: string;
+  name: string;
+  description: string;
+  baseUrl: string;
+  type?: "WebPage" | "CollectionPage" | "AboutPage" | "ContactPage";
+  inLanguage?: string;
+  mainEntity?: Record<string, unknown>;
+  breadcrumb?: Record<string, unknown>;
+  dateModified?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    name,
+    description,
+    url,
+    inLanguage,
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    ...(dateModified ? { dateModified } : {}),
+    ...(mainEntity ? { mainEntity } : {}),
+    ...(breadcrumb ? { breadcrumb } : {}),
+  };
+}
+
 /** Build schema.org ItemList JSON-LD for train family hub pages. */
 export function buildTrainTripItemListJsonLd({
   name,

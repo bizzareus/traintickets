@@ -1,6 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,13 +16,26 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function TermsOfServicePage() {
   const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/terms`;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
-    { name: "Terms of Service", item: `${baseUrl}/terms` },
+    { name: "Terms of Service", item: canonicalUrl },
   ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Terms of Service & Refund Rules",
+    description:
+      "LastBerth Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, and the 50% refund policy.",
+    baseUrl,
+    dateModified: "2026-11-26",
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

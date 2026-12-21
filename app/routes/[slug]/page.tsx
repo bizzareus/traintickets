@@ -2,13 +2,15 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { RouteTrainTable } from "@/components/routes/RouteTrainTable";
+import { FaqSection } from "@/components/seo/FaqSection";
 import {
   getIndexedRoute,
   listCorridorTrains,
   listIndexedRoutes,
 } from "@/lib/seo/route-timetable";
 import { getBaseUrl } from "@/lib/site-url";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import { buildTrainSlug } from "@/lib/trainSlug";
 
 export const dynamicParams = false;
 export const dynamic = "force-static";
@@ -52,6 +54,22 @@ export default async function RoutePage({ params }: Props) {
   const baseUrl = getBaseUrl();
   const canonicalUrl = `${baseUrl}/routes/${slug}`;
 
+  const routeFaqs = [
+    {
+      question: `How many trains run from ${data.originCity} to ${data.destinationCity}?`,
+      answer: `${trains.length} scheduled Indian Railways trains in our timetable stop in ${data.originCity} before ${data.destinationCity}. The earliest listing starts with ${firstTrain.name} (${firstTrain.number}) departing ${firstTrain.from.stationName} (${firstTrain.from.stationCode}) at ${firstTrain.from.departureTime}.`,
+    },
+    {
+      question: `How can I get confirmed ${data.originCity} to ${data.destinationCity} train tickets if direct seats are waitlisted?`,
+      answer: `Use LastBerth Smart Seats to check contiguous split-berth combinations on the same train across intermediate halts, and check Current Availability (CURR_AVBL) after the first reservation chart is prepared roughly 8 hours before origin departure (or 21:00 IST the previous evening for pre-14:00 departures).`,
+    },
+    {
+      question: `When does Tatkal booking open for ${data.originCity} to ${data.destinationCity} trains?`,
+      answer: `Tatkal booking opens one day before the train departs from its originating station: 10:00 AM IST for AC classes (1A excluded) and 11:00 AM IST for Sleeper and Second Sitting (2S) on IRCTC.`,
+    },
+  ];
+  const faqJsonLd = buildFaqPageJsonLd(routeFaqs);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,6 +79,8 @@ export default async function RoutePage({ params }: Props) {
         name: `Trains from ${data.originCity} to ${data.destinationCity}`,
         description: `Train schedules and boarding stations between ${data.originCity} and ${data.destinationCity}.`,
         url: canonicalUrl,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${baseUrl}/#website` },
         breadcrumb: {
           "@type": "BreadcrumbList",
           itemListElement: [
@@ -96,6 +116,7 @@ export default async function RoutePage({ params }: Props) {
             "@type": "TrainTrip",
             name: t.name,
             trainNumber: t.number,
+            url: `${baseUrl}/trains/${buildTrainSlug(t.number, t.name)}`,
             departureStation: {
               "@type": "TrainStation",
               name: t.from.stationName,
@@ -234,9 +255,19 @@ export default async function RoutePage({ params }: Props) {
         </p>
       </div>
 
+      <FaqSection
+        title={`Frequently Asked Questions — ${data.originCity} to ${data.destinationCity} Trains`}
+        faqs={routeFaqs}
+        className="mt-8"
+      />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
     </>
   );

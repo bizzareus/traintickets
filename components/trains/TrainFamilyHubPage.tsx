@@ -1,11 +1,18 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { FaqSection } from "@/components/seo/FaqSection";
 import {
   getTrainFamilyHub,
   listTrainFamilyRows,
   type TrainFamilySlug,
 } from "@/lib/seo/train-family-hubs";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import { chunkArray } from "@/lib/utils";
 
@@ -32,27 +39,42 @@ export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
   const baseUrl = getBaseUrl();
   const canonicalUrl = `${baseUrl}/trains/${hub.slug}`;
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: hub.title,
+    description: hub.description,
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },
     { name: hub.name, item: canonicalUrl },
   ]);
 
-  const itemListJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
+  const itemListJsonLd = buildTrainTripItemListJsonLd({
     name: hub.title,
-    numberOfItems: rows.length,
-    itemListElement: rows.slice(0, 40).map((row, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      name: `${row.trainName} (${row.trainNumber})`,
-      url: `${baseUrl}${row.trainUrl}`,
+    trains: rows.map((row) => ({
+      trainName: row.trainName,
+      trainNumber: row.trainNumber,
+      trainDetailUrl: row.trainUrl,
+      originStation: { name: row.origin },
+      destinationStation: { name: row.destination },
     })),
-  };
+    baseUrl,
+    familyLabel: hub.name,
+    limit: 30,
+  });
+
+  const faqJsonLd = buildFaqPageJsonLd(hub.faqs);
 
   return (
     <div className="min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -60,6 +82,10 @@ export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Header />
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
@@ -158,6 +184,11 @@ export function TrainFamilyHubPage({ slug }: { slug: TrainFamilySlug }) {
             </ul>
           ))}
         </div>
+
+        <FaqSection
+          title={`Frequently Asked Questions — ${hub.name}`}
+          faqs={hub.faqs}
+        />
       </div>
     </div>
   );

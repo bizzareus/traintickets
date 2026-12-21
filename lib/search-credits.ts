@@ -26,11 +26,11 @@ export type SearchCreditOffer = {
   reason: string;
 };
 
-const DEFAULT_SEARCH_CREDIT_OFFER: SearchCreditOffer = {
+export const DEFAULT_SEARCH_CREDIT_OFFER: SearchCreditOffer = {
   price: CREDIT_PACK_PRICE_INR,
-  credits: CREDIT_PACK_QUANTITY,
-  bonus: 0,
-  reason: "",
+  credits: 15,
+  bonus: 5,
+  reason: "Starter pack",
 };
 
 const positiveInt = (value: unknown, fallback: number, max: number): number => {
@@ -46,8 +46,8 @@ const positiveInt = (value: unknown, fallback: number, max: number): number => {
 
 /**
  * Pack price, base credits, and optional bonus from the PostHog payload.
- * Missing or invalid price/credits stay at ₹99 for 20 credits.
- * `bonus: 0` adds nothing extra.
+ * Missing or invalid payloads fall back to ₹99 for 15 + 5 bonus (Starter pack).
+ * Valid objects missing `price`/`credits` keep ₹99 / 20 credits, and `bonus: 0` adds nothing extra.
  */
 export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
   let raw = payload;

@@ -21,6 +21,8 @@ export default function AboutPage() {
     description:
       "Independent meta search engine for Indian Railways helping passengers find confirmed split-berth seats, live PNR chances, and station chart preparation schedules.",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     mainEntity: { "@id": `${baseUrl}/#organization` },
     breadcrumb: buildBreadcrumbJsonLd([
       { name: "Home", item: `${baseUrl}/` },

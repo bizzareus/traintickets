@@ -5,17 +5,21 @@ import {
   getStandardMenuGroup,
 } from "@/lib/standardMenu";
 import { StandardMenuView } from "@/components/foodmenu/StandardMenuView";
-import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { FaqSection } from "@/components/seo/FaqSection";
-
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
 
 export function StandardMenuPage({ slug }: { slug: string }) {
   const cfg = getStandardMenuConfig(slug);
   const group = getStandardMenuGroup(slug);
   if (!cfg || !group) notFound();
 
-  const canonicalUrl = `${SITE_URL}/irctc-train-food-menu/${cfg.slug}`;
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/irctc-train-food-menu/${cfg.slug}`;
   const zoneNames = group.zones.map((z) => z.zone).join(", ");
   const prices = group.zones
     .flatMap((z) => z.services.map((s) => s.price))
@@ -24,10 +28,43 @@ export function StandardMenuPage({ slug }: { slug: string }) {
   const max = prices.length ? Math.max(...prices) : null;
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: `${SITE_URL}/` },
-    { name: "Train Food Menu", item: `${SITE_URL}/irctc-train-food-menu` },
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Train Food Menu", item: `${baseUrl}/irctc-train-food-menu` },
     { name: cfg.heading, item: canonicalUrl },
   ]);
+
+  const menuJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Menu",
+    "@id": `${canonicalUrl}#menu`,
+    name: cfg.heading,
+    url: canonicalUrl,
+    hasMenuSection: group.zones.map((z) => ({
+      "@type": "MenuSection",
+      name: `${z.zone} Zone`,
+      hasMenuSection: z.services.map((s) => ({
+        "@type": "MenuSection",
+        name: s.service,
+        ...(s.price != null
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: s.price,
+                priceCurrency: "INR",
+              },
+            }
+          : {}),
+      })),
+    })),
+  };
+
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: cfg.heading,
+    description: `Official IRCTC food menu and catering prices for ${cfg.classGroupName}, covering ${cfg.covers}.`,
+    baseUrl,
+    mainEntity: { "@id": `${canonicalUrl}#menu` },
+  });
 
   const faqEntries = [
     {
@@ -47,6 +84,14 @@ export function StandardMenuPage({ slug }: { slug: string }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(menuJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

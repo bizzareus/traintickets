@@ -4,6 +4,7 @@ import {
   buildLocalizedHreflang,
   buildPageMetadata,
   buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
   composeMetaDescription,
   truncateMetaDescription,
   truncateTitle,
@@ -98,4 +99,19 @@ test("buildTrainTripItemListJsonLd - maps Trip entries with url and provider", (
     "https://lastberth.com/trains/12951-mumbai-rajdhani",
   );
   assert.equal(list.itemListElement[0].item.provider.name, "Indian Railways");
+});
+
+test("buildWebPageJsonLd - connects WebPage/CollectionPage to #website", () => {
+  const page = buildWebPageJsonLd({
+    url: "https://lastberth.com/trains",
+    name: "Trains Directory",
+    description: "Indian Railways trains.",
+    baseUrl: "https://lastberth.com",
+    type: "CollectionPage",
+    dateModified: "2026-12-08",
+  });
+  assert.equal(page["@type"], "CollectionPage");
+  assert.equal(page["@id"], "https://lastberth.com/trains#webpage");
+  assert.deepEqual(page.isPartOf, { "@id": "https://lastberth.com/#website" });
+  assert.equal(page.dateModified, "2026-12-08");
 });

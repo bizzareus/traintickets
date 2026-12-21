@@ -6,6 +6,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
@@ -26,8 +27,12 @@ export default function TatkalPlannerPage() {
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
     name: "Tatkal Booking Date Calculator",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    provider: { "@id": `${baseUrl}/#organization` },
     applicationCategory: "TravelApplication",
     operatingSystem: "All",
     offers: {
@@ -39,6 +44,15 @@ export default function TatkalPlannerPage() {
       "Free tool to calculate the exact IRCTC Tatkal booking date and 10:00 AM AC / 11:00 AM Non-AC opening times with a live countdown.",
   };
 
+  const webPageSchema = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Tatkal Booking Date Calculator (2026)",
+    description:
+      "Find the exact IRCTC Tatkal booking date and opening time for AC (10 AM) and Sleeper/2S (11 AM), including multi-day trains.",
+    baseUrl,
+    mainEntity: { "@id": `${canonicalUrl}#webapp` },
+  });
+
   const faqSchema = buildFaqPageJsonLd(faqs);
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
@@ -48,6 +62,10 @@ export default function TatkalPlannerPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}

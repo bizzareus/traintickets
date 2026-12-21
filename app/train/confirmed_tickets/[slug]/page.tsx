@@ -99,6 +99,8 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
     name: `Confirmed Tickets for ${displayName} (${trainNumber})`,
     description: `Cached seat availability, Smart Seats split-booking options, and post-charting vacant berths for ${displayName} (${trainNumber}).`,
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [

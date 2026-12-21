@@ -8,6 +8,7 @@ import {
   buildFaqPageJsonLd,
   buildPageMetadata,
   buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -80,10 +81,23 @@ export default function RajdhaniTrainsPage() {
     { name: "Rajdhani Express", item: `${baseUrl}/trains/rajdhani` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/rajdhani`,
+    name: "Rajdhani Express Trains 2026",
+    description:
+      "Complete list of Rajdhani Express trains in India with routes, timetables, 1A/2A/3A AC classes, and confirmed seat search.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

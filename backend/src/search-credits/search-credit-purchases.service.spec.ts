@@ -7,7 +7,10 @@ import {
 import type { Request } from 'express';
 import { signCreditCheckoutToken } from './credit-checkout-link';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
-import { parseSearchCreditBonus } from './search-credits-bonus';
+import {
+  DEFAULT_SEARCH_CREDIT_OFFER,
+  parseSearchCreditBonus,
+} from './search-credits-bonus';
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
@@ -129,12 +132,7 @@ describe('parseSearchCreditBonus', () => {
       bonus: 25,
       reason: 'Black Friday Sale',
     });
-    expect(parseSearchCreditBonus(null)).toEqual({
-      price: CREDIT_PACK_PRICE_INR,
-      credits: CREDIT_PACK_QUANTITY,
-      bonus: 0,
-      reason: '',
-    });
+    expect(parseSearchCreditBonus(null)).toEqual(DEFAULT_SEARCH_CREDIT_OFFER);
   });
 });
 
@@ -146,7 +144,8 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/reuse',
       amount: CREDIT_PACK_PRICE_INR,
       creditQuantity: CREDIT_PACK_QUANTITY,
-      bonusCredits: 0,
+      bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+      bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
     });
 
     const res = await service.createPurchase(mockReq(), {
@@ -157,8 +156,8 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/reuse',
       amount: CREDIT_PACK_PRICE_INR,
       credits: CREDIT_PACK_QUANTITY,
-      bonusCredits: 0,
-      bonusReason: null,
+      bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+      bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
       currency: 'INR',
     });
     expect(muzobox.post).not.toHaveBeenCalled();
@@ -348,7 +347,8 @@ describe('SearchCreditPurchasesService', () => {
           data: expect.objectContaining({
             amount: CREDIT_PACK_PRICE_INR,
             creditQuantity: CREDIT_PACK_QUANTITY,
-            bonusCredits: 0,
+            bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+            bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
             pricingVariant: null,
           }),
         }),
@@ -384,7 +384,8 @@ describe('SearchCreditPurchasesService', () => {
         data: expect.objectContaining({
           amount: CREDIT_PACK_PRICE_INR,
           creditQuantity: CREDIT_PACK_QUANTITY,
-          bonusCredits: 0,
+          bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+          bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
           posthogDistinctId: 'browser-miss',
           pricingVariant: null,
         }),
@@ -468,7 +469,8 @@ describe('SearchCreditPurchasesService', () => {
         data: expect.objectContaining({
           amount: CREDIT_PACK_PRICE_INR,
           creditQuantity: CREDIT_PACK_QUANTITY,
-          bonusCredits: 0,
+          bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+          bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
         }),
       }),
     );

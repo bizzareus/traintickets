@@ -41,6 +41,8 @@ export function ChartTimesFamilyHub({
     name: family.title,
     description: family.description,
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     keywords: family.keywords.join(", "),
   };
 

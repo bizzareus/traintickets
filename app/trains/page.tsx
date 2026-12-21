@@ -13,6 +13,7 @@ import {
 } from "@/lib/trainSlug";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
+import { chunkArray } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -116,6 +117,8 @@ export default function TrainsDirectoryPage() {
     description:
       "Directory of Indian Railways train categories, timetables, station halts, and chart preparation times.",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: CATEGORIES.length,
@@ -261,25 +264,32 @@ export default function TrainsDirectoryPage() {
             Select a train to view its full route, station stops, and chart
             preparation schedule.
           </p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {topTrains.map((train) => (
-              <li key={train.slug}>
-                <Link
-                  href={`/trains/${train.slug}`}
-                  className="block rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-blue-300 hover:bg-white"
-                >
-                  <div className="text-sm font-bold text-slate-900">
-                    {train.trainName} ({train.trainNumber})
-                  </div>
-                  {train.originStation && train.destinationStation ? (
-                    <div className="mt-1 text-xs text-slate-600">
-                      {train.originStation} → {train.destinationStation}
-                    </div>
-                  ) : null}
-                </Link>
-              </li>
+          <div className="mt-5 space-y-3">
+            {chunkArray(topTrains, 30).map((chunk, chunkIdx) => (
+              <ul
+                key={chunk[0]?.trainNumber ?? chunkIdx}
+                className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                {chunk.map((train) => (
+                  <li key={train.slug}>
+                    <Link
+                      href={`/trains/${train.slug}`}
+                      className="block rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-blue-300 hover:bg-white"
+                    >
+                      <div className="text-sm font-bold text-slate-900">
+                        {train.trainName} ({train.trainNumber})
+                      </div>
+                      {train.originStation && train.destinationStation ? (
+                        <div className="mt-1 text-xs text-slate-600">
+                          {train.originStation} → {train.destinationStation}
+                        </div>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </section>
       </div>
     </div>

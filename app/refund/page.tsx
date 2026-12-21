@@ -6,7 +6,9 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -35,14 +37,27 @@ const REFUND_FAQS = [
 ];
 
 export default function RefundPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/refund`;
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Request a Chart Alert Refund",
+    description:
+      "Ask for a refund of your LastBerth chart alert payment using your email, train number, journey date, and transaction ID.",
+    baseUrl,
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com" },
-    { name: "Request Refund", item: "https://lastberth.com/refund" },
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Request Refund", item: canonicalUrl },
   ]);
   const faqJsonLd = buildFaqPageJsonLd(REFUND_FAQS);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

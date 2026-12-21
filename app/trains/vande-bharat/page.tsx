@@ -8,6 +8,7 @@ import {
   buildFaqPageJsonLd,
   buildPageMetadata,
   buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -85,10 +86,23 @@ export default function VandeBharatTrainsPage() {
     { name: "Vande Bharat Express", item: `${baseUrl}/trains/vande-bharat` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/vande-bharat`,
+    name: "Vande Bharat Express Trains 2026",
+    description:
+      "List of 170+ Vande Bharat Express trains in India with routes, timetables, stops, Chair Car, Executive & Sleeper classes.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

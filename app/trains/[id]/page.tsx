@@ -248,6 +248,44 @@ export default async function TrainDetailPage({ params }: Props) {
           ? { name: "Garib Rath Express", path: "/trains/garib-rath" }
           : { name: "Trains", path: "/trains" };
 
+  const firstStop = stationList?.[0];
+  const lastStop = stationList?.[stationList.length - 1];
+  const depTime =
+    firstStop?.departureTime && /^\d{1,2}:\d{2}/.test(firstStop.departureTime)
+      ? firstStop.departureTime
+      : undefined;
+  const arrTime =
+    lastStop?.arrivalTime && /^\d{1,2}:\d{2}/.test(lastStop.arrivalTime)
+      ? lastStop.arrivalTime
+      : undefined;
+  const trainTripJsonLd =
+    origin && dest
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TrainTrip",
+          "@id": `${canonicalUrl}#traintrip`,
+          name: `${displayName} (${trainNumber})`,
+          url: canonicalUrl,
+          trainNumber,
+          departureStation: {
+            "@type": "TrainStation",
+            name: firstStop?.stationName || origin,
+            identifier: firstStop?.stationCode || origin,
+          },
+          arrivalStation: {
+            "@type": "TrainStation",
+            name: lastStop?.stationName || dest,
+            identifier: lastStop?.stationCode || dest,
+          },
+          ...(depTime ? { departureTime: depTime } : {}),
+          ...(arrTime ? { arrivalTime: arrTime } : {}),
+          provider: {
+            "@type": "Organization",
+            name: "Indian Railways",
+          },
+        }
+      : null;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -256,6 +294,10 @@ export default async function TrainDetailPage({ params }: Props) {
     description: `Timetable, station halts, platforms, Tatkal booking windows and chart preparation times for ${displayName} (${trainNumber}).`,
     url: canonicalUrl,
     inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    ...(trainTripJsonLd
+      ? { mainEntity: { "@id": `${canonicalUrl}#traintrip` } }
+      : {}),
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -275,38 +317,6 @@ export default async function TrainDetailPage({ params }: Props) {
       ],
     },
   };
-
-  const firstStop = stationList?.[0];
-  const lastStop = stationList?.[stationList.length - 1];
-  const trainTripJsonLd =
-    origin && dest
-      ? {
-          "@context": "https://schema.org",
-          "@type": "TrainTrip",
-          name: `${displayName} (${trainNumber})`,
-          trainNumber,
-          departureStation: {
-            "@type": "TrainStation",
-            name: firstStop?.stationName || origin,
-            identifier: firstStop?.stationCode || origin,
-          },
-          arrivalStation: {
-            "@type": "TrainStation",
-            name: lastStop?.stationName || dest,
-            identifier: lastStop?.stationCode || dest,
-          },
-          ...(firstStop?.departureTime
-            ? { departureTime: firstStop.departureTime }
-            : {}),
-          ...(lastStop?.arrivalTime
-            ? { arrivalTime: lastStop.arrivalTime }
-            : {}),
-          provider: {
-            "@type": "Organization",
-            name: "Indian Railways",
-          },
-        }
-      : null;
 
   const faqEntries: { q: string; a: string }[] = [];
   if (trainName) {

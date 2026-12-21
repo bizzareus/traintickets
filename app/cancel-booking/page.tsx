@@ -6,7 +6,9 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -41,17 +43,30 @@ const CANCEL_FAQS = [
 ];
 
 export default function CancelBookingPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/cancel-booking`;
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Cancel Split Train Booking & IRCTC Rules",
+    description:
+      "Request cancellation for your LastBerth split-ticket reservation and review Indian Railways cancellation deduction slabs.",
+    baseUrl,
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com" },
+    { name: "Home", item: `${baseUrl}/` },
     {
       name: "Cancel Train Booking",
-      item: "https://lastberth.com/cancel-booking",
+      item: canonicalUrl,
     },
   ]);
   const faqJsonLd = buildFaqPageJsonLd(CANCEL_FAQS);
 
   return (
     <div className="min-h-[80vh] bg-slate-50 px-4 py-10 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

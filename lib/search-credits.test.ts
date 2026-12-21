@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
+  DEFAULT_SEARCH_CREDIT_OFFER,
   ExhaustedError,
   describeFreeReset,
   freeSearchRefreshOffer,
@@ -62,12 +63,7 @@ describe("search-credits client helpers", () => {
         reason: "",
       },
     );
-    assert.deepEqual(parseSearchCreditBonus(null), {
-      price: CREDIT_PACK_PRICE_INR,
-      credits: CREDIT_PACK_QUANTITY,
-      bonus: 0,
-      reason: "",
-    });
+    assert.deepEqual(parseSearchCreditBonus(null), DEFAULT_SEARCH_CREDIT_OFFER);
   });
 
   test("free reset note names Monday and the IST refresh when known", () => {

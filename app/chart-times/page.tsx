@@ -47,6 +47,8 @@ export default function ChartTimesIndexPage() {
     description:
       "Browse station-by-station reservation chart preparation times for Indian Railways trains. Check 1st and 2nd chart preparation timing to spot vacant berths.",
     url: `${siteUrl}/chart-times`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [

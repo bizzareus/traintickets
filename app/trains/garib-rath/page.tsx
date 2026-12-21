@@ -8,6 +8,7 @@ import {
   buildFaqPageJsonLd,
   buildPageMetadata,
   buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -73,10 +74,23 @@ export default function GaribRathTrainsPage() {
     { name: "Garib Rath Express", item: `${baseUrl}/trains/garib-rath` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/garib-rath`,
+    name: "Garib Rath Express Trains 2026",
+    description:
+      "Complete list of Garib Rath Express trains in India with routes, timetables, affordable AC 3-Tier classes, and confirmed seat search.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

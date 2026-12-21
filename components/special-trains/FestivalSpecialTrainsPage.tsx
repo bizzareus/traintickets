@@ -7,7 +7,11 @@ import {
 } from "@/lib/specialTrains";
 import { SpecialTrainsListClient } from "@/components/special-trains/SpecialTrainsListClient";
 import { FestivalNavTabs } from "@/components/special-trains/FestivalNavTabs";
-import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import { ChevronRight } from "lucide-react";
 
@@ -19,6 +23,7 @@ export function FestivalSpecialTrainsPage({ festivalKey }: Props) {
   const cfg = FESTIVALS_MAP[festivalKey];
   const trains = getSpecialTrainsForFestival(festivalKey);
 
+  const baseUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -33,11 +38,18 @@ export function FestivalSpecialTrainsPage({ festivalKey }: Props) {
         name: t.trainName,
         identifier: t.trainNumber,
         description: `Festival Special train from ${t.fromStation.name} (${t.fromStation.code}) to ${t.toStation.name} (${t.toStation.code})`,
+        provider: { "@type": "Organization", name: "Indian Railways" },
       },
     })),
   };
 
-  const baseUrl = getBaseUrl();
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}${cfg.canonicalPath}`,
+    name: cfg.title,
+    description: cfg.description,
+    baseUrl,
+    type: "CollectionPage",
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Special Trains", item: `${baseUrl}/special-trains` },
@@ -48,6 +60,10 @@ export function FestivalSpecialTrainsPage({ festivalKey }: Props) {
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

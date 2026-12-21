@@ -20,6 +20,8 @@ export default function ContactPage() {
     description:
       "Get in touch with the LastBerth team for support, chart alert inquiries, train timetable data corrections, partnerships, or feedback.",
     url: `${baseUrl}/contact`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     mainEntity: { "@id": `${baseUrl}/#organization` },
     breadcrumb: buildBreadcrumbJsonLd([
       { name: "Home", item: `${baseUrl}/` },

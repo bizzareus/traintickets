@@ -21,9 +21,12 @@ export function ChartVacancyLanding({ copy }: { copy: ChartVacancyCopy }) {
   const webAppJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
     name: copy.h1,
     url: canonicalUrl,
-    inLanguage: copy.lang,
+    inLanguage: copy.lang === "en" ? "en-IN" : `${copy.lang}-IN`,
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    provider: { "@id": `${baseUrl}/#organization` },
     applicationCategory: "TravelApplication",
     operatingSystem: "All",
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },

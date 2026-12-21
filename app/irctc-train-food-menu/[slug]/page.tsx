@@ -12,6 +12,7 @@ import {
   buildFaqPageJsonLd,
   buildOpenGraph,
   buildTwitterCard,
+  buildWebPageJsonLd,
   composeMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
@@ -137,6 +138,7 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   const menuJsonLd = {
     "@context": "https://schema.org",
     "@type": "Menu",
+    "@id": `${canonicalUrl}#menu`,
     name: `${menu.trainName} (${menu.trainNumberPair}) Food Menu`,
     url: canonicalUrl,
     hasMenuSection: menu.classes.map((c) => ({
@@ -211,9 +213,20 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   ];
 
   const faqJsonLd = buildFaqPageJsonLd(faqEntries);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`,
+    description: `Official IRCTC food menu and catering charges for ${menu.trainName} (${menu.trainNumberPair}).`,
+    baseUrl: SITE_URL,
+    mainEntity: { "@id": `${canonicalUrl}#menu` },
+  });
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(menuJsonLd) }}

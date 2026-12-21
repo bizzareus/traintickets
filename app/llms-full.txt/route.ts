@@ -47,6 +47,12 @@ export async function GET() {
 
 ## Canonical Rules & Policies
 
+- **Advance Reservation Period (ARP) & Tatkal Windows:**
+  - General reservation opens 60 days ahead (excluding date of journey) at 08:00 AM IST.
+  - Tatkal opens 1 day before origin departure at 10:00 AM IST for AC classes (1A excluded) and 11:00 AM IST for Non-AC (SL, 2S); Aadhaar OTP authentication is mandatory.
+- **RailOne & Vande Bharat Catering Rules:**
+  - RailOne replaced standalone UTSonMobile from March 2026 for unreserved, season, and platform tickets (3% digital payment discount).
+  - Per Railway Board Commercial Circular No. 21/2026 (Dec 17, 2026), Vande Bharat Chair Car passengers retain the "No Food" catering opt-out option before payment.
 - **Chart Preparation Timings:**
   - 1st Chart: Prepared roughly 8 hours before originating departure (or at 21:00 IST the previous evening for trains departing before 14:00).
   - 2nd Chart: Prepared 30 to 60 minutes before departure for current booking.

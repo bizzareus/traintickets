@@ -7,20 +7,12 @@ import {
   useFeatureFlagVariantKey,
 } from "@posthog/react";
 import {
-  CREDIT_PACK_PRICE_INR,
-  CREDIT_PACK_QUANTITY,
+  DEFAULT_SEARCH_CREDIT_OFFER,
   parseSearchCreditBonus,
   SEARCH_CREDITS_BONUS_FLAG_KEY,
   SEARCH_CREDITS_PRICING_FLAG_KEY,
   type SearchCreditOffer,
 } from "@/lib/search-credits";
-
-const DEFAULT_OFFER: SearchCreditOffer = {
-  price: CREDIT_PACK_PRICE_INR,
-  credits: CREDIT_PACK_QUANTITY,
-  bonus: 0,
-  reason: "",
-};
 
 /**
  * Live PostHog pack price, credits, and optional bonus.
@@ -49,14 +41,16 @@ export function useSearchCreditBonus(): SearchCreditOffer & {
         };
       }
       // Experiment is live but this render does not have a variant yet.
-      return { ...DEFAULT_OFFER, variant: null };
+      return { ...DEFAULT_SEARCH_CREDIT_OFFER, variant: null };
     }
     if (pricingEnabled === undefined) {
       // Flags still loading — prefer catalog default over the sale flash.
-      return { ...DEFAULT_OFFER, variant: null };
+      return { ...DEFAULT_SEARCH_CREDIT_OFFER, variant: null };
     }
     return {
-      ...(bonusEnabled ? parseSearchCreditBonus(bonusPayload) : DEFAULT_OFFER),
+      ...(bonusEnabled
+        ? parseSearchCreditBonus(bonusPayload)
+        : DEFAULT_SEARCH_CREDIT_OFFER),
       variant: null,
     };
   }, [

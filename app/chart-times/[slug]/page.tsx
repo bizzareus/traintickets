@@ -162,6 +162,8 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
     name: `${data.trainNumber} Chart Preparation Time — ${data.trainName}`,
     description: `${answerLead} Station-by-station reservation chart preparation times for train ${data.trainName} (${data.trainNumber}).`,
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
     keywords: buildChartTimesKeywords(data).join(", "),
     breadcrumb: {
       "@type": "BreadcrumbList",
