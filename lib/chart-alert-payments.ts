@@ -112,6 +112,104 @@ export interface ChartAlertPaymentLink {
   phonepeIntent?: string;
 }
 
+const PLACEHOLDER_UPI_VPA = "pay@lastberth";
+export const UPI_INTENT_FALLBACK_TIMEOUT_MS = 1800;
+
+export function isMobilePaymentDevice(
+  nav:
+    | { userAgent?: string; userAgentData?: { mobile?: boolean } }
+    | undefined = typeof navigator === "undefined" ? undefined : navigator,
+): boolean {
+  if (!nav) return false;
+  if (typeof nav.userAgentData?.mobile === "boolean") {
+    return nav.userAgentData.mobile;
+  }
+  return /Android|iPhone|iPad|iPod/i.test(nav.userAgent ?? "");
+}
+
+/**
+ * Returns true when `upiIntent` is a valid `upi://` intent with a non-placeholder
+ * payee VPA (`pa`). Skips the backend's hardcoded `pay@lastberth` fallback so
+ * mobile users aren't kicked out to an invalid UPI ID when Muzobox omits `upiString`.
+ */
+export function isUsableUpiIntent(
+  upiIntent?: string | null,
+): upiIntent is string {
+  if (typeof upiIntent !== "string") return false;
+  try {
+    const parsed = new URL(upiIntent.trim());
+    const pa = parsed.searchParams.get("pa")?.trim().toLowerCase();
+    return (
+      parsed.protocol === "upi:" && Boolean(pa) && pa !== PLACEHOLDER_UPI_VPA
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface UpiIntentFallbackOptions {
+  onOpened: () => void;
+  onFallback: () => void;
+  timeoutMs?: number;
+  shouldNavigate?: boolean;
+  navigate?: (url: string) => void;
+}
+
+/**
+ * Attempt to launch a `upi://` intent on mobile and detect whether the OS
+ * handed off to a UPI app. If the page stays visible and focused past
+ * `timeoutMs`, invokes `onFallback` so the caller can show the checkout iframe.
+ */
+export function launchUpiIntentWithFallback(
+  upiIntent: string,
+  {
+    onOpened,
+    onFallback,
+    timeoutMs = UPI_INTENT_FALLBACK_TIMEOUT_MS,
+    shouldNavigate = true,
+    navigate = (url) => {
+      window.location.href = url;
+    },
+  }: UpiIntentFallbackOptions,
+): () => void {
+  let settled = false;
+
+  const cleanup = () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("blur", onBlur);
+  };
+
+  const settle = (cb: () => void) => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    cb();
+  };
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden") settle(onOpened);
+  };
+  const onPageHide = () => settle(onOpened);
+  const onBlur = () => settle(onOpened);
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("blur", onBlur);
+  const timer = setTimeout(() => settle(onFallback), timeoutMs);
+
+  if (shouldNavigate) {
+    try {
+      navigate(upiIntent);
+    } catch {
+      settle(onFallback);
+    }
+  }
+
+  return cleanup;
+}
+
 export interface ChartAlertPaymentStatus {
   status: "pending" | "paid" | "failed";
   ref: string;

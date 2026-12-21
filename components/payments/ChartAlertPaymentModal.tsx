@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BellRing, CheckCircle2, Loader2, X, XCircle } from "lucide-react";
 import {
   fetchChartAlertPaymentStatus,
+  isMobilePaymentDevice,
+  isUsableUpiIntent,
+  launchUpiIntentWithFallback,
   type ChartAlertPaymentLink,
 } from "@/lib/chart-alert-payments";
 import {
@@ -51,13 +54,26 @@ export function ChartAlertPaymentModal({
 }: ChartAlertPaymentModalProps) {
   const [prevRef, setPrevRef] = useState(paymentRef);
   const [status, setStatus] = useState<ModalStatus>("paying");
+  const [intentState, setIntentState] = useState<{
+    ref: string;
+    phase: "launching" | "opened" | "fallback";
+  }>({ ref: paymentRef, phase: "launching" });
   const trackedRef = useRef(false);
   const failedTrackedRef = useRef(false);
+  const launchedRef = useRef<string | null>(null);
 
   if (paymentRef !== prevRef) {
     setPrevRef(paymentRef);
     setStatus("paying");
   }
+
+  const canAutoLaunchUpi =
+    Boolean(payment.payUrl) &&
+    isUsableUpiIntent(payment.upiIntent) &&
+    isMobilePaymentDevice();
+  const intentPhase =
+    intentState.ref === paymentRef ? intentState.phase : "launching";
+  const showUpiIntentFlow = canAutoLaunchUpi && intentPhase !== "fallback";
 
   const check = useCallback(async () => {
     if (!paymentRef) return;
@@ -122,9 +138,45 @@ export function ChartAlertPaymentModal({
       name: "chart_alert_payment_modal_opened",
       properties: { source, train_number: journey.trainNumber },
     });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     const t = setInterval(() => void check(), POLL_INTERVAL_MS);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [open, paymentRef, check, source, journey.trainNumber]);
+
+  useEffect(() => {
+    if (!open) {
+      launchedRef.current = null;
+      return;
+    }
+    if (
+      status !== "paying" ||
+      !canAutoLaunchUpi ||
+      !payment.upiIntent ||
+      intentPhase !== "launching"
+    ) {
+      return;
+    }
+    const shouldNavigate = launchedRef.current !== paymentRef;
+    launchedRef.current = paymentRef;
+    return launchUpiIntentWithFallback(payment.upiIntent, {
+      shouldNavigate,
+      onOpened: () => setIntentState({ ref: paymentRef, phase: "opened" }),
+      onFallback: () => setIntentState({ ref: paymentRef, phase: "fallback" }),
+    });
+  }, [
+    open,
+    status,
+    canAutoLaunchUpi,
+    payment.upiIntent,
+    paymentRef,
+    intentPhase,
+  ]);
 
   useEffect(() => {
     if (!open) return;
@@ -235,6 +287,38 @@ export function ChartAlertPaymentModal({
             >
               Close
             </button>
+          </div>
+        ) : showUpiIntentFlow ? (
+          <div className="flex flex-col items-center px-6 py-8 text-center">
+            <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+            <p className="mt-4 text-sm font-semibold text-slate-900">
+              {intentPhase === "opened"
+                ? "Waiting for UPI payment confirmation…"
+                : "Opening your UPI app…"}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Complete the ₹{payment.amount} payment in your UPI app, then
+              return here.
+            </p>
+            <div className="mt-5 flex w-full flex-col gap-2">
+              <a
+                href={payment.upiIntent}
+                className="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
+              >
+                {intentPhase === "opened"
+                  ? "Open UPI app again"
+                  : "Open UPI app"}
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  setIntentState({ ref: paymentRef, phase: "fallback" })
+                }
+                className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Use checkout instead
+              </button>
+            </div>
           </div>
         ) : payment.payUrl ? (
           <div className="w-full">
