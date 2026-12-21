@@ -41,7 +41,6 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     { url: url("/chart-times/shatabdi-express") },
     { url: url("/chart-times/garib-rath") },
     { url: url("/chart-times/vande-bharat") },
-    { url: url("/chart-vacancy") },
     { url: url("/pnr-status") },
     { url: url("/tatkal-planner") },
     { url: url("/special-trains") },
@@ -59,7 +58,6 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     { url: url("/trains/tejas") },
     { url: url("/trains/amrit-bharat") },
     { url: url("/routes") },
-    { url: url("/hi/chart-vacancy") },
     { url: url("/refund") },
     { url: url("/cancel-booking") },
     { url: url("/about") },
@@ -77,6 +75,19 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     url: lang === "en" ? url("/") : url(`/${lang}`),
     alternates: { languages: homeAlternates },
   }));
+
+  // Localized chart-vacancy pages (/chart-vacancy and /hi/chart-vacancy).
+  const chartVacancyLangs = ["en", "hi"] as const;
+  const chartVacancyAlternates = buildLocalizedHreflang(
+    chartVacancyLangs,
+    (l) => (l === "hi" ? url("/hi/chart-vacancy") : url("/chart-vacancy")),
+  );
+  const chartVacancyRoutes: MetadataRoute.Sitemap = chartVacancyLangs.map(
+    (lang) => ({
+      url: lang === "hi" ? url("/hi/chart-vacancy") : url("/chart-vacancy"),
+      alternates: { languages: chartVacancyAlternates },
+    }),
+  );
 
   // Glossary: index + term pages, per language that has a translation file.
   const glossaryTerms = getAllGlossaryTerms();
@@ -146,6 +157,7 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...homeRoutes,
+    ...chartVacancyRoutes,
     ...staticRoutes,
     ...glossaryRoutes,
     ...trainRouteRoutes,

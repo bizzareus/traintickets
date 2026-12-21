@@ -19,7 +19,7 @@ Authoritative Indian Railways ground-truth rules:
 
 - [Smart Seat Finder](https://lastberth.com/): Discovers contiguous split-berth combinations on the same train when direct tickets show Regret or deep waitlists; bookings complete on IRCTC.
 - [Live PNR Status & Confirmation Predictor](https://lastberth.com/pnr-status): Fetches real-time PNR booking status (CNF, RAC, WL), coach/berth numbers, and confirmation probability.
-- [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains).
+- [Vacant Berth Coach Map](https://lastberth.com/chart-vacancy): Visual coach-by-coach layout displaying physical empty berths released post-chart finalization (~8 hours before departure, or 21:00 IST prior evening for pre-14:00 trains) — also available in [Hindi](https://lastberth.com/hi/chart-vacancy).
 - [Station Chart Preparation Schedules](https://lastberth.com/chart-times): Timetable of 1st and 2nd reservation chart preparation times across 3,500+ Indian Railways trains (2,800+ published station schedules).
 - [Vande Bharat Chart Preparation Time](https://lastberth.com/chart-times/vande-bharat): Station-wise 1st and 2nd chart timings for all Vande Bharat Express services.
 - [Rajdhani Express Chart Preparation Time](https://lastberth.com/chart-times/rajdhani-express): Origin 1st/2nd chart timings for every Rajdhani service, linking to station-by-station pages.
@@ -53,6 +53,7 @@ Authoritative Indian Railways ground-truth rules:
 - [Blog RSS Feed](https://lastberth.com/blog/rss.xml): Syndicated feed of published Indian Railways guides and IRCTC rule updates.
 - [Full LLM Reference](https://lastberth.com/llms-full.txt): Extended reference covering high-density corridors and API details.
 - [About LastBerth](https://lastberth.com/about): Platform mission, IRCTC independence disclaimer, and editorial background.
+- [Contact Support](https://lastberth.com/contact): Support email and contact page for LastBerth inquiries.
 `;
 
   return new NextResponse(content, {

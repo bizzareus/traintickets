@@ -164,6 +164,17 @@ const rootEntityJsonLd = {
         email: "support@lastberth.com",
         url: `${baseUrl}/contact`,
       },
+      areaServed: {
+        "@type": "Country",
+        name: "India",
+      },
+      knowsAbout: [
+        "Indian Railways",
+        "IRCTC Reservation Charts",
+        "Train Seat Availability",
+        "PNR Status",
+        "Tatkal Booking Rules",
+      ],
       sameAs: ["https://linkedin.com/in/kartikarora"],
     },
     {

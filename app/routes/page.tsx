@@ -44,8 +44,34 @@ export default async function RoutesDirectoryPage() {
     { name: "Train Routes", item: canonicalUrl },
   ]);
 
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#collection`,
+    name: "Popular Indian Railways Train Routes",
+    description:
+      "Directory of Indian Railways intercity corridors with timetables, boarding stations, and live seat search.",
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: routes.length,
+      itemListElement: routes.slice(0, 50).map((route, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: `${route.originCity} to ${route.destinationCity}`,
+        url: `${baseUrl}/routes/${route.slug}`,
+      })),
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

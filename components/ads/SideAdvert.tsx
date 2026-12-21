@@ -34,6 +34,7 @@ interface SideAdvertProps {
   /** Serve the static asset directly (skip `/_next/image`). */
   unoptimized?: boolean;
   creativeId?: string;
+  loading?: "lazy" | "eager";
 }
 
 interface MobileAdvertProps {
@@ -51,6 +52,7 @@ interface MobileAdvertProps {
   /** Serve the static asset directly (skip `/_next/image`). */
   unoptimized?: boolean;
   creativeId?: string;
+  loading?: "lazy" | "eager";
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
@@ -81,6 +83,7 @@ function AdvertImage({
   className,
   sizes,
   unoptimized,
+  loading = "lazy",
 }: {
   src: string;
   alt: string;
@@ -89,6 +92,7 @@ function AdvertImage({
   className?: string;
   sizes?: string;
   unoptimized?: boolean;
+  loading?: "lazy" | "eager";
 }) {
   // Remote URLs from PostHog may not be on an allowlisted host — use <img>.
   if (isRemoteAdvertImageSrc(src)) {
@@ -100,7 +104,7 @@ function AdvertImage({
         width={width}
         height={height}
         className={className}
-        loading="lazy"
+        loading={loading}
         decoding="async"
       />
     );
@@ -114,6 +118,7 @@ function AdvertImage({
       height={height}
       sizes={sizes}
       className={className}
+      loading={loading}
       priority={false}
       unoptimized={unoptimized}
     />
@@ -155,9 +160,11 @@ export function MakeMyTripSideAdvert({
 export function MakeMyTripMobileAdvert({
   className,
   utmMedium = "external_website_homepage",
+  loading = "eager",
 }: {
   className?: string;
   utmMedium?: AdvertUtmMedium;
+  loading?: "lazy" | "eager";
 } = {}) {
   const creative = useSideAdvertCreative();
   return (
@@ -172,6 +179,7 @@ export function MakeMyTripMobileAdvert({
       imageWidth={MAKEMYTRIP_ADVERT.mobileImageWidth}
       imageHeight={MAKEMYTRIP_ADVERT.mobileImageHeight}
       creativeId={creative.id}
+      loading={loading}
       unoptimized
     />
   );
@@ -383,6 +391,7 @@ export function MobileAdvert({
   imageHeight = 400,
   unoptimized = false,
   creativeId,
+  loading = "eager",
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const href = resolveAdvertHref({
@@ -440,6 +449,7 @@ export function MobileAdvert({
             height={imageHeight}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.005]"
+            loading={loading}
             unoptimized={unoptimized}
           />
         </a>
