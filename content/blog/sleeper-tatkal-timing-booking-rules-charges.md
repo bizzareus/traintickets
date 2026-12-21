@@ -1,8 +1,8 @@
 ---
-title: "Sleeper Tatkal Timing: Rules, Charges & Booking Guide (2026)"
-description: "Sleeper Tatkal timing opens at 11:00 AM IST daily. Learn 10:50 AM login hacks, Aadhaar OTP rules, ₹100-₹200 charges, Master List, and confirmed seat tricks."
+title: "Sleeper Tatkal Timing: 10:50 AM Login, Charges & Hacks (2026)"
+description: "Beat the 90-second Sleeper Tatkal sellout: check exact opening & login times, mandatory Aadhaar OTP rules, ₹100–₹200 caps, zero-refund traps & TQWL fixes."
 date: "2026-11-24"
-updated: "2026-12-01"
+updated: "2026-12-21"
 tags:
   - sleeper tatkal timing
   - tatkal booking rules
@@ -19,7 +19,7 @@ IRCTC opens **Sleeper Tatkal booking daily at exactly 11:00 AM IST**, one day pr
 
 ---
 
-> ### Looking for Confirmed Sleeper Berths on High-Demand Routes?
+> **Looking for Confirmed Sleeper Berths on High-Demand Routes?**
 >
 > When direct Sleeper Tatkal quotas evaporate or throw Waitlist (TQWL) within two minutes, LastBerth searches adjacent station quotas and contiguous split legs on the same train to find confirmed seats.
 >
@@ -97,7 +97,7 @@ To guarantee fair public access during peak rush hours, Indian Railways enforces
 2. **Strict Agent Embargo:** IRCTC authorized agents (including web portals, corporate travel agents, and physical retail agents) cannot search or book Tatkal tickets during the first 30 minutes of opening. For Sleeper class, this embargo runs from **11:00 AM to 11:30 AM IST**.
 3. **No Concessions or Subsidies:** No fare concessions (senior citizens, Divyangjan, students, accredited journalists, or medical patients) apply to Tatkal quota bookings. Every traveler must pay the full adult fare plus the Tatkal surcharge.
 4. **Single Active User Session:** CRIS restricts each registered account to a single active login across browsers. Attempting to open multiple tabs or logging in simultaneously on both mobile app and desktop causes immediate session termination.
-5. **Monthly Account Limits:** Standard unverified IRCTC accounts can book up to 12 tickets per month, while Aadhaar-verified user profiles can book up to 24 tickets per month, provided at least one traveler on the booking is verified.
+5. **Monthly Account Limits & Maintenance Blackout:** Standard unverified IRCTC accounts can book up to 12 tickets per month, while Aadhaar-verified user profiles can book up to 24 tickets per month, provided at least one traveler on tickets 13–24 is Aadhaar-authenticated. Also note that IRCTC's daily server maintenance runs from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**, pausing all bookings and TDR filings for 35 minutes, and **Amrit Bharat Express** and **Vande Bharat Sleeper** trains do not offer Tatkal quotas.
 
 ---
 

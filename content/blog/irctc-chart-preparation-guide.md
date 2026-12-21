@@ -1,8 +1,8 @@
 ---
 title: "IRCTC Chart Preparation Time: 1st & 2nd Chart Rules (2026)"
-description: "When is IRCTC chart prepared? Check exact 1st chart (~8 hours prior / 21:00 night rule) & 2nd chart (30 mins) timings for Vande Bharat, Shatabdi & Express."
+description: "Check IRCTC 1st chart (~8h prior / 21:00 night rule) & 2nd chart (~30m) timings for Express, Vande Bharat & Shatabdi, plus 10% off CURR_AVBL rules."
 date: "2026-05-15"
-updated: "2026-11-17"
+updated: "2026-12-21"
 tags:
   - chart preparation
   - irctc
@@ -15,7 +15,7 @@ tags:
 
 ## TL;DR
 
-**IRCTC prepares the first reservation chart roughly 8 hours before train departure, or at 21:00 IST the previous evening for morning trains departing before 14:00.** A second, final chart is finalized **30 to 15 minutes before departure** to record last-minute cancellations and Current Availability bookings. For premium trains like Vande Bharat Express and Shatabdi Express, early morning runs follow the strict 21:00 previous-evening rule. Fully waitlisted e-tickets are automatically cancelled with a 100% refund, while vacant seats can be booked under Current Availability (`CURR_AVBL`) at a 10% base discount until 15 minutes before departure.
+**IRCTC prepares the first reservation chart roughly 8 hours before train departure, or at 21:00 IST the previous evening for morning trains departing before 14:00.** A second, final chart is finalized **~30 minutes before departure** (up to 15 minutes on select Vande Bharat trains) to record last-minute cancellations and Current Availability bookings. Fully waitlisted e-tickets auto-cancel with a 100% refund, while remaining vacant seats sell under Current Availability (`CURR_AVBL`) at a 10% base fare discount.
 
 > **Plan Your Journey with Live Chart Tracking:** Track live chart status and discover confirmed split-berth options across Indian Railways:
 >
@@ -24,6 +24,8 @@ tags:
 > - [Search Mumbai to Bengaluru Berths](/?from=CSMT&to=SMVB&fromName=Mumbai%20CSMT&toName=SMVT%20Bengaluru&src=blog_chart_guide)
 > - [View Live Vacant Berths on Chart Vacancy](/chart-vacancy)
 > - [Track Historical Chart Preparation Times](/chart-times)
+>
+> _Disclaimer: LastBerth is an independent search and discovery tool. We are not IRCTC or Indian Railways; all bookings and cancellations must be completed on official IRCTC portals._
 
 ---
 
@@ -44,11 +46,11 @@ If you are boarding at an intermediate station rather than the train's originati
 
 ## When Is the Second and Final Train Chart Prepared?
 
-**The second and final reservation chart is prepared 30 minutes to 15 minutes before scheduled train departure from the originating station. This final chart captures last-minute cancellations made after the first chart, seats allotted to RAC passengers, and new confirmed tickets booked under Current Availability (CURR_AVBL). Once printed, no further online bookings or cancellations are permitted.**
+**The second and final reservation chart is prepared approximately 30 minutes before scheduled train departure from the originating station (with select Vande Bharat trains keeping Current Availability open until 15 minutes prior). This final chart captures post-chart cancellations, RAC promotions, and Current Availability (CURR_AVBL) bookings before closing online ticketing.**
 
 The second chart serves as the definitive legal passenger manifest for the journey:
 
-1. **Current Reservation cutoff:** Online booking on IRCTC and PRS counter booking for the train officially closes when the second chart is prepared (typically 15 to 30 minutes before departure).
+1. **Current Reservation cutoff:** Online booking on IRCTC and PRS counter booking for standard trains close when the second chart is prepared (~30 minutes before departure, or up to 15 minutes prior on select Vande Bharat runs). Also note that IRCTC's daily server maintenance runs from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**, pausing all bookings and TDR filings for 35 minutes.
 2. **Final RAC promotion:** Any berths vacated by passengers who cancelled between the first and second charts are allotted to RAC passengers in order of priority.
 3. **Waitlist auto-cancellation:** Any online e-ticket that remains on the waiting list after second chart preparation is automatically dropped from the passenger manifest.
 
@@ -56,7 +58,7 @@ The second chart serves as the definitive legal passenger manifest for the journ
 
 ## When Is Vande Bharat Chart Prepared: Morning vs Evening Rules
 
-**The first reservation chart for Vande Bharat Express is prepared 4 to 8 hours before departure, with early morning services leaving before 14:00 finalized the previous evening between 20:00 and 21:00 IST. The second and final chart is finalized 30 to 15 minutes before departure, opening Current Availability at a 10% base discount.**
+**The first reservation chart for Vande Bharat Express is prepared approximately 8 hours before departure, with morning services leaving before 14:00 finalized the previous evening at 21:00 IST. The second chart locks ~30 minutes before departure, while select Vande Bharat Chair Car trains allow Current Availability bookings up to 15 minutes prior.**
 
 Because the vast majority of Vande Bharat Express services are daytime intercity chair cars (operating with AC Chair Car CC and Executive Class EC), their charting dynamics have distinct operational features:
 
@@ -72,7 +74,7 @@ For flagship morning trains like the New Delhi to Varanasi Vande Bharat (22436, 
 
 For afternoon and evening runs like the Mumbai CSMT to Jalna Vande Bharat (20705, departing 13:10 PM) or New Delhi to Shri Mata Vaishno Devi Katra Vande Bharat (22439, departing 15:00 PM):
 
-- **First Chart Preparation:** Prepared **4 to 6 hours before departure**, typically between 09:30 AM and 11:30 AM IST on the day of travel.
+- **First Chart Preparation:** Prepared **~8 hours prior** (afternoon/evening departures), with morning departures before 14:00 prepared the **previous evening at 21:00 IST**.
 - **Current Availability Window:** Unoccupied seats immediately open for online booking at a 10% discount on base fares.
 
 ### 3. Critical Vande Bharat Distinction: No RAC Category
@@ -84,10 +86,10 @@ Unlike conventional mail and express trains where waitlisted passengers advance 
 
 ### 4. Vande Bharat Sleeper Services (Overnight Rakes)
 
-On new overnight Vande Bharat Sleeper routes (such as 27651/27652 Mumbai to Bengaluru, 27421/27422 Varanasi to Delhi, and 27575/27576 Howrah to Kamakhya), charting follows overnight express rules:
+On overnight Vande Bharat Sleeper routes (such as 27651/27652 Mumbai CSMT to SMVT Bengaluru, 27421/27422 Varanasi to New Delhi, and 27575/27576 Howrah to Kamakhya), charting follows ~8-hour overnight express timelines:
 
-- Evening departures (e.g., 27652 departing SMVB at 19:45 IST) have their first chart prepared between **11:30 AM and 13:00 IST** on departure day.
-- Boarding is strictly restricted to confirmed ticket holders. Under Section 138 of the Railways Act, passengers attempting to travel on waitlisted e-tickets face a flat ₹500 penalty.
+- Evening departures (e.g., 27652 departing SMVB at 19:45 IST) have their first chart prepared around **11:30 AM to 12:30 PM IST** on departure day.
+- Unlike conventional Mail/Express trains, Vande Bharat Sleeper has **no RAC category** and **no Tatkal quota**. Boarding is strictly restricted to confirmed ticket holders; under Section 138 of the Railways Act (Jan Vishwas Act 2026), passengers attempting to board on unconfirmed tickets face a flat ₹500 penalty plus fare difference.
 
 ---
 
@@ -124,18 +126,18 @@ Jan Shatabdi trains (such as the 12023 Howrah to Patna Jan Shatabdi, 12076 Kozhi
 
 ## How Do Chart Preparation Timings Compare Across Vande Bharat, Shatabdi and Express Trains?
 
-**Indian Railways enforces distinct charting milestones based on departure time windows and train categories. The table below compares first and second chart preparation times, Current Availability booking cutoffs, and RAC eligibility across all primary train types:**
+**Indian Railways enforces distinct charting milestones based on scheduled departure windows, train category, and coach type, with first charts finalizing roughly 8 hours prior or at 21:00 IST the previous night. The table below compares charting times, Current Availability cutoffs, and RAC eligibility across trains:**
 
-| Train Category               | Example Train Numbers | Departure Window                     | First Chart Preparation Time                 | Second Chart Preparation Time  | Current Availability Cutoff    | RAC Available?              |
-| :--------------------------- | :-------------------- | :----------------------------------- | :------------------------------------------- | :----------------------------- | :----------------------------- | :-------------------------- |
-| **Vande Bharat Chair Car**   | 22436, 20661, 22225   | Morning (05:00–13:59)                | **Previous Night 20:00–21:00 IST**           | 30 to 15 mins before departure | 15 mins before departure       | **No RAC (Direct to CNF)**  |
-| **Vande Bharat Chair Car**   | 20705, 22439, 20833   | Afternoon/Evening (14:00–23:59)      | **4 to 6 hours prior (10:00–12:30)**         | 30 to 15 mins before departure | 15 mins before departure       | **No RAC (Direct to CNF)**  |
-| **Vande Bharat Sleeper**     | 27651/52, 27421/22    | Evening/Night (19:00–21:00)          | **4 to 8 hours prior (11:30–14:00)**         | 30 to 15 mins before departure | 30 mins before departure       | Yes (RAC in 2A/3A)          |
-| **Shatabdi Express**         | 12002, 12004, 12015   | Morning (05:00–13:59)                | **Previous Night 21:00 IST**                 | 30 to 15 mins before departure | 15 to 30 mins before departure | **No RAC (Direct to CNF)**  |
-| **Shatabdi Express**         | 12003, 12016, 12030   | Afternoon/Evening (14:00–20:00)      | **4 hours prior (11:00–13:00)**              | 30 to 15 mins before departure | 15 to 30 mins before departure | **No RAC (Direct to CNF)**  |
-| **Jan Shatabdi Express**     | 12023, 12076, 12092   | Morning (05:00–13:59)                | **Previous Night 21:00 IST**                 | 30 to 15 mins before departure | 15 to 30 mins before departure | **No RAC in CC; Yes in 2S** |
-| **Rajdhani / Tejas Express** | 12951, 12424, 22692   | Late Afternoon/Evening (16:00–21:00) | **4 to 6 hours prior (12:00–15:00)**         | 30 mins before departure       | 30 mins before departure       | Yes (RAC in 2A/3A)          |
-| **Standard Mail / Express**  | 11077, 11301, 12303   | Anytime (24 Hours)                   | **4 to 8 hours prior (or 21:00 night rule)** | 30 mins before departure       | 30 mins before departure       | Yes (RAC in SL/3A/2A)       |
+| Train Category               | Example Train Numbers | Departure Window                     | First Chart Preparation Time             | Second Chart Preparation Time | Current Availability Cutoff    | RAC Available?              |
+| :--------------------------- | :-------------------- | :----------------------------------- | :--------------------------------------- | :---------------------------- | :----------------------------- | :-------------------------- |
+| **Vande Bharat Chair Car**   | 22436, 20661, 22225   | Morning (05:00–13:59)                | **Previous Night 21:00 IST**             | ~30 mins before departure     | Up to 15 mins before departure | **No RAC (Direct to CNF)**  |
+| **Vande Bharat Chair Car**   | 20705, 22439, 20833   | Afternoon/Evening (14:00–23:59)      | **~8 hours prior**                       | ~30 mins before departure     | Up to 15 mins before departure | **No RAC (Direct to CNF)**  |
+| **Vande Bharat Sleeper**     | 27651/52, 27421/22    | Evening/Night (19:00–21:00)          | **~8 hours prior**                       | ~30 mins before departure     | 30 mins before departure       | **No RAC (Confirmed only)** |
+| **Shatabdi Express**         | 12002, 12004, 12015   | Morning (05:00–13:59)                | **Previous Night 21:00 IST**             | ~30 mins before departure     | 15 to 30 mins before departure | **No RAC (Direct to CNF)**  |
+| **Shatabdi Express**         | 12003, 12016, 12030   | Afternoon/Evening (14:00–20:00)      | **~8 hours prior**                       | ~30 mins before departure     | 15 to 30 mins before departure | **No RAC (Direct to CNF)**  |
+| **Jan Shatabdi Express**     | 12023, 12076, 12092   | Morning (05:00–13:59)                | **Previous Night 21:00 IST**             | ~30 mins before departure     | 15 to 30 mins before departure | **No RAC in CC; Yes in 2S** |
+| **Rajdhani / Tejas Express** | 12951, 12424, 22692   | Late Afternoon/Evening (16:00–21:00) | **~8 hours prior**                       | ~30 mins before departure     | 30 mins before departure       | Yes (RAC in 2A/3A)          |
+| **Standard Mail / Express**  | 11077, 11301, 12303   | Anytime (24 Hours)                   | **~8 hours prior (or 21:00 night rule)** | ~30 mins before departure     | 30 mins before departure       | Yes (RAC in SL/3A/2A)       |
 
 ---
 
@@ -145,15 +147,15 @@ Jan Shatabdi trains (such as the 12023 Howrah to Patna Jan Shatabdi, 12076 Kozhi
 
 Here is a side-by-side comparison of the two charting stages:
 
-| Feature / Rule             | First Reservation Chart                                                   | Second (Final) Reservation Chart                                |
-| :------------------------- | :------------------------------------------------------------------------ | :-------------------------------------------------------------- |
-| **Preparation Timing**     | **8 hours before departure** (or 21:00 previous night for morning trains) | **30 to 15 minutes before departure**                           |
-| **Primary Purpose**        | Finalizes initial seat allotments and merges all special quotas           | Captures late cancellations and Current Availability bookings   |
-| **Quota Berth Release**    | Unused VIP, EQ, Defense, and Tourist quotas released to waitlist          | Berths vacated by late cancellations assigned to RAC passengers |
-| **Current Availability**   | Opens immediately after first charting at base fare or 10% discount       | Closes permanently upon second chart preparation                |
-| **Waitlist Resolution**    | WL passengers may advance to RAC or Confirmed status                      | Remaining waitlisted e-tickets are auto-cancelled               |
-| **Booking & Cancellation** | Current booking opens; confirmed cancellation incurs 50% fee              | All online cancellations and bookings strictly closed           |
-| **Passenger Notification** | SMS sent with initial coach and berth allocation                          | Final status updated on IRCTC app, website, and station charts  |
+| Feature / Rule             | First Reservation Chart                                                    | Second (Final) Reservation Chart                                     |
+| :------------------------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| **Preparation Timing**     | **~8 hours before departure** (or 21:00 previous night for morning trains) | **~30 minutes before departure** (15m cutoff on select Vande Bharat) |
+| **Primary Purpose**        | Finalizes initial seat allotments and merges all special quotas            | Captures late cancellations and Current Availability bookings        |
+| **Quota Berth Release**    | Unused VIP, EQ, Defense, and Tourist quotas released to waitlist           | Berths vacated by late cancellations assigned to RAC passengers      |
+| **Current Availability**   | Opens immediately after first charting at base fare or 10% discount        | Closes permanently upon second chart preparation                     |
+| **Waitlist Resolution**    | WL passengers may advance to RAC or Confirmed status                       | Remaining waitlisted e-tickets are auto-cancelled                    |
+| **Booking & Cancellation** | Current booking opens; confirmed cancellation incurs 50% fee               | All online cancellations and bookings strictly closed                |
+| **Passenger Notification** | SMS sent with initial coach and berth allocation                           | Final status updated on IRCTC app, website, and station charts       |
 
 ---
 
@@ -192,7 +194,7 @@ Key rules governing post-chart waitlisted tickets include:
 If a partially confirmed group decides not to travel because some members remain waitlisted, they must follow the refund rules:
 
 1. **Online TDR filing:** An online Ticket Deposit Receipt (TDR) must be filed on the IRCTC website or app at least **30 minutes before scheduled train departure**.
-2. **Refund entitlement:** All passengers on the PNR (both confirmed and waitlisted) are entitled to a full refund of fare, minus the standard clerkage fee of ₹60 per passenger.
+2. **Refund entitlement:** All passengers on the PNR (both confirmed and waitlisted) are entitled to a full refund of fare, minus the standard clerkage fee of ₹60 per passenger (plus 5% GST for AC classes).
 3. **Late filing forfeiture:** If the TDR is not filed within the 30-minute pre-departure window, the entire fare for confirmed passengers is forfeited.
 
 ---
@@ -227,15 +229,15 @@ Rather than manually searching dozens of intermediate stations, LastBerth's [Sma
 
 ### When is chart prepared for trains leaving before 8 AM or 12 PM?
 
-For early morning trains departing between 00:01 and 14:00 (2:00 PM), the first reservation chart is prepared the previous evening at **21:00 (9:00 PM)**. The second and final chart is prepared 30 to 15 minutes before scheduled departure on the morning of travel.
+For early morning trains departing between 00:01 and 14:00 (2:00 PM), the first reservation chart is prepared the previous evening at **21:00 (9:00 PM)**. The second and final chart is prepared approximately **30 minutes before scheduled departure** on the morning of travel.
 
 ### What is Vande Bharat chart preparation time for a morning train?
 
-For morning Vande Bharat trains departing before 14:00 (such as 22436 New Delhi to Varanasi at 06:00 AM or 22225 Mumbai to Solapur at 06:05 AM), the first chart is prepared the previous evening between **20:00 and 21:00 IST**. The second chart is finalized 15 to 30 minutes before morning departure.
+For morning Vande Bharat trains departing before 14:00 (such as 22436 New Delhi to Varanasi at 06:00 AM or 22225 Mumbai to Solapur at 06:05 AM), the first chart is prepared the previous evening at **21:00 IST**. The second chart is finalized ~30 minutes before departure, with Current Availability open up to 15 minutes prior on select runs.
 
 ### When is Shatabdi Express chart prepared?
 
-Shatabdi Express trains departing early morning (such as 12002 Bhopal Shatabdi or 12004 Lucknow Shatabdi leaving around 06:00 AM) have their first chart prepared at **21:00 IST the previous night**. Return afternoon Shatabdis have their first chart prepared approximately 4 hours before departure (around 11:30 AM to 12:30 PM IST).
+Shatabdi Express trains departing early morning (such as 12002 Bhopal Shatabdi or 12004 Lucknow Shatabdi leaving around 06:00 AM) have their first chart prepared at **21:00 IST the previous night**. Return afternoon Shatabdis departing after 14:00 have their first chart prepared approximately 8 hours before departure.
 
 ### Does Vande Bharat have RAC after chart preparation?
 
@@ -247,7 +249,7 @@ Yes, unsold seats on Vande Bharat and Shatabdi trains become available as **Curr
 
 ### Can you cancel a confirmed ticket after chart preparation?
 
-No refund is granted if a confirmed ticket is cancelled online less than 4 hours before departure or after first chart preparation (whichever is earlier). However, if your train is delayed by more than 3 hours, you can file a TDR online before the train departs to receive a 100% full refund.
+No refund is granted on regular trains if a confirmed ticket is cancelled less than 4 hours before departure or after first chart preparation (whichever is earlier), and Vande Bharat Sleeper / Amrit Bharat II tickets have an **8-hour** zero-refund cutoff under Notification G.S.R. 41(E). However, if your train is delayed by more than 3 hours, you can file a TDR online before actual departure for a 100% refund.
 
 ### Is a waitlisted online e-ticket valid for boarding after chart preparation?
 
@@ -255,7 +257,7 @@ No, fully waitlisted e-tickets are automatically cancelled upon second charting 
 
 ### What is current availability in IRCTC after charting?
 
-Current Availability (`CURR_AVBL` or `CURR AVL`) refers to unsold berths that go on sale after first chart preparation. Current reservation tickets are 100% confirmed seats with allocated coach and berth numbers, bookable online or at station counters until 15 to 30 minutes before departure.
+Current Availability (`CURR_AVBL` or `CURR AVL`) refers to unsold berths that go on sale after first chart preparation. Current reservation tickets are 100% confirmed seats with allocated coach and berth numbers, bookable online at a 10% base fare discount until ~30 minutes before departure (or 15 minutes on select Vande Bharat trains).
 
 ### How much refund do you get if a waitlisted e-ticket is dropped?
 
