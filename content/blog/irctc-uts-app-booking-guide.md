@@ -2,7 +2,7 @@
 title: "RailOne App: Ticket Validity, UTS Migration & GPS (2026)"
 description: "Check RailOne unreserved ticket validity (1-hour vs 3-hour & 2-hour platform rules), UTS R-Wallet migration, geofence limits, 3% discount, and ₹500 fines."
 date: "2026-06-23"
-updated: "2026-12-13"
+updated: "2026-12-21"
 tags:
   - train booking
   - irctc
@@ -128,13 +128,13 @@ That built-in prediction gives a quick estimate, but when direct routes show hig
 
 - [Smart Seats & PNR Status](/) surfaces confirmed split-ticket segments across stations on the exact same train.
 - [Chart Vacancy](/chart-vacancy) displays empty berths released coach by coach after charting.
-- [Chart Times](/chart-times) tracks historical chart finalization schedules (~8 to 10 hours prior, or 20:00–21:00 IST the previous evening for pre-14:00 departures).
+- [Chart Times](/chart-times) tracks historical chart finalization schedules (~8 hours prior, or 21:00 IST the previous evening for pre-14:00 departures).
 
 ---
 
 ## Should You Use RailOne Tickets When Reserved Tickets Are Waitlisted?
 
-**Using a RailOne general ticket is a legal backup only if you board unreserved general coaches, because auto-cancelled waitlisted e-tickets hold zero boarding permission. Before defaulting to general compartments, check 10% discounted Current Availability (CURR_AVBL) berths released ~8 to 10 hours before departure.**
+**Using a RailOne general ticket is a legal backup only if you board unreserved general coaches, because auto-cancelled waitlisted e-tickets hold zero boarding permission. Before defaulting to general compartments, check 10% discounted Current Availability (CURR_AVBL) berths released ~8 hours before departure.**
 
 Remember that **WL full form is Waiting List**, and tickets follow the queue **WL (Waiting List) -> RAC (Reservation Against Cancellation) -> Confirmed**. Online waitlisted e-tickets cancel automatically after final charting (30 to 45 minutes prior to departure) and never permit entry into Sleeper or AC coaches.
 

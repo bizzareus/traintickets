@@ -2,7 +2,7 @@
 title: "Jammu Srinagar Vande Bharat (26407/26408): Timings & Fare"
 description: "New 3rd Jammu Tawi–Srinagar Vande Bharat (26407/26408): Dec 19 launch timings, Katra & Udhampur stops, Banihal skip, CC/EC fares, Tatkal & booking rules."
 date: "2026-12-20"
-updated: "2026-12-20"
+updated: "2026-12-21"
 tags:
   - train booking
   - irctc
@@ -107,7 +107,7 @@ Under **Railway Board Commercial Circular No. 21/2026 (December 17, 2026)**, pas
 
 Plan your booking around these IRCTC timing rules so you never lose a seat at checkout:
 
-1. **First Chart Preparation:** For **26407** (departing 10:30 IST, before 14:00), IRCTC prepares the first chart the **previous evening between 20:00 and 21:00 IST**. For **26408** (departing 16:00 IST), the first chart prepares **~8 hours prior** (around 08:00 IST).
+1. **First Chart Preparation:** For **26407** (departing 10:30 IST, before 14:00), IRCTC prepares the first chart the **previous evening at 21:00 IST (9:00 PM)**. For **26408** (departing 16:00 IST), the first chart prepares **~8 hours prior** (around 08:00 IST).
 2. **Current Availability (`CURR_AVBL`):** Unclaimed quota seats open post-charting at a **10% base fare discount** and remain bookable until **15 to 30 minutes before departure**. Track open seats live on [Chart Vacancy](/chart-vacancy) and monitor finalization windows on [Chart Times](/chart-times).
 3. **Nightly Server Blackout:** Avoid attempting bookings or modifications between **11:45 PM and 12:20 AM IST**, when IRCTC servers shut down daily for maintenance.
 4. **Split-Seat Strategy:** If `JAT` to `SINA` shows Waitlist or `REGRET`, check whether `JAT` to `SVDK` plus `SVDK` to `SINA` holds open seats on the same train using [LastBerth Smart Seats](/?from=JAT&to=SINA&fromName=Jammu%20Tawi&toName=Srinagar&src=blog_jat_srinagar_vb).
@@ -148,7 +148,7 @@ Vande Bharat trains have **no RAC** status because they carry seated Chair Car c
 
 ### When is the reservation chart prepared for 26407 and 26408?
 
-Because Train 26407 departs at 10:30 AM (before 2:00 PM), its first chart prepares the **previous evening around 8:00 PM to 9:00 PM IST**. Train 26408 (4:00 PM departure) prepares its first chart roughly **8 hours before departure** around 8:00 AM IST, with final `CURR_AVBL` sales closing 15 to 30 minutes before departure.
+Because Train 26407 departs at 10:30 AM (before 2:00 PM), its first chart prepares the **previous evening at 21:00 IST (9:00 PM)**. Train 26408 (4:00 PM departure) prepares its first chart roughly **8 hours before departure** around 8:00 AM IST, with final `CURR_AVBL` sales closing 15 to 30 minutes before departure.
 
 ---
 

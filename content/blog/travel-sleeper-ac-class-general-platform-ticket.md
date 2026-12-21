@@ -2,7 +2,7 @@
 title: "General Ticket in Sleeper Class: ₹500 Fine & TTE Rules 2026"
 description: "Caught with a general or platform ticket in Sleeper or 3A? Check the ₹500 Section 138 fine, when TTEs upgrade you onboard, night rules & legal seat fixes."
 date: "2026-06-12"
-updated: "2026-12-20"
+updated: "2026-12-21"
 tags:
   - general ticket
   - platform ticket
@@ -140,7 +140,7 @@ Compare the booking windows, prices, and confirmation guarantees of every legal 
 | Legal Travel Option                    | Booking Window                 | Pricing & Discounts        | Confirmation Guarantee                  | Best Use Case                       |
 | :------------------------------------- | :----------------------------- | :------------------------- | :-------------------------------------- | :---------------------------------- |
 | **General Coach (`GS` / `UR`)**        | Up to train departure          | Base unreserved fare       | Open seating (No berth)                 | Short daytime trips, budget travel  |
-| **Current Availability (`CURR_AVBL`)** | ~8–10h to 30m before departure | **10% base fare discount** | **100% confirmed** berth                | Last-minute travel post first chart |
+| **Current Availability (`CURR_AVBL`)** | ~8h to 15–30m before departure | **10% base fare discount** | **100% confirmed** berth                | Last-minute travel post first chart |
 | **Smart Seats Split Booking**          | Standard & post-chart windows  | Normal segment fares       | **100% confirmed** berths on same train | Bypassing direct `WL` / `REGRET`    |
 | **Onboard TTE EFT Regularization**     | After departure (if vacant)    | Fare diff + ₹500 fine      | Contingent on HHT vacancy               | Unavoidable medical emergencies     |
 
@@ -150,7 +150,7 @@ Skip station ticket lines by purchasing paperless unreserved tickets on the offi
 
 ### 2. Grab Current Availability (`CURR_AVBL`) at a 10% Discount
 
-First reservation charts are finalized **~8 to 10 hours before scheduled departure** (or between **20:00 and 21:00 IST** the previous evening for trains departing before 14:00). Unallocated VIP and quota berths are immediately released as `CURR_AVBL` at a **10% base fare discount**, bookable until the second chart closes **30 to 45 minutes before departure**. Remember to avoid IRCTC's daily maintenance blackout from **11:45 PM to 12:20 AM IST**. Read our full [Current Availability (`CURR_AVBL`) guide](/blog/irctc-current-availability-explained).
+First reservation charts are finalized **~8 hours before scheduled departure** (or at **21:00 IST / 9:00 PM** the previous evening for trains departing before 14:00). Unallocated VIP and quota berths are immediately released as `CURR_AVBL` at a **10% base fare discount**, bookable until **15 to 30 minutes before departure** (up to second chart preparation). Remember to avoid IRCTC's daily maintenance blackout from **11:45 PM to 12:20 AM IST**. Read our full [Current Availability (`CURR_AVBL`) guide](/blog/irctc-current-availability-explained).
 
 ### 3. Find Contiguous Split Berths on Smart Seats
 
@@ -202,7 +202,7 @@ A general ticket allows open, unreserved seating only in designated `GS`/`UR` co
 
 ### How can I get a confirmed seat on a sold-out train without paying fines?
 
-Check [LastBerth Smart Seats](/) for contiguous split-berth combinations on the same train, track post-charting empty seats on [Chart Vacancy](/chart-vacancy), or monitor [Chart Times](/chart-times) to book discounted Current Availability (`CURR_AVBL`) berths once charts finalize 8 to 10 hours before departure.
+Check [LastBerth Smart Seats](/) for contiguous split-berth combinations on the same train, track post-charting empty seats on [Chart Vacancy](/chart-vacancy), or monitor [Chart Times](/chart-times) to book discounted Current Availability (`CURR_AVBL`) berths once charts finalize ~8 hours before departure.
 
 ---
 

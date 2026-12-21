@@ -2,7 +2,7 @@
 title: "Vande Bharat Booking: Chart Time, Tatkal & Fares (2026)"
 description: "Vande Bharat booking & chart preparation time 2026: 21:00 night rule, 10 AM AC Tatkal window, CC vs EC fares, 15-min current booking & No Food opt-out on IRCTC."
 date: "2026-06-30"
-updated: "2026-12-20"
+updated: "2026-12-21"
 tags:
   - vande bharat
   - vande bharat train
@@ -15,7 +15,7 @@ tags:
 
 ## TL;DR
 
-Vande Bharat Express tickets open 60 days in advance at 08:00 AM IST on IRCTC, while AC Tatkal quotas open strictly at 10:00 AM IST one day prior to journey date. Vande Bharat operates exclusively with AC Chair Car (CC) and Executive Chair Car (EC) sitting rakes, which means RAC (Reservation Against Cancellation) does not exist. Remaining vacant berths release under 10% discounted Current Availability up to 15 minutes before departure.
+Vande Bharat Express tickets open 60 days in advance at 08:00 AM IST on IRCTC, while AC Tatkal quotas open strictly at 10:00 AM IST one day prior to journey date. Daytime Vande Bharat Chair Car services operate exclusively with AC Chair Car (CC) and Executive Chair Car (EC) sitting rakes, which means RAC (Reservation Against Cancellation) does not exist. Remaining vacant berths release under 10% discounted Current Availability up to 15 minutes before departure.
 
 ---
 
@@ -45,13 +45,13 @@ Tatkal reservation provides an emergency booking quota for travelers facing sudd
 
 Under current railway anti-bot security protocols, individual IRCTC accounts can book a maximum of two Tatkal PNRs per day. Tatkal tickets permit a maximum of four passengers per booking transaction, compared to six passengers under general quota bookings. Mandatory dynamic Aadhaar OTP prompts are enforced during the first 30 minutes of the Tatkal booking window to block unauthorized touts.
 
-Confirmed Tatkal tickets carry a strict zero-refund policy upon voluntary passenger cancellation. If your Tatkal booking lands on Tatkal Waiting List (TQWL), note that TQWL clears only when other confirmed Tatkal passengers forfeit their seats. If a TQWL e-ticket remains unconfirmed after chart preparation, IRCTC automatically cancels the ticket and refunds the full base fare minus standard clerkage fees.
+Confirmed Tatkal tickets carry a strict zero-refund policy upon voluntary passenger cancellation. If your Tatkal booking lands on Tatkal Waiting List (TQWL), note that TQWL clears only when other confirmed Tatkal passengers forfeit their seats. If a TQWL e-ticket remains unconfirmed after chart preparation, IRCTC automatically cancels the ticket and issues a 100% full fare refund with zero cancellation or clerkage fees deducted.
 
 ---
 
 ## Does Vande Bharat Have RAC (Reservation Against Cancellation)?
 
-**No, Vande Bharat Express trains do not have RAC (Reservation Against Cancellation) status because all coaches are seated chair cars without sleeper berths. Waiting list tickets on Vande Bharat clear directly from Waiting List (WL) to Confirmed (CNF) status upon passenger cancellations.**
+**No, Vande Bharat Chair Car trains do not have RAC (Reservation Against Cancellation) status because all coaches are seated chair cars without sleeper berths. Waiting list tickets on Vande Bharat clear directly from Waiting List (WL) to Confirmed (CNF) status upon passenger cancellations.**
 
 On traditional sleeper and multi-tier air-conditioned trains (such as Sleeper, 3A, and 2A), an RAC ticket permits two passengers to share a single Side Lower berth as day seating. Because Vande Bharat operates exclusively with AC Chair Car (CC) and Executive Class (EC) rakes, every passenger seat is an individual contoured chair. Splitting or sharing a single passenger chair between two travelers is physically impossible and prohibited by railway operating guidelines.
 
@@ -65,14 +65,14 @@ When a confirmed ticket holder cancels their journey, the system automatically p
 
 ## When Is Vande Bharat Reservation Chart Prepared?
 
-**The first Vande Bharat reservation chart is prepared approximately 8 to 10 hours before scheduled train departure from the originating station. For early morning services departing before 02:00 PM (14:00), the first chart is finalized the previous evening between 08:00 PM and 09:00 PM IST.**
+**The first Vande Bharat reservation chart is prepared approximately 8 hours before scheduled train departure from the originating station. For services departing before 02:00 PM (14:00), the first chart is finalized the previous evening at 21:00 IST (09:00 PM).**
 
 Early charting gives catering teams adequate lead time to prepare fresh meals, assemble sealed trays, and load pantry carts onto the train rake. The second and final reservation chart is locked down 30 to 15 minutes before the train pulls away from the platform. During this final window, Handheld Terminals (HHTs) synchronize with railway reservation servers to upload current passenger manifests.
 
 ```
 Originating Station Departure
    │
-   ├─► ~8 to 10 Hours Before Departure: First Chart Preparation
+   ├─► ~8 Hours Before Departure: First Chart Preparation
    │     • VIP and Emergency quotas released to general queue
    │     • High-priority GNWL tickets upgraded to confirmed berths
    │     • Unsold inventory released as 10% discounted Current Availability (CURR_AVBL)
@@ -82,22 +82,22 @@ Originating Station Departure
          • Final booking cutoff executed; no further online bookings permitted
 ```
 
-For morning Vande Bharat trains departing at 06:00 AM (such as the New Delhi to Varanasi or KSR Bengaluru to Dharwad services), the initial chart preparation takes place around 08:30 PM the night before. Travelers holding waitlisted tickets can check their confirmed status before going to bed rather than waking up in suspense at dawn. You can verify the exact historical chart release pattern for your specific service on [Chart Times](/chart-times).
+For morning Vande Bharat trains departing at 06:00 AM (such as the New Delhi to Varanasi or KSR Bengaluru to Dharwad services), the initial chart preparation takes place at 21:00 IST (09:00 PM) the night before. Travelers holding waitlisted tickets can check their confirmed status before going to bed rather than waking up in suspense at dawn. You can verify the exact historical chart release pattern for your specific service on [Chart Times](/chart-times).
 
 ### Vande Bharat Chart Preparation Timetable Across Major Corridors
 
 The table below outlines scheduled departure times, First Chart preparation milestones, and final chart cutoffs across popular Vande Bharat Express routes:
 
-| Route & Train Name               | Train Number | Scheduled Departure | First Chart Preparation Time       | Final Chart Cutoff    | Schedule & Chart Times Link                                               |
-| :------------------------------- | :----------- | :------------------ | :--------------------------------- | :-------------------- | :------------------------------------------------------------------------ |
-| **New Delhi ➔ Varanasi**         | 22436        | 06:00 IST (NDLS)    | **Previous Night 20:30–21:00 IST** | 05:45 IST (15m prior) | [22436 Chart Times](/chart-times/22436-ndls-bsb-vande-bharat-chart-times) |
-| **KSR Bengaluru ➔ Dharwad**      | 20661        | 05:45 IST (SBC)     | **Previous Night 20:30–21:00 IST** | 05:30 IST (15m prior) | [20661 Chart Times](/chart-times/20661-dwr-vande-bharat-chart-times)      |
-| **Mumbai CSMT ➔ Solapur**        | 22225        | 06:05 IST (CSMT)    | **Previous Night 20:30–21:00 IST** | 05:50 IST (15m prior) | [22225 Chart Times](/chart-times/22225-sur-vande-bharat-chart-times)      |
-| **Mumbai Central ➔ Gandhinagar** | 20901        | 06:10 IST (MMCT)    | **Previous Night 20:30–21:00 IST** | 05:55 IST (15m prior) | [20901 Chart Times](/chart-times/20901-vande-bharat-exp-chart-times)      |
-| **Visakhapatnam ➔ Secunderabad** | 20833        | 05:45 IST (VSKP)    | **Previous Night 20:30–21:00 IST** | 05:30 IST (15m prior) | [20833 Chart Times](/chart-times/20833-vande-bharat-exp-chart-times)      |
-| **Mumbai CSMT ➔ Jalna**          | 20705        | 13:10 IST (CSMT)    | **Departure Day 09:15–10:00 IST**  | 12:55 IST (15m prior) | [20705 Chart Times](/chart-times/20705-vande-bharat-exp-chart-times)      |
-| **New Delhi ➔ Katra**            | 22439        | 15:00 IST (NDLS)    | **Departure Day 10:30–11:30 IST**  | 14:45 IST (15m prior) | [22439 Chart Times](/chart-times/22439-vande-bharat-chart-times)          |
-| **Chennai Central ➔ Coimbatore** | 20643        | 14:15 IST (MAS)     | **Departure Day 09:45–10:30 IST**  | 14:00 IST (15m prior) | [20643 Chart Times](/chart-times/20643-cbe-vande-bharat-chart-times)      |
+| Route & Train Name                | Train Number | Scheduled Departure | First Chart Preparation Time | Final Chart Cutoff    | Schedule & Chart Times Link                                               |
+| :-------------------------------- | :----------- | :------------------ | :--------------------------- | :-------------------- | :------------------------------------------------------------------------ |
+| **New Delhi ➔ Varanasi**          | 22436        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22436 Chart Times](/chart-times/22436-ndls-bsb-vande-bharat-chart-times) |
+| **KSR Bengaluru ➔ Dharwad**       | 20661        | 05:45 IST (SBC)     | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20661 Chart Times](/chart-times/20661-dwr-vande-bharat-chart-times)      |
+| **Mumbai CSMT ➔ Solapur**         | 22225        | 16:05 IST (CSMT)    | **Departure Day ~08:05 IST** | 15:50 IST (15m prior) | [22225 Chart Times](/chart-times/22225-sur-vande-bharat-chart-times)      |
+| **Mumbai Central ➔ Gandhinagar**  | 20901        | 06:00 IST (MMCT)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [20901 Chart Times](/chart-times/20901-vande-bharat-exp-chart-times)      |
+| **Visakhapatnam ➔ Secunderabad**  | 20833        | 05:45 IST (VSKP)    | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20833 Chart Times](/chart-times/20833-vande-bharat-exp-chart-times)      |
+| **H. Sahib Nanded ➔ Mumbai CSMT** | 20705        | 05:20 IST (NED)     | **Previous Night 21:00 IST** | 05:05 IST (15m prior) | [20705 Chart Times](/chart-times/20705-vande-bharat-exp-chart-times)      |
+| **New Delhi ➔ Katra**             | 22439        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22439 Chart Times](/chart-times/22439-vande-bharat-chart-times)          |
+| **Chennai Central ➔ Coimbatore**  | 20643        | 14:15 IST (MAS)     | **Departure Day ~06:15 IST** | 14:00 IST (15m prior) | [20643 Chart Times](/chart-times/20643-cbe-vande-bharat-chart-times)      |
 
 ---
 
@@ -117,12 +117,12 @@ The online booking gateway remains open until exactly 15 minutes before the trai
 
 **Vande Bharat ticket fares range from ₹1,000 to ₹1,850 for AC Chair Car (CC) and ₹1,950 to ₹3,600 for Executive Chair Car (EC), depending on route distance. Total passenger fare includes base fare, reservation charges, superfast surcharges, GST, and route-specific catering fees.**
 
-The train provides two distinct seating tiers designed for different passenger preferences and budgets. AC Chair Car features a 3x2 seat configuration with ergonomic recline, personal reading lamps, and bottle holders. Executive Chair Car features a spacious 2x2 layout with wider armrests, extended footrests, and 360-degree rotating seats that can be aligned toward large panoramic windows.
+The train provides two distinct seating tiers designed for different passenger preferences and budgets. AC Chair Car features a 3x2 seat configuration with ergonomic recline, personal reading lamps, and bottle holders. Executive Chair Car features a spacious 2x2 layout with wider armrests, extended footrests, and 180-degree rotating seats that can be aligned toward large panoramic windows.
 
 | Travel Class             | Seating Layout    | Seat Features                                                          | Average Fare Range | Catering Inclusion               |
 | :----------------------- | :---------------- | :--------------------------------------------------------------------- | :----------------- | :------------------------------- |
 | **AC Chair Car (CC)**    | 3x2 Configuration | Ergonomic recline, fold-down snack table, USB and 3-pin sockets        | ₹1,000 to ₹1,850   | Optional (₹250 to ₹350 per meal) |
-| **Executive Class (EC)** | 2x2 Configuration | 360-degree rotating seats, plush leatherette upholstery, extra legroom | ₹1,950 to ₹3,600   | Optional (₹350 to ₹450 per meal) |
+| **Executive Class (EC)** | 2x2 Configuration | 180-degree rotating seats, plush leatherette upholstery, extra legroom | ₹1,950 to ₹3,600   | Optional (₹350 to ₹450 per meal) |
 
 Dynamic pricing models do not apply to standard Vande Bharat services in the same manner as Suvidha trains. However, catering fees vary depending on the travel duration and meal cycle (morning breakfast, high tea, or executive dinner) falling within the journey timetable.
 
@@ -134,16 +134,16 @@ Dynamic pricing models do not apply to standard Vande Bharat services in the sam
 
 The table below outlines key flagship Vande Bharat services, their train numbers, running days, and typical first chart finalization windows:
 
-| Train Name                   | Train Number  | Primary Corridor                 | Running Days | First Chart Timing     | Route Check                                                                                                                   |
-| :--------------------------- | :------------ | :------------------------------- | :----------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **Varanasi Vande Bharat**    | 22436 / 22435 | New Delhi ↔ Varanasi Jn          | Except Thu   | ~08:30 PM (Prev Night) | [Check Delhi to Varanasi](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_bharat)                 |
-| **Gandhinagar Vande Bharat** | 20901 / 20902 | Mumbai Central ↔ Gandhinagar Cap | Except Sun   | ~08:00 PM (Prev Night) | [Check Mumbai to Gandhinagar](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_bharat)       |
-| **Katra Vande Bharat**       | 22439 / 22440 | New Delhi ↔ SMVD Katra           | Except Tue   | ~08:30 PM (Prev Night) | [Check Delhi to Katra](/?from=NDLS&to=SVDK&fromName=New%20Delhi&toName=SMVD%20Katra&src=blog_vande_bharat)                    |
-| **Mysuru Vande Bharat**      | 20607 / 20608 | MGR Chennai ↔ Mysuru Jn          | Except Wed   | ~08:00 PM (Prev Night) | [Check Bengaluru to Chennai](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_vande_bharat) |
-| **Puri Vande Bharat**        | 22895 / 22896 | Howrah Jn ↔ Puri                 | Except Thu   | ~08:30 PM (Prev Night) | [Check Howrah to Puri](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_vande_bharat)                             |
-| **Ayodhya Vande Bharat**     | 22426 / 22425 | Anand Vihar ↔ Ayodhya Cantt      | Except Wed   | ~08:30 PM (Prev Night) | [Check Delhi to Ayodhya](/?from=ANVT&to=AYC&fromName=Anand%20Vihar&toName=Ayodhya%20Cantt&src=blog_vande_bharat)              |
-| **Dehradun Vande Bharat**    | 22457 / 22458 | Anand Vihar ↔ Dehradun           | Except Wed   | ~09:00 PM (Prev Night) | [Check Delhi to Dehradun](/?from=ANVT&to=DDN&fromName=Anand%20Vihar&toName=Dehradun&src=blog_vande_bharat)                    |
-| **Ranchi Vande Bharat**      | 22349 / 22350 | Patna Jn ↔ Ranchi Jn             | Except Tue   | ~08:30 PM (Prev Night) | [Check Patna to Ranchi](/?from=PNBE&to=RNC&fromName=Patna%20Jn&toName=Ranchi%20Jn&src=blog_vande_bharat)                      |
+| Train Name                   | Train Number  | Primary Corridor                 | Running Days | First Chart Timing          | Route Check                                                                                                                   |
+| :--------------------------- | :------------ | :------------------------------- | :----------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| **Varanasi Vande Bharat**    | 22436 / 22435 | New Delhi ↔ Varanasi Jn          | Except Thu   | 21:00 IST (Prev Night)      | [Check Delhi to Varanasi](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_vande_bharat)                 |
+| **Gandhinagar Vande Bharat** | 20901 / 20902 | Mumbai Central ↔ Gandhinagar Cap | Except Wed   | 21:00 IST (Prev Night)      | [Check Mumbai to Gandhinagar](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_vande_bharat)       |
+| **Katra Vande Bharat**       | 22439 / 22440 | New Delhi ↔ SMVD Katra           | Except Wed   | 21:00 IST (Prev Night)      | [Check Delhi to Katra](/?from=NDLS&to=SVDK&fromName=New%20Delhi&toName=SMVD%20Katra&src=blog_vande_bharat)                    |
+| **Mysuru Vande Bharat**      | 20607 / 20608 | MGR Chennai ↔ Mysuru Jn          | Except Wed   | 21:00 IST (Prev Night)      | [Check Bengaluru to Chennai](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_vande_bharat) |
+| **Puri Vande Bharat**        | 22895 / 22896 | Howrah Jn ↔ Puri                 | Except Thu   | 21:00 IST (Prev Night)      | [Check Howrah to Puri](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_vande_bharat)                             |
+| **Ayodhya Vande Bharat**     | 22426 / 22425 | Anand Vihar ↔ Ayodhya Cantt      | Except Wed   | 21:00 IST (Prev Night)      | [Check Delhi to Ayodhya](/?from=ANVT&to=AYC&fromName=Anand%20Vihar&toName=Ayodhya%20Cantt&src=blog_vande_bharat)              |
+| **Dehradun Vande Bharat**    | 22457 / 22458 | Anand Vihar ↔ Dehradun           | Except Thu   | ~09:50 AM (Same Day, 22457) | [Check Delhi to Dehradun](/?from=ANVT&to=DDN&fromName=Anand%20Vihar&toName=Dehradun&src=blog_vande_bharat)                    |
+| **Ranchi Vande Bharat**      | 22349 / 22350 | Patna Jn ↔ Ranchi Jn             | Except Tue   | 21:00 IST (Prev Night)      | [Check Patna to Ranchi](/?from=PNBE&to=RNC&fromName=Patna%20Jn&toName=Ranchi%20Jn&src=blog_vande_bharat)                      |
 
 You can explore detailed station-by-station timing charts for individual rakes on [22487 Vande Bharat Chart Times](/chart-times/22487-vande-bharat-exp-chart-times) and [20171 Vande Bharat Chart Times](/chart-times/20171-vande-bharat-exp-chart-times).
 
@@ -193,7 +193,7 @@ Ticket checking staff use Handheld Terminals (HHTs) to detect unauthorized passe
 1. **Smart Seats Split Ticketing on the Same Train:**
    When booking from Station A to Station C is waitlisted, seats are frequently empty between Station A and Station B, while a different seat is vacant from Station B to Station C. LastBerth's [Smart Seats](/) automatically analyzes intermediate station inventories on the same train rake, allowing you to book two contiguous confirmed segments without stepping off the train.
 2. **Current Availability (`CURR_AVBL`) Post-Chart Release:**
-   Check the IRCTC portal immediately after first chart preparation (~8 to 10 hours before departure, or the prior evening at 08:00–09:00 PM for morning trains). Berths released from unallocated administrative and emergency quotas become available at a 10% discount on base fare until 15 minutes before platform departure.
+   Check the IRCTC portal immediately after first chart preparation (~8 hours before departure, or the prior evening at 21:00 IST / 09:00 PM for pre-14:00 trains). Berths released from unallocated administrative and emergency quotas become available at a 10% discount on base fare until 15 minutes before platform departure.
 3. **Live Coach Vacancy Mapping:**
    Review real-time empty seat distributions across coaches using [Chart Vacancy](/chart-vacancy). The interactive layout displays exact vacant seat numbers in every CC and EC coach, allowing you to select your preferred aisle or window seat before booking.
 4. **Intermediate Seat Status Tracking:**
@@ -227,7 +227,7 @@ No, passengers cannot board a Vande Bharat train with a waitlisted e-ticket. Unc
 
 ### What is the difference between CC and EC on Vande Bharat?
 
-AC Chair Car (CC) features a 3x2 seating configuration with ergonomic recline, whereas Executive Chair Car (EC) offers a 2x2 layout, extended legroom, and 360-degree rotating seats.
+AC Chair Car (CC) features a 3x2 seating configuration with ergonomic recline, whereas Executive Chair Car (EC) offers a 2x2 layout, extended legroom, and 180-degree rotating seats.
 
 ### How much can I save by opting out of food on Vande Bharat?
 
@@ -235,7 +235,7 @@ Selecting "No Food" on daytime Vande Bharat Chair Car or Executive Class booking
 
 ### When is the reservation chart prepared for morning Vande Bharat trains?
 
-For Vande Bharat trains departing before 02:00 PM (14:00), the first reservation chart is finalized the previous evening between 08:00 PM and 09:00 PM IST.
+For Vande Bharat trains departing before 02:00 PM (14:00), the first reservation chart is finalized the previous evening at 21:00 IST (09:00 PM).
 
 ### Can I book Vande Bharat tickets using a railway pass?
 

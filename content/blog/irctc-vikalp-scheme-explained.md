@@ -2,7 +2,7 @@
 title: "IRCTC Vikalp Scheme (2026): Alternate Train Rules & Odds"
 description: "What is Vikalp in IRCTC? Opt in free to shift waitlisted tickets to Rajdhani or alternate trains without extra fare. Check 7-train rules, TDR refunds & limits."
 date: "2026-05-29"
-updated: "2026-12-20"
+updated: "2026-12-21"
 tags:
   - vikalp scheme
   - irctc
@@ -42,7 +42,7 @@ You do not pay any convenience fee to activate Vikalp, and Indian Railways uses 
 
 ## How Does the IRCTC Vikalp Scheme Work Behind the Scenes?
 
-**Vikalp triggers automatically during first chart preparation of your original train, roughly 8 hours before departure (or 20:00 to 21:00 IST the prior evening for pre-14:00 departures). If your entire PNR remains waitlisted, IRCTC scans up to 7 alternate trains departing within 30 minutes to 72 hours and transfers your PNR via SMS.**
+**Vikalp triggers automatically during first chart preparation of your original train, roughly 8 hours before departure (or 21:00 IST / 9:00 PM the prior evening for pre-14:00 departures). If your entire PNR remains waitlisted, IRCTC scans up to 7 alternate trains departing within 30 minutes to 72 hours and transfers your PNR via SMS.**
 
 Follow these exact steps to enable Vikalp and select your alternate trains:
 
@@ -55,19 +55,19 @@ Follow these exact steps to enable Vikalp and select your alternate trains:
 
 ## What Are the Hidden Rules and Limitations of Vikalp?
 
-**Vikalp carries four strict operational traps: your original ticket cancels permanently once transferred, your boarding or destination station can shift within the same city cluster, class downgrades require manual TDR filing for fare refunds, and shifted tickets incur standard confirmed cancellation fees if you skip travel.**
+**Vikalp carries four strict operational traps: your original ticket cancels permanently once transferred, your boarding or destination station can shift within the same city cluster, no fare-difference refund is provided if shifted to a lower-fare train, and shifted tickets incur standard confirmed cancellation fees if you skip travel.**
 
 Review these hidden rules before checking the Vikalp box on family bookings:
 
 - **Original Train Becomes Invalid:** Once Vikalp allocates an alternate berth, your original booking is permanently voided. Even if cancellations later open seats on your first train, you cannot board it; doing so counts as ticketless travel under Section 138 of the Railways Act (carrying a **₹500 flat penalty** under the Jan Vishwas Act 2026 plus fare difference).
 - **Cluster Station Shifts:** IRCTC groups nearby terminals (for example, `NDLS`, `NZM`, `ANVT`, or `DEE` in Delhi; `PNBE`, `DNR`, or `PPTA` in Patna; `CSMT`, `LTT`, or `MMCT` in Mumbai). Vikalp can move your departure or arrival to another cluster station within roughly 70 to 100 km.
-- **No Auto-Refund on Downgrades:** Being shifted from `3A` to Rajdhani `3A` or `2A` costs ₹0 extra. However, if Vikalp shifts you to a lower class or cheaper train category, IRCTC does not auto-refund the difference; you must file an online **TDR** after charting.
+- **No Refund on Lower-Fare Trains:** Being shifted from `3A` to Rajdhani `3A` or `2A` costs ₹0 extra. Conversely, under IRCTC Vikalp rules, transfers happen in the same class and **no refund is provided for any fare difference** (including Tatkal charges) if you are shifted to a lower-fare train; a **TDR** applies only if you do not travel on the allotted alternate train.
 - **Confirmed Cancellation Rules Apply:** After transfer, you are treated as a confirmed (`CNF`) passenger. Cancelling after allotment deducts standard confirmed cancellation slabs (`₹180` + GST in `3A`/`3E`/`CC`, `₹120` in `SL` if >48 hours out, and 0% refund under 4 hours).
 
 | Feature                       | Regular Waitlisted Booking         | VIKALP Scheme Booking                                    | Smart Seats Split Booking                           |
 | :---------------------------- | :--------------------------------- | :------------------------------------------------------- | :-------------------------------------------------- |
 | **Control Over Train**        | Full control of exact train        | System picks from up to 7 trains / cluster stations      | Full control of exact train and legs                |
-| **Upgrade / Downgrade Risk**  | Same class only                    | Free upgrade possible; downgrade needs manual TDR        | Exact chosen class on every leg                     |
+| **Upgrade / Downgrade Risk**  | Same class only                    | ₹0 extra on higher-fare train; no refund on lower-fare   | Exact chosen class on every leg                     |
 | **Station Shift Risk**        | None                               | May shift to another cluster terminal (up to ~70–100 km) | Zero station shift                                  |
 | **RAC / Partial Eligibility** | Eligible for all WL types          | **Fully waitlisted PNRs only** (zero RAC or partial CNF) | Works even when direct quotas show `WL` or `REGRET` |
 | **When Confirmed**            | At charting if cancellations clear | Only at charting (~8h prior) if alternate seats exist    | **Confirmed immediately at booking**                |
@@ -126,9 +126,9 @@ No. Vikalp does not guarantee a confirmed berth; it only puts your waitlisted PN
 
 No. If Vikalp shifts you from a standard Mail/Express or Sleeper/3AC booking into a higher-fare train such as Rajdhani, Shatabdi, or Duronto (or a higher class), Indian Railways absorbs the fare difference and charges you ₹0 extra.
 
-### Will I get an automatic refund if Vikalp downgrades my class?
+### Will I get a refund if Vikalp shifts me to a lower-fare train?
 
-No. If Vikalp allocates an alternate train or class cheaper than your original ticket, IRCTC does not issue an automatic partial refund. You must file an online **Ticket Deposit Receipt (TDR)** after chart preparation to claim the fare difference.
+No. Under official IRCTC Vikalp (ATAS) rules, Vikalp transfers passengers in the same class and **no refund is provided for any difference in fare** (including Tatkal charges) if your allotted alternate train is cheaper. You can file an online **Ticket Deposit Receipt (TDR)** only to claim a refund under railway rules if you do not perform your journey on the allotted alternate train.
 
 ### Is Vikalp available for Tatkal waitlisted tickets?
 
