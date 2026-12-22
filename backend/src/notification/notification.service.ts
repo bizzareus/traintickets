@@ -60,6 +60,7 @@ import {
   renderChartAlertConfirmationEmailHtml,
   buildChartAlertConfirmationWhatsAppText,
   formatChartAtDateTime,
+  chartScheduleTimesWithIst,
   type ChartAlertConfirmationParams,
   buildChartPreparedNoDestinationWhatsAppText,
   buildWhatsAppSeatsFoundText,
@@ -75,7 +76,11 @@ import type { BestTrainCandidateResult } from '../booking-v2/booking-v2.service'
 
 import { NotificationDeduplicationService } from './notification-deduplication.service';
 import { BolnaCallService } from './bolna-call.service';
-import { buildSeatsFoundCallUserData } from './bolna-call.helpers';
+import {
+  bolnaFromPhoneNumber,
+  buildSeatsFoundCallUserData,
+  phoneCallEmailNotice,
+} from './bolna-call.helpers';
 import { NotificationUnsubscribeService } from './notification-unsubscribe.service';
 import { posthog } from '../instrument';
 import { METRIC } from '../common/metric-names';
@@ -130,6 +135,12 @@ export class NotificationService {
     this.monitoringAdminEmail =
       this.config.get<string>('MONITORING_ADMIN_EMAIL')?.trim() ||
       DEFAULT_MONITORING_ADMIN_EMAIL;
+  }
+
+  private bolnaFromPhone(): string {
+    return bolnaFromPhoneNumber(
+      this.config.get<string>('BOLNA_FROM_PHONE_NUMBER'),
+    );
   }
 
   async sendWhatsApp(
@@ -334,7 +345,15 @@ export class NotificationService {
         ? `${params.trainName} (${params.trainNumber})`
         : `Train ${params.trainNumber}`;
       const subject = `🔔 Chart Alert Confirmed: ${trainLabel}`;
-      const html = renderChartAlertConfirmationEmailHtml(params);
+      const html = renderChartAlertConfirmationEmailHtml({
+        ...params,
+        phoneCallNotice: params.phoneCallConsent
+          ? phoneCallEmailNotice({
+              fromPhone: this.bolnaFromPhone(),
+              times: chartScheduleTimesWithIst(params.chartTimes),
+            })
+          : undefined,
+      });
 
       emailSent = await this.sendEmail(email, subject, html);
     }
@@ -1111,6 +1130,32 @@ export class NotificationService {
     }
   }
 
+  private async seatsFoundPhoneCallNotice(params: {
+    journeyRequestId?: string | null;
+    chartAt?: Date;
+  }): Promise<string | undefined> {
+    const journeyRequestId = params.journeyRequestId?.trim();
+    if (!journeyRequestId || !this.prisma) return undefined;
+    try {
+      const contact = await this.prisma.journeyMonitorContact.findUnique({
+        where: { journeyRequestId },
+        select: { phoneCallConsent: true },
+      });
+      if (!contact?.phoneCallConsent) return undefined;
+      return phoneCallEmailNotice({
+        fromPhone: this.bolnaFromPhone(),
+        times: params.chartAt
+          ? [`${formatChartAtDateTime(params.chartAt)} IST`]
+          : [],
+      });
+    } catch (err) {
+      this.logger.warn(
+        `Seats-found call notice lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return undefined;
+    }
+  }
+
   private async maybePlaceSeatsFoundCall(params: {
     email?: string | null;
     mobile?: string | null;
@@ -1782,6 +1827,10 @@ export class NotificationService {
               partialJourneyNotice,
               unsubscribeUrl: emailFooterUrl,
               refundInfo,
+              phoneCallNotice: await this.seatsFoundPhoneCallNotice({
+                journeyRequestId: task.journeyRequestId,
+                chartAt: task.chartAt,
+              }),
             });
           } else {
             html = renderNoSeatsEmailHtml({

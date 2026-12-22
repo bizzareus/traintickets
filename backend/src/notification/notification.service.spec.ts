@@ -1412,6 +1412,7 @@ describe('NotificationService', () => {
       expect(emailHtml).toContain('Chart 2');
       expect(emailHtml).toContain('We check for seats');
       expect(emailHtml).toContain('email and WhatsApp');
+      expect(emailHtml).not.toContain('You will get a call from');
 
       expect(sendWhatsAppSpy).toHaveBeenCalledTimes(1);
       expect(sendWhatsAppSpy).toHaveBeenCalledWith(
@@ -1426,6 +1427,29 @@ describe('NotificationService', () => {
       expect(whatsappText).toContain('Payment ID:* ref_123');
       expect(whatsappText).toContain(
         'find you tickets at the time of chart prepare',
+      );
+    });
+
+    it('mentions the caller ID and chart times when the user opted in for a call', async () => {
+      const svc = new NotificationService(mockConfig(), mockStationCache());
+      const sendEmailSpy = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
+
+      await svc.sendChartAlertConfirmation({
+        email: 'passenger@example.com',
+        trainNumber: '12951',
+        fromStationCode: 'MMCT',
+        journeyDate: '2026-10-01',
+        classCode: '3A',
+        phoneCallConsent: true,
+        chartTimes: [
+          { label: 'Chart 1', chartAt: '2026-09-30T15:15:00.000Z' },
+          { label: 'Chart 2', chartAt: '2026-10-01T05:30:00.000Z' },
+        ],
+      });
+
+      const emailHtml = sendEmailSpy.mock.calls[0][2];
+      expect(emailHtml).toContain(
+        'You will get a call from +918064276144 at 30 Sep 2026, 8:45 PM IST and 1 Oct 2026, 11:00 AM IST.',
       );
     });
 
@@ -1676,6 +1700,41 @@ describe('NotificationService', () => {
       journeyRequestId: 'jid-call',
       classCode: '3A',
     };
+
+    it('mentions the caller ID and chart time in the seats-found email when consent is stored', async () => {
+      const { svc } = callService();
+      const sendEmail = jest.spyOn(svc, 'sendEmail');
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: {
+          ...callTask,
+          chartAt: new Date('2026-04-03T14:00:00.000Z'),
+        },
+        result: successWithTickets,
+      });
+      expect(sendEmail).toHaveBeenCalledWith(
+        'asha@example.com',
+        expect.any(String),
+        expect.stringContaining(
+          'You will get a call from +918064276144 at 3 Apr 2026, 7:30 PM IST.',
+        ),
+        expect.anything(),
+      );
+    });
+
+    it('omits the call notice from the seats-found email when consent is missing', async () => {
+      const { svc } = callService({ consent: false });
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect((svc.sendEmail as jest.Mock).mock.calls[0][2]).not.toContain(
+        'You will get a call from',
+      );
+    });
 
     it('places a Bolna call when seats are found and consent is stored', async () => {
       const { svc, bolna, dedup } = callService();

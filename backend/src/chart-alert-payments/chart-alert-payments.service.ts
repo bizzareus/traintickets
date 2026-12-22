@@ -729,6 +729,7 @@ export class ChartAlertPaymentsService implements OnModuleInit {
                 label: tasks.length > 1 ? `Chart ${idx + 1}` : 'Chart 1',
                 chartAt: t.chartAt,
               })),
+              phoneCallConsent: payload.phoneCallConsent === true,
             })
             .catch((err) =>
               this.logger.error(

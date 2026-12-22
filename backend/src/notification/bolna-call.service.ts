@@ -2,8 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createRetryingAxiosClient } from '../common/retrying-axios';
 import {
+  bolnaFromPhoneNumber,
   DEFAULT_BOLNA_AGENT_ID,
-  DEFAULT_BOLNA_FROM_PHONE,
   toBolnaE164,
   type BolnaCallUserData,
 } from './bolna-call.helpers';
@@ -46,9 +46,9 @@ export class BolnaCallService {
     const agentId =
       this.config.get<string>('BOLNA_AGENT_ID')?.trim() ||
       DEFAULT_BOLNA_AGENT_ID;
-    const fromPhone =
-      this.config.get<string>('BOLNA_FROM_PHONE_NUMBER')?.trim() ||
-      DEFAULT_BOLNA_FROM_PHONE;
+    const fromPhone = bolnaFromPhoneNumber(
+      this.config.get<string>('BOLNA_FROM_PHONE_NUMBER'),
+    );
 
     try {
       const response = await this.http.post<{

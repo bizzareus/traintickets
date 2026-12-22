@@ -365,6 +365,36 @@ describe('ChartAlertPaymentsService', () => {
       expect(out.currency).toBe('INR');
     });
 
+    it('passes phone-call consent into the chart confirmation email', async () => {
+      prisma.chartAlertPayment.findUnique
+        .mockResolvedValueOnce(
+          pendingRecord({
+            journeyPayload: { ...baseInput, phoneCallConsent: true },
+          }),
+        )
+        .mockResolvedValueOnce({
+          ...pendingRecord({
+            journeyPayload: { ...baseInput, phoneCallConsent: true },
+          }),
+          status: 'PAID',
+          journeyRequestId: 'jid-call',
+        });
+      razorpay.orderPayments.mockResolvedValue([
+        { id: 'pay-call', status: 'captured', amount: 2500 },
+      ]);
+      prisma.chartAlertPayment.updateMany.mockResolvedValue({ count: 1 });
+      prisma.chartAlertPayment.update.mockResolvedValue({});
+      journeyTask.queueJourneyMonitoring.mockResolvedValue(true);
+
+      await service.getStatus('ref-1');
+
+      expect(
+        notificationService.sendChartAlertConfirmation,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({ phoneCallConsent: true }),
+      );
+    });
+
     it('sends both email and whatsapp when both contact details are provided', async () => {
       prisma.chartAlertPayment.findUnique
         .mockResolvedValueOnce(

@@ -19,6 +19,8 @@ export interface ChartAlertConfirmationParams {
   amount?: number;
   paymentRef?: string;
   chartTimes?: ChartTimeScheduleItem[];
+  phoneCallConsent?: boolean;
+  phoneCallNotice?: string;
 }
 
 export function formatChartAtDateTime(chartAt: Date | string): string {
@@ -28,6 +30,20 @@ export function formatChartAtDateTime(chartAt: Date | string): string {
       : DateTime.fromISO(String(chartAt), { zone: 'Asia/Kolkata' });
   if (!dt.isValid) return String(chartAt);
   return dt.toFormat('d LLL yyyy, h:mm a');
+}
+
+export function chartScheduleTimesWithIst(
+  chartTimes?: ChartTimeScheduleItem[],
+): string[] {
+  return (chartTimes || [])
+    .map((item) => {
+      const timeStr =
+        item.formattedDateTime ||
+        (item.chartAt ? formatChartAtDateTime(item.chartAt) : '');
+      if (!timeStr) return '';
+      return /\bIST\b/i.test(timeStr) ? timeStr : `${timeStr} IST`;
+    })
+    .filter(Boolean);
 }
 
 export function renderChartAlertConfirmationEmailHtml(
@@ -43,6 +59,7 @@ export function renderChartAlertConfirmationEmailHtml(
     amount,
     paymentRef,
     chartTimes,
+    phoneCallNotice,
   } = params;
 
   const trainLabel = trainName
@@ -160,6 +177,11 @@ export function renderChartAlertConfirmationEmailHtml(
                   <td><strong style="color:#0f172a;">You get notified</strong><br>If seats are found, we’ll send you booking links by ${notificationChannels}.</td>
                 </tr>
               </table>
+              ${
+                phoneCallNotice
+                  ? `<p style="margin:16px 0 0; padding:12px 14px; border-radius:10px; background:#eff6ff; font-size:14px; line-height:1.6; color:#1e3a8a;">${escapeHtml(phoneCallNotice)}</p>`
+                  : ''
+              }
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">
                 <tr>
                   <td align="center" bgcolor="#2563eb" style="border-radius:8px; mso-padding-alt:14px 24px;">
