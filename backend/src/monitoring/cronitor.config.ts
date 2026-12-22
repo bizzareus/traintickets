@@ -6,7 +6,6 @@ export const CRONITOR_JOBS = {
   'failed-notification-resend': 'lastberth-failed-notification-resend',
   'failed-delivery-refund': 'lastberth-failed-delivery-refund',
   'seat-cache': 'lastberth-seat-cache',
-  'wasender-healthcheck': 'lastberth-wasender-healthcheck',
 } as const;
 
 export type CronitorJob = keyof typeof CRONITOR_JOBS;
@@ -114,18 +113,6 @@ export function cronitorMonitorDefinitions(
             '2 hours',
             600,
             'NestJS cache warmer. Route failures fail the monitor even when the pass returns normally.',
-          ),
-        ]
-      : []),
-    ...(env.WASENDER_HEALTHCHECK_ENABLED?.trim().toLowerCase() === 'true'
-      ? [
-          job(
-            'wasender-healthcheck',
-            'LastBerth: WhatsApp connection',
-            '*/30 * * * *',
-            '5 minutes',
-            300,
-            'Reports the actual provider health result, not merely an HTTP-successful check.',
           ),
         ]
       : []),

@@ -467,6 +467,7 @@ export default function RowAlertButton({
                       (s) => s.stationCode === toStationCode,
                     )?.stationName || toStationCode
                   }
+                  destinationStations={destinationOptions}
                   journeyDate={journeyDate}
                   classCode={classCode}
                 />

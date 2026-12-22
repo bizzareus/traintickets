@@ -15,7 +15,6 @@ import { ManualBookingService } from './manual-booking.service';
 import { BookingNtfyService } from './booking-ntfy.service';
 import { S3StorageService } from '../common/s3-storage.service';
 import { NotificationService } from '../notification/notification.service';
-import { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
 import { BookingV2Service } from '../booking-v2/booking-v2.service';
 import type { CreateSplitBookingDto } from './split-booking.types';
 
@@ -28,9 +27,8 @@ describe('SplitBookingService', () => {
   let service: SplitBookingService;
   let config: ConfigService;
   let manualBooking: { notify: jest.Mock };
-  let notifications: { sendEmail: jest.Mock };
+  let notifications: { sendEmail: jest.Mock; sendWhatsApp: jest.Mock };
   let ntfy: { publish: jest.Mock };
-  let wasender: { sendWhatsApp: jest.Mock };
   let bookingV2: {
     checkAvailability: jest.Mock;
     normalizeToRailApiDate: jest.Mock;
@@ -74,11 +72,9 @@ describe('SplitBookingService', () => {
     };
     notifications = {
       sendEmail: jest.fn().mockResolvedValue(true),
-    };
-    ntfy = { publish: jest.fn().mockResolvedValue(true) };
-    wasender = {
       sendWhatsApp: jest.fn().mockResolvedValue(true),
     };
+    ntfy = { publish: jest.fn().mockResolvedValue(true) };
     prisma = {
       splitTicketBooking: {
         create: jest.fn(),
@@ -161,7 +157,6 @@ describe('SplitBookingService', () => {
         { provide: ManualBookingService, useValue: manualBooking },
         { provide: S3StorageService, useValue: s3Storage },
         { provide: NotificationService, useValue: notifications },
-        { provide: WasenderProvider, useValue: wasender },
         { provide: BookingNtfyService, useValue: ntfy },
         { provide: BookingV2Service, useValue: bookingV2 },
       ],
@@ -1082,7 +1077,7 @@ describe('SplitBookingService', () => {
 
       expect(res.ok).toBe(true);
       expect(res.whatsappSent).toBe(false);
-      expect(wasender.sendWhatsApp).not.toHaveBeenCalled();
+      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
       const confirmationHtml = notifications.sendEmail.mock
         .calls[0][2] as string;
       expect(confirmationHtml).toContain('IRCTC Service Charge');
@@ -1553,7 +1548,7 @@ describe('SplitBookingService', () => {
       await expect(
         service.adminNotifyCustomer('b-100', { channel: 'whatsapp' }),
       ).rejects.toThrow('disabled');
-      expect(wasender.sendWhatsApp).not.toHaveBeenCalled();
+      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
       expect(notifications.sendEmail).not.toHaveBeenCalled();
     });
 
@@ -1592,7 +1587,7 @@ describe('SplitBookingService', () => {
         expect.stringContaining('LB-PAID1'),
         expect.any(Object),
       );
-      expect(wasender.sendWhatsApp).not.toHaveBeenCalled();
+      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
       expect(prisma.splitTicketBooking.update).toHaveBeenCalledWith({
         where: { id: 'b-100' },
         data: {
@@ -1709,10 +1704,13 @@ describe('SplitBookingService', () => {
         expect.stringContaining('Change of plan'),
         expect.any(Object),
       );
-      expect(wasender.sendWhatsApp).toHaveBeenCalledWith({
-        mobile: '+919205369633',
-        text: expect.stringContaining('LB-CANCEL'),
-      });
+      expect(notifications.sendWhatsApp).toHaveBeenCalledWith(
+        '+919205369633',
+        expect.stringContaining('LB-CANCEL'),
+        expect.objectContaining({
+          templateName: 'split_booking_cancellation_admin',
+        }),
+      );
     });
 
     it('prevents duplicate pending cancellation requests', async () => {

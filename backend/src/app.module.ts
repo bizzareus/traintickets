@@ -21,7 +21,6 @@ import { ChartTimeIngestionModule } from './chart-time-ingestion/chart-time-inge
 import { RailFeedProxyModule } from './rail-feed-proxy/rail-feed-proxy.module';
 import { BookingV2Module } from './booking-v2/booking-v2.module';
 import { CacheModule } from './cache/cache.module';
-import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { McpModule } from './mcp/mcp.module';
 import { ShortLinkModule } from './short-link/short-link.module';
 import { ChartAlertPaymentsModule } from './chart-alert-payments/chart-alert-payments.module';
@@ -63,7 +62,6 @@ import { createValidationPipe } from './common/validation-pipe';
     ChartTimeIngestionModule,
     RailFeedProxyModule,
     BookingV2Module,
-    WhatsappModule,
     McpModule,
     ShortLinkModule,
     ChartAlertPaymentsModule,

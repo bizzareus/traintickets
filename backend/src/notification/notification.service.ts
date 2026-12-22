@@ -12,7 +12,6 @@ import { StationCacheService } from '../cache/station-cache.service';
 import { ShortLinkService } from '../short-link/short-link.service';
 import { ChartTimeService } from '../chart-time/chart-time.service';
 import { TrainCompositionService } from '../train-composition/train-composition.service';
-import { WasenderProvider } from './whatsapp-providers/wasender.provider';
 import { Msg91Provider } from './whatsapp-providers/msg91.provider';
 import { WhatsAppProviderFactory } from './whatsapp-providers/whatsapp.provider-factory';
 import type { SendWhatsAppPayload } from './whatsapp-providers/whatsapp-provider.interface';
@@ -86,7 +85,7 @@ const RESEND_FROM =
   'LastBerth Notifications <notification@lastberth.com>';
 export const DEFAULT_MONITORING_ADMIN_EMAIL = 'me@kartikarora.in';
 
-/** Normalize mobile to E.164 for WaSender (e.g. 919876543210). */
+/** Normalize mobile to E.164 for WhatsApp (e.g. 919876543210). */
 export function toE164(mobile: string): string {
   return normalizeE164Mobile(mobile);
 }
@@ -103,7 +102,6 @@ export type NotificationResult = {
 @Injectable()
 export class NotificationService {
   private readonly logger = new Logger(NotificationService.name);
-  private readonly wasenderKey: string | undefined;
   private readonly resendKey: string | undefined;
   private readonly resend: Resend | null;
   /** Receives a one-off email when POST /api/availability/journey creates monitoring tasks. */
@@ -127,7 +125,6 @@ export class NotificationService {
     @Optional()
     private readonly bolnaCallService?: BolnaCallService,
   ) {
-    this.wasenderKey = this.config.get<string>('WASENDER_API_KEY');
     this.resendKey = this.config.get<string>('RESEND_API_KEY');
     this.resend = this.resendKey ? new Resend(this.resendKey) : null;
     this.monitoringAdminEmail =
@@ -148,11 +145,7 @@ export class NotificationService {
     console.info('whatsapp service was called');
     const provider =
       this.whatsAppProviderFactory ??
-      new WhatsAppProviderFactory(
-        this.config,
-        new WasenderProvider(this.config),
-        new Msg91Provider(this.config),
-      );
+      new WhatsAppProviderFactory(this.config, new Msg91Provider(this.config));
 
     const payload: SendWhatsAppPayload = {
       mobile,

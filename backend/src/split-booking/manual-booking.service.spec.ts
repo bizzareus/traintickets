@@ -1,7 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import type { SplitTicketBooking } from '@prisma/client';
 import type { NotificationService } from '../notification/notification.service';
-import type { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ManualBookingService } from './manual-booking.service';
 
@@ -18,9 +17,8 @@ describe('Manual booking owner notifications', () => {
     sendWhatsApp.mockResolvedValue(true);
     update.mockResolvedValue({});
     service = new ManualBookingService(
-      new ConfigService({ WHATSAPP_PROVIDER: 'msg91' }),
-      { sendEmail } as unknown as NotificationService,
-      { sendWhatsApp } as unknown as WasenderProvider,
+      new ConfigService(),
+      { sendEmail, sendWhatsApp } as unknown as NotificationService,
       { splitTicketBooking: { update } } as unknown as PrismaService,
     );
     booking = {
@@ -92,7 +90,7 @@ describe('Manual booking owner notifications', () => {
     };
   });
 
-  it('emails all customer details and uses Wasender directly for the owner number', async () => {
+  it('emails all customer details and sends WhatsApp to the owner number', async () => {
     await expect(service.notify(booking)).resolves.toEqual({
       emailSent: true,
       whatsappSent: true,
@@ -102,12 +100,12 @@ describe('Manual booking owner notifications', () => {
       string,
       string,
     ];
-    const [whatsapp] = sendWhatsApp.mock.calls[0] as [
-      { mobile: string; text: string },
-    ];
+    const [mobile, whatsappText, whatsappOptions] = sendWhatsApp.mock
+      .calls[0] as [string, string, { templateName: string }];
     expect(to).toBe('me@kartikarora.in');
     expect(subject).toContain('LB-SB-MANUAL');
-    expect(whatsapp.mobile).toBe('+919205369633');
+    expect(mobile).toBe('+919205369633');
+    expect(whatsappOptions.templateName).toBe('manual_booking_admin');
     for (const detail of [
       '12216',
       'DEE GARIBRATH',
@@ -141,7 +139,7 @@ describe('Manual booking owner notifications', () => {
       'Availability: AVAILABLE 4',
     ]) {
       expect(html).toContain(detail);
-      expect(whatsapp.text).toContain(detail);
+      expect(whatsappText).toContain(detail);
     }
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
@@ -199,7 +197,7 @@ describe('Manual booking owner notifications', () => {
     booking.totalFare = 1110;
     await service.notify(booking);
     const [, , html] = sendEmail.mock.calls[0] as [string, string, string];
-    const [whatsapp] = sendWhatsApp.mock.calls[0] as [{ text: string }];
+    const [, whatsappText] = sendWhatsApp.mock.calls[0] as [string, string];
     for (const detail of [
       '1. DEE → AWR',
       '2. AWR → JP',
@@ -209,7 +207,7 @@ describe('Manual booking owner notifications', () => {
       'Total collected: INR 1160',
     ]) {
       expect(html).toContain(detail);
-      expect(whatsapp.text).toContain(detail);
+      expect(whatsappText).toContain(detail);
     }
   });
 

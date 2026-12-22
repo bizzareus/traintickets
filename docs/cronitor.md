@@ -60,7 +60,7 @@ separately to avoid expected missing-run alerts.
 
 ## Implemented backend monitors
 
-Keys are prefixed `lastberth-`. All six handlers are instrumented; provisioning
+Keys are prefixed `lastberth-`. All five handlers are instrumented; provisioning
 omits feature-gated jobs that are disabled in the environment used by `sync`.
 
 | Key suffix                   | Actual schedule         | Missing-run grace | Duration assertion (before grace)      | Failure signal                                                                 |
@@ -70,7 +70,6 @@ omits feature-gated jobs that are disabled in the environment used by `sync`.
 | `failed-notification-resend` | Every minute, second 40 | 3 min             | 10 min                                 | Failed or partially failed recovery attempts                                   |
 | `failed-delivery-refund`     | Daily 09:00 IST         | 10 min            | 60 min                                 | Refund or explanatory-email failures                                           |
 | `seat-cache`                 | Daily 03:30 IST         | 10 min            | 2 hours                                | Failed routes, even if the overall pass resolves normally                      |
-| `wasender-healthcheck`       | Every 30 minutes        | 5 min             | 5 min                                  | Provider health result is unhealthy, even if no exception was thrown           |
 
 Daily schedules explicitly use `Asia/Kolkata`.
 `FAILED_DELIVERY_REFUND_CRON` and `CHART_TASK_DEADLINE_SECONDS` overrides are
@@ -86,7 +85,6 @@ only affects missing-run and duration evaluation.
 Enable the optional jobs using their existing switches:
 
 - Seat cache: enabled outside development unless `SEAT_CACHE_ENABLED` is off.
-- WhatsApp health: `WASENDER_HEALTHCHECK_ENABLED=true`.
 
 Disabled jobs, standby replicas, and overlapping skipped ticks do not emit
 synthetic successes. Idle scans that actually check the queue are healthy and

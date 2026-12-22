@@ -54,7 +54,6 @@ const environmentSchema = z
     BROWSER_USE_API_KEY: optionalTrimmedString,
     BROWSER_USE_WEBHOOK_SECRET: optionalSecret,
     WHATSAPP_PROVIDER: optionalTrimmedString,
-    WASENDER_WEBHOOK_SECRET: optionalSecret,
     RAZORPAY_KEY_ID: optionalTrimmedString,
     RAZORPAY_KEY_SECRET: optionalSecret,
     RAZORPAY_WEBHOOK_SECRET: optionalSecret,
@@ -88,13 +87,12 @@ const environmentSchema = z
     }
     if (
       env.WHATSAPP_PROVIDER &&
-      !['msg91', 'wasender', 'none'].includes(env.WHATSAPP_PROVIDER)
+      !['msg91', 'none'].includes(env.WHATSAPP_PROVIDER)
     ) {
       context.addIssue({
         code: 'custom',
         path: ['WHATSAPP_PROVIDER'],
-        message:
-          'WHATSAPP_PROVIDER must be msg91, wasender, or none in production',
+        message: 'WHATSAPP_PROVIDER must be msg91 or none in production',
       });
     }
     if (Boolean(env.RAZORPAY_KEY_ID) !== Boolean(env.RAZORPAY_KEY_SECRET)) {

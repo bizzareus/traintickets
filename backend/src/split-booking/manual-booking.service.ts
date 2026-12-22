@@ -1,10 +1,8 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { SplitTicketBooking } from '@prisma/client';
 import { NotificationService } from '../notification/notification.service';
 import { escapeHtml } from '../notification/notification.helpers';
-import { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
-import { WhatsAppProviderFactory } from '../notification/whatsapp-providers/whatsapp.provider-factory';
 import { PrismaService } from '../prisma/prisma.service';
 import { bookingDetails, manualBookingMessage } from './split-booking.helpers';
 import { bookingPrice } from './split-booking.pricing';
@@ -14,9 +12,7 @@ export class ManualBookingService {
   constructor(
     private readonly config: ConfigService,
     private readonly notifications: NotificationService,
-    private readonly wasender: WasenderProvider,
     private readonly prisma: PrismaService,
-    @Optional() private readonly whatsappFactory?: WhatsAppProviderFactory,
   ) {}
 
   async notify(
@@ -49,42 +45,31 @@ export class ManualBookingService {
           // {{7}} customer contact.
           const details = bookingDetails(booking);
           const price = bookingPrice(booking);
-          if (this.whatsappFactory) {
-            const sent = await this.whatsappFactory
-              .sendWhatsApp({
-                mobile,
-                text,
-                templateName: 'manual_booking_admin',
-                parameters: [
-                  { name: 'booking_ref', value: booking.bookingRef },
-                  {
-                    name: 'train',
-                    value: `${booking.trainNumber}${booking.trainName ? ` - ${booking.trainName}` : ''}`,
-                  },
-                  {
-                    name: 'route',
-                    value: `${booking.fromStationCode} → ${booking.toStationCode}`,
-                  },
-                  { name: 'journey_date', value: details.journeyDate },
-                  {
-                    name: 'class_quota',
-                    value: `${booking.travelClass}, ${booking.quota}`,
-                  },
-                  { name: 'amount', value: String(price.amount) },
-                  {
-                    name: 'customer',
-                    value: `${booking.contactMobile} / ${booking.contactEmail}`,
-                  },
-                ],
-              })
-              .catch(() => false);
-            if (sent) return true;
-            // Fall back to freeform Wasender while the MSG91 template is
-            // pending Meta approval or erroring.
-            if (this.whatsappFactory.providerName !== 'msg91') return false;
-          }
-          return this.wasender
-            .sendWhatsApp({ mobile, text })
+          return this.notifications
+            .sendWhatsApp(mobile, text, {
+              templateName: 'manual_booking_admin',
+              parameters: [
+                { name: 'booking_ref', value: booking.bookingRef },
+                {
+                  name: 'train',
+                  value: `${booking.trainNumber}${booking.trainName ? ` - ${booking.trainName}` : ''}`,
+                },
+                {
+                  name: 'route',
+                  value: `${booking.fromStationCode} → ${booking.toStationCode}`,
+                },
+                { name: 'journey_date', value: details.journeyDate },
+                {
+                  name: 'class_quota',
+                  value: `${booking.travelClass}, ${booking.quota}`,
+                },
+                { name: 'amount', value: String(price.amount) },
+                {
+                  name: 'customer',
+                  value: `${booking.contactMobile} / ${booking.contactEmail}`,
+                },
+              ],
+            })
             .catch(() => false);
         },
       },

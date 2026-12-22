@@ -13,14 +13,10 @@ function mockStationCache(): StationCacheService {
   } as unknown as StationCacheService;
 }
 
-function mockConfig(overrides?: {
-  resendKey?: string;
-  wasenderKey?: string;
-}): ConfigService {
+function mockConfig(overrides?: { resendKey?: string }): ConfigService {
   return {
     get: jest.fn((k: string) => {
       if (k === 'RESEND_API_KEY') return overrides?.resendKey ?? 'rk_test';
-      if (k === 'WASENDER_API_KEY') return overrides?.wasenderKey;
       if (k === 'MONITORING_ADMIN_EMAIL') return '';
       return undefined;
     }),
@@ -328,10 +324,7 @@ describe('NotificationService', () => {
   });
 
   it('formats WhatsApp message with "No tickets available" and chart opening time for missing leg', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendWhatsApp = jest
       .spyOn(svc, 'sendWhatsApp')
       .mockResolvedValue(true);
@@ -627,10 +620,7 @@ describe('NotificationService', () => {
   });
 
   it('suppresses notification when isFollowUpLeg is true and no tickets are found', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendWhatsApp = jest.spyOn(svc, 'sendWhatsApp');
     const sendEmail = jest.spyOn(svc, 'sendEmail');
 
@@ -672,10 +662,7 @@ describe('NotificationService', () => {
   });
 
   it('suppresses notification when isFollowUpLeg is true even when tickets are found', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendWhatsApp = jest
       .spyOn(svc, 'sendWhatsApp')
       .mockResolvedValue(true);
@@ -726,10 +713,7 @@ describe('NotificationService', () => {
   });
 
   it('safely handles empty objects in bookingPlan without crashing (JBP -> BGP regression test)', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendWhatsApp = jest
       .spyOn(svc, 'sendWhatsApp')
       .mockResolvedValue(true);
@@ -1049,7 +1033,7 @@ describe('NotificationService', () => {
     } as unknown as NotificationDeduplicationService;
 
     const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
+      mockConfig(),
       mockStationCache(),
       undefined,
       undefined,
@@ -1089,7 +1073,7 @@ describe('NotificationService', () => {
     } as unknown as NotificationDeduplicationService;
 
     const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
+      mockConfig(),
       mockStationCache(),
       undefined,
       undefined,
@@ -1178,7 +1162,7 @@ describe('NotificationService', () => {
 
     it('False Case 1: Prevents sending 4 duplicate emails when multiple tasks execute for the same user, train and date (jaip6433@gmail.com scenario)', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
         undefined,
         undefined,
@@ -1235,7 +1219,7 @@ describe('NotificationService', () => {
 
     it('False Case 2: Prevents sending 3 duplicate alternative train emails when multiple alerts fire for same train (connectkumar17@gmail.com scenario)', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
         undefined,
         undefined,
@@ -1305,7 +1289,7 @@ describe('NotificationService', () => {
 
     it('False Case 3: Does NOT falsely suppress emails for different train numbers or different dates', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
         undefined,
         undefined,

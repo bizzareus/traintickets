@@ -205,6 +205,9 @@ test("chart alert popup can show the sample seats-found email", async ({
     .filter({ hasText: "Confirmed Seats from New Delhi" });
   await dialog.getByRole("button", { name: "Sample Email" }).click();
   await expect(dialog).toContainText("Ticket 1");
+  await expect(dialog).toContainText("Ticket 2");
+  await expect(dialog).toContainText("NDLS → BRC");
+  await expect(dialog).toContainText("BRC → MMCT");
   await expect(dialog).toContainText("AVAILABLE");
   await expect(
     dialog.getByRole("button", { name: "Back to alert" }),

@@ -39,15 +39,15 @@ describe('validateEnvironment', () => {
         DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/railchart',
         JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
         BROWSER_USE_API_KEY: 'configured',
-        WHATSAPP_PROVIDER: 'wasender',
+        WHATSAPP_PROVIDER: 'msg91',
       }),
     ).toMatchObject({
       BROWSER_USE_API_KEY: 'configured',
-      WHATSAPP_PROVIDER: 'wasender',
+      WHATSAPP_PROVIDER: 'msg91',
     });
   });
 
-  it.each(['msg91', 'wasender', 'none'])(
+  it.each(['msg91', 'none'])(
     'allows WHATSAPP_PROVIDER=%s in production',
     (provider) => {
       expect(
@@ -68,7 +68,7 @@ describe('validateEnvironment', () => {
         NODE_ENV: 'production',
         DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/railchart',
         JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
-        WHATSAPP_PROVIDER: 'twilio',
+        WHATSAPP_PROVIDER: 'wasender',
       });
 
     expect(validate).toThrow(/WHATSAPP_PROVIDER/);

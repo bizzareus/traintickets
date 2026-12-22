@@ -33,8 +33,6 @@ import { bookingPriceHtml } from './split-booking.price-summary';
 import { ManualBookingService } from './manual-booking.service';
 import { BookingNtfyService } from './booking-ntfy.service';
 import { NotificationService } from '../notification/notification.service';
-import { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
-import { WhatsAppProviderFactory } from '../notification/whatsapp-providers/whatsapp.provider-factory';
 import { escapeHtml } from '../notification/notification.helpers';
 import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
 import { S3StorageService } from '../common/s3-storage.service';
@@ -70,8 +68,6 @@ export class SplitBookingService {
     private readonly config: ConfigService,
     private readonly manualBooking: ManualBookingService,
     @Optional() private readonly notifications?: NotificationService,
-    @Optional() private readonly wasender?: WasenderProvider,
-    @Optional() private readonly whatsappFactory?: WhatsAppProviderFactory,
     @Optional() private readonly posthog?: PostHogAnalyticsService,
     @Optional() private readonly s3Storage?: S3StorageService,
     @Optional() private readonly razorpay?: RazorpayClient,
@@ -216,38 +212,17 @@ export class SplitBookingService {
     };
   }
 
-  /**
-   * Send a booking WhatsApp via the active provider (MSG91 template when
-   * configured), falling back to freeform Wasender when the templated send
-   * fails — e.g. while a new MSG91 template is pending Meta approval.
-   */
+  /** Send a booking WhatsApp through NotificationService. */
   private async sendBookingWhatsApp(
     mobile: string | null | undefined,
     text: string,
     templateName: string,
     parameters: Array<{ name: string; value: string }>,
   ): Promise<boolean> {
-    if (!mobile?.trim()) return false;
-    const trimmed = mobile.trim();
-    const factory = this.whatsappFactory;
-    if (factory) {
-      const sent = await factory
-        .sendWhatsApp({ mobile: trimmed, text, templateName, parameters })
-        .catch(() => false);
-      if (sent) return true;
-      if (factory.providerName === 'msg91' && this.wasender) {
-        return this.wasender
-          .sendWhatsApp({ mobile: trimmed, text })
-          .catch(() => false);
-      }
-      return false;
-    }
-    if (this.wasender) {
-      return this.wasender
-        .sendWhatsApp({ mobile: trimmed, text })
-        .catch(() => false);
-    }
-    return false;
+    if (!mobile?.trim() || !this.notifications) return false;
+    return this.notifications
+      .sendWhatsApp(mobile.trim(), text, { templateName, parameters })
+      .catch(() => false);
   }
 
   /**

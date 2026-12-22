@@ -1,19 +1,7 @@
 import { ConfigService } from '@nestjs/config';
-import { WasenderProvider } from './wasender.provider';
 import { Msg91Provider } from './msg91.provider';
 import { WhatsAppProviderFactory } from './whatsapp.provider-factory';
 import axios from 'axios';
-
-const sendEmailMock = jest
-  .fn()
-  .mockResolvedValue({ data: { id: 'email_123' } });
-jest.mock('resend', () => ({
-  Resend: jest.fn().mockImplementation(() => ({
-    emails: {
-      send: sendEmailMock,
-    },
-  })),
-}));
 
 jest.mock('axios', () => {
   const instance = {
@@ -47,149 +35,6 @@ function mockConfig(env: Record<string, string | undefined>): ConfigService {
 describe('WhatsApp Providers & Factory (Strategy Pattern)', () => {
   afterEach(() => {
     jest.clearAllMocks();
-  });
-
-  describe('WasenderProvider', () => {
-    it('does not count an HTTP-200 failure response as provider acceptance', async () => {
-      const provider = new WasenderProvider(
-        mockConfig({ WASENDER_API_KEY: 'test' }),
-      );
-      mockedAxios.post.mockResolvedValueOnce({
-        data: { success: false, message: 'Session disconnected' },
-      });
-      await expect(
-        provider.sendWhatsApp({ mobile: '919999999999', text: 'Test' }),
-      ).resolves.toBe(false);
-      expect(sendEmailMock).not.toHaveBeenCalled();
-    });
-
-    it('sends freeform text message when WASENDER_API_KEY is present', async () => {
-      const config = mockConfig({
-        WASENDER_API_KEY: 'wasender_secret',
-        RESEND_API_KEY: 'resend_secret',
-        MONITORING_ADMIN_EMAIL: 'admin@example.com',
-      });
-      const provider = new WasenderProvider(config);
-
-      mockedAxios.post.mockResolvedValueOnce({ data: { success: true } });
-
-      const result = await provider.sendWhatsApp({
-        mobile: '9876543210',
-        text: 'Hello test',
-      });
-
-      expect(result).toBe(true);
-      expect(mockedAxios.post.mock.calls.length).toBe(1);
-      expect(mockedAxios.post.mock.calls[0][0]).toBe(
-        'https://www.wasenderapi.com/api/send-message',
-      );
-      expect(mockedAxios.post.mock.calls[0][1]).toEqual({
-        to: '+919876543210',
-        text: 'Hello test',
-      });
-      expect(sendEmailMock).not.toHaveBeenCalled();
-    });
-
-    it('formats phone numbers starting with 0 properly with +91 prefix', async () => {
-      const config = mockConfig({
-        WASENDER_API_KEY: 'wasender_secret',
-        RESEND_API_KEY: 'resend_secret',
-        MONITORING_ADMIN_EMAIL: 'admin@example.com',
-      });
-      const provider = new WasenderProvider(config);
-
-      mockedAxios.post.mockResolvedValueOnce({ data: { success: true } });
-
-      const result = await provider.sendWhatsApp({
-        mobile: '09712640278',
-        text: 'Hello test with leading 0',
-      });
-
-      expect(result).toBe(true);
-      expect(mockedAxios.post.mock.calls.length).toBe(1);
-      expect(mockedAxios.post.mock.calls[0][1]).toEqual({
-        to: '+919712640278',
-        text: 'Hello test with leading 0',
-      });
-    });
-
-    it('formats complex phone formats with leading zeroes or spaces (+91 09712640278, 009712640278)', async () => {
-      const config = mockConfig({
-        WASENDER_API_KEY: 'wasender_secret',
-        RESEND_API_KEY: 'resend_secret',
-        MONITORING_ADMIN_EMAIL: 'admin@example.com',
-      });
-      const provider = new WasenderProvider(config);
-
-      mockedAxios.post.mockResolvedValue({ data: { success: true } });
-
-      await provider.sendWhatsApp({
-        mobile: '+91 09712640278',
-        text: 'Test +91 0...',
-      });
-
-      expect(mockedAxios.post.mock.calls[0][1]).toEqual({
-        to: '+919712640278',
-        text: 'Test +91 0...',
-      });
-
-      await provider.sendWhatsApp({
-        mobile: '009712640278',
-        text: 'Test 00...',
-      });
-
-      expect(mockedAxios.post.mock.calls[1][1]).toEqual({
-        to: '+919712640278',
-        text: 'Test 00...',
-      });
-    });
-
-    it('returns false without sending failure email when WASENDER_API_KEY is missing', async () => {
-      const config = mockConfig({});
-      const provider = new WasenderProvider(config);
-
-      const result = await provider.sendWhatsApp({
-        mobile: '9876543210',
-        text: 'Hello test',
-      });
-
-      expect(result).toBe(false);
-      expect(mockedAxios.post.mock.calls.length).toBe(0);
-      expect(sendEmailMock).not.toHaveBeenCalled();
-    });
-
-    it('returns false without sending failure email when API call fails with 422 JID error', async () => {
-      const config = mockConfig({
-        WASENDER_API_KEY: 'wasender_secret',
-      });
-      const provider = new WasenderProvider(config);
-
-      const axiosError = {
-        isAxiosError: true,
-        message: 'Request failed with status code 422',
-        response: {
-          status: 422,
-          data: {
-            message:
-              'The to must be a valid WhatsApp JID (User, Group, or Channel format).',
-            errors: {
-              to: [
-                'The to must be a valid WhatsApp JID (User, Group, or Channel format).',
-              ],
-            },
-          },
-        },
-      };
-      mockedAxios.post.mockRejectedValueOnce(axiosError);
-
-      const result = await provider.sendWhatsApp({
-        mobile: '09712640278',
-        text: 'Hello test alert',
-      });
-
-      expect(result).toBe(false);
-      expect(sendEmailMock).not.toHaveBeenCalled();
-    });
   });
 
   describe('Msg91Provider', () => {
@@ -413,17 +258,13 @@ describe('WhatsApp Providers & Factory (Strategy Pattern)', () => {
   describe('WhatsAppProviderFactory Strategy Selection', () => {
     it('selects Msg91Provider strategy by default (WHATSAPP_PROVIDER unset)', async () => {
       const config = mockConfig({});
-      const wasender = new WasenderProvider(config);
       const msg91 = new Msg91Provider(config);
 
-      const wasenderSpy = jest
-        .spyOn(wasender, 'sendWhatsApp')
-        .mockResolvedValue(true);
       const msg91Spy = jest
         .spyOn(msg91, 'sendWhatsApp')
         .mockResolvedValue(true);
 
-      const factory = new WhatsAppProviderFactory(config, wasender, msg91);
+      const factory = new WhatsAppProviderFactory(config, msg91);
 
       expect(factory.providerName).toBe('msg91');
 
@@ -433,72 +274,17 @@ describe('WhatsApp Providers & Factory (Strategy Pattern)', () => {
       });
 
       expect(msg91Spy).toHaveBeenCalledTimes(1);
-      expect(wasenderSpy).not.toHaveBeenCalled();
-    });
-
-    it('selects WasenderProvider strategy when WHATSAPP_PROVIDER=wasender', async () => {
-      const config = mockConfig({ WHATSAPP_PROVIDER: 'wasender' });
-      const wasender = new WasenderProvider(config);
-      const msg91 = new Msg91Provider(config);
-
-      const wasenderSpy = jest
-        .spyOn(wasender, 'sendWhatsApp')
-        .mockResolvedValue(true);
-      const msg91Spy = jest
-        .spyOn(msg91, 'sendWhatsApp')
-        .mockResolvedValue(true);
-
-      const factory = new WhatsAppProviderFactory(config, wasender, msg91);
-
-      expect(factory.providerName).toBe('wasender');
-
-      await factory.sendWhatsApp({
-        mobile: '9876543210',
-        text: 'Test',
-      });
-
-      expect(wasenderSpy).toHaveBeenCalledTimes(1);
-      expect(msg91Spy).not.toHaveBeenCalled();
-    });
-
-    it('defaults to Msg91Provider strategy when WHATSAPP_PROVIDER is empty', async () => {
-      const config = mockConfig({});
-      const wasender = new WasenderProvider(config);
-      const msg91 = new Msg91Provider(config);
-
-      const wasenderSpy = jest
-        .spyOn(wasender, 'sendWhatsApp')
-        .mockResolvedValue(true);
-      const msg91Spy = jest
-        .spyOn(msg91, 'sendWhatsApp')
-        .mockResolvedValue(true);
-
-      const factory = new WhatsAppProviderFactory(config, wasender, msg91);
-
-      expect(factory.providerName).toBe('msg91');
-
-      await factory.sendWhatsApp({
-        mobile: '9876543210',
-        text: 'Test',
-      });
-
-      expect(msg91Spy).toHaveBeenCalledTimes(1);
-      expect(wasenderSpy).not.toHaveBeenCalled();
     });
 
     it('selects the none strategy (no sends) when WHATSAPP_PROVIDER=none', async () => {
       const config = mockConfig({ WHATSAPP_PROVIDER: 'none' });
-      const wasender = new WasenderProvider(config);
       const msg91 = new Msg91Provider(config);
 
-      const wasenderSpy = jest
-        .spyOn(wasender, 'sendWhatsApp')
-        .mockResolvedValue(true);
       const msg91Spy = jest
         .spyOn(msg91, 'sendWhatsApp')
         .mockResolvedValue(true);
 
-      const factory = new WhatsAppProviderFactory(config, wasender, msg91);
+      const factory = new WhatsAppProviderFactory(config, msg91);
 
       expect(factory.providerName).toBe('none');
 
@@ -507,7 +293,6 @@ describe('WhatsApp Providers & Factory (Strategy Pattern)', () => {
       ).resolves.toBe(false);
 
       expect(msg91Spy).not.toHaveBeenCalled();
-      expect(wasenderSpy).not.toHaveBeenCalled();
     });
   });
 });

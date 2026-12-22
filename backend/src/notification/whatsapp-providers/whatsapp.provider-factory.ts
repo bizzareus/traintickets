@@ -4,7 +4,6 @@ import {
   WhatsAppProvider,
   SendWhatsAppPayload,
 } from './whatsapp-provider.interface';
-import { WasenderProvider } from './wasender.provider';
 import { Msg91Provider } from './msg91.provider';
 
 @Injectable()
@@ -19,7 +18,6 @@ export class WhatsAppProviderFactory implements WhatsAppProvider {
 
   constructor(
     private readonly config: ConfigService,
-    private readonly wasenderProvider: WasenderProvider,
     private readonly msg91Provider: Msg91Provider,
   ) {
     const activeProviderName = this.config
@@ -27,10 +25,7 @@ export class WhatsAppProviderFactory implements WhatsAppProvider {
       ?.trim()
       ?.toLowerCase();
 
-    if (activeProviderName === 'wasender') {
-      this.provider = this.wasenderProvider;
-      this.logger.log('Active WhatsApp Provider Strategy: WASender');
-    } else if (activeProviderName === 'none') {
+    if (activeProviderName === 'none') {
       this.provider = WhatsAppProviderFactory.NONE;
       this.logger.log(
         'Active WhatsApp Provider Strategy: none (WhatsApp sending disabled)',
