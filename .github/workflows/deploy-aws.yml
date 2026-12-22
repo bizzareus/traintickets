@@ -11,13 +11,16 @@ permissions:
   packages: write
   id-token: write
 
+# Finish the in-flight production deploy, then run only the newest queued SHA.
+concurrency:
+  group: aws-production-deploy
+  cancel-in-progress: false
+
 jobs:
-  build-and-push:
-    name: Build & Push Docker Images to GHCR
+  build-backend:
+    name: Build & Push Backend Image
     runs-on: ubuntu-latest
-    outputs:
-      backend_image: ${{ steps.meta-backend.outputs.tags }}
-      frontend_image: ${{ steps.meta-frontend.outputs.tags }}
+    timeout-minutes: 20
     steps:
       - name: Checkout Code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -32,7 +35,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # --- Build & Push Backend ---
       - name: Extract metadata for Backend
         id: meta-backend
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -48,12 +50,32 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
+          provenance: false
           tags: ${{ steps.meta-backend.outputs.tags }}
           labels: ${{ steps.meta-backend.outputs.labels }}
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend
+          cache-from: |
+            type=gha,scope=backend
+            type=registry,ref=ghcr.io/${{ github.repository }}-backend:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}-backend:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true
 
-      # --- Build & Push Frontend ---
+  build-frontend:
+    name: Build & Push Frontend Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Extract metadata for Frontend
         id: meta-frontend
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -69,18 +91,22 @@ jobs:
           context: .
           file: ./Dockerfile.frontend
           push: true
+          provenance: false
           tags: ${{ steps.meta-frontend.outputs.tags }}
           labels: ${{ steps.meta-frontend.outputs.labels }}
           build-args: |
             NEXT_PUBLIC_API_URL=https://api.lastberth.com
             NEXT_PUBLIC_APP_URL=https://lastberth.com
-          cache-from: type=gha,scope=frontend
-          cache-to: type=gha,mode=max,scope=frontend
+          cache-from: |
+            type=gha,scope=frontend
+            type=registry,ref=ghcr.io/${{ github.repository }}-frontend:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}-frontend:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true
 
   deploy-frontend-aws:
     name: Deploy Frontend (AWS EC2 - Next.js)
-    needs: build-and-push
+    needs: build-frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       # Gate AWS steps without defining the well-known AWS_* variables here
       # (those would clobber credentials exported by configure-aws-credentials).
@@ -189,17 +215,17 @@ jobs:
           scp infra/Caddyfile.frontend ubuntu@$TARGET_HOST:/home/ubuntu/app/infra/Caddyfile.frontend
 
           # Sync public and content directories for volume mounts
-          rsync -avz --delete \
+          rsync -az --delete \
             --exclude '.git' \
             ./public/ ubuntu@$TARGET_HOST:/home/ubuntu/app/public/
-          rsync -avz --delete \
+          rsync -az --delete \
             --exclude '.git' \
             ./content/ ubuntu@$TARGET_HOST:/home/ubuntu/app/content/
 
           # GHCR from EC2 intermittently times out awaiting headers
           # (Client.Timeout). Retry login/pull with backoff instead of failing
-          # the deploy. Images pinned by running containers are never pruned,
-          # so a failed pull still leaves the host runnable.
+          # the deploy. Keep the running image until pull succeeds so unchanged
+          # layers can be reused; prune only after the new container is up.
           ssh ubuntu@$TARGET_HOST "set -e
             export DOCKER_CLIENT_TIMEOUT=300 COMPOSE_HTTP_TIMEOUT=300
             for i in 1 2 3 4 5; do
@@ -208,13 +234,8 @@ jobs:
               echo \"GHCR login attempt \$i failed, retrying in \$((\$i*10))s...\"
               sleep \$((\$i*10))
             done
-            # Full sweep BEFORE pulling: build cache from any historic on-host
-            # build is pure waste on a pull-only host and previously filled
-            # the disk mid-pull. Images pinned by running containers are
-            # kept, so a failed pull still leaves the host runnable.
             docker builder prune -af || true
             docker container prune -f || true
-            docker image prune -af || true
             for i in 1 2 3 4 5; do
               if docker pull '$FRONTEND_IMAGE'; then break; fi
               if [ \$i -eq 5 ]; then echo 'docker pull failed after 5 attempts'; exit 1; fi
@@ -244,7 +265,7 @@ jobs:
 
   deploy-backend-aws:
     name: Deploy Backend API & Cron Worker (AWS EC2 - NestJS)
-    needs: build-and-push
+    needs: build-backend
     runs-on: ubuntu-latest
     # Never hang the runner for hours if an SSH step stalls — fail fast instead.
     timeout-minutes: 30
@@ -256,18 +277,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Apply Prisma migrations
-        working-directory: backend
-        env:
-          DIRECT_URL: ${{ secrets.PROD_DIRECT_DATABASE_URL }}
-        run: |
-          if [ -z "$DIRECT_URL" ]; then
-            echo 'PROD_DIRECT_DATABASE_URL secret is not set; cannot migrate'
-            exit 1
-          fi
-          npm ci --ignore-scripts
-          ./node_modules/.bin/prisma migrate deploy
 
       # OIDC first (no long-lived static keys); static keys kept as fallback
       # until AWS_ROLE_TO_ASSUME is configured in repo secrets.
@@ -346,46 +355,55 @@ jobs:
           ssh ubuntu@$TARGET_HOST "chmod 600 /tmp/backend.auth0.env; cd /home/ubuntu/app/backend && grep -vE '^(AUTH0_DOMAIN|AUTH0_AUDIENCE)=' .env > .env.next || true; cat /tmp/backend.auth0.env >> .env.next; chmod 600 .env.next; mv .env.next .env; rm -f /tmp/backend.auth0.env"
           echo "Auth0 env synced to $TARGET_HOST:/home/ubuntu/app/backend/.env"
 
-      - name: Pull & Deploy Backend on EC2
+      - name: Pull, migrate, and deploy Backend on EC2
         env:
           TARGET_HOST: ${{ secrets.EC2_HOST || '13.207.130.42' }}
           SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BACKEND_IMAGE: ghcr.io/${{ github.repository }}-backend:latest
+          DIRECT_URL: ${{ secrets.PROD_DIRECT_DATABASE_URL }}
         run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo 'PROD_DIRECT_DATABASE_URL secret is not set; cannot migrate'
+            exit 1
+          fi
           ssh ubuntu@$TARGET_HOST "mkdir -p /home/ubuntu/app/infra /home/ubuntu/app/backend"
           scp infra/docker-compose.yml infra/Caddyfile ubuntu@$TARGET_HOST:/home/ubuntu/app/infra/
           # Ensure the env_file target exists so `docker compose up` never fails on a missing file
           ssh ubuntu@$TARGET_HOST "touch /home/ubuntu/app/backend/.env"
 
+          umask 077
+          printf '%s' "$DIRECT_URL" > "$RUNNER_TEMP/direct_url"
+          scp "$RUNNER_TEMP/direct_url" ubuntu@$TARGET_HOST:/tmp/direct_url
+          rm -f "$RUNNER_TEMP/direct_url"
+
           # GHCR from EC2 intermittently times out awaiting headers
           # (Client.Timeout). Retry login/pull with backoff instead of failing
-          # the deploy. Images pinned by running containers are never pruned,
-          # so a failed pull still leaves the host runnable.
+          # the deploy. Keep the running image until pull succeeds so unchanged
+          # layers can be reused. Migrate from the new image before replacing
+          # the live API; a migration failure leaves the current containers up.
           ssh ubuntu@$TARGET_HOST "set -e
+            trap 'rm -f /tmp/direct_url' EXIT
             export DOCKER_CLIENT_TIMEOUT=300 COMPOSE_HTTP_TIMEOUT=300
+            chmod 600 /tmp/direct_url
             for i in 1 2 3 4 5; do
               if printf '%s' '$REGISTRY_TOKEN' | docker login ghcr.io -u '$REGISTRY_USER' --password-stdin; then break; fi
               if [ \$i -eq 5 ]; then echo 'GHCR login failed after 5 attempts'; exit 1; fi
               echo \"GHCR login attempt \$i failed, retrying in \$((\$i*10))s...\"
               sleep \$((\$i*10))
             done
-            # Full sweep BEFORE pulling: build cache from any historic on-host
-            # build is pure waste on a pull-only host and previously filled
-            # the disk mid-pull. Images pinned by running containers are
-            # kept, so a failed pull still leaves the host runnable.
             docker builder prune -af || true
             docker container prune -f || true
-            docker image prune -af || true
             for i in 1 2 3 4 5; do
               if docker pull '$BACKEND_IMAGE'; then break; fi
               if [ \$i -eq 5 ]; then echo 'docker pull failed after 5 attempts'; exit 1; fi
               echo \"docker pull attempt \$i failed, retrying in \$((\$i*10))s...\"
               sleep \$((\$i*10))
             done
-            # Remove the old API's scheduler before starting the dedicated worker.
             cd /home/ubuntu/app/infra
+            docker compose -f docker-compose.yml run --rm --no-deps -T -e DIRECT_URL=\"\$(cat /tmp/direct_url)\" backend npx prisma migrate deploy
+            # Remove the old API's scheduler before starting the dedicated worker.
             docker compose -f docker-compose.yml up -d --no-build backend
             docker compose -f docker-compose.yml up -d --no-build worker caddy
             docker image prune -af || true
