@@ -365,7 +365,7 @@ export class AvailabilityController {
    */
   @Post('journey')
   @HttpCode(HttpStatus.CREATED)
-  async createJourney(@Body() body: JourneyRequestDto, @Req() req?: Request) {
+  async createJourney(@Body() body: JourneyRequestDto) {
     const {
       trainNumber,
       trainName,
@@ -455,7 +455,7 @@ export class AvailabilityController {
         message: 'email format is invalid',
       });
     }
-    if (!(await this.phoneCalls?.allowed(req))) {
+    if (!(await this.phoneCalls?.allowed(normalized.email))) {
       normalized.phoneCallConsent = false;
     }
     if (normalized.mobile && !isValidIndianMobile(normalized.mobile)) {

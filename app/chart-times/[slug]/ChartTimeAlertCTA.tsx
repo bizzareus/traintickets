@@ -253,7 +253,7 @@ export default function ChartTimeAlertCTA({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isFreeAlerts, getButtonLabel } = useChartAlertPayments();
@@ -571,6 +571,7 @@ export default function ChartTimeAlertCTA({
         <div className="mt-3">
           <ChartAlertCallConsentFields
             idPrefix="chart-times-cta"
+            enabled={callsEnabled}
             mobile={mobile}
             onMobileChange={setMobile}
             phoneCallConsent={phoneCallConsent}

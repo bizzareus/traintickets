@@ -16,4 +16,5 @@ export {
   identifyFromContact,
   identifySignedInUser,
   resetAnalyticsIdentity,
+  setEmailPersonPropertiesForFlags,
 } from "./track";

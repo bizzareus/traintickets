@@ -129,8 +129,17 @@ export function identifySignedInUser(profile: {
     signed_in: "true",
     ...(profile.name?.trim() ? { name: profile.name.trim() } : {}),
   });
+  setEmailPersonPropertiesForFlags(email);
+}
+
+/** Apply the chart-alert email to PostHog flag evaluation. */
+export function setEmailPersonPropertiesForFlags(email?: string): void {
+  const normalized = email?.trim().toLowerCase();
+  if (!normalized || typeof window === "undefined" || !isAnalyticsEnabled()) {
+    return;
+  }
   try {
-    posthog.setPersonPropertiesForFlags({ email, signed_in: "true" });
+    posthog.setPersonPropertiesForFlags({ email: normalized });
     posthog.reloadFeatureFlags();
   } catch {
     /* ignore */

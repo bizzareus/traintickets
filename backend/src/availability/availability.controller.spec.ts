@@ -198,7 +198,7 @@ describe('AvailabilityController Admin Endpoints', () => {
     expect(journeyTaskService.queueJourneyMonitoring).not.toHaveBeenCalled();
   });
 
-  it('ignores phone-call consent when the signed-in rollout is off', async () => {
+  it('ignores phone-call consent when the email rollout is off', async () => {
     await controller.createJourney({
       trainNumber: '12665',
       fromStationCode: 'RJY',
@@ -213,6 +213,7 @@ describe('AvailabilityController Admin Endpoints', () => {
       chartTwoTimeLocal: '05:35',
       chartTwoDayOffset: 1,
     });
+    expect(phoneCallGate.allowed).toHaveBeenCalledWith('test@example.com');
     expect(journeyTaskService.queueJourneyMonitoring).toHaveBeenCalledWith(
       expect.objectContaining({ phoneCallConsent: false }),
       expect.any(String),

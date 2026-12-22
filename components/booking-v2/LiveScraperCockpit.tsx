@@ -58,7 +58,7 @@ export function LiveScraperCockpit({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [selectedClass, setSelectedClass] = useState(classCode);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -508,6 +508,7 @@ export function LiveScraperCockpit({
           </div>
           <ChartAlertCallConsentFields
             idPrefix="live-scraper"
+            enabled={callsEnabled}
             mobile={mobile}
             onMobileChange={setMobile}
             phoneCallConsent={phoneCallConsent}

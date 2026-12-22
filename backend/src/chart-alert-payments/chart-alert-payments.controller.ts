@@ -38,7 +38,7 @@ export class ChartAlertPaymentsController {
    */
   @Post('create')
   @Throttle({ global: { limit: 10, ttl: 60_000 } })
-  async create(@Body() body: JourneyRequestDto, @Req() req?: Request) {
+  async create(@Body() body: JourneyRequestDto) {
     if (!body?.trainNumber?.trim() || !body?.fromStationCode?.trim()) {
       throw new BadRequestException(
         'trainNumber and fromStationCode are required',
@@ -53,7 +53,7 @@ export class ChartAlertPaymentsController {
     if (!body?.email?.trim() && !body?.mobile?.trim()) {
       throw new BadRequestException('An email or mobile number is required');
     }
-    const callsAllowed = (await this.phoneCalls?.allowed(req)) === true;
+    const callsAllowed = (await this.phoneCalls?.allowed(body.email)) === true;
     const phoneCallConsent = requirePhoneCallConsent(
       callsAllowed ? body.phoneCallConsent : false,
       body.mobile,

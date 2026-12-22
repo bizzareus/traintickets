@@ -55,7 +55,7 @@ export function TrainChartAlertSection({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isFreeAlerts, isAdmin, getButtonLabel } = useChartAlertPayments();
@@ -354,6 +354,7 @@ export function TrainChartAlertSection({
 
                 <ChartAlertCallConsentFields
                   idPrefix="home-chart-alert"
+                  enabled={callsEnabled}
                   mobile={mobile}
                   onMobileChange={setMobile}
                   phoneCallConsent={phoneCallConsent}

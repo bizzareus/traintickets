@@ -2,12 +2,6 @@ import { apiClient, PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE } from "@/lib/api";
 import * as Sentry from "@sentry/nextjs";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { withChartTimeSelection } from "@/lib/chart-alert-schedule";
-import { getAccessTokenSafe } from "@/lib/search-credits";
-
-async function auth0RequestConfig() {
-  const token = await getAccessTokenSafe();
-  return token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
-}
 
 /**
  * Class-based chart-alert pricing (display only; backend enforces).
@@ -252,7 +246,6 @@ export async function createChartAlertPaymentLink(
   const res = await apiClient.post<ChartAlertPaymentLink | { error?: string }>(
     "/api/chart-alert-payments/create",
     await withChartTimeSelection(input),
-    await auth0RequestConfig(),
   );
   const data = res.data as ChartAlertPaymentLink & { error?: string };
   if (!data?.qrImageUrl || typeof data.qrImageUrl !== "string") {
@@ -305,7 +298,6 @@ export async function createFreeChartAlert(
   await apiClient.post(
     "/api/availability/journey",
     await withChartTimeSelection(input),
-    await auth0RequestConfig(),
   );
 }
 

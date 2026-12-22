@@ -156,7 +156,7 @@ for (const paid of [false, true]) {
   }
 }
 
-test("chart alert hides call consent unless the signed-in rollout is on", async ({
+test("chart alert hides call consent unless the email rollout is on", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-11-01T09:00:00Z"));

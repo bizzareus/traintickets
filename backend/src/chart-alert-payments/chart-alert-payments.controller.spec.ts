@@ -79,7 +79,7 @@ describe('ChartAlertPaymentsController', () => {
     expect(payments.createPaymentLink).not.toHaveBeenCalled();
   });
 
-  it('drops phone-call consent when the signed-in rollout is off', async () => {
+  it('drops phone-call consent when the email rollout is off', async () => {
     payments.createPaymentLink.mockResolvedValue({
       ref: 'ref-1',
       amount: 25,
@@ -87,6 +87,7 @@ describe('ChartAlertPaymentsController', () => {
       qrImageUrl: 'https://rzp.test/qr-1.png',
     });
     await controller.create({ ...validBody, phoneCallConsent: true });
+    expect(phoneCallGate.allowed).toHaveBeenCalledWith('a@example.com');
     expect(payments.createPaymentLink).toHaveBeenCalledWith(
       expect.objectContaining({ phoneCallConsent: false }),
     );

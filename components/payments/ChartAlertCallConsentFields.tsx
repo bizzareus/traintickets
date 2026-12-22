@@ -1,10 +1,10 @@
 "use client";
 
 import { chartAlertCallConsentLabel } from "@/lib/chart-alert-call-consent";
-import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 
 export function ChartAlertCallConsentFields({
   idPrefix,
+  enabled,
   mobile,
   onMobileChange,
   phoneCallConsent,
@@ -13,6 +13,7 @@ export function ChartAlertCallConsentFields({
   tone = "light",
 }: {
   idPrefix: string;
+  enabled: boolean;
   mobile: string;
   onMobileChange: (value: string) => void;
   phoneCallConsent: boolean;
@@ -20,7 +21,6 @@ export function ChartAlertCallConsentFields({
   chartTimeLocal?: string | null;
   tone?: "light" | "dark";
 }) {
-  const enabled = useChartAlertSeatsFoundCallsEnabled();
   const mobileId = `${idPrefix}-mobile`;
   const consentId = `${idPrefix}-phone-call-consent`;
   const dark = tone === "dark";

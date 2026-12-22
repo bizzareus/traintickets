@@ -99,7 +99,7 @@ export function EntireJourneyAlertCTA({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isFreeAlerts, isAdmin, getButtonLabel } = useChartAlertPayments();
@@ -346,6 +346,7 @@ export function EntireJourneyAlertCTA({
 
         <ChartAlertCallConsentFields
           idPrefix="entire-journey-alert"
+          enabled={callsEnabled}
           mobile={mobile}
           onMobileChange={setMobile}
           phoneCallConsent={phoneCallConsent}

@@ -288,7 +288,7 @@ function CompactLegChartCta({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -712,6 +712,7 @@ function CompactLegChartCta({
           <div className="mt-2">
             <ChartAlertCallConsentFields
               idPrefix={`gap-leg-${legFrom}-${legTo}`}
+              enabled={callsEnabled}
               mobile={mobile}
               onMobileChange={setMobile}
               phoneCallConsent={phoneCallConsent}

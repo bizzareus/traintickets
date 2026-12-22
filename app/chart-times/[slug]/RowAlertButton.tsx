@@ -191,7 +191,7 @@ export default function RowAlertButton({
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
   const [phoneCallConsent, setPhoneCallConsent] = useState(false);
-  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [subscribedJourney, setSubscribedJourney] =
@@ -506,6 +506,7 @@ export default function RowAlertButton({
 
                 <ChartAlertCallConsentFields
                   idPrefix="chart-times-row"
+                  enabled={callsEnabled}
                   mobile={mobile}
                   onMobileChange={setMobile}
                   phoneCallConsent={phoneCallConsent}
