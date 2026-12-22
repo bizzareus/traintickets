@@ -2,7 +2,7 @@
 title: "Amrit Bharat Express: Fares, Routes, Tatkal & Rules (2026)"
 description: "Does Amrit Bharat Express have Tatkal, AC coaches, or RAC? Check 2026 Sleeper & 2S fares, 72h/8h cancellation rules, routes, and chart timings before booking."
 date: "2026-07-02"
-updated: "2026-12-14"
+updated: "2026-12-22"
 tags:
   - train booking
   - irctc
@@ -90,15 +90,16 @@ Before cancelling a confirmed Amrit Bharat ticket, check which cancellation rule
 
 ## Which Routes and Train Numbers Operate as Amrit Bharat Express?
 
-**As of mid-2026, Indian Railways operates over 72 Amrit Bharat Express services (36+ route pairs) connecting industrial hubs in Bihar, West Bengal, and Uttar Pradesh with Delhi, Mumbai, Bengaluru, Pune, and Hyderabad. Major verified flagship numbers include 15557/15558, 13433/13434, 22587/22588, and 13065/13066.**
+**Indian Railways operates over 72 Amrit Bharat Express services across major North–South and East–West corridors, with new 2026 additions linking Dhanbad–Coimbatore (22363/22364), Charlapalli–Gorakhpur (22075/22076), Banaras–Hadapsar (22589/22590), and LTT–Ayodhya Cantt (22111/22112). On December 19, 2026, the Ministry of Railways also approved two new Gujarat–East pairs: Bhuj–Malda Town (19429/19430) and Bhuj–Bhagalpur (19431/19432).**
 
-Because these trains target high-demand migrant and pilgrimage corridors, direct Sleeper berths frequently sell out weeks ahead. Key verified Amrit Bharat Express route pairs include:
+Because these trains target high-demand migrant and pilgrimage corridors, direct Sleeper berths frequently sell out weeks ahead. Verified active and newly approved Amrit Bharat Express route pairs include:
 
-- **Darbhanga – Anand Vihar Terminal (`15557/15558`):** Direct North Bihar to Delhi NCR trunk service.
-- **Malda Town – SMVT Bengaluru (`13433/13434`):** High-capacity eastern-to-southern corridor linking Bengal and Karnataka.
-- **Sealdah – Banaras (`22587/22588`):** Fast non-AC overnight link between Kolkata and Varanasi.
-- **Howrah – Anand Vihar Terminal (`13065/13066`):** Major West Bengal to Delhi superfast service.
-- **Additional Corridors:** Active services also link **Amritsar – New Jalpaiguri**, **Banaras – Pune**, **Ayodhya – Mumbai LTT**, **Saharsa – Mumbai LTT**, and **Nagercoil – Charlapalli (Hyderabad)**.
+- **Bhuj – Malda Town (`19429/19430`) & Bhuj – Bhagalpur (`19431/19432`) _(Approved Dec 19, 2026)_:** Newly sanctioned Gujarat-to-Bihar/Bengal non-AC services via Rajasthan, UP, Hajipur, Barauni, and Begusarai; commercial launch dates and full timetables are pending formal Railway Board notification.
+- **Dhanbad – Coimbatore (`22363/22364`) & Podanur – Dhanbad (`16619/16620`):** Long-distance Jharkhand-to-Tamil Nadu industrial links across Bihar, UP, MP, Maharashtra, and Andhra Pradesh.
+- **Charlapalli – Gorakhpur (`22075/22076`) & Nagercoil – Charlapalli (`16357/16358`):** Key Telangana, Uttar Pradesh, and South Tamil Nadu corridors.
+- **Darbhanga – Anand Vihar (`15557/15558`) & Howrah – Anand Vihar (`13065/13066`):** Flagship North Bihar and West Bengal trunk services to Delhi NCR.
+- **Malda Town – SMVT Bengaluru (`13433/13434`) & SMVT Bengaluru – Alipurduar (`16597/16598`):** Eastern-to-Karnataka non-AC trunk services.
+- **Sealdah – Banaras (`22587/22588`), Banaras – Hadapsar (`22589/22590`), & LTT – Ayodhya Cantt (`22111/22112`):** High-frequency UP, Maharashtra, and Bengal linkages, alongside newly sanctioned corridors for **Prayagraj–LTT**, **Subedarganj–LTT**, **Prayagraj–Udhna**, **Gorakhpur–Delhi**, and **Gorakhpur–Bandra Terminus**.
 
 Check live schedules and station-by-station charting patterns across the full fleet on the [LastBerth Amrit Bharat Express Hub](/trains/amrit-bharat).
 
@@ -148,6 +149,10 @@ No. Bedrolls, sheets, and pillows are not provided or included in the ticket far
 ### What time is the chart prepared for Amrit Bharat Express?
 
 The first reservation chart is prepared roughly 8 hours before departure from the originating station (or around 20:00–21:00 IST the previous evening for trains leaving before 14:00). The second final chart prepares 30–45 minutes before departure.
+
+### Are new Bhuj to Bihar and West Bengal Amrit Bharat trains running yet?
+
+On December 19, 2026, the Ministry of Railways approved **19429/19430 (Bhuj–Malda Town)** and **19431/19432 (Bhuj–Bhagalpur)** Amrit Bharat Express trains. Exact commercial launch dates, final stoppages, and IRCTC booking open dates await official zonal timetable notifications.
 
 ### How can I check empty seats after charting on Amrit Bharat Express?
 

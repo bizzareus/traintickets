@@ -2,7 +2,7 @@
 title: "Delhi Varanasi Vande Bharat Sleeper: Timings & Fare (2026)"
 description: "Complete guide to New Delhi-Varanasi Vande Bharat Sleeper (27421/27422): timings, 4 halts, 3A/2A/1A fares, IRCTC dinner menu, no-RAC rules & booking."
 date: "2026-11-28"
-updated: "2026-12-01"
+updated: "2026-12-22"
 tags:
   - train booking
   - irctc
@@ -98,7 +98,7 @@ Built with sealed aerodynamic gangways and distributed traction bogies, the rake
 | **AC 3-Tier**  | `3A`   | 11 coaches      | 55–56 berths     | 611 berths     | Ergonomic ladders, personal reading lights, USB ports, bio-vacuum toilets |
 | **AC 2-Tier**  | `2A`   | 4 coaches       | 46–48 berths     | 188 berths     | Wider berths, full privacy curtains, expanded luggage bays                |
 | **First AC**   | `1A`   | 1 coach         | 24 berths        | 24 berths      | Lockable 2-berth coupes & 4-berth cabins, hot-water shower cubicle        |
-| **Total Rake** | All AC | **16 coaches**  | —                | **823 berths** | Kavach ATP safety, automated doors, low-noise HVAC                        |
+| **Total Rake** | All AC | **16 coaches**  | -                | **823 berths** | Kavach ATP safety, automated doors, low-noise HVAC                        |
 
 For solo travelers or couples booking `1A`, note that exact coupe vs cabin allotment happens manually during final chart preparation rather than at checkout. Check our [train classes guide](/blog/train-classes-explained-1a-2a-3a-3e-sleeper-chair-car) to compare `1A`, `2A`, and `3A` comfort tradeoffs.
 
