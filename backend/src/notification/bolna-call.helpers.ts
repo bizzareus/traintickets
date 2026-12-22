@@ -14,6 +14,23 @@ import type { Service2CheckResult } from '../service2/service2.service';
 export const DEFAULT_BOLNA_AGENT_ID = 'de72d0a2-66be-4adc-824b-9bc6cebb0f44';
 export const DEFAULT_BOLNA_FROM_PHONE = '+918064276144';
 
+export function bolnaFromPhoneNumber(configured?: string | null): string {
+  return configured?.trim() || DEFAULT_BOLNA_FROM_PHONE;
+}
+
+/** Customer-facing copy for chart emails when the subscriber opted in for a call. */
+export function phoneCallEmailNotice(params: {
+  fromPhone: string;
+  times: string[];
+}): string {
+  const times = params.times.map((time) => time.trim()).filter(Boolean);
+  const when =
+    times.length === 0
+      ? ' around chart preparation'
+      : ` at ${times.join(' and ')}`;
+  return `You will get a call from ${params.fromPhone.trim()}${when}.`;
+}
+
 export type BolnaCallUserData = {
   user_name: string;
   available_seats: string;

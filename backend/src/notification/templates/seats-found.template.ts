@@ -101,6 +101,7 @@ export interface EmailCardRowParams {
   partialJourneyNotice?: string;
   unsubscribeUrl?: string;
   refundInfo?: RefundInfo | null;
+  phoneCallNotice?: string;
 }
 
 export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
@@ -115,6 +116,7 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
     partialJourneyNotice,
     unsubscribeUrl,
     refundInfo,
+    phoneCallNotice,
   } = params;
 
   const totalRow =
@@ -124,6 +126,10 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
 
   const chartPrepLine = chartPreparationText
     ? `<p style="margin:6px 0 0 0; font-size:13px; color:#475569;">${escapeHtml(chartPreparationText)}</p>`
+    : '';
+
+  const phoneCallLine = phoneCallNotice
+    ? `<p style="margin:10px 0 0 0; padding:10px 12px; border-radius:10px; background:#eff6ff; font-size:13px; line-height:1.5; color:#1e3a8a;">${escapeHtml(phoneCallNotice)}</p>`
     : '';
 
   const timesLine = journeyTimesLine
@@ -154,6 +160,7 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
               <p style="margin:8px 0 0 0; font-size:14px; color:#334155;">${escapeHtml(journeyDateReadable)}</p>
               ${partialNoticeLine}
               ${chartPrepLine}
+              ${phoneCallLine}
               ${renderRefundBannerHtml(refundInfo)}
             </td>
           </tr>

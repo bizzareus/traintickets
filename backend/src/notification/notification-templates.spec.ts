@@ -56,6 +56,21 @@ describe('Notification Templates & Helpers', () => {
 
       expect(html).toContain(notice);
     });
+
+    it('renders the phone-call notice when provided', () => {
+      const notice =
+        'You will get a call from +918064276144 at 3 Apr 2026, 7:30 PM IST.';
+      const html = renderSeatsFoundEmailHtml({
+        cardRowsHtml: '<tr><td>Ticket 1</td></tr>',
+        totalPrice: 450,
+        trainLabel: '11408 LJN PUNE EXP',
+        routeDisplay: 'CNB → PUNE',
+        journeyDateReadable: 'Thu, 13th August',
+        phoneCallNotice: notice,
+      });
+
+      expect(html).toContain(notice);
+    });
   });
 
   describe('renderChartPreparedNoDestinationEmailHtml', () => {
