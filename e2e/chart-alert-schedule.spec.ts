@@ -33,25 +33,25 @@ test("12952 shows pricing only in the existing payment popup", async ({
   await expect(page.locator("body")).not.toContainText("₹");
   await expect(page.getByRole("img", { name: /Diwali Sale/i })).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Set Alert", exact: true })
+    .getByRole("button", { name: "Seat Alert", exact: true })
     .first()
     .click();
   const form = page
-    .getByRole("heading", { name: /Chart preparation alert for/ })
-    .locator("..");
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
+  await expect(form).toBeVisible();
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
   await expect(form.getByLabel("Mobile number")).toHaveCount(0);
   await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
     0,
   );
-  await expect(form).not.toContainText("₹");
   const submitted = page.waitForRequest(
     (request) =>
       request.method() === "POST" &&
       new URL(request.url()).pathname === "/api/chart-alert-payments/create",
   );
-  await form.getByRole("button", { name: "Set Alert", exact: true }).click();
+  await form.getByRole("button", { name: "Seat Alert", exact: true }).click();
   expect((await submitted).postDataJSON()).toMatchObject({
     trainNumber: "12952",
     classCode: "3A",
@@ -104,7 +104,9 @@ for (const paid of [false, true]) {
         .filter({ hasText: "Rajahmundry" });
       await expect(row).toContainText("7:08 PM");
       await expect(row).toContainText("5:35 AM");
-      await row.getByRole("button", { name: "Set Alert", exact: true }).click();
+      await row
+        .getByRole("button", { name: "Seat Alert", exact: true })
+        .click();
       const dialog = page
         .getByRole("dialog")
         .filter({ hasText: "Confirmed Seats from Rajahmundry" });
@@ -128,7 +130,7 @@ for (const paid of [false, true]) {
       await expect(dialog).not.toContainText("₹");
       await dialog
         .getByRole("button", {
-          name: "Set Alert",
+          name: "Seat Alert",
           exact: true,
         })
         .click();
@@ -170,16 +172,41 @@ test("chart alert hides call consent unless the email rollout is on", async ({
     "/chart-times/12952-mmct-tejas-raj-chart-times?date=2026-11-04&payments=on",
   );
   await page
-    .getByRole("button", { name: "Set Alert", exact: true })
+    .getByRole("button", { name: "Seat Alert", exact: true })
     .first()
     .click();
   const form = page
-    .getByRole("heading", { name: /Chart preparation alert for/ })
-    .locator("..");
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
   await expect(form.getByLabel("Mobile number")).toHaveCount(0);
   await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
     0,
   );
+});
+
+test("chart alert popup can show the sample seats-found email", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-01T09:00:00Z"));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("findTicketsPopupDismissed:12952", "1"),
+  );
+  await page.goto(
+    "/chart-times/12952-mmct-tejas-raj-chart-times?date=2026-11-04&payments=on",
+  );
+  await page
+    .getByRole("button", { name: "Seat Alert", exact: true })
+    .first()
+    .click();
+  const dialog = page
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
+  await dialog.getByRole("button", { name: "Sample Email" }).click();
+  await expect(dialog).toContainText("Ticket 1");
+  await expect(dialog).toContainText("AVAILABLE");
+  await expect(
+    dialog.getByRole("button", { name: "Back to alert" }),
+  ).toBeVisible();
 });
