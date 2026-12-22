@@ -14,4 +14,6 @@ export {
   captureApiException,
   identifyUser,
   identifyFromContact,
+  identifySignedInUser,
+  resetAnalyticsIdentity,
 } from "./track";

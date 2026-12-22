@@ -1,6 +1,7 @@
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsInt,
   IsOptional,
@@ -53,6 +54,10 @@ export class JourneyRequestDto {
   @IsString()
   @Matches(/^\+?\d{10,15}$/)
   mobile?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  phoneCallConsent?: boolean;
 
   @IsOptional()
   @IsString()

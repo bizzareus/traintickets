@@ -13,7 +13,7 @@ export class NotificationDeduplicationService {
    */
   async shouldSendNotification(params: {
     recipient?: string | null;
-    channel: 'whatsapp' | 'email';
+    channel: 'whatsapp' | 'email' | 'call';
     trainNumber: string;
     journeyDate: Date | string;
     notificationType:
@@ -88,7 +88,7 @@ export class NotificationDeduplicationService {
    */
   async recordNotificationSent(params: {
     recipient?: string | null;
-    channel: 'whatsapp' | 'email';
+    channel: 'whatsapp' | 'email' | 'call';
     trainNumber: string;
     journeyDate: Date | string;
     chartAt?: Date;

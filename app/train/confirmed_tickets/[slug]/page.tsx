@@ -12,7 +12,12 @@ import {
 
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainCachedSeats } from "@/lib/dynamodb";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  composeMetaDescription,
+  pickFittingTitle,
+  shortenTrainName,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
@@ -64,9 +69,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
 
+  const shortTrain = shortenTrainName(trainName);
+  const title = pickFittingTitle([
+    `Confirmed Tickets for ${trainName} (${trainNumber})`,
+    `${trainName} (${trainNumber}) Confirmed Tickets`,
+    `${trainName} (${trainNumber}) Tickets`,
+    `${shortTrain} (${trainNumber}) Tickets`,
+    `${shortTrain} (${trainNumber})`,
+  ]);
+  const routeBase =
+    origin && dest
+      ? `How to get confirmed tickets on ${trainName} (${trainNumber}) from ${origin} to ${dest}.`
+      : `How to get confirmed tickets on ${trainName} (${trainNumber}).`;
+  const safeBase =
+    routeBase.length <= 158
+      ? routeBase
+      : `How to get confirmed tickets on ${shortTrain} (${trainNumber}).`;
+
   return buildPageMetadata({
-    title: `Confirmed Tickets for ${trainName} (${trainNumber})`,
-    description: `How to get confirmed tickets on ${trainName} (${trainNumber}) from ${origin} to ${dest}. Live cached seat status, vacant berths, and Smart Seats.`,
+    title,
+    description: composeMetaDescription(safeBase, [
+      "Live cached seat status, vacant berths, and Smart Seats.",
+      "Live seat status, vacant berths, and Smart Seats.",
+      "Check vacant berths and Smart Seats.",
+    ]),
     canonical,
   });
 }
@@ -121,27 +147,6 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
     },
   };
 
-  const faqEntries = [
-    {
-      q: `How do I get a confirmed ticket on ${displayName} (${trainNumber}) when status shows REGRET?`,
-      a: `When direct tickets on ${displayName} show REGRET, use LastBerth Smart Seats to search for contiguous split-segments on the same train (e.g., ${origin} to Kanpur + Kanpur to ${dest}).`,
-    },
-    {
-      q: `When are vacant seats released for ${displayName} (${trainNumber})?`,
-      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 8 hours before departure from origin (or at 21:00 IST the previous evening for trains departing before 14:00).`,
-    },
-  ];
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqEntries.map(({ q, a }) => ({
-      "@type": "Question",
-      name: q,
-      acceptedAnswer: { "@type": "Answer", text: a },
-    })),
-  };
-
   let schedule = train?.schedule;
   if (!schedule?.stationList || schedule.stationList.length === 0) {
     try {
@@ -161,6 +166,33 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
       // Fallback silently if chart times data is unavailable
     }
   }
+
+  const stops = schedule?.stationList ?? [];
+  const midStop =
+    stops.length >= 3 ? stops[Math.floor(stops.length / 2)] : undefined;
+  const splitHub =
+    midStop?.stationName || midStop?.stationCode || "an intermediate junction";
+
+  const faqEntries = [
+    {
+      q: `How do I get a confirmed ticket on ${displayName} (${trainNumber}) when status shows REGRET?`,
+      a: `When direct tickets on ${displayName} show REGRET, use LastBerth Smart Seats to search for contiguous split-segments on the same train (e.g., ${origin} to ${splitHub} + ${splitHub} to ${dest}).`,
+    },
+    {
+      q: `When are vacant seats released for ${displayName} (${trainNumber})?`,
+      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 8 hours before departure from origin (or at 21:00 IST the previous evening for trains departing before 14:00).`,
+    },
+  ];
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqEntries.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
 
   const trainInfo: TrainInfo = {
     trainNumber,

@@ -175,14 +175,16 @@ model JourneyMonitoringRequest {
 }
 
 model JourneyMonitorContact {
-  id               String   @id @default(cuid())
-  journeyRequestId String   @unique @map("journey_request_id")
-  email            String?  @db.VarChar(255)
-  mobile           String?  @db.VarChar(20)
-  createdAt        DateTime @default(now()) @map("created_at")
+  id                 String    @id @default(cuid())
+  journeyRequestId   String    @unique @map("journey_request_id")
+  email              String?   @db.VarChar(255)
+  mobile             String?   @db.VarChar(20)
+  phoneCallConsent   Boolean   @default(false) @map("phone_call_consent")
+  phoneCallConsentAt DateTime? @map("phone_call_consent_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
 
   @@index([journeyRequestId])
-  tasks            ChartTimeAvailabilityTask[]
+  tasks              ChartTimeAvailabilityTask[]
 }
 
 model ChartTimeAvailabilityTask {

@@ -7,9 +7,18 @@ const FLAG_FETCH_TIMEOUT_MS = 3000;
 
 const flagCacheKey = (
   flagKey: string,
-  identity: { distinctId: string; anonDistinctId?: string },
+  identity: {
+    distinctId: string;
+    anonDistinctId?: string;
+    personProperties?: Record<string, string>;
+  },
 ): string =>
-  [flagKey, identity.distinctId, identity.anonDistinctId ?? ''].join('\n');
+  [
+    flagKey,
+    identity.distinctId,
+    identity.anonDistinctId ?? '',
+    JSON.stringify(identity.personProperties ?? {}),
+  ].join('\n');
 
 type FlagEvaluation = {
   enabled: boolean;
@@ -148,16 +157,24 @@ export class PostHogAnalyticsService {
   async isFeatureFlagEnabled(
     flagKey: string,
     distinctId = 'backend-flags',
+    personProperties?: Record<string, string>,
   ): Promise<boolean | null> {
     const id = distinctId.trim() || 'backend-flags';
-    const evaluated = await this.readFlagPayload(flagKey, { distinctId: id });
+    const evaluated = await this.readFlagPayload(flagKey, {
+      distinctId: id,
+      ...(personProperties ? { personProperties } : {}),
+    });
     if (!evaluated) return null;
     return evaluated.enabled;
   }
 
   private async readFlagPayload(
     flagKey: string,
-    identity: { distinctId: string; anonDistinctId?: string },
+    identity: {
+      distinctId: string;
+      anonDistinctId?: string;
+      personProperties?: Record<string, string>;
+    },
   ): Promise<FlagEvaluation | null> {
     if (!this.apiKey) return null;
     const cacheKey = flagCacheKey(flagKey, identity);
@@ -178,7 +195,11 @@ export class PostHogAnalyticsService {
 
   private async fetchFlagPayload(
     flagKey: string,
-    identity: { distinctId: string; anonDistinctId?: string },
+    identity: {
+      distinctId: string;
+      anonDistinctId?: string;
+      personProperties?: Record<string, string>;
+    },
     stale: { value: FlagEvaluation | null } | undefined,
   ): Promise<FlagEvaluation | null> {
     const cacheKey = flagCacheKey(flagKey, identity);
@@ -191,10 +212,13 @@ export class PostHogAnalyticsService {
           body: JSON.stringify({
             api_key: this.apiKey,
             distinct_id: identity.distinctId,
-            ...(identity.anonDistinctId
+            ...(identity.anonDistinctId || identity.personProperties
               ? {
                   person_properties: {
-                    $anon_distinct_id: identity.anonDistinctId,
+                    ...(identity.personProperties ?? {}),
+                    ...(identity.anonDistinctId
+                      ? { $anon_distinct_id: identity.anonDistinctId }
+                      : {}),
                   },
                 }
               : {}),

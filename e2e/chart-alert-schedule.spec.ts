@@ -41,6 +41,10 @@ test("12952 shows pricing only in the existing payment popup", async ({
     .locator("..");
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
+  await expect(form.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
+    0,
+  );
   await expect(form).not.toContainText("₹");
   const submitted = page.waitForRequest(
     (request) =>
@@ -103,10 +107,16 @@ for (const paid of [false, true]) {
       await row.getByRole("button", { name: "Set Alert", exact: true }).click();
       const dialog = page
         .getByRole("dialog")
-        .filter({ hasText: "Seat Alert from Rajahmundry" });
+        .filter({ hasText: "Confirmed Seats from Rajahmundry" });
       await dialog.getByLabel(/Destination station/).selectOption("DG");
       await dialog.getByLabel(/^Class/).selectOption("SL");
       await dialog.getByLabel("Email address").fill("test@example.com");
+      await expect(dialog.getByLabel("Mobile number")).toHaveCount(0);
+      await expect(
+        dialog.getByLabel(
+          "Call me around chart preparation (7:08 PM IST) if seats are found",
+        ),
+      ).toHaveCount(0);
       await expect(dialog.getByLabel("Journey date")).toHaveValue("2026-09-29");
       if (changedDate)
         await dialog.getByLabel("Journey date").fill("2026-10-01");
@@ -145,3 +155,31 @@ for (const paid of [false, true]) {
     });
   }
 }
+
+test("chart alert hides call consent unless the signed-in rollout is on", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-01T09:00:00Z"));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("findTicketsPopupDismissed:12952", "1"),
+  );
+  await page.route("**/api/trains/12952/classes", (route) =>
+    route.fulfill({ json: { availableClasses: ["1A", "2A", "3A"] } }),
+  );
+  await page.goto(
+    "/chart-times/12952-mmct-tejas-raj-chart-times?date=2026-11-04&payments=on",
+  );
+  await page
+    .getByRole("button", { name: "Set Alert", exact: true })
+    .first()
+    .click();
+  const form = page
+    .getByRole("heading", { name: /Chart preparation alert for/ })
+    .locator("..");
+  await form.getByLabel(/^Class/).selectOption("3A");
+  await form.getByLabel("Email address").fill("test@example.com");
+  await expect(form.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
+    0,
+  );
+});

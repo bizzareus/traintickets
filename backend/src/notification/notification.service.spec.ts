@@ -1631,4 +1631,151 @@ describe('NotificationService', () => {
       expect(whatsAppText).not.toContain('Unsubscribe:');
     });
   });
+
+  describe('seats-found phone calls', () => {
+    const consentedPrisma = {
+      journeyMonitorContact: {
+        findUnique: jest.fn(),
+      },
+      user: {
+        findFirst: jest.fn().mockResolvedValue({ name: 'Asha' }),
+      },
+    };
+
+    function callService(opts?: {
+      consent?: boolean;
+      queued?: boolean;
+      apiKey?: string;
+      shouldCall?: boolean;
+      unsubscribed?: boolean;
+    }) {
+      consentedPrisma.journeyMonitorContact.findUnique.mockResolvedValue({
+        phoneCallConsent: opts?.consent ?? true,
+        mobile: '919876543210',
+      });
+      const bolna = {
+        apiKey: () => opts?.apiKey ?? 'bolna-key',
+        placeCall: jest.fn().mockResolvedValue({
+          queued: opts?.queued ?? true,
+          executionId: 'exec-1',
+        }),
+      };
+      const dedup = {
+        shouldSendNotification: jest.fn((params: { channel: string }) =>
+          Promise.resolve(
+            params.channel === 'call' ? (opts?.shouldCall ?? true) : true,
+          ),
+        ),
+        recordNotificationSent: jest.fn().mockResolvedValue(undefined),
+      };
+      const svc = new NotificationService(
+        mockConfig(),
+        mockStationCache(),
+        undefined,
+        undefined,
+        undefined,
+        dedup as never,
+        opts?.unsubscribed
+          ? ({ isUnsubscribed: jest.fn().mockResolvedValue(true) } as never)
+          : undefined,
+        consentedPrisma as never,
+        undefined,
+        bolna as never,
+      );
+      jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
+      jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
+      return { svc, bolna, dedup };
+    }
+
+    const callTask = {
+      ...task,
+      journeyRequestId: 'jid-call',
+      classCode: '3A',
+    };
+
+    it('places a Bolna call when seats are found and consent is stored', async () => {
+      const { svc, bolna, dedup } = callService();
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).toHaveBeenCalledWith({
+        recipientPhone: '9876543210',
+        userData: expect.objectContaining({
+          user_name: 'Asha',
+          train_number: task.trainNumber,
+          boarding_station: 'New Delhi',
+          travel_class: '3A',
+        }),
+      });
+      expect(dedup.recordNotificationSent).toHaveBeenCalledWith(
+        expect.objectContaining({ channel: 'call' }),
+      );
+    });
+
+    it('does not call when consent is missing', async () => {
+      const { svc, bolna } = callService({ consent: false });
+      await svc.notifyUser({
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).not.toHaveBeenCalled();
+    });
+
+    it('still sends email when the Bolna call fails', async () => {
+      const { svc, bolna } = callService({ queued: false });
+      const out = await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).toHaveBeenCalled();
+      expect(out.emailSent).toBe(true);
+    });
+
+    it('skips the call when seats are not found, the key is missing, or the call was already logged', async () => {
+      const noSeats = callService();
+      await noSeats.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successEmptyPlan,
+      });
+      expect(noSeats.bolna.placeCall).not.toHaveBeenCalled();
+
+      const noKey = callService({ apiKey: '' });
+      await noKey.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(noKey.bolna.placeCall).not.toHaveBeenCalled();
+
+      const duplicate = callService({ shouldCall: false });
+      const out = await duplicate.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(duplicate.bolna.placeCall).not.toHaveBeenCalled();
+      expect(out.emailSent).toBe(true);
+    });
+
+    it('does not call an unsubscribed mobile', async () => {
+      const { svc, bolna } = callService({ unsubscribed: true });
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -7,7 +7,7 @@ import {
   trackAnalyticsEvent,
   trackAlertRequested,
 } from "@/lib/analytics/track";
-import { isValidIndianMobile, isValidEmail } from "@/lib/validation";
+import { isValidEmail } from "@/lib/validation";
 import { useContactFields } from "@/lib/contact";
 import { useChartAlertPayments } from "@/lib/hooks/useChartAlertPayments";
 import {
@@ -28,6 +28,12 @@ import {
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
 import { ChartAlertSaleStrip } from "@/components/payments/ChartAlertDiscountPrice";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 
 const FALLBACK_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
 
@@ -184,6 +190,8 @@ export default function RowAlertButton({
   const [journeyDate, setJourneyDate] = useState(initialBoardingYmd || "");
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [subscribedJourney, setSubscribedJourney] =
@@ -223,6 +231,16 @@ export default function RowAlertButton({
       setError("Please enter a valid email address.");
       return;
     }
+    if (callsEnabled) {
+      const mobileError = chartAlertMobileConsentError({
+        mobile: mob,
+        phoneCallConsent,
+      });
+      if (mobileError) {
+        setError(mobileError);
+        return;
+      }
+    }
     if (!journeyDate.trim()) {
       setError("Please pick a journey date.");
       return;
@@ -256,7 +274,7 @@ export default function RowAlertButton({
           trainStartDate: resolvedTrainStart,
           stationCodesToMonitor: [stationCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
           chartTimeLocal: chartTimeLocal?.trim() || undefined,
           chartOneDayOffset:
             chartOneDayOffset === null || chartOneDayOffset === undefined
@@ -290,7 +308,7 @@ export default function RowAlertButton({
           trainStartDate: resolvedTrainStart,
           stationCodesToMonitor: [stationCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
           chartTimeLocal: chartTimeLocal?.trim() || undefined,
           chartOneDayOffset:
             chartOneDayOffset === null || chartOneDayOffset === undefined
@@ -486,21 +504,14 @@ export default function RowAlertButton({
                   />
                 </label>
 
-                {/* Mobile input commented out - email is mandatory
-              <label className="text-xs font-semibold text-slate-700">
-                <span className="mb-1 block">
-                  Mobile number (WhatsApp / SMS)
-                </span>
-                <input
-                  type="tel"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  placeholder="Mobile"
-                  autoComplete="tel"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
+                <ChartAlertCallConsentFields
+                  idPrefix="chart-times-row"
+                  mobile={mobile}
+                  onMobileChange={setMobile}
+                  phoneCallConsent={phoneCallConsent}
+                  onPhoneCallConsentChange={setPhoneCallConsent}
+                  chartTimeLocal={chartTimeLocal}
                 />
-              </label>
-              */}
 
                 {error && (
                   <p className="rounded-md bg-red-50 p-2 text-xs font-medium text-red-700">

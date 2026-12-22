@@ -14,6 +14,7 @@ import type { ChartAlertPayment } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JourneyTaskService } from '../availability/journey-task.service';
 import { requirePinnedChartTime } from '../availability/chart-task-schedule';
+import { requirePhoneCallConsent } from '../availability/phone-call-consent';
 import { parseJourneyYmdForValidation } from '../common/train-run-day.validation';
 import { NotificationService } from '../notification/notification.service';
 import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
@@ -105,6 +106,7 @@ export type ChartAlertJourneyInput = {
   stationCodesToMonitor?: string[];
   email?: string;
   mobile?: string;
+  phoneCallConsent?: boolean;
   trainStartDate?: string;
   /** Caller-pinned chart times (chart-times page row) — see journey queue. */
   chartTimeLocal?: string;
@@ -238,6 +240,10 @@ export class ChartAlertPaymentsService implements OnModuleInit {
     input: ChartAlertJourneyInput,
   ): Promise<PaymentLinkResult> {
     const chartTimes = requirePinnedChartTime(input);
+    const phoneCallConsent = requirePhoneCallConsent(
+      input.phoneCallConsent,
+      input.mobile,
+    );
     if (
       !parseJourneyYmdForValidation(input.journeyDate) ||
       (input.trainStartDate != null &&
@@ -284,6 +290,7 @@ export class ChartAlertPaymentsService implements OnModuleInit {
           stationCodesToMonitor: input.stationCodesToMonitor,
           email: input.email,
           mobile: input.mobile,
+          phoneCallConsent,
           trainStartDate: input.trainStartDate,
           ...chartTimes,
         },

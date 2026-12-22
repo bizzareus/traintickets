@@ -12,9 +12,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { ChartAlertRefundsService } from '../chart-alert-payments/chart-alert-refunds.service';
 import { ADMIN_PASSWORD_ENV } from '../common/admin-auth';
+import { ChartAlertPhoneCallGate } from './chart-alert-phone-call-gate';
 
 describe('AvailabilityController Admin Endpoints', () => {
   let controller: AvailabilityController;
+  let phoneCallGate: { allowed: jest.Mock };
   let journeyTaskService: Record<
     | 'getAllAlerts'
     | 'getNotificationsAnalytics'
@@ -102,12 +104,17 @@ describe('AvailabilityController Admin Endpoints', () => {
           provide: ChartAlertRefundsService,
           useValue: {},
         },
+        {
+          provide: ChartAlertPhoneCallGate,
+          useValue: { allowed: jest.fn().mockResolvedValue(false) },
+        },
       ],
     }).compile();
 
     controller = module.get<AvailabilityController>(AvailabilityController);
     journeyTaskService =
       module.get<typeof journeyTaskService>(JourneyTaskService);
+    phoneCallGate = module.get(ChartAlertPhoneCallGate);
   });
 
   afterEach(() => {
@@ -164,10 +171,51 @@ describe('AvailabilityController Admin Endpoints', () => {
             chartTwoTimeLocal: '05:35',
             chartTwoDayOffset: 1,
             trainStartDate: '2026-09-28',
+            phoneCallConsent: false,
           }),
           expect.any(String),
         );
       },
+    );
+  });
+
+  it('rejects phone-call consent without a valid mobile when the rollout is on', async () => {
+    phoneCallGate.allowed.mockResolvedValue(true);
+    await expect(
+      controller.createJourney({
+        trainNumber: '12665',
+        fromStationCode: 'RJY',
+        toStationCode: 'DG',
+        journeyDate: '2026-09-29',
+        classCode: 'SL',
+        email: 'test@example.com',
+        phoneCallConsent: true,
+        trainStartDate: '2026-09-28',
+        chartTimeLocal: '19:08',
+        chartOneDayOffset: 0,
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(journeyTaskService.queueJourneyMonitoring).not.toHaveBeenCalled();
+  });
+
+  it('ignores phone-call consent when the signed-in rollout is off', async () => {
+    await controller.createJourney({
+      trainNumber: '12665',
+      fromStationCode: 'RJY',
+      toStationCode: 'DG',
+      journeyDate: '2026-09-29',
+      classCode: 'SL',
+      email: 'test@example.com',
+      phoneCallConsent: true,
+      trainStartDate: '2026-09-28',
+      chartTimeLocal: '19:08',
+      chartOneDayOffset: 0,
+      chartTwoTimeLocal: '05:35',
+      chartTwoDayOffset: 1,
+    });
+    expect(journeyTaskService.queueJourneyMonitoring).toHaveBeenCalledWith(
+      expect.objectContaining({ phoneCallConsent: false }),
+      expect.any(String),
     );
   });
 

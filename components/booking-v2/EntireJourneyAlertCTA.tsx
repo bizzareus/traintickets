@@ -20,6 +20,12 @@ import {
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
 import { ChartAlertDiscountPrice } from "@/components/payments/ChartAlertDiscountPrice";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 import { useChartAlertPayments } from "@/lib/hooks/useChartAlertPayments";
 import {
   trackAlertRequested,
@@ -90,7 +96,10 @@ export function EntireJourneyAlertCTA({
   );
   const priceOverrides = useChartAlertPriceOverrides();
   const alertPrice = useChartAlertPrice(selectedClass);
-  const { email, setEmail, mobile, persistContact } = useContactFields();
+  const { email, setEmail, mobile, setMobile, persistContact } =
+    useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isFreeAlerts, isAdmin, getButtonLabel } = useChartAlertPayments();
@@ -127,6 +136,16 @@ export function EntireJourneyAlertCTA({
       setError("Please enter a valid email address.");
       return;
     }
+    if (callsEnabled) {
+      const mobileError = chartAlertMobileConsentError({
+        mobile: mob ?? "",
+        phoneCallConsent,
+      });
+      if (mobileError) {
+        setError(mobileError);
+        return;
+      }
+    }
 
     setLoading(true);
     setError(null);
@@ -148,7 +167,11 @@ export function EntireJourneyAlertCTA({
           trainStartDate: trainStartDate || undefined,
           stationCodesToMonitor: [defaultOrigin.trim().toUpperCase()],
           email: em,
-          mobile: mob,
+          ...chartAlertCallSignupFields(
+            callsEnabled,
+            mob ?? "",
+            phoneCallConsent,
+          ),
         });
         setSubscribedJourney(journey);
         onSuccess?.(journey);
@@ -173,7 +196,11 @@ export function EntireJourneyAlertCTA({
           trainStartDate: trainStartDate || undefined,
           stationCodesToMonitor: [defaultOrigin.trim().toUpperCase()],
           email: em,
-          mobile: mob,
+          ...chartAlertCallSignupFields(
+            callsEnabled,
+            mob ?? "",
+            phoneCallConsent,
+          ),
         },
         "search_panel",
         alertPrice,
@@ -316,6 +343,15 @@ export function EntireJourneyAlertCTA({
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
+
+        <ChartAlertCallConsentFields
+          idPrefix="entire-journey-alert"
+          mobile={mobile}
+          onMobileChange={setMobile}
+          phoneCallConsent={phoneCallConsent}
+          onPhoneCallConsentChange={setPhoneCallConsent}
+          chartTimeLocal={originChartTime}
+        />
 
         {error && (
           <p className="rounded-lg border border-red-200 bg-red-50 p-2 text-xs font-medium text-red-700">

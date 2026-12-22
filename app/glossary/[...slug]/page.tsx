@@ -15,6 +15,7 @@ import {
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
+  pickFittingTitle,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
@@ -78,8 +79,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const shortTerm = item.term.replace(/\s*\([^)]*\)$/, "").trim();
     const title =
       lang === "en"
-        ? `What is ${shortTerm}? — Railway Glossary`
-        : truncateTitle(`${shortTerm} — ${ui.title}`, 48);
+        ? pickFittingTitle([
+            `What is ${shortTerm}? — Railway Glossary`,
+            `${shortTerm} — Glossary`,
+          ])
+        : pickFittingTitle([
+            `${shortTerm} — ${ui.title}`,
+            `${shortTerm} — ${ui.crumb}`,
+            shortTerm,
+          ]);
     const fullCandidate = `Meaning of ${item.term} in Indian Railway bookings. ${item.definition}`;
     const firstSentence =
       item.definition.split(/(?<=[.!?।])\s+/)[0] ?? item.definition;
@@ -87,9 +95,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const description = truncateMetaDescription(
       fullCandidate.length <= 158
         ? fullCandidate
-        : conciseCandidate.length <= 158
+        : conciseCandidate.length >= 110 && conciseCandidate.length <= 158
           ? conciseCandidate
-          : `${shortTerm}: ${firstSentence}`,
+          : fullCandidate,
     );
     const fullTitle = `${title} | LastBerth`;
     return {

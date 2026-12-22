@@ -12,6 +12,12 @@ import { apiClient } from "@/lib/api";
 import { trackAlertRequested } from "@/lib/analytics/track";
 import { isValidEmail } from "@/lib/validation";
 import { useContactFields } from "@/lib/contact";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 
 interface LiveScraperCockpitProps {
   trainNumber: string;
@@ -51,6 +57,8 @@ export function LiveScraperCockpit({
   // Monitor registration Form state
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
   const [selectedClass, setSelectedClass] = useState(classCode);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -162,6 +170,16 @@ export function LiveScraperCockpit({
         setErrorMsg("Please enter a valid email address.");
         return;
       }
+      if (callsEnabled) {
+        const mobileError = chartAlertMobileConsentError({
+          mobile: mob ?? "",
+          phoneCallConsent,
+        });
+        if (mobileError) {
+          setErrorMsg(mobileError);
+          return;
+        }
+      }
 
       setSubmitting(true);
       setErrorMsg(null);
@@ -200,7 +218,11 @@ export function LiveScraperCockpit({
           journeyDate: journeyDate.trim(),
           classCode: selectedClass.trim().toUpperCase(),
           email: em,
-          mobile: mob,
+          ...chartAlertCallSignupFields(
+            callsEnabled,
+            mob ?? "",
+            phoneCallConsent,
+          ),
           trainStartDate,
         });
 
@@ -249,6 +271,8 @@ export function LiveScraperCockpit({
     [
       email,
       mobile,
+      phoneCallConsent,
+      callsEnabled,
       persistContact,
       selectedClass,
       trainNumber,
@@ -481,22 +505,15 @@ export function LiveScraperCockpit({
                 className="w-full rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
               />
             </div>
-            {/* Mobile number field commented out - email is mandatory
-            <div>
-              <label htmlFor="scraperMobile" className="block text-[10px] font-bold uppercase text-slate-400 tracking-wider mb-1.5">
-                Mobile Number
-              </label>
-              <input
-                type="tel"
-                id="scraperMobile"
-                placeholder="+91 98765 43210"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
-              />
-            </div>
-            */}
           </div>
+          <ChartAlertCallConsentFields
+            idPrefix="live-scraper"
+            mobile={mobile}
+            onMobileChange={setMobile}
+            phoneCallConsent={phoneCallConsent}
+            onPhoneCallConsentChange={setPhoneCallConsent}
+            tone="dark"
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex gap-2">

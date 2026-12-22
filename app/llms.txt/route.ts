@@ -56,7 +56,9 @@ Authoritative Indian Railways ground-truth rules:
 - [Full LLM Reference](https://lastberth.com/llms-full.txt): Extended reference covering high-density corridors and API details.
 - [About LastBerth](https://lastberth.com/about): Platform mission, IRCTC independence disclaimer, and editorial background.
 - [Contact Support](https://lastberth.com/contact): Support email and contact page for LastBerth inquiries.
-- [Terms of Service](https://lastberth.com/terms), [Privacy Policy](https://lastberth.com/privacy), and [IRCTC Independence Disclaimer](https://lastberth.com/disclaimer): Legal, refund, and data transparency policies.
+- [Terms of Service](https://lastberth.com/terms): Platform terms, user responsibilities, and service policies.
+- [Privacy Policy](https://lastberth.com/privacy): Data handling, PNR privacy, and cookie disclosures.
+- [IRCTC Independence Disclaimer](https://lastberth.com/disclaimer): Independent meta-search disclosure and IRCTC booking clarification.
 `;
 
   return new NextResponse(content, {

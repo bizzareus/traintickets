@@ -39,6 +39,12 @@ import {
   type ChartAlertPaymentModalJourney,
 } from "@/components/payments/ChartAlertPaymentModal";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 import {
   ArrowRight,
   BellRing,
@@ -281,6 +287,8 @@ function CompactLegChartCta({
   const [open, setOpen] = useState(false);
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -424,6 +432,16 @@ function CompactLegChartCta({
       setError("Please enter a valid email address.");
       return;
     }
+    if (callsEnabled) {
+      const mobileError = chartAlertMobileConsentError({
+        mobile: mob ?? "",
+        phoneCallConsent,
+      });
+      if (mobileError) {
+        setError(mobileError);
+        return;
+      }
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -458,7 +476,11 @@ function CompactLegChartCta({
           trainStartDate: trainStartDate ?? undefined,
           stationCodesToMonitor: [legFrom.trim().toUpperCase()],
           email: em,
-          mobile: mob,
+          ...chartAlertCallSignupFields(
+            callsEnabled,
+            mob ?? "",
+            phoneCallConsent,
+          ),
           ...pinnedChartArgs,
         });
         handlePaid(journey);
@@ -482,7 +504,11 @@ function CompactLegChartCta({
           trainStartDate: trainStartDate ?? undefined,
           stationCodesToMonitor: [legFrom.trim().toUpperCase()],
           email: em,
-          mobile: mob,
+          ...chartAlertCallSignupFields(
+            callsEnabled,
+            mob ?? "",
+            phoneCallConsent,
+          ),
           ...pinnedChartArgs,
         },
         "search_panel",
@@ -522,6 +548,8 @@ function CompactLegChartCta({
     isFreeAlerts,
     persistContact,
     handlePaid,
+    phoneCallConsent,
+    callsEnabled,
   ]);
 
   const statusHeader = (
@@ -680,16 +708,16 @@ function CompactLegChartCta({
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
             />
-            {/* Mobile number field commented out - email is mandatory
-            <input
-              type="tel"
-              className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-2 text-xs placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              placeholder="Mobile (optional)"
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value)}
-              autoComplete="tel"
+          </div>
+          <div className="mt-2">
+            <ChartAlertCallConsentFields
+              idPrefix={`gap-leg-${legFrom}-${legTo}`}
+              mobile={mobile}
+              onMobileChange={setMobile}
+              phoneCallConsent={phoneCallConsent}
+              onPhoneCallConsentChange={setPhoneCallConsent}
+              chartTimeLocal={meta?.chartOneTime}
             />
-            */}
           </div>
           <div className="mt-2.5 flex items-center">
             <button

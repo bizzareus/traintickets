@@ -143,6 +143,36 @@ describe('ChartAlertPaymentsService', () => {
       },
     );
 
+    it('stores phone-call consent on the paid journey payload', async () => {
+      prisma.chartAlertPayment.create.mockResolvedValue({ id: 'ref-consent' });
+      razorpay.createOrder.mockResolvedValue({ id: 'order-c', amount: 10000 });
+      razorpay.createUpiQr.mockResolvedValue({
+        id: 'qr-c',
+        imageUrl: 'https://rzp.test/qr-c.png',
+      });
+      razorpay.resolveQrIntents.mockResolvedValue({
+        intent: appsFor('ref-consent').upiIntent,
+        apps: appsFor('ref-consent'),
+      });
+      prisma.chartAlertPayment.update.mockResolvedValue({});
+
+      await service.createPaymentLink({
+        ...baseInput,
+        mobile: '9876543210',
+        phoneCallConsent: true,
+      });
+
+      expect(prisma.chartAlertPayment.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          contactMobile: '9876543210',
+          journeyPayload: expect.objectContaining({
+            mobile: '9876543210',
+            phoneCallConsent: true,
+          }),
+        }),
+      });
+    });
+
     it('creates a Razorpay order + QR and returns own-checkout data', async () => {
       prisma.chartAlertPayment.create.mockResolvedValue({ id: 'ref-1' });
       razorpay.createOrder.mockResolvedValue({ id: 'order-1', amount: 10000 });
@@ -160,7 +190,10 @@ describe('ChartAlertPaymentsService', () => {
 
       expect(prisma.chartAlertPayment.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
-          journeyPayload: expect.objectContaining(baseInput),
+          journeyPayload: expect.objectContaining({
+            ...baseInput,
+            phoneCallConsent: false,
+          }),
         }),
       });
 

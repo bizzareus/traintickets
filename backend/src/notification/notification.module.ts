@@ -10,6 +10,7 @@ import { WhatsAppProviderFactory } from './whatsapp-providers/whatsapp.provider-
 import { NotificationDeduplicationService } from './notification-deduplication.service';
 import { NotificationUnsubscribeService } from './notification-unsubscribe.service';
 import { NotificationUnsubscribeController } from './notification-unsubscribe.controller';
+import { BolnaCallService } from './bolna-call.service';
 
 @Module({
   imports: [ChartTimeModule, ShortLinkModule, TrainCompositionModule],
@@ -20,6 +21,7 @@ import { NotificationUnsubscribeController } from './notification-unsubscribe.co
     WhatsAppProviderFactory,
     NotificationDeduplicationService,
     NotificationUnsubscribeService,
+    BolnaCallService,
     NotificationService,
   ],
   exports: [
@@ -28,6 +30,7 @@ import { NotificationUnsubscribeController } from './notification-unsubscribe.co
     WhatsAppProviderFactory,
     NotificationDeduplicationService,
     NotificationUnsubscribeService,
+    BolnaCallService,
     NotificationService,
   ],
 })

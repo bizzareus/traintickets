@@ -9,7 +9,11 @@ import {
   listIndexedRoutes,
 } from "@/lib/seo/route-timetable";
 import { getBaseUrl } from "@/lib/site-url";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  pickFittingTitle,
+} from "@/lib/seo/metadata";
 import { buildTrainSlug } from "@/lib/trainSlug";
 
 export const dynamicParams = false;
@@ -33,7 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
 
   return buildPageMetadata({
-    title: `Trains from ${data.originCity} to ${data.destinationCity} — Timetables`,
+    title: pickFittingTitle([
+      `Trains from ${data.originCity} to ${data.destinationCity} — Timetables`,
+      `Trains from ${data.originCity} to ${data.destinationCity}`,
+      `${data.originCity} to ${data.destinationCity} Trains`,
+    ]),
     description: `Compare train schedules and boarding stations from ${data.originCity} to ${data.destinationCity}, then search live seat availability for your travel date.`,
     canonical: `/routes/${slug}`,
   });

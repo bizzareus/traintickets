@@ -75,6 +75,8 @@ import {
 import type { BestTrainCandidateResult } from '../booking-v2/booking-v2.service';
 
 import { NotificationDeduplicationService } from './notification-deduplication.service';
+import { BolnaCallService } from './bolna-call.service';
+import { buildSeatsFoundCallUserData } from './bolna-call.helpers';
 import { NotificationUnsubscribeService } from './notification-unsubscribe.service';
 import { posthog } from '../instrument';
 import { METRIC } from '../common/metric-names';
@@ -122,6 +124,8 @@ export class NotificationService {
     private readonly prisma?: PrismaService,
     @Optional()
     private readonly trainCompositionService?: TrainCompositionService,
+    @Optional()
+    private readonly bolnaCallService?: BolnaCallService,
   ) {
     this.wasenderKey = this.config.get<string>('WASENDER_API_KEY');
     this.resendKey = this.config.get<string>('RESEND_API_KEY');
@@ -1114,6 +1118,100 @@ export class NotificationService {
     }
   }
 
+  private async maybePlaceSeatsFoundCall(params: {
+    email?: string | null;
+    mobile?: string | null;
+    task: {
+      trainNumber: string;
+      trainName?: string | null;
+      fromStationCode: string;
+      journeyDate: Date | string;
+      chartAt?: Date;
+      journeyRequestId?: string | null;
+      classCode?: string | null;
+    };
+    result: Service2CheckResult;
+  }): Promise<void> {
+    const mobile = params.mobile?.trim();
+    const journeyRequestId = params.task.journeyRequestId?.trim();
+    if (
+      !mobile ||
+      !journeyRequestId ||
+      !this.prisma ||
+      !this.bolnaCallService?.apiKey()
+    ) {
+      return;
+    }
+
+    try {
+      const contact = await this.prisma.journeyMonitorContact.findUnique({
+        where: { journeyRequestId },
+        select: { phoneCallConsent: true },
+      });
+      if (!contact?.phoneCallConsent) return;
+
+      if (this.deduplicationService) {
+        const shouldCall =
+          await this.deduplicationService.shouldSendNotification({
+            recipient: mobile,
+            channel: 'call',
+            trainNumber: params.task.trainNumber,
+            journeyDate: params.task.journeyDate,
+            notificationType: 'seats_found',
+            windowHours: 1,
+            chartAt: params.task.chartAt,
+          });
+        if (!shouldCall) return;
+      }
+
+      const fromCode = params.task.fromStationCode.trim().toUpperCase();
+      const stationNameMap = getStationNameMap(
+        params.result.trainSchedule?.stationList,
+      );
+      await this.enrichStationNames(stationNameMap, [fromCode]);
+
+      const user = await this.prisma.user.findFirst({
+        where: {
+          OR: [
+            ...(params.email?.trim()
+              ? [{ email: params.email.trim().toLowerCase() }]
+              : []),
+            { phone: mobile },
+            { phone: mobile.replace(/\D/g, '') },
+          ],
+        },
+        select: { name: true },
+      });
+
+      const placed = await this.bolnaCallService.placeCall({
+        recipientPhone: mobile,
+        userData: buildSeatsFoundCallUserData({
+          userName: user?.name,
+          trainName: params.task.trainName,
+          trainNumber: params.task.trainNumber,
+          journeyDate: params.task.journeyDate,
+          boardingStation: stationNameMap.get(fromCode) ?? fromCode,
+          classCode: params.task.classCode,
+          result: params.result,
+        }),
+      });
+      if (placed.queued) {
+        await this.deduplicationService?.recordNotificationSent({
+          recipient: mobile,
+          channel: 'call',
+          trainNumber: params.task.trainNumber,
+          journeyDate: params.task.journeyDate,
+          notificationType: 'seats_found',
+          chartAt: params.task.chartAt,
+        });
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Seats-found call failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
   async notifyUser(params: {
     email?: string | null;
     mobile?: string | null;
@@ -1131,6 +1229,7 @@ export class NotificationService {
       trainStartDate?: Date | null;
       journeyRequestId?: string | null;
       stationCode?: string;
+      classCode?: string | null;
     };
     result: Service2CheckResult;
     alternativeTrains?: BestTrainCandidateResult[];
@@ -1745,6 +1844,14 @@ export class NotificationService {
             });
           }
         }
+      }
+      if (hasTickets) {
+        await this.maybePlaceSeatsFoundCall({
+          email,
+          mobile,
+          task,
+          result,
+        });
       }
       return out;
     } catch (err) {

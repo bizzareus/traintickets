@@ -82,6 +82,31 @@ export function truncateTitle(text: string, max = 48): string {
   return truncateAtWord(text, max, 20);
 }
 
+/** Pick the first non-empty title candidate that fits within `max` chars, avoiding ellipsis truncation. */
+export function pickFittingTitle(
+  candidates: readonly string[],
+  max = 48,
+): string {
+  const cleaned = candidates
+    .map((c) => c.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  for (const candidate of cleaned) {
+    if (candidate.length <= max) return candidate;
+  }
+  return truncateTitle(cleaned[cleaned.length - 1] ?? "", max);
+}
+
+/** Compact verbose Indian Railways train-type suffixes when building length-constrained SEO titles. */
+export function shortenTrainName(trainName: string): string {
+  return trainName
+    .replace(/\bVande Bharat Sleeper Express\b/gi, "Vande Bharat Sleeper")
+    .replace(/\bVande Bharat Express\b/gi, "Vande Bharat")
+    .replace(/\bSuperfast Express\b/gi, "SF Express")
+    .replace(/\bExpress\b/gi, "Exp")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Cap a meta description at a clean word boundary within SEO display limits. */
 export function truncateMetaDescription(text: string, max = 158): string {
   return truncateAtWord(text, max, 80);

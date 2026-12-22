@@ -5,6 +5,7 @@ import {
   formatLegBoardingDestinationTimes,
   formatSegmentScheduleTimes,
   hasBookablePlanForNotification,
+  parseAvailabilitySeatCount,
   normalizeIrctcTimeDisplay,
   arrivalTimeAtStation,
   journeyDateAtStation,
@@ -70,6 +71,14 @@ describe('notification.helpers', () => {
           { stationCode: 'PUNE', stationName: 'Pune Jn' },
         ]),
       ).toBe('2026-09-25');
+    });
+  });
+
+  describe('parseAvailabilitySeatCount', () => {
+    it('reads AVL and CURR_AVL seat counts', () => {
+      expect(parseAvailabilitySeatCount('AVL 4')).toBe(4);
+      expect(parseAvailabilitySeatCount('CURR_AVL 26')).toBe(26);
+      expect(parseAvailabilitySeatCount('AVAILABLE-0004')).toBe(4);
     });
   });
 

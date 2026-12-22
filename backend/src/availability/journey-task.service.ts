@@ -28,6 +28,7 @@ import {
 } from '../notification/notification.service';
 import { toIstYmd } from '../common/date.utils';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
+import { journeyMonitorContactData } from './phone-call-consent';
 import { AlternativeSearchTaskService } from './alternative-search-task.service';
 import {
   BookingV2Service,
@@ -570,6 +571,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
     } & PinnedChartTime,
     /** When set (e.g. after POST journey/validate), skips a duplicate schedule fetch. */
     opts?: {
@@ -695,11 +697,12 @@ export class JourneyTaskService {
         },
       }),
       this.prisma.journeyMonitorContact.create({
-        data: {
+        data: journeyMonitorContactData({
           journeyRequestId: jid,
-          email: email || null,
-          mobile: mobile || null,
-        },
+          email,
+          mobile,
+          phoneCallConsent: params.phoneCallConsent,
+        }),
       }),
       this.prisma.chartTimeAvailabilityTask.createMany({
         data: createdTasks,
@@ -822,6 +825,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
       trainStartDate?: string;
       /** Verified PAID chart_alert_payment ref (POST /journey paymentRef). */
       paymentRef?: string;
@@ -914,6 +918,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
       trainStartDate?: string;
       /** Verified PAID chart_alert_payment ref (POST /journey paymentRef). */
       paymentRef?: string;
@@ -1086,11 +1091,12 @@ export class JourneyTaskService {
         },
       }),
       this.prisma.journeyMonitorContact.create({
-        data: {
+        data: journeyMonitorContactData({
           journeyRequestId: jid,
-          email: email || null,
-          mobile: mobile || null,
-        },
+          email,
+          mobile,
+          phoneCallConsent: params.phoneCallConsent,
+        }),
       }),
       this.prisma.chartTimeAvailabilityTask.createMany({
         data: createdTasks,
@@ -1542,6 +1548,7 @@ export class JourneyTaskService {
                 chartAt: task.chartAt,
                 chartNumber: task.chartNumber,
                 trainStartDate: task.trainStartDate,
+                classCode: subscribedClass,
               },
               result,
               refundInfo,

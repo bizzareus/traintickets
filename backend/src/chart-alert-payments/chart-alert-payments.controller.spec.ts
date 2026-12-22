@@ -5,10 +5,12 @@ import {
 } from '@nestjs/common';
 import { ChartAlertPaymentsController } from './chart-alert-payments.controller';
 import { ChartAlertPaymentsService } from './chart-alert-payments.service';
+import { ChartAlertPhoneCallGate } from '../availability/chart-alert-phone-call-gate';
 
 describe('ChartAlertPaymentsController', () => {
   let controller: ChartAlertPaymentsController;
   let payments: Record<string, jest.Mock>;
+  let phoneCallGate: { allowed: jest.Mock };
 
   beforeEach(async () => {
     payments = {
@@ -16,9 +18,13 @@ describe('ChartAlertPaymentsController', () => {
       getStatus: jest.fn(),
       handleCallback: jest.fn(),
     };
+    phoneCallGate = { allowed: jest.fn().mockResolvedValue(false) };
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ChartAlertPaymentsController],
-      providers: [{ provide: ChartAlertPaymentsService, useValue: payments }],
+      providers: [
+        { provide: ChartAlertPaymentsService, useValue: payments },
+        { provide: ChartAlertPhoneCallGate, useValue: phoneCallGate },
+      ],
     }).compile();
     controller = module.get(ChartAlertPaymentsController);
   });
@@ -51,7 +57,7 @@ describe('ChartAlertPaymentsController', () => {
       qrImageUrl: 'https://rzp.test/qr-1.png',
     });
     expect(payments.createPaymentLink).toHaveBeenCalledWith(
-      expect.objectContaining(validBody),
+      expect.objectContaining({ ...validBody, phoneCallConsent: false }),
     );
   });
 
@@ -63,6 +69,27 @@ describe('ChartAlertPaymentsController', () => {
       controller.create({ ...validBody, chartTwoDayOffset: 0 }),
     ).rejects.toThrow(BadRequestException);
     expect(payments.createPaymentLink).not.toHaveBeenCalled();
+  });
+
+  it('rejects phone-call consent without a valid mobile when the rollout is on', async () => {
+    phoneCallGate.allowed.mockResolvedValue(true);
+    await expect(
+      controller.create({ ...validBody, phoneCallConsent: true }),
+    ).rejects.toThrow(BadRequestException);
+    expect(payments.createPaymentLink).not.toHaveBeenCalled();
+  });
+
+  it('drops phone-call consent when the signed-in rollout is off', async () => {
+    payments.createPaymentLink.mockResolvedValue({
+      ref: 'ref-1',
+      amount: 25,
+      orderId: 'order-1',
+      qrImageUrl: 'https://rzp.test/qr-1.png',
+    });
+    await controller.create({ ...validBody, phoneCallConsent: true });
+    expect(payments.createPaymentLink).toHaveBeenCalledWith(
+      expect.objectContaining({ phoneCallConsent: false }),
+    );
   });
 
   it('throws 400 for missing contact, bad date, and missing fields', async () => {

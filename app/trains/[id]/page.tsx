@@ -10,7 +10,12 @@ import {
 } from "@/lib/trainSlug";
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainByNumber } from "@/lib/trainCatalog";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  composeMetaDescription,
+  pickFittingTitle,
+  shortenTrainName,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
@@ -97,9 +102,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
 
+  const shortTrain = shortenTrainName(trainName);
+  const title = pickFittingTitle([
+    `${trainName} (${trainNumber}) Schedule & Route`,
+    `${trainName} (${trainNumber}) Timetable`,
+    `${trainName} (${trainNumber}) Schedule`,
+    `${trainName} (${trainNumber})`,
+    `${shortTrain} (${trainNumber}) Schedule`,
+    `${shortTrain} (${trainNumber})`,
+  ]);
+  const routeBase =
+    origin && dest
+      ? `Check ${trainName} (${trainNumber}) running status, ${origin} to ${dest} timetable & station halts.`
+      : `Check ${trainName} (${trainNumber}) running status, full timetable & station halts.`;
+  const safeBase =
+    routeBase.length <= 158
+      ? routeBase
+      : `Check ${shortTrain} (${trainNumber}) running status, timetable & station halts.`;
+
   return buildPageMetadata({
-    title: `${trainName} (${trainNumber}) Schedule & Route`,
-    description: `Check ${trainName} (${trainNumber}) running status, ${origin} to ${dest} timetable, station halts, Tatkal timings, and IRCTC chart preparation times.`,
+    title,
+    description: composeMetaDescription(safeBase, [
+      "Includes Tatkal timings and IRCTC chart preparation times.",
+      "Includes IRCTC chart preparation times.",
+    ]),
     canonical: `/trains/${canonicalSlug}`,
   });
 }

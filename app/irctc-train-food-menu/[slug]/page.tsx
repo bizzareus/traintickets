@@ -14,7 +14,8 @@ import {
   buildTwitterCard,
   buildWebPageJsonLd,
   composeMetaDescription,
-  truncateTitle,
+  pickFittingTitle,
+  shortenTrainName,
 } from "@/lib/seo/metadata";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { getChartTimesCanonicalSlug } from "@/lib/chartTimes";
@@ -48,11 +49,17 @@ function allPrices(menu: TrainFoodMenu): number[] {
 }
 
 function title(menu: TrainFoodMenu): string {
-  const full = `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`;
-  if (full.length <= 48) return full;
-  const medium = `${menu.trainName} Food Menu & Prices`;
-  if (medium.length <= 48) return medium;
-  return truncateTitle(`${menu.trainName} Food Menu`, 48);
+  const shortTrain = shortenTrainName(menu.trainName);
+  return pickFittingTitle([
+    `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`,
+    `${menu.trainName} Food Menu & Prices`,
+    `${menu.trainName} (${menu.trainNumber}) Food Menu`,
+    `${menu.trainName} Food Menu`,
+    `${shortTrain} (${menu.trainNumber}) Food Menu`,
+    `${shortTrain} Food Menu`,
+    `${shortTrain} (${menu.trainNumber}) Menu`,
+    `${menu.trainNumber} Food Menu & Prices`,
+  ]);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

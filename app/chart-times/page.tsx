@@ -35,14 +35,19 @@ export default function ChartTimesIndexPage() {
     description:
       "Station-by-station first and second reservation chart preparation times for Indian Railways trains, compiled from LastBerth chart-time pages.",
     url: `${siteUrl}/chart-times`,
-    creator: { "@type": "Organization", name: "LastBerth", url: siteUrl },
+    creator: {
+      "@id": `${siteUrl}/#organization`,
+      "@type": "Organization",
+      name: "LastBerth",
+      url: siteUrl,
+    },
     license: `${siteUrl}/terms`,
     isAccessibleForFree: true,
   };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "@id": `${siteUrl}/chart-times`,
+    "@id": `${siteUrl}/chart-times#webpage`,
     name: "IRCTC Chart Vacancy & Train Chart Preparation Times",
     description:
       "Browse station-by-station reservation chart preparation times for Indian Railways trains. Check 1st and 2nd chart preparation timing to spot vacant berths.",

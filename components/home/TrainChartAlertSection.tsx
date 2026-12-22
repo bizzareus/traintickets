@@ -6,7 +6,7 @@ import {
   trackAlertRequested,
   trackAnalyticsEvent,
 } from "@/lib/analytics/track";
-import { isValidIndianMobile, isValidEmail } from "@/lib/validation";
+import { isValidEmail } from "@/lib/validation";
 import { useContactFields } from "@/lib/contact";
 import { useChartAlertPayments } from "@/lib/hooks/useChartAlertPayments";
 import {
@@ -21,6 +21,12 @@ import {
   type ChartAlertPaymentModalJourney,
 } from "@/components/payments/ChartAlertPaymentModal";
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 
 const DEFAULT_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
 
@@ -46,7 +52,10 @@ export function TrainChartAlertSection({
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedClass, setSelectedClass] = useState<string>("3A");
   const alertPrice = useChartAlertPrice(selectedClass);
-  const { email, setEmail, mobile, persistContact } = useContactFields();
+  const { email, setEmail, mobile, setMobile, persistContact } =
+    useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { isFreeAlerts, isAdmin, getButtonLabel } = useChartAlertPayments();
@@ -114,7 +123,7 @@ export function TrainChartAlertSection({
           ...journey,
           stationCodesToMonitor: [fromCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
         });
         setModalOpen(false);
         setSubscribedJourney(journey);
@@ -137,7 +146,7 @@ export function TrainChartAlertSection({
           ...journey,
           stationCodesToMonitor: [fromCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
         },
         "search_panel",
         alertPrice,
@@ -191,11 +200,15 @@ export function TrainChartAlertSection({
       return;
     }
 
-    if (mob && !isValidIndianMobile(mob)) {
-      setError(
-        "Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).",
-      );
-      return;
+    if (callsEnabled) {
+      const mobileError = chartAlertMobileConsentError({
+        mobile: mob,
+        phoneCallConsent,
+      });
+      if (mobileError) {
+        setError(mobileError);
+        return;
+      }
     }
 
     if (!journeyDate?.trim()) {
@@ -339,26 +352,13 @@ export function TrainChartAlertSection({
                   />
                 </div>
 
-                {/* Mobile number input commented out - taking email only */}
-                {/*
-                <div>
-                  <label
-                    htmlFor="alertMobileInput"
-                    className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1"
-                  >
-                    Mobile Number (WhatsApp Alert)
-                  </label>
-                  <input
-                    id="alertMobileInput"
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    placeholder="10-digit mobile number"
-                    autoComplete="tel"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                  />
-                </div>
-                */}
+                <ChartAlertCallConsentFields
+                  idPrefix="home-chart-alert"
+                  mobile={mobile}
+                  onMobileChange={setMobile}
+                  phoneCallConsent={phoneCallConsent}
+                  onPhoneCallConsentChange={setPhoneCallConsent}
+                />
 
                 {error && (
                   <p className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700">

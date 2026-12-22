@@ -12,6 +12,9 @@ import { BookingV2Module } from '../booking-v2/booking-v2.module';
 import { AlternativeSearchTaskModule } from './alternative-search-task.module';
 import { ChartAlertRefundsService } from '../chart-alert-payments/chart-alert-refunds.service';
 import { RazorpayModule } from '../chart-alert-payments/razorpay.module';
+import { SearchCreditsModule } from '../search-credits/search-credits.module';
+import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
+import { ChartAlertPhoneCallGate } from './chart-alert-phone-call-gate';
 
 @Module({
   imports: [
@@ -24,18 +27,22 @@ import { RazorpayModule } from '../chart-alert-payments/razorpay.module';
     BookingV2Module,
     AlternativeSearchTaskModule,
     RazorpayModule,
+    SearchCreditsModule,
   ],
   controllers: [AvailabilityController],
   providers: [
     AvailabilityService,
     JourneyTaskService,
     ChartAlertRefundsService,
+    PostHogAnalyticsService,
+    ChartAlertPhoneCallGate,
   ],
   exports: [
     AvailabilityService,
     JourneyTaskService,
     ChartAlertRefundsService,
     AlternativeSearchTaskModule,
+    ChartAlertPhoneCallGate,
   ],
 })
 export class AvailabilityModule {}

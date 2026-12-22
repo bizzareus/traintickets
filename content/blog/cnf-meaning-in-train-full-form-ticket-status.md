@@ -1,5 +1,5 @@
 ---
-title: "CNF Full Form in Train: Meaning, Missing Berth & Rules (2026)"
+title: "CNF Full Form in Train: Meaning, Missing Berth & Rules 2026"
 description: "Does CNF mean a confirmed berth or can coach numbers still be missing? Check CNF full form, 1AC/EC allotment rules, CNF probability, and 2026 refund slabs."
 date: "2026-10-28"
 updated: "2026-12-21"

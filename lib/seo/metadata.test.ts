@@ -6,6 +6,8 @@ import {
   buildTrainTripItemListJsonLd,
   buildWebPageJsonLd,
   composeMetaDescription,
+  pickFittingTitle,
+  shortenTrainName,
   truncateMetaDescription,
   truncateTitle,
 } from "./metadata";
@@ -114,4 +116,30 @@ test("buildWebPageJsonLd - connects WebPage/CollectionPage to #website", () => {
   assert.equal(page["@id"], "https://lastberth.com/trains#webpage");
   assert.deepEqual(page.isPartOf, { "@id": "https://lastberth.com/#website" });
   assert.equal(page.dateModified, "2026-12-08");
+});
+
+test("pickFittingTitle - selects first candidate within max length without ellipsis", () => {
+  const result = pickFittingTitle(
+    [
+      "Trains from Vijayawada to Visakhapatnam — Timetables",
+      "Trains from Vijayawada to Visakhapatnam",
+      "Vijayawada to Visakhapatnam Trains",
+    ],
+    48,
+  );
+  assert.equal(result, "Trains from Vijayawada to Visakhapatnam");
+  assert.ok(!result.endsWith("…"));
+});
+
+test("shortenTrainName - compacts verbose train suffixes cleanly", () => {
+  assert.equal(
+    shortenTrainName("New Delhi - Varanasi Vande Bharat Express"),
+    "New Delhi - Varanasi Vande Bharat",
+  );
+  assert.equal(
+    shortenTrainName(
+      "Mumbai CSMT - SMVT Bengaluru Vande Bharat Sleeper Express",
+    ),
+    "Mumbai CSMT - SMVT Bengaluru Vande Bharat Sleeper",
+  );
 });

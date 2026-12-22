@@ -17,6 +17,10 @@ import {
   readGuestCreditToken,
   type CreditBalance,
 } from "@/lib/search-credits";
+import {
+  identifySignedInUser,
+  resetAnalyticsIdentity,
+} from "@/lib/analytics/track";
 
 type SearchCreditsSessionValue = {
   /** True until the first session resolution finishes. */
@@ -54,6 +58,12 @@ export function SearchCreditsSessionProvider({
         fetchAuth0ProfileState(),
         Promise.resolve(Boolean(readGuestCreditToken())),
       ]);
+
+      if (auth.profile?.sub && auth.profile.email) {
+        identifySignedInUser(auth.profile);
+      } else {
+        resetAnalyticsIdentity();
+      }
 
       if (!auth.profile && !hasGuest) {
         setSignedIn(false);

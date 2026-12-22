@@ -1,5 +1,5 @@
 ---
-title: "Sleeper Tatkal Timing: 10:50 AM Login, Charges & Hacks (2026)"
+title: "Sleeper Tatkal Timing: 10:50 AM Login, Charges & Hacks 2026"
 description: "Beat the 90-second Sleeper Tatkal sellout: check exact opening & login times, mandatory Aadhaar OTP rules, ₹100–₹200 caps, zero-refund traps & TQWL fixes."
 date: "2026-11-24"
 updated: "2026-12-21"

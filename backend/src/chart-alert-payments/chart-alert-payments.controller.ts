@@ -6,6 +6,7 @@ import {
   Header,
   Headers,
   NotFoundException,
+  Optional,
   Param,
   Post,
   Req,
@@ -18,11 +19,16 @@ import { requirePinnedChartTime } from '../availability/chart-task-schedule';
 import { PRIVATE_NO_STORE_CACHE_CONTROL } from '../common/cache-control';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { JourneyRequestDto } from '../availability/journey.dto';
+import { requirePhoneCallConsent } from '../availability/phone-call-consent';
+import { ChartAlertPhoneCallGate } from '../availability/chart-alert-phone-call-gate';
 
 @Controller('api/chart-alert-payments')
 @Throttle({ global: { limit: 60, ttl: 60_000 } })
 export class ChartAlertPaymentsController {
-  constructor(private readonly payments: ChartAlertPaymentsService) {}
+  constructor(
+    private readonly payments: ChartAlertPaymentsService,
+    @Optional() private readonly phoneCalls?: ChartAlertPhoneCallGate,
+  ) {}
 
   /**
    * Create a Razorpay order + single-use UPI QR for a chart-alert
@@ -32,7 +38,7 @@ export class ChartAlertPaymentsController {
    */
   @Post('create')
   @Throttle({ global: { limit: 10, ttl: 60_000 } })
-  async create(@Body() body: JourneyRequestDto) {
+  async create(@Body() body: JourneyRequestDto, @Req() req?: Request) {
     if (!body?.trainNumber?.trim() || !body?.fromStationCode?.trim()) {
       throw new BadRequestException(
         'trainNumber and fromStationCode are required',
@@ -47,6 +53,11 @@ export class ChartAlertPaymentsController {
     if (!body?.email?.trim() && !body?.mobile?.trim()) {
       throw new BadRequestException('An email or mobile number is required');
     }
+    const callsAllowed = (await this.phoneCalls?.allowed(req)) === true;
+    const phoneCallConsent = requirePhoneCallConsent(
+      callsAllowed ? body.phoneCallConsent : false,
+      body.mobile,
+    );
     const chartTimes = requirePinnedChartTime(body);
     try {
       return await this.payments.createPaymentLink({
@@ -59,6 +70,7 @@ export class ChartAlertPaymentsController {
         stationCodesToMonitor: body.stationCodesToMonitor,
         email: body.email?.trim() || undefined,
         mobile: body.mobile?.trim() || undefined,
+        phoneCallConsent,
         trainStartDate: body.trainStartDate,
         ...chartTimes,
       });

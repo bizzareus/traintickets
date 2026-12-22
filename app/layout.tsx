@@ -175,7 +175,6 @@ const rootEntityJsonLd = {
         "PNR Status",
         "Tatkal Booking Rules",
       ],
-      sameAs: ["https://linkedin.com/in/kartikarora"],
     },
     {
       "@type": "WebSite",

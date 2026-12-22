@@ -231,18 +231,23 @@ export function to12HourTime(input?: string | null): string {
 /**
  * Clean up availability text (e.g. CURR_AVL 26, AVAILABLE-0004) to user-friendly seat count like "4 Seats" or "26 Seats".
  */
-export function formatAvailabilitySeats(raw?: string): string {
-  if (!raw) return '';
+export function parseAvailabilitySeatCount(raw?: string): number | null {
+  if (!raw) return null;
   const trimmed = raw.trim();
   const match =
-    trimmed.match(/(?:AVAILABLE|CURR_AVBL|CURR_AVL|AVBL)[-\s]*0*(\d+)/i) ||
+    trimmed.match(/(?:AVAILABLE|CURR_AVBL|CURR_AVL|AVBL|AVL)[-\s]*0*(\d+)/i) ||
     trimmed.match(/^(\d+)\s*seats?/i) ||
     trimmed.match(/^(\d+)$/);
-  if (match) {
-    const count = Number(match[1]);
-    return `${count} ${count === 1 ? 'Seat' : 'Seats'}`;
-  }
-  return trimmed;
+  if (!match) return null;
+  const count = Number(match[1]);
+  return Number.isFinite(count) ? count : null;
+}
+
+export function formatAvailabilitySeats(raw?: string): string {
+  if (!raw) return '';
+  const count = parseAvailabilitySeatCount(raw);
+  if (count == null) return raw.trim();
+  return `${count} ${count === 1 ? 'Seat' : 'Seats'}`;
 }
 
 export function normalizeIrctcTimeDisplay(t: unknown): string {
