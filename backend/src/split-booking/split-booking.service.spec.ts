@@ -27,7 +27,7 @@ describe('SplitBookingService', () => {
   let service: SplitBookingService;
   let config: ConfigService;
   let manualBooking: { notify: jest.Mock };
-  let notifications: { sendEmail: jest.Mock; sendWhatsApp: jest.Mock };
+  let notifications: { sendEmail: jest.Mock };
   let ntfy: { publish: jest.Mock };
   let bookingV2: {
     checkAvailability: jest.Mock;
@@ -66,13 +66,10 @@ describe('SplitBookingService', () => {
       MUZOBOX_PROXY_API_KEY: 'test-key',
     });
     manualBooking = {
-      notify: jest
-        .fn()
-        .mockResolvedValue({ emailSent: true, whatsappSent: true }),
+      notify: jest.fn().mockResolvedValue({ emailSent: true }),
     };
     notifications = {
       sendEmail: jest.fn().mockResolvedValue(true),
-      sendWhatsApp: jest.fn().mockResolvedValue(true),
     };
     ntfy = { publish: jest.fn().mockResolvedValue(true) };
     prisma = {
@@ -704,7 +701,6 @@ describe('SplitBookingService', () => {
         muzobox.get.mockResolvedValue({ data: remote });
         manualBooking.notify.mockResolvedValue({
           emailSent: true,
-          whatsappSent: true,
         });
       });
 
@@ -909,7 +905,6 @@ describe('SplitBookingService', () => {
       prisma.splitTicketBooking.updateMany.mockResolvedValue({ count: 1 });
       manualBooking.notify.mockResolvedValue({
         emailSent: false,
-        whatsappSent: true,
       });
       await service.confirmPayment(booking.bookingRef);
       await flush();
@@ -929,7 +924,7 @@ describe('SplitBookingService', () => {
         paymentStatus: 'PAID',
         bookingStatus: 'MANUAL_PENDING',
         manualEmailSentAt: new Date(),
-        manualWhatsappSentAt: new Date(),
+        manualWhatsappSentAt: null,
       });
       await service.confirmPayment(booking.bookingRef);
       await flush();
@@ -1069,15 +1064,12 @@ describe('SplitBookingService', () => {
       });
 
       const res = await service.adminNotifyCustomer('b-123', {
-        channel: 'both',
         pnrLeg1: '1111111111',
         pnrLeg2: '2222222222',
         pnrs: ['1111111111', '2222222222'],
       });
 
       expect(res.ok).toBe(true);
-      expect(res.whatsappSent).toBe(false);
-      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
       const confirmationHtml = notifications.sendEmail.mock
         .calls[0][2] as string;
       expect(confirmationHtml).toContain('IRCTC Service Charge');
@@ -1156,7 +1148,6 @@ describe('SplitBookingService', () => {
       });
 
       const res = await service.adminNotifyCustomer('b-multi-pdf', {
-        channel: 'email',
         pnrs: ['1111111111', '2222222222'],
         pdfs: [
           {
@@ -1261,7 +1252,6 @@ describe('SplitBookingService', () => {
       });
 
       const res = await service.adminNotifyCustomer('b-all-pdf', {
-        channel: 'email',
         pnrs: ['1111111111', '2222222222'],
         pdfs: [
           {
@@ -1544,15 +1534,7 @@ describe('SplitBookingService', () => {
   });
 
   describe('customer payment notifications', () => {
-    it('rejects WhatsApp-only customer notifications before contacting a provider', async () => {
-      await expect(
-        service.adminNotifyCustomer('b-100', { channel: 'whatsapp' }),
-      ).rejects.toThrow('disabled');
-      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
-      expect(notifications.sendEmail).not.toHaveBeenCalled();
-    });
-
-    it('sends only email when payment is confirmed and does not mark WhatsApp delivery', async () => {
+    it('sends only email when payment is confirmed', async () => {
       prisma.splitTicketBooking.findUnique.mockResolvedValue({
         id: 'b-100',
         bookingRef: 'LB-PAID1',
@@ -1575,7 +1557,6 @@ describe('SplitBookingService', () => {
         await service.sendCustomerPaymentReceivedNotification('b-100');
 
       expect(res.emailSent).toBe(true);
-      expect(res.whatsappSent).toBe(false);
       const paymentHtml = notifications.sendEmail.mock.calls[0][2] as string;
       expect(paymentHtml).toContain('IRCTC Service Charge');
       expect(paymentHtml).toContain('LastBerth Service Charge');
@@ -1587,7 +1568,6 @@ describe('SplitBookingService', () => {
         expect.stringContaining('LB-PAID1'),
         expect.any(Object),
       );
-      expect(notifications.sendWhatsApp).not.toHaveBeenCalled();
       expect(prisma.splitTicketBooking.update).toHaveBeenCalledWith({
         where: { id: 'b-100' },
         data: {
@@ -1610,7 +1590,6 @@ describe('SplitBookingService', () => {
       const res =
         await service.sendCustomerPaymentReceivedNotification('b-100');
       expect(res.emailSent).toBe(false);
-      expect(res.whatsappSent).toBe(false);
       expect(notifications.sendEmail).not.toHaveBeenCalled();
     });
   });
@@ -1664,7 +1643,7 @@ describe('SplitBookingService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('creates cancellation request and notifies admin via email and whatsapp', async () => {
+    it('creates cancellation request and notifies admin via email', async () => {
       prisma.splitTicketBooking.findUnique.mockResolvedValue({
         id: 'b-200',
         bookingRef: 'LB-CANCEL',
@@ -1703,13 +1682,6 @@ describe('SplitBookingService', () => {
         ),
         expect.stringContaining('Change of plan'),
         expect.any(Object),
-      );
-      expect(notifications.sendWhatsApp).toHaveBeenCalledWith(
-        '+919205369633',
-        expect.stringContaining('LB-CANCEL'),
-        expect.objectContaining({
-          templateName: 'split_booking_cancellation_admin',
-        }),
       );
     });
 

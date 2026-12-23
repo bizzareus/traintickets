@@ -67,9 +67,6 @@ export function renderChartAlertConfirmationEmailHtml(
     : `Train ${trainNumber}`;
   const readableDate = formatJourneyDateReadable(journeyDate);
   const normalizedClass = (classCode || 'All Classes').trim().toUpperCase();
-  const notificationChannels = params.mobile?.trim()
-    ? 'email and WhatsApp'
-    : 'email';
 
   // Prefill the refund form (train, date, email, txn id) so customers
   // arriving from this email don't have to retype their details.
@@ -174,7 +171,7 @@ export function renderChartAlertConfirmationEmailHtml(
                 </tr>
                 <tr>
                   <td width="28" style="vertical-align:top; font-weight:600; color:#2563eb;">02</td>
-                  <td><strong style="color:#0f172a;">You get notified</strong><br>If seats are found, we’ll send you booking links by ${notificationChannels}.</td>
+                  <td><strong style="color:#0f172a;">You get notified</strong><br>If seats are found, we’ll send you booking links by email.</td>
                 </tr>
               </table>
               ${
@@ -202,74 +199,4 @@ export function renderChartAlertConfirmationEmailHtml(
   </table>
 </body>
 </html>`;
-}
-
-export function buildChartAlertConfirmationWhatsAppText(
-  params: ChartAlertConfirmationParams,
-): string {
-  const {
-    trainNumber,
-    trainName,
-    fromStationCode,
-    toStationCode,
-    journeyDate,
-    classCode,
-    amount,
-    paymentRef,
-    chartTimes,
-  } = params;
-
-  const trainLabel = trainName
-    ? `${trainName} (${trainNumber})`
-    : `Train ${trainNumber}`;
-  const routeLabel = toStationCode
-    ? `${fromStationCode} ➔ ${toStationCode}`
-    : `${fromStationCode} (Boarding Station)`;
-  const readableDate = formatJourneyDateReadable(journeyDate);
-  const normalizedClass = (classCode || 'All Classes').trim().toUpperCase();
-  const paymentLine =
-    amount || paymentRef
-      ? `\n💳 *Payment:* ${amount ? `₹${amount} (Confirmed)` : 'Confirmed'}${paymentRef ? `\n🧾 *Payment ID:* ${paymentRef}` : ''}`
-      : '';
-
-  const formattedSchedule = (chartTimes || [])
-    .map((item, idx) => {
-      const label =
-        item.label ||
-        (chartTimes && chartTimes.length > 1 ? `Chart ${idx + 1}` : 'Chart 1');
-      const timeStr =
-        item.formattedDateTime ||
-        (item.chartAt ? formatChartAtDateTime(item.chartAt) : '');
-      return { label, timeStr };
-    })
-    .filter((s) => Boolean(s.timeStr));
-
-  let scheduleWhatsapp = '';
-  if (formattedSchedule.length >= 2) {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation Schedule (2 Times):*\n` +
-      `The chart for this train is prepared 2 times:\n` +
-      formattedSchedule.map((s) => `• *${s.label}:* ${s.timeStr}`).join('\n');
-  } else if (formattedSchedule.length === 1) {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation Schedule:*\n` +
-      `• *${formattedSchedule[0].label}:* ${formattedSchedule[0].timeStr}`;
-  } else {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation:*\n` +
-      `IRCTC typically prepares charts 4 to 8 hours before departure.`;
-  }
-
-  return (
-    `🔔 *LastBerth Chart Alert Active*\n\n` +
-    `Your chart alert is now active! We will monitor chart preparation and find you tickets at the time of chart prepare.\n\n` +
-    `🚆 *Train:* ${trainLabel}\n` +
-    `📍 *Route:* ${routeLabel}\n` +
-    `📅 *Journey Date:* ${readableDate}\n` +
-    `🎫 *Class:* ${normalizedClass}${paymentLine}\n\n` +
-    `${scheduleWhatsapp}\n\n` +
-    `⚡ *What happens next?*\n` +
-    `We will automatically monitor seat availability and find you tickets at the time of chart prepare. As soon as the chart is prepared and vacant seats are released, you'll receive an instant alert right here with direct booking links!\n\n` +
-    `🔗 https://lastberth.com`
-  );
 }

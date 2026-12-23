@@ -797,7 +797,7 @@ export class AvailabilityController {
   ) {
     assertAdminAuth({ headerPw: pw, req });
     const hoursNum = hours ? Number.parseInt(hours, 10) : 24;
-    return this.journeyTask.resendFailedWhatsAppNotifications(hoursNum);
+    return this.journeyTask.resendFailedNotifications(hoursNum);
   }
 
   @Post('tatkal-alert')
@@ -872,7 +872,7 @@ export class AvailabilityController {
       displayTatkalDate = targetDate.toISOString().slice(0, 10);
     }
 
-    let notificationResult = { emailSent: false, whatsappSent: false };
+    let notificationResult = { emailSent: false };
     if (this.notification) {
       notificationResult = await this.notification.sendTatkalAlertConfirmation({
         email: em,

@@ -20,7 +20,7 @@ export type FailedDeliveryRefundResult = {
   skipped: number;
 };
 
-const REFUND_REASON = 'notification_delivery_failed_email_and_whatsapp';
+const REFUND_REASON = 'notification_delivery_failed_email';
 
 @Injectable()
 export class FailedDeliveryRefundService {
@@ -50,7 +50,6 @@ export class FailedDeliveryRefundService {
         AND p.journey_request_id IS NOT NULL
         AND p.delivery_failure_refund_notified_at IS NULL
         AND NULLIF(TRIM(c.email), '') IS NOT NULL
-        AND NULLIF(TRIM(c.mobile), '') IS NOT NULL
         AND (
           p.delivery_failure_detected_at IS NOT NULL
           OR p.refund_status IN ('NONE', 'FAILED', 'SKIPPED', 'SUCCEEDED')
@@ -59,9 +58,7 @@ export class FailedDeliveryRefundService {
       HAVING COUNT(*) > 0
         AND BOOL_AND(t.status IN ('completed', 'failed'))
         AND BOOL_AND(t.email_status = 'unsend')
-        AND BOOL_AND(t.whatsapp_status = 'unsend')
         AND BOOL_AND(t.email_notified_at IS NULL)
-        AND BOOL_AND(t.whatsapp_notified_at IS NULL)
       ORDER BY MIN(t.completed_at) ASC NULLS LAST
       LIMIT ${Math.min(Math.max(limit, 1), 500)}
     `;

@@ -110,11 +110,9 @@ integration('chart notification PostgreSQL contract', () => {
         suppressed
           ? {
               emailSent: false,
-              whatsappSent: false,
               emailSuppressed: true,
-              whatsappSuppressed: true,
             }
-          : { emailSent: true, whatsappSent: true },
+          : { emailSent: true },
       ),
     };
     // Keep queries inside our fixtures even when the developer DB contains unrelated tasks.
@@ -242,19 +240,16 @@ integration('chart notification PostgreSQL contract', () => {
       }),
   );
 
-  it('allows exactly eight paid retries after the initial failed attempt, then stops both channels', async () =>
+  it('allows exactly eight paid retries after the initial failed attempt, then stops', async () =>
     rollback(async (tx) => {
       const task = await fixture(tx, {
         emailRetryCount: 1,
-        whatsappRetryCount: 1,
         emailStatus: 'pending_retry',
-        whatsappStatus: 'pending_retry',
       });
       await paymentFor(tx, task.journeyRequestId);
       const { service, notification } = resendService(tx, [task.id]);
       notification.notifyUser.mockResolvedValue({
         emailSent: false,
-        whatsappSent: false,
       });
       for (let retry = 1; retry <= 8; retry++) {
         // Model independent cron ticks, each after the five-minute cooldown.
@@ -262,18 +257,16 @@ integration('chart notification PostgreSQL contract', () => {
           where: { id: task.id },
           data: { notificationLastAttemptAt: new Date(Date.now() - 300_001) },
         });
-        await expect(
-          service.resendFailedWhatsAppNotifications(),
-        ).resolves.toEqual({ found: 1, resent: 0, failed: 1 });
+        await expect(service.resendFailedNotifications()).resolves.toEqual({
+          found: 1,
+          resent: 0,
+          failed: 1,
+        });
         const stored = await tx.chartTimeAvailabilityTask.findUniqueOrThrow({
           where: { id: task.id },
         });
         expect(stored.emailRetryCount).toBe(retry + 1);
-        expect(stored.whatsappRetryCount).toBe(retry + 1);
         expect(stored.emailStatus).toBe(
-          retry === 8 ? 'unsend' : 'pending_retry',
-        );
-        expect(stored.whatsappStatus).toBe(
           retry === 8 ? 'unsend' : 'pending_retry',
         );
       }
@@ -281,9 +274,11 @@ integration('chart notification PostgreSQL contract', () => {
         where: { id: task.id },
         data: { notificationLastAttemptAt: null },
       });
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 0,
+        resent: 0,
+        failed: 0,
+      });
       expect(notification.notifyUser).toHaveBeenCalledTimes(8);
     }));
 
@@ -293,15 +288,15 @@ integration('chart notification PostgreSQL contract', () => {
       rollback(async (tx) => {
         const task = await fixture(tx, {
           emailRetryCount: 3,
-          whatsappRetryCount: 3,
           emailStatus: 'unsend',
-          whatsappStatus: 'unsend',
         });
         await paymentFor(tx, task.journeyRequestId, status);
         const { service, notification } = resendService(tx, [task.id]);
-        await expect(
-          service.resendFailedWhatsAppNotifications(),
-        ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+        await expect(service.resendFailedNotifications()).resolves.toEqual({
+          found: 0,
+          resent: 0,
+          failed: 0,
+        });
         expect(notification.notifyUser).not.toHaveBeenCalled();
       }),
   );
@@ -312,39 +307,41 @@ integration('chart notification PostgreSQL contract', () => {
       const task = await fixture(tx, {
         notificationLastAttemptAt: new Date(started),
         emailRetryCount: 1,
-        whatsappRetryCount: 1,
       });
       await paymentFor(tx, task.journeyRequestId);
       const { service } = resendService(tx, [task.id]);
       const clock = jest.spyOn(Date, 'now');
       try {
         clock.mockReturnValue(started + 299_000);
-        await expect(
-          service.resendFailedWhatsAppNotifications(),
-        ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+        await expect(service.resendFailedNotifications()).resolves.toEqual({
+          found: 0,
+          resent: 0,
+          failed: 0,
+        });
         clock.mockReturnValue(started + 300_000);
-        await expect(
-          service.resendFailedWhatsAppNotifications(),
-        ).resolves.toEqual({ found: 1, resent: 1, failed: 0 });
+        await expect(service.resendFailedNotifications()).resolves.toEqual({
+          found: 1,
+          resent: 1,
+          failed: 0,
+        });
       } finally {
         clock.mockRestore();
       }
     }));
 
-  it('keeps suppressed and accepted paid channels out of recovery', async () =>
+  it('keeps suppressed paid email out of recovery', async () =>
     rollback(async (tx) => {
       const task = await fixture(tx, {
         emailRetryCount: 7,
-        whatsappRetryCount: 7,
         emailStatus: 'suppressed',
-        whatsappNotifiedAt: new Date(),
-        whatsappStatus: 'sent',
       });
       await paymentFor(tx, task.journeyRequestId);
       const { service, notification } = resendService(tx, [task.id]);
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 0,
+        resent: 0,
+        failed: 0,
+      });
       expect(notification.notifyUser).not.toHaveBeenCalled();
     }));
 
@@ -354,26 +351,24 @@ integration('chart notification PostgreSQL contract', () => {
         Array.from({ length: 51 }, () =>
           fixture(tx, {
             emailRetryCount: 3,
-            whatsappRetryCount: 3,
             emailStatus: 'unsend',
-            whatsappStatus: 'unsend',
           }),
         ),
       );
       const paid = await fixture(tx, {
         emailRetryCount: 3,
-        whatsappRetryCount: 3,
         emailStatus: 'unsend',
-        whatsappStatus: 'unsend',
       });
       await paymentFor(tx, paid.journeyRequestId);
       const { service, notification } = resendService(tx, [
         ...free.map((t) => t.id),
         paid.id,
       ]);
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 1, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 1,
+        failed: 0,
+      });
       expect(notification.notifyUser).toHaveBeenCalledWith(
         expect.objectContaining({
           task: expect.objectContaining({ id: paid.id }),
@@ -385,15 +380,16 @@ integration('chart notification PostgreSQL contract', () => {
     rollback(async (tx) => {
       const task = await fixture(tx);
       const { service, notification } = resendService(tx, [task.id]);
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 1, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 1,
+        failed: 0,
+      });
       expect(notification.notifyUser).toHaveBeenCalledTimes(1);
       const stored = await tx.chartTimeAvailabilityTask.findUniqueOrThrow({
         where: { id: task.id },
       });
       expect(stored.emailStatus).toBe('sent');
-      expect(stored.whatsappStatus).toBe('sent');
       expect(stored.emailNotifiedAt).not.toBeNull();
     }));
 
@@ -401,34 +397,34 @@ integration('chart notification PostgreSQL contract', () => {
     rollback(async (tx) => {
       const task = await fixture(tx);
       const { service } = resendService(tx, [task.id], true);
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 0,
+        failed: 0,
+      });
       const stored = await tx.chartTimeAvailabilityTask.findUniqueOrThrow({
         where: { id: task.id },
       });
       expect(stored).toMatchObject({
         emailStatus: 'suppressed',
-        whatsappStatus: 'suppressed',
         emailRetryCount: 0,
-        whatsappRetryCount: 0,
         emailNotifiedAt: null,
-        whatsappNotifiedAt: null,
       });
       await tx.chartTimeAvailabilityTask.update({
         where: { id: task.id },
         data: { notificationLastAttemptAt: null },
       });
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 0,
+        resent: 0,
+        failed: 0,
+      });
     }));
 
   it('excludes exhausted or cooling-down notifications', async () =>
     rollback(async (tx) => {
       const exhausted = await fixture(tx, {
         emailRetryCount: 3,
-        whatsappRetryCount: 3,
       });
       const cooling = await fixture(tx, {
         notificationLastAttemptAt: new Date(),
@@ -437,9 +433,11 @@ integration('chart notification PostgreSQL contract', () => {
         exhausted.id,
         cooling.id,
       ]);
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 0, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 0,
+        resent: 0,
+        failed: 0,
+      });
       expect(notification.notifyUser).not.toHaveBeenCalled();
     }));
 

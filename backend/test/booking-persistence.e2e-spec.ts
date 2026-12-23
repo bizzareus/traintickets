@@ -90,7 +90,7 @@ describe('Booking persistence and fulfillment integration', () => {
             manualWhatsappSentAt: new Date(),
           },
         });
-        return { emailSent: true, whatsappSent: true };
+        return { emailSent: true };
       });
   });
   afterEach(async () => {

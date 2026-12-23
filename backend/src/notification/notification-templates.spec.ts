@@ -4,8 +4,6 @@ import {
   renderChartPreparedNoDestinationEmailHtml,
 } from './templates/notification-email.templates';
 import { renderAdminMonitoringEmailHtml } from './templates';
-import { buildChartPreparedNoDestinationWhatsAppText } from './templates/notification-whatsapp.templates';
-import { buildNoSeatsWhatsAppText } from './templates/no-seats.template';
 
 describe('Notification Templates & Helpers', () => {
   describe('normalizeE164Mobile', () => {
@@ -113,32 +111,6 @@ describe('Notification Templates & Helpers', () => {
     });
   });
 
-  describe('buildChartPreparedNoDestinationWhatsAppText', () => {
-    it('renders the train, date, chart preparation text and check-tickets link in exact format', () => {
-      const text = buildChartPreparedNoDestinationWhatsAppText({
-        trainNumber: '12310',
-        trainName: 'RJPB TEJAS RAJ',
-        formattedDateTime: '5th Sep, 04:30 PM',
-        checkTicketsUrl: 'https://lastberth.com/s/abc',
-      });
-      expect(text).toBe(
-        'The chart has been prepared for train 12310 RJPB TEJAS RAJ at 5th Sep, 04:30 PM\n\nCheck for available tickets on https://lastberth.com/s/abc',
-      );
-    });
-
-    it('does not include any refund link', () => {
-      const text = buildChartPreparedNoDestinationWhatsAppText({
-        trainNumber: '12310',
-        trainName: null,
-        formattedDateTime: '5th Sep, 04:30 PM',
-        checkTicketsUrl: 'https://lastberth.com/s/abc',
-      });
-      expect(text).not.toContain('Claim Refund');
-      expect(text).not.toContain('/refund');
-      expect(text).not.toContain('Unsubscribe');
-    });
-  });
-
   describe('renderAdminMonitoringEmailHtml', () => {
     const baseParams = {
       journeyRequestId: 'jid-1',
@@ -177,66 +149,6 @@ describe('Notification Templates & Helpers', () => {
       });
       expect(html).toContain('free request');
       expect(html).not.toContain('Razorpay payment ID');
-    });
-  });
-
-  describe('buildNoSeatsWhatsAppText', () => {
-    it('matches the requested WhatsApp format with chart time, route, date, and search link', () => {
-      const text = buildNoSeatsWhatsAppText({
-        trainLabel: '12435 Garib Rath Exp',
-        fromCode: 'DDU',
-        toCode: 'ANVT',
-        date: '2026-09-18',
-        chartTime: '7:30 PM',
-        searchUrl: 'https://lastberth.com/s/3d6fc70',
-      });
-
-      expect(text).toBe(
-        '*12435 Garib Rath Exp Chart Alert : 7:30 PM* 🔔\n\n' +
-          'No Tickets Found from DDU > ANVT\n' +
-          'Date: Fri, 18th September\n\n' +
-          'Look for other trains which have confirmed tickets - \n' +
-          'https://lastberth.com/s/3d6fc70',
-      );
-      expect(text).not.toContain('unsubscribe');
-    });
-
-    it('does not include any refund link', () => {
-      const text = buildNoSeatsWhatsAppText({
-        trainLabel: '12435 Garib Rath Exp',
-        fromCode: 'DDU',
-        toCode: 'ANVT',
-        date: '2026-09-18',
-        chartTime: '7:30 PM',
-        searchUrl: 'https://lastberth.com/s/3d6fc70',
-      });
-
-      expect(text).not.toContain('Claim Refund');
-      expect(text).not.toContain('/refund');
-      expect(text).not.toContain('unsubscribe');
-    });
-
-    it('handles refund line when refundInfo is provided', () => {
-      const text = buildNoSeatsWhatsAppText({
-        trainLabel: '12435 Garib Rath Exp',
-        fromCode: 'DDU',
-        toCode: 'ANVT',
-        date: '2026-09-18',
-        chartTime: '19:30',
-        searchUrl: 'https://lastberth.com/s/3d6fc70',
-        refundInfo: {
-          attempted: true,
-          outcome: 'succeeded',
-          amount: 10,
-        },
-      });
-
-      expect(text).toContain('*12435 Garib Rath Exp Chart Alert : 7:30 PM* 🔔');
-      expect(text).toContain('No Tickets Found from DDU > ANVT');
-      expect(text).toContain('✅ Refund issued: ₹10');
-      expect(text).toContain(
-        'Look for other trains which have confirmed tickets - \nhttps://lastberth.com/s/3d6fc70',
-      );
     });
   });
 });

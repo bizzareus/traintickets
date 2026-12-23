@@ -195,7 +195,7 @@ describe('ChartAlertRefundsService', () => {
       await expect(
         service.initiateRefundForJourney(
           'jid_123',
-          'notification_delivery_failed_email_and_whatsapp',
+          'notification_delivery_failed_email',
           { allowChartPreparedOnly: true },
         ),
       ).resolves.toMatchObject({ outcome: 'succeeded', amount: 25 });

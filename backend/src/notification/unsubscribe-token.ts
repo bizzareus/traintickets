@@ -7,7 +7,7 @@ import { safeCompareStrings } from '../common/admin-auth';
  * The unsubscribe link used to embed the bare recipient as its only
  * credential, letting anyone opt any address out of paid alerts. Links now
  * carry an HMAC token over the recipient so only whoever received the message
- * (email or WhatsApp) can change the subscription state.
+ * (email) can change the subscription state.
  *
  * Lives in its own module (not inside notification.service.ts) so the
  * controller and service can both import it without creating an import cycle.

@@ -23,7 +23,7 @@ describe('AvailabilityController Admin Endpoints', () => {
     | 'getRecentCronRuns'
     | 'runTask'
     | 'resendTaskNotification'
-    | 'resendFailedWhatsAppNotifications'
+    | 'resendFailedNotifications'
     | 'validateJourneyForMonitoring'
     | 'queueJourneyMonitoring'
     | 'queueChartPreparedMonitoring'
@@ -72,7 +72,7 @@ describe('AvailabilityController Admin Endpoints', () => {
             getRecentCronRuns: jest.fn().mockResolvedValue([]),
             runTask: jest.fn().mockResolvedValue(undefined),
             resendTaskNotification: jest.fn().mockResolvedValue({ sent: true }),
-            resendFailedWhatsAppNotifications: jest
+            resendFailedNotifications: jest
               .fn()
               .mockResolvedValue({ found: 0, resent: 0, failed: 0 }),
           },
@@ -96,7 +96,6 @@ describe('AvailabilityController Admin Endpoints', () => {
           useValue: {
             sendTatkalAlertConfirmation: jest.fn().mockResolvedValue({
               emailSent: true,
-              whatsappSent: false,
             }),
           },
         },
@@ -468,9 +467,9 @@ describe('AvailabilityController Admin Endpoints', () => {
         mockReq,
       );
       expect(res).toEqual({ found: 0, resent: 0, failed: 0 });
-      expect(
-        journeyTaskService.resendFailedWhatsAppNotifications,
-      ).toHaveBeenCalledWith(24);
+      expect(journeyTaskService.resendFailedNotifications).toHaveBeenCalledWith(
+        24,
+      );
     });
   });
 

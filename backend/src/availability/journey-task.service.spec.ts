@@ -51,15 +51,9 @@ describe('JourneyTaskService', () => {
   };
 
   const mockNotification = {
-    notifyUser: jest
-      .fn()
-      .mockResolvedValue({ emailSent: true, whatsappSent: true }),
-    notifyChartPrepared: jest
-      .fn()
-      .mockResolvedValue({ emailSent: true, whatsappSent: true }),
-    notifyCheckFailed: jest
-      .fn()
-      .mockResolvedValue({ emailSent: true, whatsappSent: true }),
+    notifyUser: jest.fn().mockResolvedValue({ emailSent: true }),
+    notifyChartPrepared: jest.fn().mockResolvedValue({ emailSent: true }),
+    notifyCheckFailed: jest.fn().mockResolvedValue({ emailSent: true }),
     extractJourneyLegCoverage: jest.fn().mockReturnValue([]),
     sendAdminMonitoringRequestEmail: jest.fn().mockResolvedValue(true),
   };
@@ -307,8 +301,9 @@ describe('JourneyTaskService', () => {
       trainNumber: '12121',
       fromStationCode: 'NDLS',
       stationCode: 'NDLS',
-      journeyDate: new Date('2026-10-10'),
-      trainStartDate: new Date('2026-10-10'),
+      journeyDate: new Date('2027-10-10'),
+      trainStartDate: new Date('2027-10-10'),
+      chartAt: new Date('2027-10-10T00:05:00Z'),
       classCode: '3A',
       toStationCode: 'BPL',
       status: 'pending',
@@ -708,15 +703,13 @@ describe('JourneyTaskService', () => {
         }),
       );
 
-      // Task is marked completed and the email/whatsapp notified timestamps
-      // are recorded (since both sends succeeded in the mock).
+      // Task is marked completed and the email notified timestamp is recorded.
       const updateCalls =
         mockPrisma.chartTimeAvailabilityTask.update.mock.calls;
       const lastUpdate = updateCalls[updateCalls.length - 1][0];
       expect(lastUpdate.data).toMatchObject({
         status: 'completed',
         emailNotifiedAt: expect.any(Date),
-        whatsappNotifiedAt: expect.any(Date),
       });
     });
 
@@ -1336,7 +1329,7 @@ describe('JourneyTaskService', () => {
     });
   });
 
-  describe('resendFailedWhatsAppNotifications', () => {
+  describe('resendFailedNotifications', () => {
     const retryTask = {
       id: 'retry-event',
       journeyRequestId: 'retry-journey',
@@ -1350,16 +1343,13 @@ describe('JourneyTaskService', () => {
       status: 'completed',
       resultPayload: { status: 'success' },
       emailRetryCount: 0,
-      whatsappRetryCount: 0,
       emailNotifiedAt: null,
-      whatsappNotifiedAt: null,
       emailStatus: null,
-      whatsappStatus: null,
       contact: { email: 'test@example.com', mobile: '919999999999' },
     };
 
     it.each([3, 7, 8])(
-      'applies the paid limit to both channels at failure count %s',
+      'applies the paid limit to email at failure count %s',
       async (count) => {
         mockPrisma.$queryRaw.mockResolvedValueOnce([
           { journey_request_id: retryTask.journeyRequestId },
@@ -1368,25 +1358,23 @@ describe('JourneyTaskService', () => {
           {
             ...retryTask,
             emailRetryCount: count,
-            whatsappRetryCount: count,
             emailStatus: 'unsend',
-            whatsappStatus: 'unsend',
           },
         ]);
         mockNotification.notifyUser.mockResolvedValueOnce({
           emailSent: false,
-          whatsappSent: false,
         });
-        await expect(
-          service.resendFailedWhatsAppNotifications(),
-        ).resolves.toEqual({ found: 1, resent: 0, failed: 1 });
+        await expect(service.resendFailedNotifications()).resolves.toEqual({
+          found: 1,
+          resent: 0,
+          failed: 1,
+        });
         expect(
           mockPrisma.chartTimeAvailabilityTask.update,
         ).toHaveBeenCalledWith(
           expect.objectContaining({
             data: expect.objectContaining({
               emailStatus: count === 8 ? 'unsend' : 'pending_retry',
-              whatsappStatus: count === 8 ? 'unsend' : 'pending_retry',
             }),
           }),
         );
@@ -1398,25 +1386,26 @@ describe('JourneyTaskService', () => {
         { journey_request_id: retryTask.journeyRequestId },
       ]);
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
-        { ...retryTask, emailRetryCount: 7, whatsappRetryCount: 8 },
+        { ...retryTask, emailRetryCount: 7 },
       ]);
       mockNotification.notifyUser.mockRejectedValueOnce(
         new Error('provider down'),
       );
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 0, failed: 1 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 0,
+        failed: 1,
+      });
       expect(mockPrisma.chartTimeAvailabilityTask.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             emailStatus: 'pending_retry',
-            whatsappStatus: 'unsend',
           }),
         }),
       );
     });
 
-    it('does not retry an accepted channel while retrying a paid failed channel', async () => {
+    it('does not resend an already accepted email', async () => {
       mockPrisma.$queryRaw.mockResolvedValueOnce([
         { journey_request_id: retryTask.journeyRequestId },
       ]);
@@ -1425,20 +1414,10 @@ describe('JourneyTaskService', () => {
           ...retryTask,
           emailNotifiedAt: new Date(),
           emailStatus: 'sent',
-          whatsappRetryCount: 7,
         },
       ]);
-      mockNotification.notifyUser.mockResolvedValueOnce({
-        emailSent: false,
-        whatsappSent: true,
-      });
-      await service.resendFailedWhatsAppNotifications();
-      expect(mockNotification.notifyUser).toHaveBeenCalledWith(
-        expect.objectContaining({
-          email: undefined,
-          mobile: retryTask.contact.mobile,
-        }),
-      );
+      await service.resendFailedNotifications();
+      expect(mockNotification.notifyUser).not.toHaveBeenCalled();
     });
 
     it('applies paid policy during direct/manual notification state updates', async () => {
@@ -1448,11 +1427,9 @@ describe('JourneyTaskService', () => {
       mockPrisma.chartTimeAvailabilityTask.findUnique.mockResolvedValueOnce({
         ...retryTask,
         emailRetryCount: 2,
-        whatsappRetryCount: 2,
       });
       mockNotification.notifyUser.mockResolvedValueOnce({
         emailSent: false,
-        whatsappSent: false,
       });
       await service.resendTaskNotification(retryTask.id);
       expect(mockPrisma.chartAlertPayment.findFirst).toHaveBeenCalledWith({
@@ -1463,28 +1440,27 @@ describe('JourneyTaskService', () => {
         expect.objectContaining({
           data: expect.objectContaining({
             emailStatus: 'pending_retry',
-            whatsappStatus: 'pending_retry',
           }),
         }),
       );
     });
 
-    it('reports a partial resend failure instead of marking the tick successful', async () => {
+    it('reports a failed email resend instead of marking the tick successful', async () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
         retryTask,
       ]);
       mockNotification.notifyUser.mockResolvedValueOnce({
-        emailSent: true,
-        whatsappSent: false,
+        emailSent: false,
       });
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 0, failed: 1 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 0,
+        failed: 1,
+      });
       expect(mockPrisma.chartTimeAvailabilityTask.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            emailStatus: 'sent',
-            whatsappStatus: 'pending_retry',
+            emailStatus: 'pending_retry',
           }),
         }),
       );
@@ -1509,9 +1485,7 @@ describe('JourneyTaskService', () => {
       );
       mockNotification.notifyUser.mockResolvedValueOnce({
         emailSent: false,
-        whatsappSent: false,
         emailSuppressed: true,
-        whatsappSuppressed: true,
       });
       await expect(
         service.resendTaskNotification(retryTask.id),
@@ -1538,9 +1512,9 @@ describe('JourneyTaskService', () => {
       expect(mockNotification.notifyCheckFailed).not.toHaveBeenCalled();
     });
 
-    it('selects recent outcomes independently of subscription age and includes legacy NULL channel statuses', async () => {
+    it('selects recent outcomes independently of subscription age and includes legacy NULL email statuses', async () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([]);
-      await service.resendFailedWhatsAppNotifications(24);
+      await service.resendFailedNotifications(24);
       const where =
         mockPrisma.chartTimeAvailabilityTask.findMany.mock.calls[0][0].where;
       expect(where.createdAt).toBeUndefined();
@@ -1554,16 +1528,16 @@ describe('JourneyTaskService', () => {
           { status: 'failed', retryCount: { gte: 3 } },
         ],
       });
-      expect(where.OR[0].OR[0].OR).toContainEqual({ whatsappStatus: null });
-      expect(where.OR[0].OR[1].emailRetryCount).toEqual({ lt: 9 });
-      expect(where.OR[1].OR[1].emailRetryCount).toEqual({ lt: 3 });
+      expect(where.OR[0].OR).toContainEqual({ emailStatus: null });
+      expect(where.OR[0].emailRetryCount).toEqual({ lt: 9 });
+      expect(where.OR[1].emailRetryCount).toEqual({ lt: 3 });
     });
 
     it('preserves the saved time, train-start date, and chart number on resend', async () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
         retryTask,
       ]);
-      await service.resendFailedWhatsAppNotifications();
+      await service.resendFailedNotifications();
       expect(mockNotification.notifyUser).toHaveBeenCalledWith(
         expect.objectContaining({
           task: expect.objectContaining({
@@ -1581,21 +1555,20 @@ describe('JourneyTaskService', () => {
       ]);
       mockNotification.notifyUser.mockResolvedValueOnce({
         emailSent: false,
-        whatsappSent: false,
         emailSuppressed: true,
-        whatsappSuppressed: true,
       });
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 0,
+        failed: 0,
+      });
       const data =
         mockPrisma.chartTimeAvailabilityTask.update.mock.calls[0][0].data;
       expect(data).toMatchObject({
         emailStatus: 'suppressed',
-        whatsappStatus: 'suppressed',
       });
       expect(data.emailNotifiedAt).toBeUndefined();
-      expect(data.whatsappRetryCount).toBeUndefined();
+      expect(data.emailRetryCount).toBeUndefined();
     });
 
     it('skips an attempt already claimed by another worker', async () => {
@@ -1605,9 +1578,11 @@ describe('JourneyTaskService', () => {
       mockPrisma.chartTimeAvailabilityTask.updateMany.mockResolvedValueOnce({
         count: 0,
       });
-      await expect(
-        service.resendFailedWhatsAppNotifications(),
-      ).resolves.toEqual({ found: 1, resent: 0, failed: 0 });
+      await expect(service.resendFailedNotifications()).resolves.toEqual({
+        found: 1,
+        resent: 0,
+        failed: 0,
+      });
       expect(mockNotification.notifyUser).not.toHaveBeenCalled();
     });
 
@@ -1615,7 +1590,7 @@ describe('JourneyTaskService', () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
         { ...retryTask, toStationCode: '', resultPayload: null },
       ]);
-      await service.resendFailedWhatsAppNotifications();
+      await service.resendFailedNotifications();
       expect(mockNotification.notifyChartPrepared).toHaveBeenCalledWith(
         expect.objectContaining({
           chartAt: retryTask.chartAt,
@@ -1634,20 +1609,14 @@ describe('JourneyTaskService', () => {
           resultPayload: null,
         },
       ]);
-      await service.resendFailedWhatsAppNotifications();
+      await service.resendFailedNotifications();
       expect(mockNotification.notifyCheckFailed).toHaveBeenCalledTimes(1);
       expect(mockNotification.notifyUser).not.toHaveBeenCalled();
     });
 
     it('does not let one resend block the rest of the worker pool', async () => {
-      let finishFirst!: (value: {
-        emailSent: boolean;
-        whatsappSent: boolean;
-      }) => void;
-      const first = new Promise<{
-        emailSent: boolean;
-        whatsappSent: boolean;
-      }>((resolve) => {
+      let finishFirst!: (value: { emailSent: boolean }) => void;
+      const first = new Promise<{ emailSent: boolean }>((resolve) => {
         finishFirst = resolve;
       });
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
@@ -1658,9 +1627,9 @@ describe('JourneyTaskService', () => {
           fromStationCode: 'PUNE',
           toStationCode: 'CSMT',
           journeyDate: new Date('2026-09-06'),
-          whatsappRetryCount: 0,
+          emailRetryCount: 0,
           resultPayload: { status: 'success' },
-          contact: { mobile: '919340004898', email: null },
+          contact: { mobile: '919340004898', email: 'slow@example.com' },
         },
         {
           id: 'task-fast',
@@ -1669,24 +1638,24 @@ describe('JourneyTaskService', () => {
           fromStationCode: 'PUNE',
           toStationCode: 'CSMT',
           journeyDate: new Date('2026-09-06'),
-          whatsappRetryCount: 0,
+          emailRetryCount: 0,
           resultPayload: { status: 'success' },
-          contact: { mobile: '919340004899', email: null },
+          contact: { mobile: '919340004899', email: 'fast@example.com' },
         },
       ]);
       mockNotification.notifyUser
         .mockReturnValueOnce(first)
-        .mockResolvedValueOnce({ emailSent: false, whatsappSent: true });
+        .mockResolvedValueOnce({ emailSent: true });
 
-      const run = service.resendFailedWhatsAppNotifications(24);
+      const run = service.resendFailedNotifications(24);
       await new Promise<void>((resolve) => setImmediate(resolve));
 
       expect(mockNotification.notifyUser).toHaveBeenCalledTimes(2);
-      finishFirst({ emailSent: false, whatsappSent: true });
+      finishFirst({ emailSent: true });
       await expect(run).resolves.toEqual({ found: 2, resent: 2, failed: 0 });
     });
 
-    it('should increment whatsappRetryCount and mark as unsend when retries reach 3', async () => {
+    it('increments emailRetryCount and marks as unsend when retries reach 3', async () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
         {
           id: 'task-retry-test',
@@ -1697,20 +1666,19 @@ describe('JourneyTaskService', () => {
           toStationCode: 'CSMT',
           journeyDate: new Date('2026-09-06'),
           status: 'completed',
-          whatsappNotifiedAt: null,
-          whatsappRetryCount: 2,
-          whatsappStatus: 'pending_retry',
+          emailNotifiedAt: null,
+          emailRetryCount: 2,
+          emailStatus: 'pending_retry',
           resultPayload: { status: 'success' },
-          contact: { mobile: '919340004898', email: null },
+          contact: { mobile: '919340004898', email: 'user@example.com' },
         },
       ]);
 
       mockNotification.notifyUser.mockResolvedValueOnce({
         emailSent: false,
-        whatsappSent: false,
       });
 
-      const res = await service.resendFailedWhatsAppNotifications(24);
+      const res = await service.resendFailedNotifications(24);
 
       expect(res.found).toBe(1);
       expect(res.failed).toBe(1);
@@ -1719,13 +1687,13 @@ describe('JourneyTaskService', () => {
       expect(mockPrisma.chartTimeAvailabilityTask.update).toHaveBeenCalledWith({
         where: { id: 'task-retry-test' },
         data: expect.objectContaining({
-          whatsappRetryCount: { increment: 1 },
-          whatsappStatus: 'unsend',
+          emailRetryCount: { increment: 1 },
+          emailStatus: 'unsend',
         }),
       });
     });
 
-    it('should mark whatsappStatus as sent and update whatsappNotifiedAt when notification succeeds', async () => {
+    it('marks emailStatus as sent and updates emailNotifiedAt when notification succeeds', async () => {
       mockPrisma.chartTimeAvailabilityTask.findMany.mockResolvedValueOnce([
         {
           id: 'task-success-test',
@@ -1736,20 +1704,19 @@ describe('JourneyTaskService', () => {
           toStationCode: 'CSMT',
           journeyDate: new Date('2026-09-06'),
           status: 'completed',
-          whatsappNotifiedAt: null,
-          whatsappRetryCount: 1,
-          whatsappStatus: 'pending_retry',
+          emailNotifiedAt: null,
+          emailRetryCount: 1,
+          emailStatus: 'pending_retry',
           resultPayload: { status: 'success' },
-          contact: { mobile: '919340004898', email: null },
+          contact: { mobile: '919340004898', email: 'user@example.com' },
         },
       ]);
 
       mockNotification.notifyUser.mockResolvedValueOnce({
-        emailSent: false,
-        whatsappSent: true,
+        emailSent: true,
       });
 
-      const res = await service.resendFailedWhatsAppNotifications(24);
+      const res = await service.resendFailedNotifications(24);
 
       expect(res.found).toBe(1);
       expect(res.resent).toBe(1);
@@ -1758,8 +1725,8 @@ describe('JourneyTaskService', () => {
       expect(mockPrisma.chartTimeAvailabilityTask.update).toHaveBeenCalledWith({
         where: { id: 'task-success-test' },
         data: expect.objectContaining({
-          whatsappNotifiedAt: expect.any(Date),
-          whatsappStatus: 'sent',
+          emailNotifiedAt: expect.any(Date),
+          emailStatus: 'sent',
         }),
       });
     });

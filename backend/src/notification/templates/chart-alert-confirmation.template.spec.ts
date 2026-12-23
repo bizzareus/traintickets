@@ -97,7 +97,7 @@ describe('chart alert confirmation email', () => {
     [undefined, 'by email.'],
     ['', 'by email.'],
     ['   ', 'by email.'],
-    ['9876543210', 'by email and WhatsApp.'],
+    ['9876543210', 'by email.'],
   ])('describes only the subscribed channels (%j)', (mobile, expected) => {
     const html = renderChartAlertConfirmationEmailHtml({ ...params, mobile });
 

@@ -262,21 +262,18 @@ describe('Split booking admin controller endpoints', () => {
     adminNotifyCustomer.mockResolvedValue({
       ok: true,
       emailSent: true,
-      whatsappSent: true,
     });
     const res = await controller.adminNotifyCustomer(
       'admin-secret-password',
       {} as Request,
       'booking-123',
       {
-        channel: 'both',
         message: 'Coach B2',
         insurancePdfs: [{ base64: 'JVBERi0xLjQK...', filename: 'ins.pdf' }],
       },
     );
-    expect(res).toEqual({ ok: true, emailSent: true, whatsappSent: true });
+    expect(res).toEqual({ ok: true, emailSent: true });
     expect(adminNotifyCustomer).toHaveBeenCalledWith('booking-123', {
-      channel: 'both',
       message: 'Coach B2',
       insurancePdfs: [{ base64: 'JVBERi0xLjQK...', filename: 'ins.pdf' }],
     });

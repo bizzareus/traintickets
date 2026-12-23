@@ -64,11 +64,11 @@ continue to run asynchronously at the saved chart times.
   resends use this event rather than today's mutable chart cache.
 - Deduplication for scheduled alerts is scoped by recipient, channel, train,
   journey date, and chart instant. The second chart remains independently eligible.
-- Per-channel states distinguish `sent` (provider accepted), `pending_retry`,
+- Email states distinguish `sent` (provider accepted), `pending_retry`,
   `unsend` (attempt limit reached), and `suppressed`. Suppression does not consume
   attempts or invent a send timestamp. **Sent does not mean delivered/read.**
 - Confirmed `PAID` subscriptions get **eight retries after the initial attempt**
-  (nine attempts maximum) per channel. Free, pending-payment, and failed-payment
+  (nine attempts maximum). Free, pending-payment, and failed-payment
   subscriptions retain the three-attempt limit. Payment eligibility is read from
   `chart_alert_payment` using the journey request ID, not the payment's age.
 - Recovery looks back from task completion, not subscription purchase. It handles
@@ -81,25 +81,25 @@ continue to run asynchronously at the saved chart times.
   first tick after the five-minute cooldown, normally within five to six minutes.
   This avoids the nearly ten-minute gaps caused by polling only every five minutes.
   Recent paid notifications marked `unsend` under the former limit can resume if
-  they still have attempts remaining; accepted or suppressed channels stay excluded.
+  they still have attempts remaining; accepted or suppressed emails stay excluded.
 - Chart-worker deadlines cancel availability HTTP requests and stop further
   station/class probes. Late results are fenced from updating an expired attempt.
 - The primary chart result is sent without waiting for alternate-train searches;
   the existing background alternative-search queue handles those separately.
-- Cron logs report failed task/channel outcomes instead of marking them green.
+- Cron logs report failed task/email outcomes instead of marking them green.
 
 ## Daily failed-delivery refunds
 
 At 9:00 AM IST each day (override with `FAILED_DELIVERY_REFUND_CRON`), the leader
 replica audits confirmed paid subscriptions. It refunds only when:
 
-- both an email address and mobile number were supplied;
+- an email address was supplied;
 - every chart task for the subscription has finished;
-- every task exhausted both email and WhatsApp delivery retries (`unsend`);
-- neither channel has a provider-accepted send timestamp; and
+- every task exhausted email delivery retries (`unsend`);
+- email has no provider-accepted send timestamp; and
 - the payment is `PAID` and has not already completed this audit.
 
-If either email or WhatsApp succeeded for any chart event, or another chart event
+If email succeeded for any chart event, or another chart event
 is still pending, the subscription is ignored. Refunds reuse the existing atomic,
 idempotent Razorpay/Muzobox refund service. After a successful refund, LastBerth
 emails the passenger that a railway systems error prevented timely processing and

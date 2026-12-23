@@ -150,7 +150,7 @@ describe('notification.helpers', () => {
 
     it('omits missing side cleanly', () => {
       expect(formatLegBoardingDestinationTimes('0915', null)).toBe(
-        'Boarding: 9:15 AM',
+        'Departure: 9:15 AM',
       );
       expect(formatLegBoardingDestinationTimes(null, null)).toBe('');
     });

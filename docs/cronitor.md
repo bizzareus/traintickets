@@ -65,7 +65,7 @@ omits feature-gated jobs that are disabled in the environment used by `sync`.
 
 | Key suffix                   | Actual schedule         | Missing-run grace | Duration assertion (before grace)      | Failure signal                                                                 |
 | ---------------------------- | ----------------------- | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------ |
-| `chart-notification`         | Every minute, second 0  | 2 min             | Chart deadline + 2 min (6 min default) | Failed tasks or failed email/WhatsApp channel outcomes                         |
+| `chart-notification`         | Every minute, second 0  | 2 min             | Chart deadline + 2 min (6 min default) | Failed tasks or failed email channel outcomes                                  |
 | `alternative-search`         | Every minute, second 20 | 3 min             | 15 min                                 | Rejected background searches, including failures caught by the batch processor |
 | `failed-notification-resend` | Every minute, second 40 | 3 min             | 10 min                                 | Failed or partially failed recovery attempts                                   |
 | `failed-delivery-refund`     | Daily 09:00 IST         | 10 min            | 60 min                                 | Refund or explanatory-email failures                                           |

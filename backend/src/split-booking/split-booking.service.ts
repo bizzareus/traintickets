@@ -212,19 +212,6 @@ export class SplitBookingService {
     };
   }
 
-  /** Send a booking WhatsApp through NotificationService. */
-  private async sendBookingWhatsApp(
-    mobile: string | null | undefined,
-    text: string,
-    templateName: string,
-    parameters: Array<{ name: string; value: string }>,
-  ): Promise<boolean> {
-    if (!mobile?.trim() || !this.notifications) return false;
-    return this.notifications
-      .sendWhatsApp(mobile.trim(), text, { templateName, parameters })
-      .catch(() => false);
-  }
-
   /**
    * Create a new split-ticket assisted booking request and prepare payment.
    */
@@ -649,7 +636,7 @@ export class SplitBookingService {
       if (
         booking.bookingMode === 'MANUAL' &&
         booking.bookingStatus === 'MANUAL_PENDING' &&
-        (!booking.manualEmailSentAt || !booking.manualWhatsappSentAt)
+        !booking.manualEmailSentAt
       ) {
         this.startFulfillment(bookingRef);
       }
@@ -861,24 +848,22 @@ export class SplitBookingService {
           booking_ref: bookingRef,
           train_number: booking.trainNumber,
           email_sent: delivery.emailSent,
-          whatsapp_sent: delivery.whatsappSent,
         },
         bookingRef,
       );
       logs.push({
         timestamp: new Date().toISOString(),
         step: 'MANUAL_HANDOFF',
-        message: `Manual booking requested. Email: ${delivery.emailSent ? 'sent' : 'pending'}; WhatsApp: ${delivery.whatsappSent ? 'sent' : 'pending'}. Awaiting reservation by the booking team.`,
+        message: `Manual booking requested. Email: ${delivery.emailSent ? 'sent' : 'pending'}. Awaiting reservation by the booking team.`,
       } as SplitBookingStatusResponse['logs'][number]);
       await this.prisma.splitTicketBooking.update({
         where: { id: booking.id },
         data: {
           bookingStatus: 'MANUAL_PENDING',
           automationLogs: logs as unknown as Prisma.InputJsonValue,
-          bookingError:
-            delivery.emailSent && delivery.whatsappSent
-              ? null
-              : 'Your booking request is saved, but a notification could not be delivered. Contact support with your booking reference.',
+          bookingError: delivery.emailSent
+            ? null
+            : 'Your booking request is saved, but a notification could not be delivered. Contact support with your booking reference.',
         },
       });
     } catch (err: unknown) {
@@ -1573,7 +1558,6 @@ export class SplitBookingService {
   async adminNotifyCustomer(
     id: string,
     options: {
-      channel?: 'email' | 'whatsapp' | 'both';
       message?: string;
       pnrLeg1?: string;
       pnrLeg2?: string;
@@ -1600,12 +1584,6 @@ export class SplitBookingService {
       }>;
     },
   ) {
-    if (options.channel === 'whatsapp') {
-      throw new BadRequestException(
-        'Customer booking WhatsApp notifications are disabled. Use email.',
-      );
-    }
-
     const booking = await this.prisma.splitTicketBooking.findUnique({
       where: { id },
     });
@@ -1704,7 +1682,6 @@ export class SplitBookingService {
         where: { id },
       })) || booking;
 
-    const channel = options.channel || 'email';
     const details = bookingDetails(updatedBooking);
     const journeyDateStr = updatedBooking.journeyDate
       .toISOString()
@@ -1751,54 +1728,51 @@ export class SplitBookingService {
     });
 
     let emailSent = false;
-    const whatsappSent = false;
 
-    // Send customer email if requested
-    if (channel === 'email' || channel === 'both') {
-      if (this.notifications && updatedBooking.contactEmail) {
-        const subject = `Confirmed: Tickets for Train ${updatedBooking.trainNumber} (${updatedBooking.bookingRef})`;
-        const pnrListHtml = legPnrs
-          .map(
-            (l) => `
+    if (this.notifications && updatedBooking.contactEmail) {
+      const subject = `Confirmed: Tickets for Train ${updatedBooking.trainNumber} (${updatedBooking.bookingRef})`;
+      const pnrListHtml = legPnrs
+        .map(
+          (l) => `
             <div style="padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
               <div style="font-weight: 600; color: #1e293b;">${escapeHtml(l.step)}: ${escapeHtml(l.route)} (${escapeHtml(l.travelClass)})</div>
               <div style="font-size: 13px; color: #64748b;">Boarding: ${escapeHtml(l.boardingDate)}${l.departureTime ? ` at ${escapeHtml(l.departureTime)}` : ''}${l.availability ? ` · Availability at booking: <strong style="color: #047857;">${escapeHtml(l.availability)}</strong>` : ''}</div>
               <div style="font-size: 14px; margin-top: 4px;"><span style="color: #059669; font-weight: bold;">PNR:</span> <strong style="font-family: monospace; letter-spacing: 1px; color: #0f172a;">${escapeHtml(l.pnr)}</strong></div>
             </div>`,
-          )
-          .join('');
+        )
+        .join('');
 
-        const passengerListHtml = details.passengers
-          .map(
-            (p) =>
-              `<li style="margin-bottom: 4px;">${escapeHtml(p.name)} (${escapeHtml(p.gender)}, Age ${p.age}${p.berthPreference ? ` - ${escapeHtml(p.berthPreference)}` : ''})</li>`,
-          )
-          .join('');
+      const passengerListHtml = details.passengers
+        .map(
+          (p) =>
+            `<li style="margin-bottom: 4px;">${escapeHtml(p.name)} (${escapeHtml(p.gender)}, Age ${p.age}${p.berthPreference ? ` - ${escapeHtml(p.berthPreference)}` : ''})</li>`,
+        )
+        .join('');
 
-        const pdfDownloadHtml = pdfUrl
-          ? `<div style="text-align: center; margin: 24px 0;">
+      const pdfDownloadHtml = pdfUrl
+        ? `<div style="text-align: center; margin: 24px 0;">
               <a href="${pdfUrl}" target="_blank" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
                 Download Confirmed Ticket PDF
               </a>
             </div>`
-          : '';
+        : '';
 
-        const insuranceDownloadHtml = insurancePdfUrl
-          ? `<div style="text-align: center; margin: 12px 0;">
+      const insuranceDownloadHtml = insurancePdfUrl
+        ? `<div style="text-align: center; margin: 12px 0;">
               <a href="${insurancePdfUrl}" target="_blank" style="background-color: #059669; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
                 Download Travel Insurance Policy Certificate
               </a>
             </div>`
-          : '';
+        : '';
 
-        const customNoteHtml = options.message
-          ? `<div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px; margin: 16px 0; font-size: 13px; color: #334155;">
+      const customNoteHtml = options.message
+        ? `<div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px; margin: 16px 0; font-size: 13px; color: #334155;">
               <strong>Note from Booking Team:</strong><br/>
               ${escapeHtml(options.message)}
             </div>`
-          : '';
+        : '';
 
-        const html = `
+      const html = `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
             <div style="background: #2563eb; padding: 24px; text-align: center; border-radius: 12px 12px 0 0;">
               <h1 style="color: white; margin: 0; font-size: 22px;">Ticket Confirmation</h1>
@@ -1834,48 +1808,47 @@ export class SplitBookingService {
             </div>
           </div>`;
 
-        const attachmentContent =
-          mergedPdfBuffer ||
-          (updatedBooking.ticketPdf
-            ? Buffer.from(updatedBooking.ticketPdf)
-            : null);
-        const insuranceAttachmentContent =
-          mergedInsurancePdfBuffer ||
-          (updatedBooking.insurancePdf
-            ? Buffer.from(updatedBooking.insurancePdf)
-            : null);
+      const attachmentContent =
+        mergedPdfBuffer ||
+        (updatedBooking.ticketPdf
+          ? Buffer.from(updatedBooking.ticketPdf)
+          : null);
+      const insuranceAttachmentContent =
+        mergedInsurancePdfBuffer ||
+        (updatedBooking.insurancePdf
+          ? Buffer.from(updatedBooking.insurancePdf)
+          : null);
 
-        const attachments: Array<{ filename: string; content: Buffer }> = [];
-        if (attachmentContent) {
-          attachments.push({
-            filename:
-              updatedBooking.ticketPdfFilename ||
-              `ticket-${updatedBooking.bookingRef}.pdf`,
-            content: attachmentContent,
-          });
-        }
-        if (insuranceAttachmentContent) {
-          attachments.push({
-            filename:
-              updatedBooking.insurancePdfFilename ||
-              `insurance-${updatedBooking.bookingRef}.pdf`,
-            content: insuranceAttachmentContent,
-          });
-        }
+      const attachments: Array<{ filename: string; content: Buffer }> = [];
+      if (attachmentContent) {
+        attachments.push({
+          filename:
+            updatedBooking.ticketPdfFilename ||
+            `ticket-${updatedBooking.bookingRef}.pdf`,
+          content: attachmentContent,
+        });
+      }
+      if (insuranceAttachmentContent) {
+        attachments.push({
+          filename:
+            updatedBooking.insurancePdfFilename ||
+            `insurance-${updatedBooking.bookingRef}.pdf`,
+          content: insuranceAttachmentContent,
+        });
+      }
 
-        emailSent = await this.notifications
-          .sendEmail(updatedBooking.contactEmail, subject, html, {
-            skipFailureReport: true,
-            attachments: attachments.length > 0 ? attachments : undefined,
-          })
-          .catch(() => false);
+      emailSent = await this.notifications
+        .sendEmail(updatedBooking.contactEmail, subject, html, {
+          skipFailureReport: true,
+          attachments: attachments.length > 0 ? attachments : undefined,
+        })
+        .catch(() => false);
 
-        if (emailSent) {
-          await this.prisma.splitTicketBooking.update({
-            where: { id },
-            data: { customerEmailSentAt: new Date() },
-          });
-        }
+      if (emailSent) {
+        await this.prisma.splitTicketBooking.update({
+          where: { id },
+          data: { customerEmailSentAt: new Date() },
+        });
       }
     }
 
@@ -1883,9 +1856,7 @@ export class SplitBookingService {
       'split_booking_customer_notified',
       {
         booking_ref: updatedBooking.bookingRef,
-        channel,
         email_sent: emailSent,
-        whatsapp_sent: whatsappSent,
         has_pdf: Boolean(
           hasPdf || options.pdf?.base64 || validCandidatePdfs.length > 0,
         ),
@@ -1897,35 +1868,33 @@ export class SplitBookingService {
     return {
       ok: true,
       emailSent,
-      whatsappSent,
       customerEmail: updatedBooking.contactEmail,
       customerMobile: updatedBooking.contactMobile,
     };
   }
 
   /**
-   * Emails the customer when payment is confirmed. Customer WhatsApp is paused.
+   * Emails the customer when payment is confirmed.
    */
   async sendCustomerPaymentReceivedNotification(
     bookingId: string,
-  ): Promise<{ emailSent: boolean; whatsappSent: boolean }> {
+  ): Promise<{ emailSent: boolean }> {
     const booking = await this.prisma.splitTicketBooking.findUnique({
       where: { id: bookingId },
     });
     if (!booking || booking.paymentStatus !== 'PAID') {
-      return { emailSent: false, whatsappSent: false };
+      return { emailSent: false };
     }
 
     const needsEmail =
       !booking.customerPaymentEmailSentAt && Boolean(booking.contactEmail);
     if (!needsEmail) {
-      return { emailSent: false, whatsappSent: false };
+      return { emailSent: false };
     }
 
     const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
     const price = bookingPrice(booking);
     let emailSent = false;
-    const whatsappSent = false;
 
     if (needsEmail && this.notifications && booking.contactEmail) {
       const subject = `Payment Received — Booking Ref: ${booking.bookingRef} (Train ${booking.trainNumber})`;
@@ -2001,12 +1970,11 @@ export class SplitBookingService {
       {
         booking_ref: booking.bookingRef,
         email_sent: emailSent,
-        whatsapp_sent: whatsappSent,
       },
       booking.bookingRef,
     );
 
-    return { emailSent, whatsappSent };
+    return { emailSent };
   }
 
   /**
@@ -2090,7 +2058,7 @@ export class SplitBookingService {
   }
 
   /**
-   * Records a cancellation request and notifies admin via Email & WhatsApp.
+   * Records a cancellation request and notifies admin by email.
    */
   async createCancellationRequest(
     bookingRef: string,
@@ -2154,10 +2122,6 @@ export class SplitBookingService {
       this.config.get<string>('MONITORING_ADMIN_EMAIL') ||
       'me@kartikarora.in';
 
-    const adminMobile =
-      this.config.get<string>('SPLIT_BOOKING_ADMIN_WHATSAPP') ||
-      '+919205369633';
-
     const journeyDateStr = booking.journeyDate.toISOString().slice(0, 10);
     const price = bookingPrice(booking);
     const pnrList =
@@ -2166,7 +2130,6 @@ export class SplitBookingService {
         .join(', ') || 'None issued yet';
 
     let adminEmailSent = false;
-    let adminWhatsappSent = false;
 
     if (this.notifications) {
       const emailSubject = `⚠️ [CANCELLATION REQUEST] Booking Ref: ${booking.bookingRef} — Train ${booking.trainNumber}`;
@@ -2202,50 +2165,8 @@ export class SplitBookingService {
         .catch(() => false);
     }
 
-    if (adminMobile) {
-      const whatsappText = `⚠️ *NEW CANCELLATION REQUEST*
-Booking Ref: *${booking.bookingRef}*
-Train: ${booking.trainNumber} ${booking.trainName || ''}
-Route: ${booking.fromStationCode} → ${booking.toStationCode}
-Date: ${journeyDateStr}
-Customer Mobile: ${booking.contactMobile}
-Customer Email: ${booking.contactEmail}
-Amount: ₹${price.amount}
-PNRs: ${pnrList}
-Status: ${booking.bookingStatus}
-Reason: ${reason || 'None provided'}
-
-Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
-
-      // Matches MSG91 `split_booking_cancellation_admin`: {{1}} ref,
-      // {{2}} train no, {{3}} route, {{4}} date, {{5}} amount,
-      // {{6}} customer, {{7}} mobile, {{8}} PNRs, {{9}} status,
-      // {{10}} reason.
-      adminWhatsappSent = await this.sendBookingWhatsApp(
-        adminMobile,
-        whatsappText,
-        'split_booking_cancellation_admin',
-        [
-          { name: 'booking_ref', value: booking.bookingRef },
-          { name: 'train_number', value: booking.trainNumber },
-          {
-            name: 'route',
-            value: `${booking.fromStationCode} → ${booking.toStationCode}`,
-          },
-          { name: 'journey_date', value: journeyDateStr },
-          { name: 'amount', value: String(price.amount) },
-          { name: 'customer', value: booking.contactEmail },
-          { name: 'customer_mobile', value: booking.contactMobile },
-          { name: 'pnrs', value: pnrList },
-          { name: 'status', value: booking.bookingStatus },
-          { name: 'reason', value: reason || 'None provided' },
-        ],
-      );
-    }
-
     const updates: Prisma.BookingCancellationRequestUpdateInput = {};
     if (adminEmailSent) updates.adminEmailSentAt = new Date();
-    if (adminWhatsappSent) updates.adminWhatsappSentAt = new Date();
     if (Object.keys(updates).length > 0) {
       await this.prisma.bookingCancellationRequest.update({
         where: { id: request.id },
@@ -2260,7 +2181,6 @@ Open Admin: https://v2.lastberth.com/admin/split-bookings?tab=cancellations`;
         customer_mobile: cleanMobile,
         has_reason: Boolean(reason),
         admin_email_sent: adminEmailSent,
-        admin_whatsapp_sent: adminWhatsappSent,
       },
       booking.bookingRef,
     );

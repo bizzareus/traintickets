@@ -309,7 +309,7 @@ export function renderAbandonedBookingReminderHtml(
                   <td style="vertical-align:top; width:33.33%; padding:0 4px; text-align:center; border-left:1px solid #e2e8f0; border-right:1px solid #e2e8f0;">
                     <div style="font-size:16px;">⚡</div>
                     <div style="font-size:11px; font-weight:800; color:#0f172a; margin-top:4px;">Instant Delivery</div>
-                    <div style="font-size:10px; color:#64748b; line-height:1.3; margin-top:2px;">Confirmed PNR to WhatsApp & Email</div>
+                    <div style="font-size:10px; color:#64748b; line-height:1.3; margin-top:2px;">Confirmed PNR sent by email</div>
                   </td>
                   <td style="vertical-align:top; width:33.33%; padding:0 0 0 8px; text-align:center;">
                     <div style="font-size:16px;">💰</div>

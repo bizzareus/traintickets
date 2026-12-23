@@ -81,8 +81,7 @@ payment callbacks from posting twice; ntfy's sequence ID groups HTTP retries
 into the same notification. Failed deliveries can retry on subsequent payment
 callbacks or status checks.
 
-Customer booking payment/confirmation WhatsApp messages are paused. The admin
-customer-notification form sends email only.
+The admin customer-notification form sends email only.
 
 ## PostgreSQL integration
 

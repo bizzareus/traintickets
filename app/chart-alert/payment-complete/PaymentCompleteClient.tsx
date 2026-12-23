@@ -162,7 +162,7 @@ export function PaymentCompleteClient() {
               )}
             </p>
             <p className="mt-2 text-xs text-slate-500">
-              A confirmation has been sent to your email / WhatsApp.
+              A confirmation has been sent to your email.
             </p>
             <Link
               href="/"

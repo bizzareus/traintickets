@@ -86,7 +86,7 @@ describe('ChartAlertPaymentsService', () => {
     notificationService = {
       sendChartAlertConfirmation: jest
         .fn()
-        .mockResolvedValue({ emailSent: true, whatsappSent: true }),
+        .mockResolvedValue({ emailSent: true }),
     };
     posthog = {
       getFeatureFlagPayload: jest.fn().mockResolvedValue(null),
@@ -395,7 +395,7 @@ describe('ChartAlertPaymentsService', () => {
       );
     });
 
-    it('sends both email and whatsapp when both contact details are provided', async () => {
+    it('sends a confirmation email when contact details are provided', async () => {
       prisma.chartAlertPayment.findUnique
         .mockResolvedValueOnce(
           pendingRecord({

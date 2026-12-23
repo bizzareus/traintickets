@@ -12,9 +12,6 @@ import { StationCacheService } from '../cache/station-cache.service';
 import { ShortLinkService } from '../short-link/short-link.service';
 import { ChartTimeService } from '../chart-time/chart-time.service';
 import { TrainCompositionService } from '../train-composition/train-composition.service';
-import { Msg91Provider } from './whatsapp-providers/msg91.provider';
-import { WhatsAppProviderFactory } from './whatsapp-providers/whatsapp.provider-factory';
-import type { SendWhatsAppPayload } from './whatsapp-providers/whatsapp-provider.interface';
 import { buildUnsubscribeUrl } from './unsubscribe-token';
 import {
   escapeHtml,
@@ -25,7 +22,6 @@ import {
   extractJourneyLegCoverage,
   hasBookablePlanForNotification,
   normalizeE164Mobile,
-  toShortLinkCode,
   formatJourneyDateReadable,
   formatSegmentScheduleTimes,
   buildSegmentBookUrl,
@@ -56,17 +52,10 @@ import {
   renderAdminMonitoringEmailHtml,
   renderRefundRequestAdminEmailHtml,
   renderTatkalAlertEmailHtml,
-  buildTatkalAlertWhatsAppText,
   renderChartAlertConfirmationEmailHtml,
-  buildChartAlertConfirmationWhatsAppText,
-  formatChartAtDateTime,
   chartScheduleTimesWithIst,
+  formatChartAtDateTime,
   type ChartAlertConfirmationParams,
-  buildChartPreparedNoDestinationWhatsAppText,
-  buildWhatsAppSeatsFoundText,
-  buildFollowUpLegWhatsAppText,
-  buildNoSeatsWhatsAppText,
-  buildAlternativeTrainsWhatsAppText,
   renderAutomaticDeliveryFailureRefundEmailHtml,
   renderManualRefundProcessedEmailHtml,
   type ManualRefundProcessedEmailParams,
@@ -90,7 +79,7 @@ const RESEND_FROM =
   'LastBerth Notifications <notification@lastberth.com>';
 export const DEFAULT_MONITORING_ADMIN_EMAIL = 'me@kartikarora.in';
 
-/** Normalize mobile to E.164 for WhatsApp (e.g. 919876543210). */
+/** Normalize mobile to E.164 (e.g. 919876543210). */
 export function toE164(mobile: string): string {
   return normalizeE164Mobile(mobile);
 }
@@ -99,9 +88,7 @@ export type { JourneyLegCoverage };
 
 export type NotificationResult = {
   emailSent: boolean;
-  whatsappSent: boolean;
   emailSuppressed?: boolean;
-  whatsappSuppressed?: boolean;
 };
 
 @Injectable()
@@ -117,8 +104,6 @@ export class NotificationService {
     private readonly stationCache: StationCacheService,
     @Optional() private readonly chartTimeService?: ChartTimeService,
     @Optional() private readonly shortLinkService?: ShortLinkService,
-    @Optional()
-    private readonly whatsAppProviderFactory?: WhatsAppProviderFactory,
     @Optional()
     private readonly deduplicationService?: NotificationDeduplicationService,
     @Optional()
@@ -141,45 +126,6 @@ export class NotificationService {
     return bolnaFromPhoneNumber(
       this.config.get<string>('BOLNA_FROM_PHONE_NUMBER'),
     );
-  }
-
-  async sendWhatsApp(
-    mobile: string,
-    message: string,
-    options?: {
-      templateName?: string;
-      broadcastName?: string;
-      parameters?: Array<{ name: string; value: string }>;
-      skipFailureReport?: boolean;
-    },
-  ): Promise<boolean> {
-    console.info('whatsapp service was called');
-    const provider =
-      this.whatsAppProviderFactory ??
-      new WhatsAppProviderFactory(this.config, new Msg91Provider(this.config));
-
-    const payload: SendWhatsAppPayload = {
-      mobile,
-      text: message,
-      templateName: options?.templateName,
-      broadcastName: options?.broadcastName,
-      parameters: options?.parameters,
-    };
-
-    let sent = false;
-    try {
-      sent = await provider.sendWhatsApp(payload);
-    } catch (err) {
-      console.error('WhatsApp send thrown error:', err);
-    }
-
-    posthog?.metrics.count(METRIC.NOTIFICATIONS_SENT, 1, {
-      attributes: {
-        channel: 'whatsapp',
-        outcome: sent ? 'success' : 'failure',
-      },
-    });
-    return sent;
   }
 
   async sendEmail(
@@ -267,9 +213,8 @@ export class NotificationService {
     trainNumber?: string;
     trainName?: string;
     originOffsetDays?: number;
-  }): Promise<{ emailSent: boolean; whatsappSent: boolean }> {
+  }): Promise<{ emailSent: boolean }> {
     let emailSent = false;
-    let whatsappSent = false;
 
     const isAc = params.category === 'AC';
     const freezeWindow = isAc
@@ -294,50 +239,13 @@ export class NotificationService {
       emailSent = await this.sendEmail(email, subject, html);
     }
 
-    if (params.mobile?.trim()) {
-      const message = buildTatkalAlertWhatsAppText({
-        trainNumber: params.trainNumber,
-        trainName: params.trainName,
-        tatkalDate: params.tatkalDate,
-        tatkalTime: params.tatkalTime,
-        journeyDate: params.journeyDate,
-        freezeWindow,
-      });
-
-      // Matches MSG91 `tatkal_alert_confirmed`: {{1}} train, {{2}} tatkal
-      // date, {{3}} tatkal time, {{4}} journey date, {{5}} class,
-      // {{6}} master-list freeze time.
-      whatsappSent = await this.sendWhatsApp(params.mobile.trim(), message, {
-        templateName: 'tatkal_alert_confirmed',
-        broadcastName: 'lastberth_tatkal_confirmed',
-        parameters: [
-          {
-            name: 'train',
-            value: params.trainName
-              ? `${params.trainName} (${params.trainNumber})`
-              : (params.trainNumber ?? 'your train'),
-          },
-          { name: 'tatkal_date', value: params.tatkalDate },
-          { name: 'tatkal_time', value: params.tatkalTime },
-          { name: 'journey_date', value: params.journeyDate },
-          {
-            name: 'class',
-            value: isAc ? 'AC Classes' : 'Sleeper / 2S',
-          },
-          { name: 'freeze_time', value: freezeWindow.split('–')[0].trim() },
-        ],
-        skipFailureReport: true,
-      });
-    }
-
-    return { emailSent, whatsappSent };
+    return { emailSent };
   }
 
   async sendChartAlertConfirmation(
     params: ChartAlertConfirmationParams,
-  ): Promise<{ emailSent: boolean; whatsappSent: boolean }> {
+  ): Promise<{ emailSent: boolean }> {
     let emailSent = false;
-    let whatsappSent = false;
 
     if (params.email?.trim()) {
       const email = params.email.trim();
@@ -358,62 +266,7 @@ export class NotificationService {
       emailSent = await this.sendEmail(email, subject, html);
     }
 
-    if (params.mobile?.trim()) {
-      const message = buildChartAlertConfirmationWhatsAppText(params);
-      const confirmTrainLabel = params.trainName
-        ? `${params.trainName} (${params.trainNumber})`
-        : `Train ${params.trainNumber}`;
-      const confirmRoute = params.toStationCode
-        ? `${params.fromStationCode} → ${params.toStationCode}`
-        : params.fromStationCode;
-      const confirmSchedule = (params.chartTimes || [])
-        .map((item, idx) => {
-          const timeStr =
-            item.formattedDateTime ||
-            (item.chartAt ? formatChartAtDateTime(item.chartAt) : '');
-          if (!timeStr) return '';
-          const label =
-            item.label ||
-            (params.chartTimes && params.chartTimes.length > 1
-              ? `Chart ${idx + 1}`
-              : 'Chart 1');
-          return `${label}: ${timeStr}`;
-        })
-        .filter(Boolean)
-        .join(' | ');
-      // Matches MSG91 `chart_alert_confirmed`: {{1}} train, {{2}} route,
-      // {{3}} date, {{4}} class, {{5}} payment/schedule block.
-      whatsappSent = await this.sendWhatsApp(params.mobile.trim(), message, {
-        templateName: 'chart_alert_confirmed',
-        broadcastName: 'lastberth_chart_alert_confirmed',
-        parameters: [
-          { name: 'train', value: confirmTrainLabel },
-          { name: 'route', value: confirmRoute },
-          {
-            name: 'journey_date',
-            value: formatJourneyDateReadable(params.journeyDate),
-          },
-          {
-            name: 'class',
-            value: (params.classCode || 'All Classes').trim().toUpperCase(),
-          },
-          {
-            name: 'payment_schedule',
-            value: [
-              params.amount || params.paymentRef
-                ? `Payment: ${params.amount ? `₹${params.amount} (Confirmed)` : 'Confirmed'}${params.paymentRef ? ` | ID: ${params.paymentRef}` : ''}`
-                : '',
-              confirmSchedule || 'Charts typically 4-8h before departure',
-            ]
-              .filter(Boolean)
-              .join('\n'),
-          },
-        ],
-        skipFailureReport: true,
-      });
-    }
-
-    return { emailSent, whatsappSent };
+    return { emailSent };
   }
 
   async sendAutomaticDeliveryFailureRefundEmail(params: {
@@ -786,7 +639,7 @@ export class NotificationService {
    */
   private async createUnsubscribeShortLink(
     recipient: string,
-    channel: 'email' | 'whatsapp',
+    channel: 'email',
   ): Promise<string | undefined> {
     if (!this.shortLinkService) return undefined;
     const trimmed = recipient?.trim();
@@ -811,7 +664,7 @@ export class NotificationService {
   private async createCheckTicketsShortLink(params: {
     trainNumber: string;
     journeyDateStr: string;
-    channel: 'email' | 'whatsapp';
+    channel: 'email';
   }): Promise<string | undefined> {
     if (!this.shortLinkService) return undefined;
     try {
@@ -845,19 +698,16 @@ export class NotificationService {
     chartAt?: Date;
   }): Promise<NotificationResult> {
     const { email, mobile, trainNumber, trainName, journeyDate } = params;
-    const out: NotificationResult = { emailSent: false, whatsappSent: false };
+    const out: NotificationResult = { emailSent: false };
 
     try {
-      if (!email?.trim() && !mobile?.trim()) return out;
-      if (this.unsubscribeService) {
-        if (email && (await this.unsubscribeService.isUnsubscribed(email))) {
-          out.emailSuppressed = out.whatsappSuppressed = true;
-          return out;
-        }
-        if (mobile && (await this.unsubscribeService.isUnsubscribed(mobile))) {
-          out.emailSuppressed = out.whatsappSuppressed = true;
-          return out;
-        }
+      if (!email?.trim()) return out;
+      if (
+        this.unsubscribeService &&
+        (await this.unsubscribeService.isUnsubscribed(email))
+      ) {
+        out.emailSuppressed = true;
+        return out;
       }
 
       const journeyDateStr =
@@ -867,30 +717,14 @@ export class NotificationService {
       const journeyDateReadable = formatJourneyDateReadable(journeyDateStr);
       const trainLabel = [trainNumber, trainName].filter(Boolean).join(' ');
 
-      const [emailCheckUrl, whatsappCheckUrl, emailUnsubUrl, mobileUnsubUrl] =
-        await Promise.all([
-          email?.trim()
-            ? this.createCheckTicketsShortLink({
-                trainNumber: trainNumber.trim(),
-                journeyDateStr,
-                channel: 'email',
-              })
-            : Promise.resolve(undefined),
-          mobile?.trim()
-            ? this.createCheckTicketsShortLink({
-                trainNumber: trainNumber.trim(),
-                journeyDateStr,
-                channel: 'whatsapp',
-              })
-            : Promise.resolve(undefined),
-          email?.trim()
-            ? this.createUnsubscribeShortLink(email.trim(), 'email')
-            : Promise.resolve(undefined),
-          mobile?.trim()
-            ? this.createUnsubscribeShortLink(mobile.trim(), 'whatsapp')
-            : Promise.resolve(undefined),
-        ]);
-      const checkTicketsUrl = emailCheckUrl || whatsappCheckUrl;
+      const [checkTicketsUrl, emailUnsubUrl] = await Promise.all([
+        this.createCheckTicketsShortLink({
+          trainNumber: trainNumber.trim(),
+          journeyDateStr,
+          channel: 'email',
+        }),
+        this.createUnsubscribeShortLink(email.trim(), 'email'),
+      ]);
       if (!checkTicketsUrl) {
         console.warn('notifyChartPrepared: no ShortLinkService; skipping send');
         return out;
@@ -898,99 +732,54 @@ export class NotificationService {
 
       const subject = `Chart prepared for ${trainLabel} on ${journeyDateReadable} — check tickets now`;
 
-      const canSend = async (
-        recipient: string,
-        channel: 'email' | 'whatsapp',
-      ) =>
-        !this.deduplicationService ||
-        this.deduplicationService.shouldSendNotification({
-          recipient,
-          channel,
+      if (
+        this.deduplicationService &&
+        !(await this.deduplicationService.shouldSendNotification({
+          recipient: email.trim(),
+          channel: 'email',
           trainNumber,
           journeyDate,
           notificationType: 'chart_prepared_only',
           chartAt: params.chartAt,
-        });
-      if (email?.trim() && !(await canSend(email.trim(), 'email')))
+        }))
+      ) {
         out.emailSuppressed = true;
-      if (mobile?.trim() && !(await canSend(mobile.trim(), 'whatsapp')))
-        out.whatsappSuppressed = true;
-      if (email?.trim() && !out.emailSuppressed) {
-        const html = renderChartPreparedNoDestinationEmailHtml({
-          trainNumber,
-          trainName,
-          formattedDateTime: params.chartPreparationText,
-          checkTicketsUrl,
-          unsubscribeUrl: emailUnsubUrl,
-        });
-        out.emailSent = await this.sendEmail(email.trim(), subject, html, {
-          skipFailureReport: true,
-        });
-        if (out.emailSent && this.deduplicationService) {
-          await this.deduplicationService.recordNotificationSent({
-            recipient: email.trim(),
-            channel: 'email',
-            trainNumber: trainNumber.trim(),
-            journeyDate: journeyDateStr,
-            notificationType: 'chart_prepared_only',
-            chartAt: params.chartAt,
-          });
-        }
-        if (!out.emailSent) {
-          void this.sendAlertFailureReport({
-            alertType: 'Chart Prepared Email',
-            recipientEmail: email,
-            trainNumber,
-            trainName: trainName ?? undefined,
-            fromStationCode: undefined,
-            toStationCode: undefined,
-            journeyDate,
-            failureReason:
-              'Chart prepared email send returned false (provider failure or missing key)',
-            payload: { type: 'chart_prepared_only' },
-          });
-        }
+        return out;
       }
 
-      if (mobile?.trim() && !out.whatsappSuppressed) {
-        const text = buildChartPreparedNoDestinationWhatsAppText({
+      const html = renderChartPreparedNoDestinationEmailHtml({
+        trainNumber,
+        trainName,
+        formattedDateTime: params.chartPreparationText,
+        checkTicketsUrl,
+        unsubscribeUrl: emailUnsubUrl,
+      });
+      out.emailSent = await this.sendEmail(email.trim(), subject, html, {
+        skipFailureReport: true,
+      });
+      if (out.emailSent && this.deduplicationService) {
+        await this.deduplicationService.recordNotificationSent({
+          recipient: email.trim(),
+          channel: 'email',
+          trainNumber: trainNumber.trim(),
+          journeyDate: journeyDateStr,
+          notificationType: 'chart_prepared_only',
+          chartAt: params.chartAt,
+        });
+      }
+      if (!out.emailSent) {
+        void this.sendAlertFailureReport({
+          alertType: 'Chart Prepared Email',
+          recipientEmail: email,
           trainNumber,
-          trainName,
-          formattedDateTime: params.chartPreparationText,
-          checkTicketsUrl: whatsappCheckUrl || checkTicketsUrl,
+          trainName: trainName ?? undefined,
+          fromStationCode: undefined,
+          toStationCode: undefined,
+          journeyDate,
+          failureReason:
+            'Chart prepared email send returned false (provider failure or missing key)',
+          payload: { type: 'chart_prepared_only' },
         });
-        // Matches MSG91 `chart_prepare`: {{1}} train, {{2}} chart time,
-        // {{3}} check-tickets short code, {{4}} unsubscribe short code.
-        out.whatsappSent = await this.sendWhatsApp(mobile.trim(), text, {
-          templateName: 'chart_prepare',
-          broadcastName: 'lastberth_chart_prepared_only',
-          parameters: [
-            { name: 'train_label', value: trainLabel },
-            { name: 'chart_time', value: params.chartPreparationText },
-            {
-              name: 'check_code',
-              value: toShortLinkCode(whatsappCheckUrl || checkTicketsUrl),
-            },
-            {
-              name: 'unsubscribe_code',
-              value: toShortLinkCode(mobileUnsubUrl),
-            },
-          ],
-          skipFailureReport: true,
-        });
-        if (out.whatsappSent && this.deduplicationService) {
-          await this.deduplicationService.recordNotificationSent({
-            recipient: mobile.trim(),
-            channel: 'whatsapp',
-            trainNumber: trainNumber.trim(),
-            journeyDate: journeyDateStr,
-            notificationType: 'chart_prepared_only',
-            chartAt: params.chartAt,
-          });
-        }
-        if (!out.whatsappSent) {
-          // WhatsApp failure: no email report (was sending spam)
-        }
       }
       return out;
     } catch (err) {
@@ -1028,76 +817,37 @@ export class NotificationService {
     >;
   }): Promise<NotificationResult> {
     const { task } = params;
-    const out: NotificationResult = { emailSent: false, whatsappSent: false };
+    const out: NotificationResult = { emailSent: false };
+    const recipient = params.email?.trim();
+    if (!recipient) return out;
     const time = DateTime.fromJSDate(task.chartAt)
       .setZone('Asia/Kolkata')
       .toFormat('d LLL yyyy, h:mm a');
     const url = `https://lastberth.com/search?${new URLSearchParams({ trainNo: task.trainNumber, from: task.fromStationCode, to: task.toStationCode, date: task.journeyDate.toISOString().slice(0, 10) })}`;
     const text = `We couldn't complete your scheduled seat check for train ${task.trainNumber} (${task.fromStationCode} → ${task.toStationCode}) at ${time} IST. Seat availability is unconfirmed. Please check live availability: ${url}`;
-    for (const channel of ['email', 'whatsapp'] as const) {
-      const recipient = (
-        channel === 'email' ? params.email : params.mobile
-      )?.trim();
-      if (!recipient) continue;
-      const event = {
-        recipient,
-        channel,
-        trainNumber: task.trainNumber,
-        journeyDate: task.journeyDate,
-        chartAt: task.chartAt,
-        notificationType: 'check_failed' as const,
-      };
-      if (
-        (await this.unsubscribeService?.isUnsubscribed(recipient)) ||
-        (this.deduplicationService &&
-          !(await this.deduplicationService.shouldSendNotification(event)))
-      ) {
-        out[`${channel}Suppressed`] = true;
-        continue;
-      }
-      let checkSearchCode = 'N/A';
-      if (channel === 'whatsapp' && this.shortLinkService) {
-        try {
-          checkSearchCode = toShortLinkCode(
-            await this.shortLinkService.createSearchShortLink({
-              from: task.fromStationCode,
-              to: task.toStationCode,
-              date: task.journeyDate.toISOString().slice(0, 10),
-              trainNo: task.trainNumber,
-              channel: 'whatsapp',
-              recipient,
-            }),
-          );
-        } catch {
-          // Fall back to 'N/A'; provider fills missing slots the same way.
-        }
-      }
-      // Matches MSG91 `check_failed_notice`: {{1}} train, {{2}} route,
-      // {{3}} time, {{4}} search short code.
-      const sent =
-        channel === 'email'
-          ? await this.sendEmail(
-              recipient,
-              `Chart alert check unsuccessful - Train ${task.trainNumber}`,
-              `<p>${escapeHtml(text)}</p>`,
-            )
-          : await this.sendWhatsApp(recipient, text, {
-              templateName: 'check_failed_notice',
-              broadcastName: 'lastberth_check_failed',
-              parameters: [
-                { name: 'train', value: task.trainNumber },
-                {
-                  name: 'route',
-                  value: `${task.fromStationCode} → ${task.toStationCode}`,
-                },
-                { name: 'time', value: time },
-                { name: 'search_code', value: checkSearchCode },
-              ],
-              skipFailureReport: true,
-            });
-      out[`${channel}Sent`] = sent;
-      if (sent) await this.deduplicationService?.recordNotificationSent(event);
+    const event = {
+      recipient,
+      channel: 'email' as const,
+      trainNumber: task.trainNumber,
+      journeyDate: task.journeyDate,
+      chartAt: task.chartAt,
+      notificationType: 'check_failed' as const,
+    };
+    if (
+      (await this.unsubscribeService?.isUnsubscribed(recipient)) ||
+      (this.deduplicationService &&
+        !(await this.deduplicationService.shouldSendNotification(event)))
+    ) {
+      out.emailSuppressed = true;
+      return out;
     }
+    out.emailSent = await this.sendEmail(
+      recipient,
+      `Chart alert check unsuccessful - Train ${task.trainNumber}`,
+      `<p>${escapeHtml(text)}</p>`,
+    );
+    if (out.emailSent)
+      await this.deduplicationService?.recordNotificationSent(event);
     return out;
   }
 
@@ -1278,27 +1028,25 @@ export class NotificationService {
     const { email, mobile, task, result, isFollowUpLeg } = params;
     const refundInfo = params.refundInfo ?? null;
     const alternativeTrains = params.alternativeTrains?.slice(0, 5);
-    const out: NotificationResult = { emailSent: false, whatsappSent: false };
+    const out: NotificationResult = { emailSent: false };
 
     try {
       if (!email?.trim() && !mobile?.trim()) {
         return out;
       }
-      if (this.unsubscribeService) {
-        if (email && (await this.unsubscribeService.isUnsubscribed(email))) {
-          out.emailSuppressed = out.whatsappSuppressed = true;
-          return out;
-        }
-        if (mobile && (await this.unsubscribeService.isUnsubscribed(mobile))) {
-          out.emailSuppressed = out.whatsappSuppressed = true;
-          return out;
-        }
+      if (
+        email &&
+        this.unsubscribeService &&
+        (await this.unsubscribeService.isUnsubscribed(email))
+      ) {
+        out.emailSuppressed = true;
+        return out;
       }
       if (result.status !== 'success') {
         return out;
       }
       if (isFollowUpLeg) {
-        out.emailSuppressed = out.whatsappSuppressed = true;
+        out.emailSuppressed = true;
         console.log(
           `[notification] Leg update notifications disabled; skipping for train ${task.trainNumber}`,
         );
@@ -1361,7 +1109,6 @@ export class NotificationService {
         const timeDisplay = formatted ? formatted.formattedTime : rawTime;
         chartPreparationText = `Chart was prepared for ${chartingName} on ${timeDisplay} and we found some tickets.`;
       }
-      const routeDisplay = `${task.fromStationCode} > ${task.toStationCode}`;
       const emailRouteDisplay = formatJourneyRoute(
         task.fromStationCode,
         task.toStationCode,
@@ -1386,252 +1133,6 @@ export class NotificationService {
           ? 'alt_trains'
           : 'no_seats';
       const windowHours = notificationType === 'seats_found' ? 1 : 4;
-
-      if (mobile?.trim()) {
-        let shouldSendWhatsApp = true;
-        if (this.deduplicationService) {
-          shouldSendWhatsApp =
-            await this.deduplicationService.shouldSendNotification({
-              recipient: mobile.trim(),
-              channel: 'whatsapp',
-              trainNumber: task.trainNumber,
-              journeyDate: task.journeyDate,
-              notificationType,
-              windowHours,
-              chartAt: task.chartAt,
-            });
-        }
-
-        if (!shouldSendWhatsApp) out.whatsappSuppressed = true;
-
-        if (shouldSendWhatsApp) {
-          let whatsappSearchUrl = `https://lastberth.com/search?from=${encodeURIComponent(task.fromStationCode)}&to=${encodeURIComponent(task.toStationCode)}&date=${encodeURIComponent(journeyDateStr)}&trainNo=${encodeURIComponent(task.trainNumber)}`;
-          if (this.shortLinkService && mobile?.trim()) {
-            try {
-              whatsappSearchUrl =
-                await this.shortLinkService.createSearchShortLink({
-                  from: task.fromStationCode,
-                  to: task.toStationCode,
-                  date: journeyDateStr,
-                  trainNo: task.trainNumber,
-                  channel: 'whatsapp',
-                  recipient: mobile.trim(),
-                  metadata: {
-                    journeyTaskId: task.id,
-                    trainNumber: task.trainNumber,
-                    notificationType,
-                  },
-                });
-            } catch {
-              // fallback
-            }
-          }
-
-          let chartNumber: '1st' | '2nd' | null =
-            task.chartAt && task.chartNumber == null
-              ? null
-              : task.chartNumber === 2
-                ? '2nd'
-                : '1st';
-          let chartTimeRaw: string | undefined = task.chartAt
-            ? DateTime.fromJSDate(new Date(task.chartAt))
-                .setZone('Asia/Kolkata')
-                .toFormat('h:mm a')
-            : result.chartPreparationDetails?.firstChartCreationTime;
-
-          if (!task.chartAt && this.chartTimeService) {
-            try {
-              const meta =
-                await this.chartTimeService.getChartMetaForTrainStation(
-                  task.trainNumber,
-                  task.fromStationCode,
-                );
-              if (meta?.chartTwo?.time) {
-                const chartTwoFormatted = formatChartTimeIst(
-                  task.trainStartDate?.toISOString().slice(0, 10) ??
-                    journeyDateStr,
-                  meta.chartTwo.time,
-                  meta.chartTwo.dayOffset ?? 0,
-                );
-                if (chartTwoFormatted?.isReleased) {
-                  chartNumber = '2nd';
-                  chartTimeRaw = meta.chartTwo.time;
-                }
-              }
-              if (
-                chartNumber === '1st' &&
-                !chartTimeRaw &&
-                meta?.chartOne?.time
-              ) {
-                chartTimeRaw = meta.chartOne.time;
-              }
-            } catch {
-              // fallback
-            }
-          }
-
-          const whatsAppText =
-            isFollowUpLeg && hasTickets
-              ? buildFollowUpLegWhatsAppText({
-                  trainLabel,
-                  routeDisplay,
-                  journeyDateReadable,
-                  plan,
-                  stationNameMap,
-                  stationScheduleList,
-                  trainNumber: task.trainNumber,
-                  chartPreparationText,
-                })
-              : hasTickets
-                ? await buildWhatsAppSeatsFoundText({
-                    trainLabel,
-                    routeDisplay,
-                    journeyDateReadable,
-                    journeyDateStr,
-                    trainNumber: task.trainNumber,
-                    fromStationCode: task.fromStationCode,
-                    toStationCode: task.toStationCode,
-                    journeyTimesLine: journeyTimesLine || undefined,
-                    chartPreparationText,
-                    plan,
-                    stationNameMap,
-                    stationScheduleList,
-                    result,
-                    email: email || undefined,
-                    mobile: mobile || undefined,
-                    refundInfo,
-                    chartNumber,
-                    chartTime: chartTimeRaw,
-                    getChartOpenInfoFn: (item) =>
-                      this.getStationChartOpenTimeLabel({
-                        trainNumber: task.trainNumber,
-                        stationCode: item.fromCode,
-                        stationName: item.fromName,
-                        journeyDateStr,
-                        trainStartDateStr,
-                        legJourneyDateStr: journeyDateAtStation(
-                          journeyDateStr,
-                          task.fromStationCode,
-                          item.fromCode,
-                          stationScheduleList,
-                        ),
-                        taskChartAt: task.chartAt,
-                        taskStationCode:
-                          task.stationCode || task.fromStationCode,
-                        result,
-                      }),
-                    createAlertShortLinkFn: (p) =>
-                      this.shortLinkService
-                        ? this.shortLinkService.createAlertShortLink(p)
-                        : Promise.reject(
-                            new Error('ShortLinkService unavailable'),
-                          ),
-                  })
-                : buildNoSeatsWhatsAppText({
-                    trainLabel,
-                    routeDisplay,
-                    journeyDateReadable,
-                    alternativeTrains,
-                    fromCode: task.fromStationCode,
-                    toCode: task.toStationCode,
-                    date: journeyDateStr,
-                    searchUrl: whatsappSearchUrl,
-                    refundInfo,
-                    chartTime: chartTimeRaw,
-                  });
-
-          const templateName = hasTickets
-            ? 'chart_alert_tickets_found'
-            : 'chart_alert_no_ticket_found';
-          const mobileUnsubUrl = mobile?.trim()
-            ? await this.createUnsubscribeShortLink(mobile.trim(), 'whatsapp')
-            : undefined;
-
-          const classCodeExtracted =
-            plan?.[0]?.instruction
-              ?.match?.(/\b([123]A|3E|SL|2S|CC|EC)\b/i)?.[1]
-              ?.toUpperCase() || 'SL';
-          const statusExtracted =
-            plan?.[0]?.instruction ||
-            (hasTickets ? 'Available' : 'Waitlisted (Not Available)');
-          const searchUrl = whatsappSearchUrl;
-
-          let parameters: Array<{ name: string; value: string }>;
-
-          if (templateName === 'chart_alert_tickets_found') {
-            // Matches MSG91 body: {{1}} train line, {{2}} route + date,
-            // {{3}} availability block, {{4}} ticket/booking block.
-            parameters = [
-              {
-                name: 'train_line',
-                value:
-                  `${task.trainNumber} ${task.trainName || 'Express'}`.trim(),
-              },
-              {
-                name: 'route_date',
-                value: [
-                  `${task.fromStationCode} → ${task.toStationCode}`,
-                  journeyDateReadable,
-                  journeyTimesLine?.trim(),
-                ]
-                  .filter(Boolean)
-                  .join('\n'),
-              },
-              {
-                name: 'availability',
-                value: `Ticket 1 [${classCodeExtracted}] | ${statusExtracted}`,
-              },
-              {
-                name: 'booking',
-                value: `approx ₹${totalPrice ? String(totalPrice) : '0'} Book on IRCTC: https://www.irctc.co.in/nget/redirect`,
-              },
-            ];
-          } else {
-            // Matches MSG91 `chart_alert_no_ticket_found`: {{1}} train,
-            // {{2}} route, {{3}} date, {{4}} search short code,
-            // {{5}} unsubscribe short code.
-            parameters = [
-              { name: 'train_label', value: trainLabel },
-              {
-                name: 'route',
-                value: `${task.fromStationCode} → ${task.toStationCode}`,
-              },
-              { name: 'journey_date', value: journeyDateReadable },
-              { name: 'search_code', value: toShortLinkCode(searchUrl) },
-              {
-                name: 'unsubscribe_code',
-                value: toShortLinkCode(mobileUnsubUrl),
-              },
-            ];
-          }
-
-          out.whatsappSent = await this.sendWhatsApp(
-            mobile.trim(),
-            whatsAppText,
-            {
-              templateName,
-              broadcastName: 'lastberth_alert',
-              parameters,
-              skipFailureReport: true,
-            },
-          );
-
-          if (out.whatsappSent && this.deduplicationService) {
-            await this.deduplicationService.recordNotificationSent({
-              recipient: mobile.trim(),
-              channel: 'whatsapp',
-              trainNumber: task.trainNumber,
-              journeyDate: task.journeyDate,
-              notificationType,
-              chartAt: task.chartAt,
-            });
-          }
-
-          if (!out.whatsappSent) {
-            // WhatsApp failure: no email report
-          }
-        }
-      }
 
       if (email?.trim()) {
         let shouldSendEmail = true;
@@ -1928,7 +1429,7 @@ export class NotificationService {
     journeyRequestId?: string | null;
     journeyTaskId?: string | null;
     isPaid?: boolean;
-  }): Promise<{ emailSent: boolean; whatsappSent: boolean }> {
+  }): Promise<{ emailSent: boolean }> {
     const {
       email,
       mobile,
@@ -1939,18 +1440,16 @@ export class NotificationService {
       journeyDate,
     } = params;
     const alternativeTrains = params.alternativeTrains?.slice(0, 5);
-    const out = { emailSent: false, whatsappSent: false };
+    const out = { emailSent: false };
 
     try {
-      if (!email?.trim() && !mobile?.trim()) return out;
+      if (!email?.trim()) return out;
       if (!alternativeTrains || alternativeTrains.length === 0) return out;
-      if (this.unsubscribeService) {
-        if (email && (await this.unsubscribeService.isUnsubscribed(email))) {
-          return out;
-        }
-        if (mobile && (await this.unsubscribeService.isUnsubscribed(mobile))) {
-          return out;
-        }
+      if (
+        this.unsubscribeService &&
+        (await this.unsubscribeService.isUnsubscribed(email))
+      ) {
+        return out;
       }
 
       const emailUnsubscribeUrl = email?.trim()
@@ -1981,123 +1480,6 @@ export class NotificationService {
       const originalTrainLabel = [originalTrainNumber, originalTrainName]
         .filter(Boolean)
         .join(' ');
-
-      if (mobile?.trim()) {
-        let shouldSendWhatsApp = true;
-        if (this.deduplicationService) {
-          shouldSendWhatsApp =
-            await this.deduplicationService.shouldSendNotification({
-              recipient: mobile.trim(),
-              channel: 'whatsapp',
-              trainNumber: originalTrainNumber,
-              journeyDate,
-              notificationType: 'alt_trains',
-              windowHours: 2,
-            });
-        }
-
-        if (shouldSendWhatsApp) {
-          const whatsAppText = buildAlternativeTrainsWhatsAppText({
-            originalTrainLabel,
-            routeDisplay,
-            journeyDateReadable,
-            journeyDateStr,
-            fromStationCode,
-            toStationCode,
-            alternativeTrains,
-            stationNameMap,
-          });
-          // Matches MSG91 `ticket_not_found_alternate`: {{1}} original
-          // train, {{2}} route, {{3}} top alt train, {{4}} dep, {{5}} arr,
-          // {{6}} duration, {{7}} availability, {{8}} class, {{9}} alert
-          // short code, {{10}} date.
-          const topAlt = alternativeTrains[0];
-          const topTrain = topAlt.train;
-          const topLeg = topAlt.alternatePath.legs.find(
-            (l) => l.segmentKind === 'confirmed',
-          );
-          const altClass = topLeg?.travelClass ?? '3A';
-          const altAvail =
-            topLeg?.availabilityDisplayName ||
-            topLeg?.railDataStatus ||
-            'Available';
-          const durMinutes =
-            topTrain.duration ?? topLeg?.durationMinutes ?? null;
-          let altAlertCode = 'N/A';
-          if (this.shortLinkService && mobile?.trim()) {
-            try {
-              altAlertCode = toShortLinkCode(
-                await this.shortLinkService.createAlertShortLink({
-                  trainNumber: topTrain.trainNumber,
-                  trainName: topTrain.trainName,
-                  fromStationCode,
-                  toStationCode,
-                  journeyDate: journeyDateStr,
-                  classCode: altClass,
-                  mobile: mobile.trim(),
-                }),
-              );
-            } catch {
-              // Fall back to 'N/A'; provider fills missing slots the same way.
-            }
-          }
-          const altTemplateName = 'ticket_not_found_alternate';
-          const altParameters = [
-            { name: 'original_train', value: originalTrainLabel },
-            { name: 'route', value: routeDisplay },
-            {
-              name: 'alt_train',
-              value: [topTrain.trainNumber, topTrain.trainName]
-                .filter(Boolean)
-                .join(' - '),
-            },
-            {
-              name: 'departure',
-              value: topTrain.departureTime || topLeg?.departureTime || 'N/A',
-            },
-            {
-              name: 'arrival',
-              value: topTrain.arrivalTime || topLeg?.arrivalTime || 'N/A',
-            },
-            {
-              name: 'duration',
-              value:
-                durMinutes != null
-                  ? `${Math.floor(durMinutes / 60)}h ${durMinutes % 60}m`
-                  : 'N/A',
-            },
-            { name: 'availability', value: altAvail },
-            { name: 'class_code', value: altClass },
-            { name: 'alert_code', value: altAlertCode },
-            { name: 'journey_date', value: journeyDateReadable },
-          ];
-
-          out.whatsappSent = await this.sendWhatsApp(
-            mobile.trim(),
-            whatsAppText,
-            {
-              templateName: altTemplateName,
-              broadcastName: 'lastberth_alt_alert',
-              parameters: altParameters,
-              skipFailureReport: true,
-            },
-          );
-
-          if (out.whatsappSent && this.deduplicationService) {
-            void this.deduplicationService.recordNotificationSent({
-              recipient: mobile.trim(),
-              channel: 'whatsapp',
-              trainNumber: originalTrainNumber,
-              journeyDate,
-              notificationType: 'alt_trains',
-            });
-          }
-
-          if (!out.whatsappSent) {
-            // WhatsApp failure: no email report
-          }
-        }
-      }
 
       if (email?.trim()) {
         let shouldSendEmail = true;

@@ -84,17 +84,6 @@ export function renderRefundBannerHtml(refund?: RefundInfo | null): string {
   </div>`;
 }
 
-/** Shared refund line for WhatsApp text (empty when no refund). */
-export function buildRefundWhatsappLine(refund?: RefundInfo | null): string {
-  if (!refund?.attempted || refund.outcome === 'skipped') return '';
-  const amount = refund.amount != null ? `₹${refund.amount}` : '₹5';
-  if (refund.outcome === 'succeeded')
-    return `✅ Refund issued: ${amount}${refund.refundId ? ` (ID ${refund.refundId})` : ''}. Reflects in 5-7 business days.`;
-  if (refund.outcome === 'pending')
-    return `Refund initiated: ${amount} — confirmation shortly.`;
-  return `Refund attempted but failed — we’ll retry automatically.`;
-}
-
 /**
  * Normalize mobile numbers to Indian E.164 format (e.g. +91 92053 69633).
  * Handles:
@@ -121,18 +110,6 @@ export function normalizeE164Mobile(phone: string): string {
     return digits;
   }
   return digits;
-}
-
-/**
- * Extract the short code from a `https://lastberth.com/s/<code>` short URL,
- * for MSG91 templates that embed the `/s/` prefix and take only the code as
- * a body variable. Passes anything else through unchanged.
- */
-export function toShortLinkCode(url: string | null | undefined): string {
-  const trimmed = String(url ?? '').trim();
-  if (!trimmed) return 'N/A';
-  const match = /\/s\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/.exec(trimmed);
-  return match?.[1] ?? trimmed;
 }
 
 export function ordinalEnglish(day: number): string {

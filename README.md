@@ -33,7 +33,7 @@ LastBerth brings transparency to Indian Railways train journeys by transforming 
 ### 4. 🎫 PNR Status & Waitlist Confirmation Analytics
 
 - **Confirmation Probability**: Data-backed insights for GNWL, PQWL, and RLWL tickets.
-- **Instant Availability Alerts**: Receive push, SMS, or WhatsApp alerts the moment a vacant berth opens up at chart time.
+- **Instant Availability Alerts**: Receive email alerts the moment a vacant berth opens up at chart time.
 
 ### 5. 🗺️ Interactive Train Routes & Station Timings
 
@@ -87,7 +87,6 @@ flowchart TD
 
     subgraph External["🔌 External APIs & Services"]
         IRCTC["IRCTC & Browser-Use API"]
-        MSG91["WhatsApp API (MSG91)"]
         Resend["Resend (Transactional Email)"]
     end
 
@@ -109,7 +108,6 @@ flowchart TD
 
     %% Backend to External
     NestJS --> IRCTC
-    NestJS --> MSG91
     NestJS --> Resend
 
     %% CI/CD Deployment
