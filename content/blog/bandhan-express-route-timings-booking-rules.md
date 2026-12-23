@@ -1,8 +1,8 @@
 ---
-title: "Bandhan Express: Status, Timings, Route & Booking (2026)"
-description: "Is Bandhan Express (13129/13130) running? Check 2026 operational status, Kolkata–Khulna timetable, Petrapole border rules, 1AC/CC fares & alternatives."
+title: "Bandhan Express Running? Status, Route & Road Guide (2026)"
+description: "Is Bandhan Express (13129/13130) running in Dec 2026? See current suspension status, Kolkata to Khulna timetable, 1A/CC fares, and ₹220 Petrapole road steps."
 date: "2026-11-08"
-updated: "2026-11-23"
+updated: "2026-12-23"
 tags:
   - train booking
   - irctc
@@ -25,13 +25,13 @@ Commercial passenger operations on the Bandhan Express (Trains 13129 and 13130) 
 > - [Search Delhi ➔ Howrah Rajdhani Berths](/?from=NDLS&to=HWH&fromName=New%20Delhi&toName=Howrah%20Jn&src=blog_bandhan)
 > - Track train schedules and vacancy on [13129 Bandhan Express](/trains/13129-bandhan-express), [13130 Bandhan Express](/trains/13130-bandhan-express), or check train charting patterns on [Chart Times](/chart-times).
 >
-> _Disclaimer: LastBerth is an independent search and discovery platform. It is not affiliated with IRCTC or Indian Railways._
+> _Disclaimer: LastBerth is an independent search and discovery platform. It is not affiliated with IRCTC or Indian Railways, and all official train bookings must be completed through authorized IRCTC portals or railway PRS counters._
 
 ---
 
 ## Is Bandhan Express Running Today and What Is Its Operational Status?
 
-**Passenger services on the Bandhan Express (Trains 13129 and 13130) remain suspended following bilateral security reviews between Indian Railways and Bangladesh Railway. While bilateral intergovernmental meetings regarding resumption have taken place, commercial passenger ticket bookings stay offline. Meanwhile, cross-border freight train operations continue, and passengers currently cross through the Petrapole-Benapole Integrated Check Post by road.**
+**Passenger services on the Bandhan Express (Trains 13129 and 13130) remain suspended as of December 2026 following bilateral security reviews between Indian Railways and Bangladesh Railway. Although intergovernmental railway coordination talks (IGRM) reviewed cross-border protocols, commercial ticket bookings stay offline. Freight trains continue operating, while passengers cross via the Petrapole-Benapole road checkpoint.**
 
 Passenger train services between India and Bangladesh were halted following political unrest and security directives across the border corridor. The suspension impacts all three scheduled cross-border passenger train links: the Maitree Express (Kolkata to Dhaka), the Bandhan Express (Kolkata to Khulna), and the Mitali Express (New Jalpaiguri to Dhaka).
 

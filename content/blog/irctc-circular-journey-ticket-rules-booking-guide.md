@@ -1,151 +1,164 @@
 ---
-title: "IRCTC Circular Journey Ticket Rules 2026: Booking & Rates"
-description: "Complete IRCTC Circular Journey Ticket (CJT) rules guide: telescopic fare calculation, 8 break-journey limits, 1,000 km minimum distance, and counter booking."
+title: "IRCTC Circular Journey Ticket: Rules, Fares & Booking (2026)"
+description: "Save 20–30% on multi-city rail trips with an IRCTC Circular Journey Ticket: 1,000 km minimum, 8 break stops, telescopic fares & counter booking steps."
 date: "2026-06-20"
-updated: "2026-07-29"
+updated: "2026-12-23"
 tags:
   - train booking
   - irctc
   - circular journey ticket
+  - telescopic fare
+  - break journey
 ---
 
-Planning a multi-city vacation or a long pilgrimage across India? If you're booking separate point-to-point train tickets for each stop, you're throwing money away. Every single time you book a new leg, the base fare resets. That means you pay a premium on every stretch. Luckily, Indian Railways has a clever way to avoid this, though very few travelers know about it: the Circular Journey Ticket (CJT). Think of it as a single transit pass for your entire round trip that uses "telescopic fare calculation" to slash your total ticket costs.
+## TL;DR
 
-If you've got a multi-stop itinerary, learning how these tickets work will keep your travel budget in check. Let's dive into the rules, the booking process, and how much you can actually save.
+**An IRCTC Circular Journey Ticket (CJT) lets you cover a multi-city rail loop of at least 1,000 km starting and ending at the same station under one telescopic fare.** You can take up to **8 break journeys** (halts longer than 24 hours) and save roughly **20% to 30%** compared to separate point-to-point tickets. Because circular tickets **cannot be booked online on IRCTC**, you must submit your itinerary at a station commercial office and reserve each leg at a PRS counter.
 
-> **Planning a multi-city rail journey?** Check seat availability across all train legs using [Smart Seats](/) or look up coach maps on [Get Confirmed Tickets](/).
+> ### Planning a Multi-City Rail Trip Across India?
+>
+> Compare confirmed seat availability across individual legs or check live post-charting empty berths on LastBerth:
+>
+> - [Search Delhi ➔ Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_circular_journey) | [Delhi to Patna Trains](/routes/delhi-to-patna)
+> - [Search Delhi ➔ Varanasi Express Berths](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_circular_journey) | [Delhi to Varanasi Trains](/routes/delhi-to-varanasi)
+> - [Search Mumbai ➔ Delhi Train Seats](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_circular_journey) | [Mumbai to Delhi Trains](/routes/mumbai-to-delhi)
+> - [Search Bengaluru ➔ Chennai Express Trains](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_circular_journey)
+> - [Search Howrah ➔ Puri Holiday Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_circular_journey)
+> - Track exact preparation windows on [Chart Times](/chart-times) or inspect open seats on [Chart Vacancy](/chart-vacancy).
+>
+> _Disclaimer: LastBerth is an independent train seat search and discovery platform. It is not affiliated with IRCTC or Indian Railways, and all official train bookings must be completed through authorized IRCTC portals or railway PRS counters._
 
-## What exactly is a Circular Ticket?
+---
 
-Think of this ticket as a master transit pass that binds your whole route together. The big advantage here is that instead of restarting your base fare at every destination, the railways count the whole trip as one long route. It's an absolute game-changer for pilgrimages, family holidays, or long business trips.
+## What Is an IRCTC Circular Journey Ticket?
 
-Here's how the math works. If you book separate tickets—say, Delhi to Varanasi, Varanasi to Kolkata, and then Kolkata back to Delhi—you pay three individual base fares. Indian Railways front-loads base fares. This means the first few hundred kilometers of any journey are always the most expensive per kilometer. But with a circular ticket, the system views your entire route as one continuous line. They sum up every single kilometer of your loop and apply what's known as a telescopic fare. As your total travel distance climbs, the price per kilometer actually shrinks.
+**An IRCTC Circular Journey Ticket (CJT) is a single paper rail pass designed for multi-city holidays and pilgrimages that start and finish at the exact same station. Instead of resetting base fares on every leg, Indian Railways aggregates your entire loop distance to apply cheaper telescopic per-kilometer pricing.**
 
-To make this work smoothly, check out the **Finding Smart Seats** feature on LastBerth. This comes in handy for booking split journeys across multiple coaches when you can't find a single direct berth for the whole run.
+Indian Railways front-loads ticket fares on shorter stretches, making the first few hundred kilometers of every separate booking the most expensive per kilometer. When you book individual legs, such as Delhi to Lucknow, Lucknow to Varanasi, and Varanasi back to Delhi, you pay separate base fares each time.
 
-## The Rules of the Game: Booking Requirements
+A Circular Journey Ticket merges those segments into one continuous route calculation. While Circular Journey Tickets are issued offline, you can verify seat gaps on busy intermediate legs using LastBerth [Smart Seats](/) before locking your dates at the station counter.
 
-Here is the catch: you can't just pick random destinations out of a hat. Your journey needs to stretch over at least 1,000 kilometers from start to finish. And yes, it must start and end at the exact same place. Plus, you can't have more than eight stopovers (break journeys), and each stop has to last at least 24 hours.
+---
 
-To prevent system abuse, the railways have set down some non-negotiable guidelines:
+## What Are the Minimum Distance and Break Journey Rules for Circular Tickets?
 
-- **The Loop Rule:** Your route must start and end at the identical station.
-- **Halt Rules:** You get a maximum of eight break journeys. A break journey means you're staying at that station for longer than 24 hours. If your stop is shorter than 24 hours, it's just considered a connection, not a break.
-- **How Long is it Valid?** The ticket's validity is calculated by adding your travel days and your break days. You get one travel day for every 400 km (or any fraction of it), plus an extra two days for every approved break journey.
-- **Keep the Class Consistent:** You generally cannot mix different classes (like Sleeper and 3AC) on the same circular ticket. The travel class has to stay consistent.
+**Indian Railways requires Circular Journey Tickets to cover at least 1,000 kilometers, start and terminate at the identical station, and include at most 8 break journeys exceeding 24 hours each. Ticket validity equals 1 travel day per 400 kilometers plus 2 extra days per approved break stop.**
 
-Here is a summary of the core booking rules for quick reference:
+To prevent misuse on short commuter trips, commercial manuals enforce strict structural limits:
 
-| Rule Parameter             | Requirement / Limit                         |
-| :------------------------- | :------------------------------------------ |
-| **Minimum Route Distance** | 1,000 Kilometers                            |
-| **Start & End Stations**   | Must be identical                           |
-| **Maximum Break Journeys** | 8 stops (each > 24 hours)                   |
-| **Halt Limit per Station** | Minimum 24 hours for it to count as a break |
-| **Booking Mode**           | Counter Booking only (No online booking)    |
+- **Identical Origin and Return Terminal:** Your final destination must match your starting station to form a closed loop.
+- **Break Journey Definition:** Only halts exceeding **24 hours** count toward your 8-stop limit. Shorter transfers under 24 hours are treated as transit connections rather than break journeys.
+- **Single Travel Class:** You generally must select one consistent class (such as `SL`, `3A`, or `2A`) across the entire circular itinerary.
+- **Validity Formula:** You earn **1 day per 400 km** (or fraction thereof) of total rail distance, plus **2 days per break journey** stopover.
 
-## Step-by-Step: How to Book Your Circular Ticket
+| Rule Parameter             | Official Indian Railways Requirement            |
+| :------------------------- | :---------------------------------------------- |
+| **Minimum Loop Distance**  | 1,000 kilometers total across all legs          |
+| **Origin & Final Station** | Must be the exact same station                  |
+| **Maximum Break Journeys** | Up to 8 stops (each stay longer than 24 hours)  |
+| **Ticket Validity Period** | 1 day per 400 km + 2 days per approved break    |
+| **Booking Channel**        | Station PRS counter only (not available online) |
 
-Here is the first thing you need to know: there is no way to book these tickets online. Neither the IRCTC website nor the app supports this. Instead, you'll need to roll up your sleeves and head down to a physical railway station reservation counter. The entire process requires manual calculations and approvals by railway officials.
+---
 
-Here is how you actually get this booked without losing your mind:
+## How Do You Book an IRCTC Circular Journey Ticket at a Station Counter?
 
-First, write down your entire itinerary on a sheet of paper. You'll need train numbers, dates, and a list of stations where you plan to stop for more than 24 hours.
+**You cannot book a Circular Journey Ticket online via the IRCTC website or mobile app. Instead, submit a written multi-city itinerary to the Divisional Commercial Manager (DCM) or Station Manager at your starting station to obtain a fare authority slip, then pay and reserve berths at the PRS counter.**
 
-Next, take this plan to the commercial office or the Divisional Commercial Manager's office at the station where your trip starts. Submit it as a formal application.
+Because commercial staff manually verify route distances and telescopic slabs, follow these five steps offline:
 
-Then, wait for the office staff to do the math. They will cross-reference distances with their official tables, figure out the telescopic fare, and issue you a fare authority sheet.
+1. **Draft Your Written Itinerary:** List every train number, travel date, boarding station, alighting station, and planned break journey exceeding 24 hours.
+2. **Apply at the Commercial Office:** Submit your itinerary to the **Divisional Commercial Manager (DCM)** or Station Manager at the station where your trip begins.
+3. **Collect the Fare Authority Slip:** Railway commercial staff calculate the aggregate distance, verify break rules, and issue an official circular fare endorsement.
+4. **Pay at the PRS Reservation Window:** Take that authority slip to the computerized Passenger Reservation System (PRS) counter and purchase the circular ticket.
+5. **Reserve Individual Leg Berths:** Submit separate reservation requisition forms for each train segment to receive confirmed coach and berth numbers.
 
-After that, take this authority letter over to the standard reservation window. Hand it to the booking clerk, pay the total fare, and walk away with your paper ticket.
+---
 
-Finally, keep in mind that this ticket only covers the fare. You still need to fill out individual reservation forms for each leg of your journey to lock down actual coach and berth numbers.
+## How Should You Handle a Waitlisted Leg on a Circular Ticket?
 
-## Handling a Waitlisted Segment on Your Route
+**Waitlisted segments on a Circular Journey Ticket follow the standard queue (WL to RAC to Confirmed), where lower queue positions like WL/1 clear faster than WL/10. Because circular tickets are paper PRS counter tickets, unconfirmed legs never auto-cancel or auto-refund and must be surrendered manually at a station counter.**
 
-What if one of your legs is waitlisted? Since you're booking multiple segments at once, it's highly likely you'll face a waitlist (WL) on at least one train. Your ticket will join the standard queue, progressing from WL to RAC (Reservation Against Cancellation) and, hopefully, to a fully confirmed seat. Naturally, lower queue numbers like WL/1 clear much faster than higher ones like WL/10.
+Keep three crucial rules in mind if any leg on your circuit lands on a Waitlist (`WL`):
 
-Here is the breakdown of how waitlists behave on circular tickets:
+- **No Automatic Refund:** Unlike online IRCTC e-tickets, physical counter tickets do not auto-cancel after chart preparation. You must surrender the unconfirmed leg at a PRS counter to claim your refund.
+- **Strict Reserved Coach Ban:** Boarding a reserved Sleeper or AC coach without a confirmed berth or TTE permission risks a **₹500 Section 138 penalty** plus fare difference under the **Jan Vishwas Act 2026**.
+- **Rescue With `CURR_AVBL` or Split Seats:** After first chart preparation (**~8 to 10 hours before departure**, or **20:00 to 21:00 IST** the previous evening for trains departing before 14:00), unsold quota seats release as **Current Availability (`CURR_AVBL`)** at a **10% base fare discount** until the second chart (~30 minutes prior). You can also scan live empty berths on [Chart Vacancy](/chart-vacancy) or check charting timings on [Chart Times](/chart-times).
 
-- **The standard progression:** Your ticket moves through three states: **WL → RAC → Confirmed**.
-- **Confirmation chances:** A low waitlist number has a solid shot of clearing before the final chart is prepared, while double-digit waitlists will need a lot of cancellations.
-- **Watch out for refunds:** This is crucial. If you book an online e-ticket and it stays waitlisted, the system cancels it automatically and refunds your money. But circular tickets are paper counter tickets. They _never_ cancel automatically. If your ticket is still waitlisted after chart preparation, you must physically walk up to a station counter to cancel it and claim your refund.
-- **Keep tabs on your status:** Use the **PNR Status Search** tool on LastBerth to keep an eye on your queue position and see realistic confirmation probabilities. If a specific leg looks hopeless, LastBerth can suggest alternative train routes to save your trip.
+Note that online PNR status lookups and `CURR_AVBL` bookings are unavailable during the daily **11:45 PM to 12:20 AM IST** IRCTC maintenance blackout.
 
-If your waitlisted seat doesn't clear, don't panic. You can check for a **current available ticket**. These are confirmed berths that open up right after chart preparation (8 hours before the train starts) and remain bookable until 30 minutes before departure. Another trick is to use the **Get Confirmed Tickets** on LastBerth to locate empty berths on the running train for specific sections of your travel.
+---
 
-## What Kind of Savings Are We Talking About?
+## How Much Can You Save With Telescopic Fares on Circular Tickets?
 
-How do these loop tickets actually keep cash in your pocket? It all comes down to telescopic pricing. As your total distance goes up, the price you pay per kilometer drops. So instead of coughing up multiple fresh base fares for each leg of a trip, you pay a single base fare. In real terms, this can save you anywhere from 30% to 50% compared to booking separate tickets.
+**Telescopic fare calculation reduces your total rail cost by roughly 20% to 30% compared to buying separate point-to-point tickets. Because Indian Railways charges lower per-kilometer rates as total distance rises, combining all legs into a single 1,000+ km circuit eliminates repeated short-distance base fare markups.**
 
-Say you decide to travel from Delhi, spend a few days in Lucknow, move on to Varanasi, spend some time in Patna, and then ride back to Delhi.
+Consider an illustrative 4-leg Sleeper (`SL`) loop starting and ending in New Delhi:
 
-We ran the numbers for a standard Sleeper Class trip to show you the difference:
+| Journey Leg                    | Distance (km) | Separate Ticket Est. | Circular Ticket Billing           |
+| :----------------------------- | :------------ | :------------------- | :-------------------------------- |
+| **Leg 1: New Delhi ➔ Lucknow** | 512 km        | ~₹325                | Billed on combined 2,042 km slab  |
+| **Leg 2: Lucknow ➔ Varanasi**  | 300 km        | ~₹210                | No separate base fare reset       |
+| **Leg 3: Varanasi ➔ Patna**    | 230 km        | ~₹175                | Covered in single telescopic rate |
+| **Leg 4: Patna ➔ New Delhi**   | 1,000 km      | ~₹490                | Combined into total loop fare     |
+| **Estimated Total**            | **2,042 km**  | **~₹1,200**          | **~₹720 to ₹900 (25%–40% Lower)** |
 
-| Journey Legs / Booking Type | Distance (km) | Point-to-Point Cost (Approx) | Circular Ticket Cost      |
-| :-------------------------- | :------------ | :--------------------------- | :------------------------ |
-| Leg 1: New Delhi to Lucknow | 512 km        | ₹325                         | Billed on total distance  |
-| Leg 2: Lucknow to Varanasi  | 300 km        | ₹210                         | No separate base fare     |
-| Leg 3: Varanasi to Patna    | 230 km        | ₹175                         | Covered by unified ticket |
-| Leg 4: Patna to New Delhi   | 1,000 km      | ₹490                         | Included in single pass   |
-| **Total Cumulative Cost**   | **2,042 km**  | **₹1,200**                   | **₹720**                  |
-| **Total Savings**           | -             | -                            | **₹480 (40% Saved)**      |
+Exact rupee totals vary by train category (Mail/Express vs Superfast) and travel class (`SL`, `3E`, `3A`, `2A`). Savings are largest in AC classes on long 4- to 8-stop circuits.
 
-By putting all your stops onto a single circular sheet, you skip paying the highest base fare bracket repeatedly. That alone cuts your travel bill significantly. The total price drop is massive—especially for family trips or when you choose AC classes, where individual base rates really add up.
+---
 
 ## Can Special Quotas and Concessions Be Claimed on Circular Tickets?
 
-Eligible concession categories (such as Divyangjan / persons with disabilities and specified medical patients) can claim fare concessions on circular journey tickets, provided standard Indian Railways concession rules apply. Note that senior citizen fare concessions remain suspended across Indian Railways (since March 2020) and are not available on circular tickets. However, lower berth quota allocation (Senior Citizen quota) can still be selected for eligible travelers when berths are available. Concession benefits for eligible categories are calculated based on the total telescopic fare across the entire itinerary rather than individual leg fares, yielding higher overall savings for qualifying travelers.
+**Eligible categories such as Divyangjan (UDID cardholders) and qualifying medical patients can claim official fare concessions across the total telescopic circular fare. Senior citizen fare concessions remain suspended since March 2020, though senior citizens can still request Lower Berth quota seats where available, and Tatkal cannot be combined.**
 
-When booking a circular journey ticket under an eligible concession, you must present valid government-issued photo identification and supporting certificates at the Divisional Commercial Manager (DCM) office or booking window during application. The concession percentage is applied directly to the total calculated base fare for the entire circuit. Keep in mind that quota reservations (such as Senior Citizen lower berth quota) are subject to availability per train leg. If a specific leg lacks quota berths, qualifying passengers can still avail of their eligible fare concession while booking standard general berths for that segment. Note that certain special quotas like Tatkal cannot be combined with circular tickets.
-
-## How to Modify Itinerary or Dates on an Issued Circular Ticket
-
-Modifying an issued circular journey ticket requires visiting a Railway Reservation Counter before the scheduled departure of the affected leg. Passengers can change journey dates, train numbers, or specific stopover durations by paying standard reservation and modification fees per leg, provided overall itinerary route constraints and ticket validity period limits are maintained.
-
-Because circular tickets are issued as paper authority documents at physical booking counters, any changes to your travel dates or train choices cannot be performed online via IRCTC. To modify a leg, approach a reservation clerk with your original circular ticket and completed requisition slips specifying the revised train numbers or dates. If the requested change alters the total route distance or exceeds the calculated validity days, the railway authorities will re-evaluate the telescopic fare and issue an endorsement or revised fare slip. If you need to cancel a specific leg entirely while retaining the rest of your itinerary, ensure you surrender the segment reservation before chart preparation to claim applicable refund amounts.
-
-## How Are Telescopic Fares Calculated for IRCTC Circular Journey Tickets?
-
-Telescopic fare calculation treats your entire multi-city circular itinerary as a single continuous journey rather than multiple separate point-to-point legs. Because per-kilometer passenger rates decrease as total journey distance increases, telescopic fares offer up to 20% to 30% savings over individual tickets.
-
-- **Distance Aggregation:** All leg distances are summed into a single total distance.
-- **Cost Benefit:** Base fare per kilometer drops progressively on longer total route distances.
-- **Single Pass:** One physical ticket covers the entire multi-station circular tour.
+Carry original government photo IDs and valid concession certificates when applying at the DCM office. Note that quota availability still depends on each train leg's individual reservation pool, and standard 6-passenger per PNR limits apply when reserving seats.
 
 ---
 
-## What Are the Maximum Break Journey Rules Allowed on Circular Tickets?
+## How Do You Modify Dates or Trains on an Issued Circular Ticket?
 
-Circular Journey Tickets allow a maximum of 8 break journeys (halt stops longer than 24 hours) along your route. The minimum total route distance must be at least 1,000 kilometers, and the journey must start and end at the exact same railway station.
+**To change travel dates or train numbers on an issued Circular Journey Ticket, visit a computerized PRS counter before the scheduled departure of the affected leg with your original paper ticket. Clerks will adjust the reservation for standard modification fees, provided your 1,000 km loop and validity period stay intact.**
 
-- **Maximum Break Journeys:** Up to 8 halt stops allowed (must exceed 24 hours per stop).
-- **Minimum Route Length:** 1,000 km minimum circular loop distance.
-- **Ticket Validity Days:** 1 day per 400 km traveled + 2 extra days per approved break journey.
+Because Circular Journey Tickets are physical counter documents, online modifications through `irctc.co.in` or the Rail Connect app are not supported. If changing a leg alters total distance beyond your original authority slip, commercial staff must endorse the revised route before rebooking.
 
 ---
 
 ## Common Booking Questions (FAQ)
 
-### Can I book a circular journey ticket online?
+### Can I book an IRCTC Circular Journey Ticket online?
 
-No, the online portal won't let you book these. You'll need to write down your route, submit it to the Station Manager or DCM at your starting station for approval, buy the paper ticket at the counter, and then manually book your seats for each leg.
+No. Circular Journey Tickets cannot be booked on the IRCTC website, Rail Connect app, or third-party booking apps. You must submit a written itinerary to the Station Manager or DCM office and purchase the ticket at a station PRS counter.
 
-### How is the validity of a circular journey ticket calculated?
+### What is the minimum distance required for a Circular Journey Ticket?
 
-The validity is a mix of your travel days and break days. The system gives you one travel day for every 400 km of the total route (or fraction thereof), plus an extra two days of stay for each approved break journey station along the way.
+Your complete multi-city loop must cover at least **1,000 kilometers** and start and finish at the exact same railway station.
+
+### How is the validity period of a circular ticket calculated?
+
+Indian Railways grants **1 travel day for every 400 km** (or fraction of 400 km) of total distance, plus **2 additional days for each approved break journey** exceeding 24 hours.
 
 ### What is telescopic fare calculation in Indian Railways?
 
-It's a pricing strategy where the per-kilometer fare rate drops as your total distance increases. Circular tickets take advantage of this rule by adding up all the individual legs of your trip into one single, long distance, giving you a much cheaper rate.
+Telescopic pricing lowers the per-kilometer fare rate as total travel distance grows. Combining multiple legs onto one Circular Journey Ticket prevents paying high short-distance base rates repeatedly.
 
-### What happens if my waitlisted circular ticket does not get confirmed?
+### How many break journeys are allowed on a circular ticket?
 
-Since these are paper tickets bought at a station counter, they won't cancel automatically and you won't get an auto-refund. If a segment stays waitlisted, you have to go to a physical reservation window to cancel that part and claim your refund manually.
+You can include up to **8 break journeys** along your loop. A halt only counts as a break journey if your stay exceeds 24 hours at that station.
 
-### How much can you save with an IRCTC Circular Journey Ticket?
+### What happens if one leg of my circular ticket stays waitlisted?
 
-You can save 20% to 30% on multi-city train travel using a Circular Journey Ticket because Indian Railways applies telescopic pricing across your combined total distance instead of charging separate base fares for each leg.
+Because it is a physical counter ticket, a waitlisted leg does not auto-cancel or auto-refund. You must manually surrender the unconfirmed reservation slip at a PRS counter to claim a refund, or check live `CURR_AVBL` seats on [Chart Vacancy](/chart-vacancy).
 
-### Can you book a Circular Journey Ticket online on IRCTC?
+### Can senior citizens get fare discounts on Circular Journey Tickets?
 
-No, Circular Journey Tickets cannot be booked online. You must submit your printed itinerary to the Divisional Commercial Manager (DCM) office at a major railway station to receive a fare authority sheet for counter booking.
+No. Senior citizen fare concessions have been suspended across Indian Railways since March 2020, though senior citizens remain eligible for Lower Berth quota seats subject to availability.
+
+### Are Tatkal tickets allowed inside a Circular Journey Ticket?
+
+No. Tatkal and Premium Tatkal quotas cannot be combined with telescopic Circular Journey Tickets.
+
+---
+
+## Bottom line
+
+If your pilgrimage or family tour forms a closed **1,000+ km loop** with multiple multi-day stops, applying for an **IRCTC Circular Journey Ticket** at a station DCM office can cut your total rail fare by **20% to 30%**. Before visiting the PRS counter to reserve individual legs, check train charting patterns on [Chart Times](/chart-times), spot vacant seats on [Chart Vacancy](/chart-vacancy), or find confirmed split-segment options via [Smart Seats](/).
