@@ -67,7 +67,7 @@ Rajdhani Express-এর প্রথম চার্ট **প্রস্থা�
 
 - [Rajdhani Express চার্ট প্রস্তুতির সময় (সব ট্রেন)](/chart-times/rajdhani-express)
 - [12423 ডিব্রুগড় Rajdhani চার্ট প্রস্তুতির সময় ট্র্যাক করুন](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 মুম্বাই Tejas Rajdhani চার্ট প্রস্তুতির সময় ট্র্যাক করুন](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 মুম্বাই Tejas Rajdhani চার্ট প্রস্তুতির সময় ট্র্যাক করুন](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani চার্ট প্রস্তুতির সময় ট্র্যাক করুন](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 মুম্বাই Tejas Rajdhani চার্ট প্রস্তুতির সময় ট্র্যাক করুন](/chart-times/12952-mmct-tejas-raj-chart-times)
 

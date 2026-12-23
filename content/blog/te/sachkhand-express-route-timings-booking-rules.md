@@ -25,7 +25,7 @@ tags:
 > - [న్యూఢిల్లీ ➔ అమృత్‌సర్ జం. రైళ్లు వెతకండి](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [భోపాల్ జం. ➔ న్యూఢిల్లీ ఎక్స్‌ప్రెస్ బెర్త్‌లు వెతకండి](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [నాందేడ్ ➔ న్యూఢిల్లీ కన్ఫర్మ్ టికెట్లు వెతకండి](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - పూర్తి స్టాప్‌లను [12715 Sachkhand Sf Ex](/trains/12715) మరియు [12716 Sachkhand Exp](/trains/12716) లో చూడండి, లేదా [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) మరియు [Chart Vacancy](/chart-vacancy) లో చార్టింగ్‌ను ట్రాక్ చేయండి.
+> - పూర్తి స్టాప్‌లను [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) మరియు [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) లో చూడండి, లేదా [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) మరియు [Chart Vacancy](/chart-vacancy) లో చార్టింగ్‌ను ట్రాక్ చేయండి.
 >
 > _గమనిక: LastBerth ఒక స్వతంత్ర శోధన మరియు విశ్లేషణ వేదిక. దీనికి IRCTC లేదా భారతీయ రైల్వేతో సంబంధం లేదు. అన్ని అధికారిక బుకింగ్‌లు అధీకృత IRCTC పోర్టల్‌ల ద్వారానే పూర్తి చేయాలి._
 
@@ -148,7 +148,7 @@ Tatkal **రైలు తన ప్రారంభ స్టేషన్ ను�
 
 ### 12715/12716 పూర్తి స్టేషన్ స్టాప్‌లు మరియు లైవ్ చార్ట్ ఖాళీలను ఎక్కడ చూడవచ్చు?
 
-అన్ని స్టాప్‌ల కోసం [12715 రైలు పేజీ](/trains/12715) లేదా [12716 రైలు పేజీ](/trains/12716) తెరవండి, స్టేషన్ వారీగా చార్ట్ నియమాలను [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) లో చూడండి మరియు ఖాళీ బెర్త్‌లను [Chart Vacancy](/chart-vacancy) లో పరిశీలించండి.
+అన్ని స్టాప్‌ల కోసం [12715 రైలు పేజీ](/trains/12715-sachkhand-sf-ex) లేదా [12716 రైలు పేజీ](/trains/12716-sachkhand-exp) తెరవండి, స్టేషన్ వారీగా చార్ట్ నియమాలను [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) లో చూడండి మరియు ఖాళీ బెర్త్‌లను [Chart Vacancy](/chart-vacancy) లో పరిశీలించండి.
 
 ---
 

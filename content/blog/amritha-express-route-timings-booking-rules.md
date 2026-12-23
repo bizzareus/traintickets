@@ -17,7 +17,7 @@ tags:
 > **South India overnight**
 >
 > - [Search Trivandrum to Rameswaram](/?from=TVC&to=RMM&fromName=Trivandrum%20Central&toName=Rameswaram&src=blog_amritha)
-> - [16343 timetable](/trains/16343) and [chart times](/chart-times/16343-amritha-exp-chart-times)
+> - [16343 timetable](/trains/16343-amritha-exp) and [chart times](/chart-times/16343-amritha-exp-chart-times)
 > - [Ernakulam to Trivandrum routes](/routes/ernakulam-to-trivandrum) for the Kerala side
 >
 > _Disclaimer: LastBerth is an independent search platform. It is not affiliated with IRCTC or Indian Railways._

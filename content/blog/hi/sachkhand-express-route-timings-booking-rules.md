@@ -25,7 +25,7 @@ tags:
 > - [नई दिल्ली ➔ अमृतसर जं. ट्रेनें खोजें](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [भोपाल जं. ➔ नई दिल्ली एक्सप्रेस बर्थ खोजें](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [नांदेड़ ➔ नई दिल्ली कन्फर्म टिकट खोजें](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - सभी स्टॉप [12715 Sachkhand Sf Ex](/trains/12715) और [12716 Sachkhand Exp](/trains/12716) पर देखें, या [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) और [Chart Vacancy](/chart-vacancy) पर चार्टिंग ट्रैक करें।
+> - सभी स्टॉप [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) और [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) पर देखें, या [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) और [Chart Vacancy](/chart-vacancy) पर चार्टिंग ट्रैक करें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज और विश्लेषण मंच है। यह IRCTC या भारतीय रेल से संबद्ध नहीं है। सभी आधिकारिक बुकिंग अधिकृत IRCTC पोर्टल के माध्यम से ही पूरी की जानी चाहिए।_
 
@@ -148,7 +148,7 @@ Tatkal **ट्रेन के प्रारंभिक स्टेशन �
 
 ### 12715/12716 के सभी स्टेशन स्टॉप और लाइव चार्ट वेकेंसी कहां देख सकते हैं?
 
-सभी स्टॉप के लिए [12715 ट्रेन पेज](/trains/12715) या [12716 ट्रेन पेज](/trains/12716) खोलें, स्टेशन-वार चार्ट नियम [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) पर देखें और खाली बर्थ की जांच [Chart Vacancy](/chart-vacancy) पर करें।
+सभी स्टॉप के लिए [12715 ट्रेन पेज](/trains/12715-sachkhand-sf-ex) या [12716 ट्रेन पेज](/trains/12716-sachkhand-exp) खोलें, स्टेशन-वार चार्ट नियम [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) पर देखें और खाली बर्थ की जांच [Chart Vacancy](/chart-vacancy) पर करें।
 
 ---
 

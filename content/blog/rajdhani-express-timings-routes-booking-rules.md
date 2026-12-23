@@ -67,7 +67,7 @@ For intermediate stations where a Rajdhani arrives the following morning or afte
 
 - [Rajdhani Express Chart Preparation Time — all trains](/chart-times/rajdhani-express)
 - [Track 12423 Dibrugarh Rajdhani Chart Preparation Times](/chart-times/12423-rajdhani-exp-chart-times)
-- [Track 12951 Mumbai Tejas Rajdhani Chart Preparation Times](/chart-times/12951-tejas-rajdhani-chart-times)
+- [Track 12951 Mumbai Tejas Rajdhani Chart Preparation Times](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [Track 22692 SBC Rajdhani Chart Preparation Time](/chart-times/22692-sbc-rajdhani-chart-times)
 - [Track 12952 Mumbai Tejas Rajdhani Chart Preparation Time](/chart-times/12952-mmct-tejas-raj-chart-times)
 

@@ -33,7 +33,7 @@ tags:
 > - [KSR बेंगलुरु ➔ MGR चेन्नई बर्थ खोजें](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_berth_types)
 > - [नई दिल्ली ➔ मुंबई सेंट्रल बर्थ खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_berth_types)
 > - [हावड़ा ➔ पुरी कन्फर्म बर्थ खोजें](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_berth_types)
-> - [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, [Seat Status](/seat-status) पर बर्थ लेग्स जांचें, या [Chart Times](/chart-times) पर चार्ट जारी होने का समय ट्रैक करें।
+> - [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, [Seat Status](/chart-vacancy) पर बर्थ लेग्स जांचें, या [Chart Times](/chart-times) पर चार्ट जारी होने का समय ट्रैक करें।
 
 ---
 
@@ -122,7 +122,7 @@ Railway Board के संचालन नियमों के तहत:
 - यदि आपके मिडिल या अपर बे के सह-यात्री सीधे बैठना चाहते हैं, तो आप दोपहर में सीधे लेटे रहने की जिद नहीं कर सकते।
 - **रात 10:00 PM** बजे, मिडिल बर्थ को ऊपर उठाया जाता है, और लोअर बर्थ वाले यात्री को सुबह 6:00 AM बजे तक सोने का पूरा, विशेष अधिकार मिल जाता है।
 
-लाइव कोच लेआउट देखने और अपने रूट पर खाली बर्थ ट्रैक करने के लिए **[Seat Status](/seat-status)** का उपयोग करें।
+लाइव कोच लेआउट देखने और अपने रूट पर खाली बर्थ ट्रैक करने के लिए **[Seat Status](/chart-vacancy)** का उपयोग करें।
 
 ---
 

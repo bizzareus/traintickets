@@ -81,7 +81,7 @@ The master schedule below outlines key intermediate transit junctions, timings, 
 | **SBC**      | KSR Bengaluru City Junction                 | Arrive: 08:50 IST (Day 2)   | Depart: 20:45 IST (Day 1)   | 1,134 km              |
 
 - [Track 11301 Udyan Express Historical Chart Times](/chart-times/11301-udyan-express-chart-times)
-- [Track 11302 Udyan Express Historical Chart Times](/chart-times/11302-udyan-express-chart-times)
+- [Track 11302 Udyan Express Historical Chart Times](/chart-times/11302-udyan-exp-chart-times)
 
 ---
 

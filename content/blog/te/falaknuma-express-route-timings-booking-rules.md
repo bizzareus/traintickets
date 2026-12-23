@@ -25,7 +25,7 @@ tags:
 > - [హౌరా ➔ విశాఖపట్నం ఎక్స్‌ప్రెస్ బెర్తులు వెతకండి](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [భువనేశ్వర్ ➔ సికింద్రాబాద్ రైళ్లు వెతకండి](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [విశాఖపట్నం ➔ సికింద్రాబాద్ సీట్లు వెతకండి](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - [12703 Falaknuma Exp](/trains/12703) మరియు [12704 Falaknuma Sf Ex](/trains/12704) లో పూర్తి షెడ్యూల్ చూడండి, లేదా [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) మరియు [Chart Vacancy](/chart-vacancy) లో చార్టింగ్ ట్రాక్ చేయండి.
+> - [12703 Falaknuma Exp](/trains/12703-falaknuma-exp) మరియు [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex) లో పూర్తి షెడ్యూల్ చూడండి, లేదా [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) మరియు [Chart Vacancy](/chart-vacancy) లో చార్టింగ్ ట్రాక్ చేయండి.
 >
 > _నిరాకరణ: LastBerth ఒక స్వతంత్ర సెర్చ్ మరియు అనలిటిక్స్ ప్లాట్‌ఫారమ్. ఇది IRCTC లేదా భారతీయ రైల్వేతో అనుబంధించబడలేదు. అన్ని అధికారిక రైలు బుకింగ్‌లు అధీకృత IRCTC పోర్టల్‌ల ద్వారానే పూర్తి చేయాలి._
 
@@ -153,7 +153,7 @@ Tatkal **ఆరిజిన్ బయలుదేరే ముందు రో�
 
 ### Falaknuma Express అన్ని స్టాప్‌లు మరియు ఖాళీ బెర్తులను ఎక్కడ చూడవచ్చు?
 
-[12703 రైలు పేజీ](/trains/12703) మరియు [12704 రైలు పేజీ](/trains/12704) లో పూర్తి హాల్ట్‌లను చూడండి, మరియు [Chart Vacancy](/chart-vacancy) లో చార్ట్ తర్వాత ఖాళీ సీట్లను చెక్ చేయండి.
+[12703 రైలు పేజీ](/trains/12703-falaknuma-exp) మరియు [12704 రైలు పేజీ](/trains/12704-falaknuma-sf-ex) లో పూర్తి హాల్ట్‌లను చూడండి, మరియు [Chart Vacancy](/chart-vacancy) లో చార్ట్ తర్వాత ఖాళీ సీట్లను చెక్ చేయండి.
 
 ---
 

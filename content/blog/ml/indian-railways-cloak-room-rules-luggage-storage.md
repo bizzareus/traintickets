@@ -22,7 +22,7 @@ tags:
 > - [ഹൗറ ➔ പുരി ഹോളിഡേ ട്രെയിനുകൾ കണ്ടെത്തുക](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_cloak_room)
 > - [ബെംഗളൂരു ➔ ചെന്നൈ ട്രെയിനുകൾ പരിശോധിക്കുക](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_cloak_room)
 > - [ന്യൂഡൽഹി ➔ മുംബൈ സെൻട്രൽ ബർത്തുകൾ തിരയുക](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_cloak_room)
-> - [Chart Times](/chart-times)-ൽ ചാർട്ടിംഗ് സമയം ട്രാക്ക് ചെയ്യുക, [Chart Vacancy](/chart-vacancy)-ൽ ഒഴിവുള്ള ബർത്തുകൾ കണ്ടെത്തുക, അല്ലെങ്കിൽ [Coach Journey Seats](/seat-status) പരിശോധിക്കുക.
+> - [Chart Times](/chart-times)-ൽ ചാർട്ടിംഗ് സമയം ട്രാക്ക് ചെയ്യുക, [Chart Vacancy](/chart-vacancy)-ൽ ഒഴിവുള്ള ബർത്തുകൾ കണ്ടെത്തുക, അല്ലെങ്കിൽ [Coach Journey Seats](/chart-vacancy) പരിശോധിക്കുക.
 >
 > _നിരാകരണം: LastBerth ഒരു സ്വതന്ത്ര തിരയൽ, കണ്ടെത്തൽ ടൂളാണ്. ഇതിന് IRCTC, CRIS, അല്ലെങ്കിൽ ഇന്ത്യൻ റെയിൽവേയുമായി ബന്ധമില്ല. എല്ലാ ക്ലോക്ക് റൂം ബുക്കിംഗുകളും ട്രെയിൻ ടിക്കറ്റുകളും അംഗീകൃത റെയിൽവേ കൗണ്ടറുകളിലൂടെയോ ഔദ്യോഗിക IRCTC ചാനലുകളിലൂടെയോ മാത്രമേ പൂർത്തിയാക്കാവൂ._
 

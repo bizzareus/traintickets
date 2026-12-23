@@ -67,7 +67,7 @@ Rajdhani మరుసటి రోజు ఉదయం లేదా మధ్య�
 
 - [Rajdhani Express చార్ట్ తయారీ సమయం (అన్ని రైళ్లు)](/chart-times/rajdhani-express)
 - [12423 Dibrugarh Rajdhani చార్ట్ తయారీ సమయాలను ట్రాక్ చేయండి](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 Mumbai Tejas Rajdhani చార్ట్ తయారీ సమయాలను ట్రాక్ చేయండి](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 Mumbai Tejas Rajdhani చార్ట్ తయారీ సమయాలను ట్రాక్ చేయండి](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani చార్ట్ తయారీ సమయాన్ని ట్రాక్ చేయండి](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 Mumbai Tejas Rajdhani చార్ట్ తయారీ సమయాన్ని ట్రాక్ చేయండి](/chart-times/12952-mmct-tejas-raj-chart-times)
 

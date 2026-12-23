@@ -23,7 +23,7 @@ Your **PNR (Passenger Name Record)** is the unique **10-digit number** printed o
 > - [Search New Delhi ➔ Mumbai Central Trains](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_pnr_status)
 > - [Search KSR Bengaluru ➔ MGR Chennai Central](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_pnr_status)
 > - [Search Howrah ➔ Puri Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_pnr_status)
-> - Inspect coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy), check train charting schedules on [Chart Times](/chart-times), or view leg-by-leg berth availability on [Seat Status](/seat-status).
+> - Inspect coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy), check train charting schedules on [Chart Times](/chart-times), or view leg-by-leg berth availability on [Seat Status](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent railway discovery and PNR analysis tool, NOT IRCTC and NOT Indian Railways. All official ticket bookings, cancellations, and PNR confirmations happen strictly through authorized IRCTC and CRIS railway channels._
 
@@ -132,7 +132,7 @@ Instead of refreshing IRCTC repeatedly or gambling on a high waitlist, combine t
 1. **Estimate Odds & Split Seats on [Smart Seats](/):** Enter your PNR or search your corridor directly (such as [Delhi to Patna](/routes/delhi-to-patna) or [Mumbai to Danapur](/routes/mumbai-to-danapur)) to stitch together two confirmed legs on the exact same train when direct availability shows WL or REGRET.
 2. **Set Automated Alerts on [Chart Times](/chart-times):** Look up your train's exact historical chart preparation timestamp (~8 to 10 hours before departure, or 20:00–21:00 IST the previous evening for pre-14:00 departures) and set a free alert so you never miss the release window.
 3. **Grab 10% Off Current Availability (`CURR_AVBL`):** Right after first charting, unallocated VIP, Defence, and Emergency Quota berths open as `CURR_AVBL` at a **10% basic fare discount** up to 30 minutes before departure. Check visual coach openings on [Chart Vacancy](/chart-vacancy).
-4. **Spot En-Route Openings on [Seat Status](/seat-status):** Inspect exact station-to-station occupancy for individual seats so you know which berths open up midway during a running journey.
+4. **Spot En-Route Openings on [Seat Status](/chart-vacancy):** Inspect exact station-to-station occupancy for individual seats so you know which berths open up midway during a running journey.
 
 ---
 

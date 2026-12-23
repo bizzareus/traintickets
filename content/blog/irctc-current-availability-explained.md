@@ -199,7 +199,7 @@ Sold-out direct routes often still have open intermediate segments hiding inside
 
 1. **Find Contiguous Split Berths on Smart Seats:** When a direct berth from Station A to Station C is exhausted, [Smart Seats](/) pairs two confirmed legs on the exact same train (Station A to B in one berth, Station B to C in another) so you never step off the train.
 2. **Scan Physical Coach Maps on Chart Vacancy:** Open the [Chart Vacancy Map](/chart-vacancy) right after first chart finalization to spot exact coach-by-coach vacant berths between intermediate stations.
-3. **Check Live Berth Legs on Seat Status:** Look up station-to-station occupancy via [Seat Status](/seat-status) to see where seated passengers deboard along your corridor before requesting an onboard upgrade from the TTE.
+3. **Check Live Berth Legs on Seat Status:** Look up station-to-station occupancy via [Seat Status](/chart-vacancy) to see where seated passengers deboard along your corridor before requesting an onboard upgrade from the TTE.
 4. **Check Corridor Alternatives:** Compare parallel trains and connecting routes on [Delhi to Patna Trains](/routes/delhi-to-patna) and [Mumbai to Danapur Trains](/routes/mumbai-to-danapur).
 
 ---

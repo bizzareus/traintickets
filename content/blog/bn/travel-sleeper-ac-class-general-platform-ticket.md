@@ -158,7 +158,7 @@ Travelling Ticket Examiners (TTEs) স্লিপার করিডোরে �
 
 ### 4. Chart Vacancy ও Seat Status-এ লাইভ খালি বার্থ যাচাই করুন
 
-ট্রেনে ওঠার আগে বা TTE-এর সাথে কথা বলার আগে, [Chart Vacancy](/chart-vacancy)-তে কোচ-ভিত্তিক খালি বার্থ পরীক্ষা করুন বা [Seat Status](/seat-status)-এ লেগ-ভিত্তিক বার্থ প্রাপ্যতা দেখুন এবং [Chart Times](/chart-times)-এর মাধ্যমে যাত্রার দিনের অ্যালার্ট সেট করুন।
+ট্রেনে ওঠার আগে বা TTE-এর সাথে কথা বলার আগে, [Chart Vacancy](/chart-vacancy)-তে কোচ-ভিত্তিক খালি বার্থ পরীক্ষা করুন বা [Seat Status](/chart-vacancy)-এ লেগ-ভিত্তিক বার্থ প্রাপ্যতা দেখুন এবং [Chart Times](/chart-times)-এর মাধ্যমে যাত্রার দিনের অ্যালার্ট সেট করুন।
 
 ---
 

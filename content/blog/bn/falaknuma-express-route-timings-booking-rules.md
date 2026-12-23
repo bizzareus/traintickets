@@ -25,7 +25,7 @@ tags:
 > - [হাওড়া ➔ বিশাখাপত্তনম এক্সপ্রেস বার্থ খুঁজুন](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [ভুবনেশ্বর ➔ সেকেন্দ্রাবাদ ট্রেন খুঁজুন](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [বিশাখাপত্তনম ➔ সেকেন্দ্রাবাদ সিট খুঁজুন](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - [12703 Falaknuma Exp](/trains/12703) ও [12704 Falaknuma Sf Ex](/trains/12704)-এ পূর্ণ সময়সূচি দেখুন, অথবা [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) এবং [Chart Vacancy](/chart-vacancy)-তে চার্ট ট্র্যাক করুন।
+> - [12703 Falaknuma Exp](/trains/12703-falaknuma-exp) ও [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex)-এ পূর্ণ সময়সূচি দেখুন, অথবা [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) এবং [Chart Vacancy](/chart-vacancy)-তে চার্ট ট্র্যাক করুন।
 >
 > _দাবিত্যাগ: LastBerth একটি স্বাধীন সার্চ ও অ্যানালিটিক্স প্ল্যাটফর্ম। এটি IRCTC বা ভারতীয় রেলের সাথে যুক্ত নয়। সমস্ত সরকারি ট্রেন বুকিং অনুমোদিত IRCTC পোর্টালের মাধ্যমেই সম্পন্ন করতে হবে।_
 
@@ -153,7 +153,7 @@ Tatkal বুকিং **উৎস স্টেশন থেকে যাত্�
 
 ### Falaknuma Express-এর সব স্টপ ও ফাঁকা বার্থ কোথায় দেখা যাবে?
 
-[12703 ট্রেন পেজ](/trains/12703) ও [12704 ট্রেন পেজ](/trains/12704)-এ সম্পূর্ণ স্টপেজ দেখুন এবং [Chart Vacancy](/chart-vacancy)-তে চার্ট-পরবর্তী খালি আসন পরীক্ষা করুন।
+[12703 ট্রেন পেজ](/trains/12703-falaknuma-exp) ও [12704 ট্রেন পেজ](/trains/12704-falaknuma-sf-ex)-এ সম্পূর্ণ স্টপেজ দেখুন এবং [Chart Vacancy](/chart-vacancy)-তে চার্ট-পরবর্তী খালি আসন পরীক্ষা করুন।
 
 ---
 

@@ -16,7 +16,7 @@ tags:
 > **हावड़ा से उत्तर भारत**
 >
 > - [हावड़ा से कालका खोजें](/?from=HWH&to=KLK&fromName=Howrah%20Jn&toName=Kalka&src=blog_netaji)
-> - [12311 समयसारणी](/trains/12311)
+> - [12311 समयसारणी](/trains/12311-netaji-express)
 > - सिर्फ दिल्ली चाहिए तो [कोलकाता से दिल्ली रूट](/routes/kolkata-to-delhi)
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज मंच है। यह IRCTC या भारतीय रेल से संबद्ध नहीं है।_

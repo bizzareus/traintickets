@@ -25,7 +25,7 @@ tags:
 > - [KSR बेंगळुरू ➔ कोईम्बतूर जं. गाड्या शोधा](/?from=SBC&to=CBE&fromName=KSR%20Bengaluru&toName=Coimbatore%20Jn&src=blog_ers_sbc_vb)
 > - [कोईम्बतूर जं. ➔ एर्नाकुलम जं. गाड्या शोधा](/?from=CBE&to=ERS&fromName=Coimbatore%20Jn&toName=Ernakulam%20Jn&src=blog_ers_sbc_vb)
 > - [KSR बेंगळुरू ➔ त्रिशूर गाड्या शोधा](/?from=SBC&to=TCR&fromName=KSR%20Bengaluru&toName=Thrissur&src=blog_ers_sbc_vb)
-> - [26651 वेळापत्रक](/trains/26651), [26652 वेळापत्रक](/trains/26652), [26651 अधिकृत मेनू व दर](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), आणि [Chart Vacancy](/chart-vacancy) पहा.
+> - [26651 वेळापत्रक](/trains/26651-ers-vandebharat), [26652 वेळापत्रक](/trains/26652-sbc-vande-bharat), [26651 अधिकृत मेनू व दर](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), आणि [Chart Vacancy](/chart-vacancy) पहा.
 >
 > _अस्वीकरण: LastBerth हे एक स्वतंत्र शोध आणि विश्लेषण व्यासपीठ आहे. हे IRCTC किंवा भारतीय रेल्वेशी संलग्न नाही. सर्व अधिकृत ट्रेन बुकिंग केवळ अधिकृत IRCTC पोर्टलवरूनच पूर्ण करावे._
 

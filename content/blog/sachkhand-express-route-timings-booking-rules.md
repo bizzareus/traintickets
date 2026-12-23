@@ -25,7 +25,7 @@ tags:
 > - [Search New Delhi ➔ Amritsar Jn Trains](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [Search Bhopal Jn ➔ New Delhi Express Berths](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [Search Nanded ➔ New Delhi Confirmed Tickets](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - Check full halts on [12715 Sachkhand Sf Ex](/trains/12715) and [12716 Sachkhand Exp](/trains/12716), or track charting on [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) and [Chart Vacancy](/chart-vacancy).
+> - Check full halts on [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) and [12716 Sachkhand Exp](/trains/12716-sachkhand-exp), or track charting on [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) and [Chart Vacancy](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent search and analytics platform. It is not affiliated with IRCTC or Indian Railways. All official bookings must be completed through authorized IRCTC portals._
 
@@ -148,7 +148,7 @@ Yes, long-distance trains on the 2,000+ km `NED–ASR` corridor carry catering s
 
 ### Where can I check full station halts and live chart vacancy for 12715/12716?
 
-Open the [12715 Train Page](/trains/12715) or [12716 Train Page](/trains/12716) for all stops, check station-wise chart rules on [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times), and inspect empty berths on [Chart Vacancy](/chart-vacancy).
+Open the [12715 Train Page](/trains/12715-sachkhand-sf-ex) or [12716 Train Page](/trains/12716-sachkhand-exp) for all stops, check station-wise chart rules on [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times), and inspect empty berths on [Chart Vacancy](/chart-vacancy).
 
 ---
 

@@ -98,7 +98,7 @@ Because many Jan Shatabdi trains are early-morning intercity departures (between
 
 1. **Book `CURR_AVBL` at 10% Off:** A **current available ticket** is a 100% confirmed seat with an assigned coach and seat number released post-charting at a **10% base fare discount**, with zero Tatkal surcharge.
 2. **Use Smart Seats Split Ticketing:** High-demand intercity legs often sell out end-to-end while intermediate segments sit empty. [LastBerth Smart Seats](/) checks vacant overlapping legs on the same Jan Shatabdi rake so you stay onboard legally with two confirmed tickets.
-3. **Verify Coach Seating on Running Trains:** Need to switch or find an empty seat mid-journey? Check exact station-by-station empty seat spans on [Coach Journey Lookup](/seat-status).
+3. **Verify Coach Seating on Running Trains:** Need to switch or find an empty seat mid-journey? Check exact station-by-station empty seat spans on [Coach Journey Lookup](/chart-vacancy).
 
 ---
 

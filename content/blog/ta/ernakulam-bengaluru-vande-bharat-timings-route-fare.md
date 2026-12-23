@@ -25,7 +25,7 @@ tags:
 > - [KSR பெங்களூரு ➔ கோயம்புத்தூர் ஜங். ரயில்களைத் தேடுங்கள்](/?from=SBC&to=CBE&fromName=KSR%20Bengaluru&toName=Coimbatore%20Jn&src=blog_ers_sbc_vb)
 > - [கோயம்புத்தூர் ஜங். ➔ எர்ணாகுளம் ஜங். ரயில்களைத் தேடுங்கள்](/?from=CBE&to=ERS&fromName=Coimbatore%20Jn&toName=Ernakulam%20Jn&src=blog_ers_sbc_vb)
 > - [KSR பெங்களூரு ➔ திருச்சூர் ரயில்களைத் தேடுங்கள்](/?from=SBC&to=TCR&fromName=KSR%20Bengaluru&toName=Thrissur&src=blog_ers_sbc_vb)
-> - [26651 நேர அட்டவணை](/trains/26651), [26652 நேர அட்டவணை](/trains/26652), [26651 அதிகாரப்பூர்வ உணவுப் பட்டியல் & கட்டணம்](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), மற்றும் [Chart Vacancy](/chart-vacancy) ஆகியவற்றைப் பாருங்கள்.
+> - [26651 நேர அட்டவணை](/trains/26651-ers-vandebharat), [26652 நேர அட்டவணை](/trains/26652-sbc-vande-bharat), [26651 அதிகாரப்பூர்வ உணவுப் பட்டியல் & கட்டணம்](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), மற்றும் [Chart Vacancy](/chart-vacancy) ஆகியவற்றைப் பாருங்கள்.
 >
 > _பொறுப்புத் துறப்பு: LastBerth என்பது ஒரு சுயாதீன தேடல் மற்றும் பகுப்பாய்வு தளமாகும். இது IRCTC அல்லது இந்திய ரயில்வேயுடன் இணைந்ததல்ல. அனைத்து அதிகாரப்பூர்வ ரயில் முன்பதிவுகளும் அங்கீகரிக்கப்பட்ட IRCTC போர்ட்டல்கள் மூலமாக மட்டுமே செய்யப்பட வேண்டும்._
 

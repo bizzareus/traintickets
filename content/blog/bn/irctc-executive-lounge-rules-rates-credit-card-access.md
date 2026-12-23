@@ -129,7 +129,7 @@ IRCTC Executive Lounges প্রধান রেলওয়ে স্টেশ
 
 ### Can you sleep overnight in an IRCTC Executive Lounge?
 
-আপনি মোট ঘণ্টার থাকার চার্জ প্রদান করে রাতের জন্য থাকতে পারেন, তবে লাউঞ্জগুলি সম্পূর্ণ বিছানা নয় বরং আর্মচেয়ার এবং রিক্লাইনিং আসন দিয়ে ডিজাইন করা হয়েছে। সম্পূর্ণ বিছানায় নিবেদিত রাতের ঘুমের জন্য, স্টেশন প্রাঙ্গণে একটি [IRCTC Retiring Room or Dormitory](/irctc-retiring-room-booking-rules-dormitory) বুক করার কথা বিবেচনা করুন।
+আপনি মোট ঘণ্টার থাকার চার্জ প্রদান করে রাতের জন্য থাকতে পারেন, তবে লাউঞ্জগুলি সম্পূর্ণ বিছানা নয় বরং আর্মচেয়ার এবং রিক্লাইনিং আসন দিয়ে ডিজাইন করা হয়েছে। সম্পূর্ণ বিছানায় নিবেদিত রাতের ঘুমের জন্য, স্টেশন প্রাঙ্গণে একটি [IRCTC Retiring Room or Dormitory](/blog/irctc-retiring-room-booking-rules-dormitory) বুক করার কথা বিবেচনা করুন।
 
 ### What documents are required to enter the Executive Lounge?
 

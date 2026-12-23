@@ -23,7 +23,7 @@ tags:
 > - [Search Secunderabad ➔ Hazrat Nizamuddin Trains](/?from=SC&to=NZM&fromName=Secunderabad%20Jn&toName=H%20Nizamuddin&src=blog_duronto)
 > - [Search Sealdah ➔ New Delhi Express Berths](/?from=SDAH&to=NDLS&fromName=Sealdah&toName=New%20Delhi&src=blog_duronto)
 > - [Search Pune Jn ➔ Howrah Trunk Trains](/?from=PUNE&to=HWH&fromName=Pune%20Jn&toName=Howrah%20Jn&src=blog_duronto)
-> - Compare [Duronto Express Food Menu & Tariffs](/irctc-train-food-menu/duronto), inspect vacant berths on [Chart Vacancy](/chart-vacancy), or track charting on [Chart Times](/chart-times).
+> - Compare [Duronto Express Food Menu & Tariffs](/irctc-train-food-menu/duronto-express-food-menu-prices), inspect vacant berths on [Chart Vacancy](/chart-vacancy), or track charting on [Chart Times](/chart-times).
 >
 > _Disclaimer: LastBerth is an independent search and analytics platform. It is not affiliated with IRCTC or Indian Railways. All official train bookings must be completed through authorized IRCTC portals._
 
@@ -85,7 +85,7 @@ Only the first 10% of seats in `2A`, `3A`, `3E`, and `SL` sell at standard base 
 
 **Catering on Duronto Express is not free; prepaid meal charges are bundled by default into your ticket fare unless you explicitly select "No Food" during booking. Opting out removes the meal surcharge from your total fare, applies to every passenger on that PNR, and cannot be reversed later on IRCTC.**
 
-Meal costs vary by journey duration and meal count (morning tea, breakfast, lunch, evening snacks, dinner). You can review itemized tariffs on the [Duronto Food Menu Guide](/irctc-train-food-menu/duronto).
+Meal costs vary by journey duration and meal count (morning tea, breakfast, lunch, evening snacks, dinner). You can review itemized tariffs on the [Duronto Food Menu Guide](/irctc-train-food-menu/duronto-express-food-menu-prices).
 
 - **How to Opt Out:** On the passenger details screen, choose **"No Food"** (or untick catering) before checkout to save several hundred rupees per passenger.
 - **Onboard Ordering:** If you opted out and later get hungry, you can order paid meals from IRCTC e-Catering partners or purchase standard pantry items onboard subject to availability.

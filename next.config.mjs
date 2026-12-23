@@ -97,6 +97,27 @@ export default function configFactory(phase) {
           destination: "/",
           statusCode: 308,
         },
+        {
+          source: "/blog/irctc-vikalp-scheme-guide",
+          destination: "/blog/irctc-vikalp-scheme-explained",
+          statusCode: 308,
+        },
+        {
+          source: "/blog/:lang(mr|hi|bn|ta|te|ml)/irctc-vikalp-scheme-guide",
+          destination: "/blog/:lang/irctc-vikalp-scheme-explained",
+          statusCode: 308,
+        },
+        {
+          source: "/irctc-retiring-room-booking-rules-dormitory",
+          destination: "/blog/irctc-retiring-room-booking-rules-dormitory",
+          statusCode: 308,
+        },
+        {
+          source: "/irctc-train-food-menu/duronto",
+          destination:
+            "/irctc-train-food-menu/duronto-express-food-menu-prices",
+          statusCode: 308,
+        },
       ];
     },
     async headers() {

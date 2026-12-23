@@ -29,16 +29,28 @@ export type FaqEntry = {
 };
 
 /**
+ * Matches FAQ section H2 headings across English and supported regional
+ * editions (hi, mr, bn, ta, te, ml) for both FAQPage JSON-LD extraction and
+ * mid-article CTA placement.
+ */
+export const FAQ_HEADING_PATTERN =
+  /faq|common.*question|frequently asked questions|booking questions, answered|अक्सर पूछे जाने वाले|वारंवार विचारले जाणारे|সাধারণ জিজ্ঞাস|அடிக்கடி கேட்கப்படும்|తరచుగా అడిగే|സാധാരണയായി ചോദിക്കുന്ന|प्रश्नों के उत्तर|प्रश्न, उत्तरले|প্রশ্নের উত্তর|கேள்விகள்|ప్రశ్నలు|ചോദ്യങ്ങൾ/i;
+
+export function isFaqHeadingLine(line: string): boolean {
+  const trimmed = line.trim();
+  return /^##\s+/.test(trimmed) && FAQ_HEADING_PATTERN.test(trimmed);
+}
+
+/**
  * Extracts FAQ question/answer pairs from blog markdown content.
- * Looks for H3 headings (### ) within an FAQ section (identified by an H2
- * containing "FAQ" or "Common Booking Questions"). Each H3 is treated as a
- * question, and all text until the next heading or section break is the answer.
+ * Looks for H3 headings (### ) within an FAQ section (identified via
+ * `isFaqHeadingLine`). Each H3 is treated as a question, and all text until
+ * the next heading or section break is the answer.
  */
 export function parseFaqFromMarkdown(markdown: string): FaqEntry[] {
   const lines = markdown.split("\n");
   const entries: FaqEntry[] = [];
 
-  // Find the FAQ section start (H2 containing "FAQ" or "Common Booking Questions")
   let inFaqSection = false;
   let currentQuestion: string | null = null;
   let currentAnswerLines: string[] = [];
@@ -58,15 +70,15 @@ export function parseFaqFromMarkdown(markdown: string): FaqEntry[] {
     const trimmed = line.trim();
 
     // Detect FAQ section start
-    if (/^## /.test(trimmed) && /faq|common.*question/i.test(trimmed)) {
+    if (isFaqHeadingLine(trimmed)) {
       inFaqSection = true;
       continue;
     }
 
     if (!inFaqSection) continue;
 
-    // End of FAQ section (another H2 or horizontal rule followed by H2)
-    if (/^## /.test(trimmed) && !/faq|common.*question/i.test(trimmed)) {
+    // End of FAQ section (another H2)
+    if (/^##\s+/.test(trimmed) && !FAQ_HEADING_PATTERN.test(trimmed)) {
       flushEntry();
       break;
     }

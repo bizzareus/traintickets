@@ -48,7 +48,6 @@ Don't aim for Nov 12 travel — too tight. Nov 9–10 is my sweet spot, less cro
 
 **3. Check alternative route splits.** When direct bookings show REGRET, check smart split-route combinations on [Get Confirmed Tickets](/) — intermediate stations often have empty confirmed berths waiting on the same train. Keep IRCTC logged in.
 
-![Smart Seats Split Booking Example: Chhath Puja Travel](/images/blog/chhath-smart-seats-example.png)
 _Two greens instead of one red REGRET — same train, shift berths midway._
 
 ---
@@ -67,7 +66,6 @@ Re-search your date (quotas move daily), but these breaks repeat every Chhath:
 - Train **12566 Bihar Sampark Kranti**, NDLS → DBG, REGRET/WL 250+? Seen worse.
 - Break: **NDLS → Gorakhpur (GKP)** confirmed + **Gorakhpur → DBG** confirmed. Gorakhpur halt is long enough for chai + leg-stretch. My cousin reached Darbhanga Kharna morning this way in 2024 — his mother cried. Real story.
 
-![Smart Seats Split Booking Example: Delhi to Muzaffarpur](/images/blog/chhath-smart-seats-delhi-muzaffarpur.png)
 _North-Bihar splits usually break at Gorakhpur._
 
 ### Mumbai → Danapur / Patna
@@ -75,7 +73,6 @@ _North-Bihar splits usually break at Gorakhpur._
 - Train **12141 LTT → Patliputra**, 3AC + Sleeper REGRET? Mumbai's Chhath crowd (Dadar, Kalyan, Thane) fills it fast.
 - Break: **LTT → Jabalpur (JBP)** confirmed + **Jabalpur → Patliputra/DNR** confirmed. Same train. Jabalpur sounds random — that's exactly why seats sit empty there. Shuffle berths half-asleep, wake up in Bihar.
 
-![Smart Seats Split Booking Example: Mumbai to Danapur](/images/blog/chhath-smart-seats-mumbai-danapur.png)
 _Mumbai splits look odd on map, feel normal in the train._
 
 ---

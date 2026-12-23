@@ -203,7 +203,7 @@ When direct point-to-point tickets are sold out, seasoned travelers rely on four
 2. **Current Availability (`CURR_AVBL`):** Tickets labeled `CURR_AVBL` are 100% fully confirmed seats that release into the reservation system after the first reservation chart is prepared (roughly 8 hours before departure, or around 20:00 to 21:00 IST the previous evening for trains departing before 14:00, and closing 30 minutes before departure).
 3. **Inspect Real-Time Vacancy Layouts:** Check the [Chart Vacancy Map](/chart-vacancy) to view physical coach diagrams showing vacant berths across all classes after charting.
 4. **Set Up Chart Preparation Alerts:** Use [Chart Preparation Times & Alerts](/chart-times) to monitor historical charting schedules for your specific train and receive automated alerts when berths become available.
-5. **Mid-Route Berth Reallocation:** With [Seat Status Coach Journey Lookup](/seat-status), you can look up exactly which station-to-station stretch any berth is occupied for, helping you request unbooked segments from the onboard Travelling Ticket Examiner (TTE).
+5. **Mid-Route Berth Reallocation:** With [Seat Status Coach Journey Lookup](/chart-vacancy), you can look up exactly which station-to-station stretch any berth is occupied for, helping you request unbooked segments from the onboard Travelling Ticket Examiner (TTE).
 
 Remember that under Section 138 of the Railways Act (Jan Vishwas Act 2026), boarding a reserved coach with an unconfirmed, auto-cancelled waitlist e-ticket is strictly illegal and subject to an on-the-spot flat fine of ₹500 plus single fare difference.
 

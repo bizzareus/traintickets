@@ -159,58 +159,58 @@ LastBerth এই সময়ের জানালাটিকে তিনট�
 
 0 দিয়ে শুরু হওয়া নম্বরগুলি উৎসব এবং ঘোষণা বিশেষগুলি অস্থায়ী নম্বর সহ, তাই সেগুলি স্থায়ী সময়সূচীতে বা LastBerth সময়সূচী পৃষ্ঠায় এখনও প্রদর্শিত হয় না। সেগুলি অফিসিয়াল [NTES পোর্টাল](https://enquiry.indianrail.gov.in/mntes) এ লাইভ ট্র্যাক করুন, এবং বুকিংয়ের বিস্তারিত জানার জন্য আমাদের [উৎসব বিশেষের তালিকা](/special-trains) চেক করুন।
 
-| ট্রেন                                                        | রুট                                                                 |
-| :----------------------------------------------------------- | :------------------------------------------------------------------ |
-| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)   | ইন্দোর ➔ ত্রিবান্দ্রন উত্তর                                         |
-| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)       | সিকন্দরাবাদ ➔ হিসার                                                 |
-| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)   | ভুবনেশ্বর ➔ SMVT বেঙ্গালুরু                                         |
-| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)   | ত্রিবান্দ্রন উত্তর ➔ অমৃতসর                                         |
-| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)   | মুম্বাই LTT ➔ ভুবনেশ্বর                                             |
-| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)           | সিকন্দরাবাদ ➔ মুম্বাই LTT                                           |
-| **09324** (0-সিরিজ বিশেষ)                                    | [উৎসব বিশেষের তালিকা](/special-trains)                              |
-| [**22104 Ltt Express**](/trains/22104-ltt-express)           | অযোধ্যা ক্যান্ট ➔ মুম্বাই LTT                                       |
-| **09011** (0-সিরিজ বিশেষ)                                    | [উৎসব বিশেষের তালিকা](/special-trains)                              |
-| **09426** (0-সিরিজ বিশেষ)                                    | [উৎসব বিশেষের তালিকা](/special-trains)                              |
-| **08610** (0-সিরিজ বিশেষ)                                    | [উৎসব বিশেষের তালিকা](/special-trains)                              |
-| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)   | কাকিনাডা পোর্ট ➔ মুম্বাই LTT                                        |
-| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)       | ইয়েসভন্তপুর ➔ কোরবা                                                |
-| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)   | এইচ সাহিব নান্দেদ ➔ অ্যাম্ব অ্যান্ডৌরা                              |
-| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)         | ভুবনেশ্বর নিউ ➔ চার্লাপল্লি                                         |
-| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)     | রাজেন্দ্র নগর ➔ নতুন দিল্লি                                         |
-| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)     | সুরাট ➔ বান্দ্রা টার্মিনাস                                          |
-| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)           | মাইসুরু ➔ কাকিনাডা টাউন                                             |
-| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)     | হাওড়া ➔ চেন্নাই সেন্ট্রাল                                          |
-| **13038**                                                    | [লাইভ ট্র্যাক করুন NTES-এ](https://enquiry.indianrail.gov.in/mntes) |
-| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)       | হাওড়া ➔ SMVT বেঙ্গালুরু                                            |
-| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)       | হারিদ্বার ➔ মুম্বাই LTT                                             |
-| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp) | হাওড়া ➔ SMVT বেঙ্গালুরু                                            |
-| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)   | মুম্বাই LTT ➔ ত্রিবান্দ্রন উত্তর                                    |
-| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)     | চেন্নাই সেন্ট্রাল ➔ হাওড়া                                          |
-| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)     | চেন্নাই সেন্ট্রাল ➔ মঙ্গলুরু                                        |
-| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)         | ত্রিবান্দ্রন ➔ হাজরত নিজামুদ্দিন                                    |
-| [**22955 Kutch Express**](/trains/22955-kutch-express)       | বান্দ্রা টার্মিনাস ➔ ভূজ                                            |
-| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)           | মাদগাঁও ➔ চণ্ডীগড়                                                  |
-| **13201**                                                    | [লাইভ ট্র্যাক করুন NTES-এ](https://enquiry.indianrail.gov.in/mntes) |
-| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)   | SMVT বেঙ্গালুরু ➔ হাওড়া                                            |
-| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)           | জয়নগর ➔ মুম্বাই LTT                                                |
-| [**12919 Malwa Express**](/trains/12919-malwa-express)       | ডঃ আম্বেদকর নগর ➔ শ্রী মাতা বৈষ্ণোদেবী কাটরা                        |
-| [**17016 Visakha Exp**](/trains/17016-visakha-exp)           | সিকন্দরাবাদ ➔ ভুবনেশ্বর নিউ                                         |
-| **02564** (0-সিরিজ বিশেষ)                                    | [উৎসব বিশেষের তালিকা](/special-trains)                              |
-| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)       | বান্দ্রা টার্মিনাস ➔ দিল্লি সারাই রোহিলা                            |
-| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)   | বিশাখাপত্তনম ➔ মুম্বাই LTT                                          |
-| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)           | ভাস্কো দা গামা ➔ ইয়েসভন্তপুর                                       |
-| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)   | KSR বেঙ্গালুরু ➔ কন্যাকুমারী                                        |
-| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-exp)   | চেন্নাই সেন্ট্রাল ➔ নতুন দিল্লি                                     |
-| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)     | মুম্বাই CSMT ➔ হাওড়া                                               |
-| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp) | মঙ্গলুরু ➔ থানে                                                     |
-| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)   | বিশাখাপত্তনম ➔ লিংগামপল্লি                                          |
-| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)   | অমৃতসর ➔ বিলাসপুর                                                   |
-| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)   | লখনউ ➔ নতুন দিল্লি                                                  |
-| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)     | জাবালপুর ➔ হাওড়া                                                   |
-| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)   | লিংগামপল্লি ➔ কাকিনাডা টাউন                                         |
-| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)           | হারিদ্বার ➔ বান্দ্রা টার্মিনাস                                      |
-| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)     | মুম্বাই সেন্ট্রাল ➔ জয়পুর                                          |
-| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)     | লিংগামপল্লি ➔ বিশাখাপত্তনম                                          |
+| ট্রেন                                                          | রুট                                                                 |
+| :------------------------------------------------------------- | :------------------------------------------------------------------ |
+| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)     | ইন্দোর ➔ ত্রিবান্দ্রন উত্তর                                         |
+| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)         | সিকন্দরাবাদ ➔ হিসার                                                 |
+| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)     | ভুবনেশ্বর ➔ SMVT বেঙ্গালুরু                                         |
+| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)     | ত্রিবান্দ্রন উত্তর ➔ অমৃতসর                                         |
+| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)     | মুম্বাই LTT ➔ ভুবনেশ্বর                                             |
+| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)             | সিকন্দরাবাদ ➔ মুম্বাই LTT                                           |
+| **09324** (0-সিরিজ বিশেষ)                                      | [উৎসব বিশেষের তালিকা](/special-trains)                              |
+| [**22104 Ltt Express**](/trains/22104-ltt-express)             | অযোধ্যা ক্যান্ট ➔ মুম্বাই LTT                                       |
+| **09011** (0-সিরিজ বিশেষ)                                      | [উৎসব বিশেষের তালিকা](/special-trains)                              |
+| **09426** (0-সিরিজ বিশেষ)                                      | [উৎসব বিশেষের তালিকা](/special-trains)                              |
+| **08610** (0-সিরিজ বিশেষ)                                      | [উৎসব বিশেষের তালিকা](/special-trains)                              |
+| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)     | কাকিনাডা পোর্ট ➔ মুম্বাই LTT                                        |
+| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)         | ইয়েসভন্তপুর ➔ কোরবা                                                |
+| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)     | এইচ সাহিব নান্দেদ ➔ অ্যাম্ব অ্যান্ডৌরা                              |
+| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)           | ভুবনেশ্বর নিউ ➔ চার্লাপল্লি                                         |
+| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)       | রাজেন্দ্র নগর ➔ নতুন দিল্লি                                         |
+| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)       | সুরাট ➔ বান্দ্রা টার্মিনাস                                          |
+| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)             | মাইসুরু ➔ কাকিনাডা টাউন                                             |
+| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)       | হাওড়া ➔ চেন্নাই সেন্ট্রাল                                          |
+| **13038**                                                      | [লাইভ ট্র্যাক করুন NTES-এ](https://enquiry.indianrail.gov.in/mntes) |
+| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)         | হাওড়া ➔ SMVT বেঙ্গালুরু                                            |
+| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)         | হারিদ্বার ➔ মুম্বাই LTT                                             |
+| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp)   | হাওড়া ➔ SMVT বেঙ্গালুরু                                            |
+| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)     | মুম্বাই LTT ➔ ত্রিবান্দ্রন উত্তর                                    |
+| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)       | চেন্নাই সেন্ট্রাল ➔ হাওড়া                                          |
+| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)       | চেন্নাই সেন্ট্রাল ➔ মঙ্গলুরু                                        |
+| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)           | ত্রিবান্দ্রন ➔ হাজরত নিজামুদ্দিন                                    |
+| [**22955 Kutch Express**](/trains/22955-kutch-express)         | বান্দ্রা টার্মিনাস ➔ ভূজ                                            |
+| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)             | মাদগাঁও ➔ চণ্ডীগড়                                                  |
+| **13201**                                                      | [লাইভ ট্র্যাক করুন NTES-এ](https://enquiry.indianrail.gov.in/mntes) |
+| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)     | SMVT বেঙ্গালুরু ➔ হাওড়া                                            |
+| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)             | জয়নগর ➔ মুম্বাই LTT                                                |
+| [**12919 Malwa Express**](/trains/12919-malwa-express)         | ডঃ আম্বেদকর নগর ➔ শ্রী মাতা বৈষ্ণোদেবী কাটরা                        |
+| [**17016 Visakha Exp**](/trains/17016-visakha-exp)             | সিকন্দরাবাদ ➔ ভুবনেশ্বর নিউ                                         |
+| **02564** (0-সিরিজ বিশেষ)                                      | [উৎসব বিশেষের তালিকা](/special-trains)                              |
+| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)         | বান্দ্রা টার্মিনাস ➔ দিল্লি সারাই রোহিলা                            |
+| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)     | বিশাখাপত্তনম ➔ মুম্বাই LTT                                          |
+| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)             | ভাস্কো দা গামা ➔ ইয়েসভন্তপুর                                       |
+| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)     | KSR বেঙ্গালুরু ➔ কন্যাকুমারী                                        |
+| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-express) | চেন্নাই সেন্ট্রাল ➔ নতুন দিল্লি                                     |
+| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)       | মুম্বাই CSMT ➔ হাওড়া                                               |
+| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp)   | মঙ্গলুরু ➔ থানে                                                     |
+| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)     | বিশাখাপত্তনম ➔ লিংগামপল্লি                                          |
+| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)     | অমৃতসর ➔ বিলাসপুর                                                   |
+| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)     | লখনউ ➔ নতুন দিল্লি                                                  |
+| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)       | জাবালপুর ➔ হাওড়া                                                   |
+| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)     | লিংগামপল্লি ➔ কাকিনাডা টাউন                                         |
+| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)             | হারিদ্বার ➔ বান্দ্রা টার্মিনাস                                      |
+| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)       | মুম্বাই সেন্ট্রাল ➔ জয়পুর                                          |
+| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)       | লিংগামপল্লি ➔ বিশাখাপত্তনম                                          |
 
 ---
 

@@ -67,7 +67,7 @@ Rajdhani Express चे पहिले चार्ट **प्रस्था�
 
 - [Rajdhani Express चार्ट तयारीची वेळ (सर्व गाड्या)](/chart-times/rajdhani-express)
 - [12423 दिब्रुगड Rajdhani चार्ट तयारीच्या वेळा पहा](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 मुंबई Tejas Rajdhani चार्ट तयारीच्या वेळा पहा](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 मुंबई Tejas Rajdhani चार्ट तयारीच्या वेळा पहा](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani चार्ट तयारीची वेळ पहा](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 मुंबई Tejas Rajdhani चार्ट तयारीची वेळ पहा](/chart-times/12952-mmct-tejas-raj-chart-times)
 

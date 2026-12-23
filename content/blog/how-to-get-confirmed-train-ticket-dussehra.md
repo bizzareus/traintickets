@@ -46,7 +46,6 @@ My honest tip? Set a 7:50 AM alarm, IRCTC logged in, passenger master list saved
 
 **3. Grab post-chart leftovers.** After first chart, unused VIP/defence/middle-station seats release as CURR_AVBL — fully confirmed, bookable on IRCTC till ~30 mins before departure. Check [Get Confirmed Tickets](/) right after charting; confirm timing on [Chart Times](/chart-times). I once picked 3AC at 11 PM for a next-morning train. Keep IRCTC logged in, UPI ready.
 
-![Smart Seats Split Booking Example: Dussehra Travel](/images/blog/dussehra-smart-seats-example.png)
 _Split result: two green confirmed legs instead of one red REGRET — same train._
 
 ---
@@ -67,7 +66,6 @@ Vague advice doesn't help at 8 AM, so here are the three I get asked about most.
 - Break: **NDLS → Lucknow** confirmed + **Lucknow → PNBE** confirmed. Same rake.
 - Lucknow halt gives you time to refill water, shift seats. I reached Patna fresh morning for the mela doing exactly this.
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/dussehra-smart-seats-delhi-patna.png)
 _Delhi–Patna splits usually break at Lucknow or DDU — search both._
 
 ### Mumbai → Ahmedabad (Navratri/Dussehra)
@@ -75,7 +73,6 @@ _Delhi–Patna splits usually break at Lucknow or DDU — search both._
 - Train **20901 Vande Bharat**, MMCT → Gandhinagar, CC + Executive REGRET on Navratri weekends? Normal.
 - Break: **MMCT → Surat (ST)** confirmed + **Surat → ADI** confirmed. Same Vande Bharat, 30-second seat swap at Surat.
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/dussehra-smart-seats-mumbai-ahmedabad.png)
 _Short route, so Surat splits open up often._
 
 ---

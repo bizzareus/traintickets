@@ -158,7 +158,7 @@ When end-to-end trains show `REGRET`, intermediate station quotas frequently hol
 
 ### 4. Verify Live Empty Berths on Chart Vacancy & Seat Status
 
-Before boarding or speaking to the TTE, check coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy) or inspect leg-by-leg berth availability on [Seat Status](/seat-status), and set departure-day alerts via [Chart Times](/chart-times).
+Before boarding or speaking to the TTE, check coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy) or inspect leg-by-leg berth availability on [Seat Status](/chart-vacancy), and set departure-day alerts via [Chart Times](/chart-times).
 
 ---
 

@@ -148,7 +148,7 @@ Use [Chart Times](/chart-times) to look up historical chart finalization times f
 
 ### 3. Check Real-Time Vacancy with Seat Status
 
-If you are boarding with a partially confirmed ticket or need an unreserved upgrade, use [Seat Status](/seat-status) to inspect coach vacancy diagrams. This shows you exactly which berth is booked for which station pair, letting you approach the on-board TTE with precise knowledge of which seat falls empty at upcoming halts.
+If you are boarding with a partially confirmed ticket or need an unreserved upgrade, use [Seat Status](/chart-vacancy) to inspect coach vacancy diagrams. This shows you exactly which berth is booked for which station pair, letting you approach the on-board TTE with precise knowledge of which seat falls empty at upcoming halts.
 
 ---
 

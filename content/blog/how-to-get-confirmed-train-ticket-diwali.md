@@ -46,7 +46,6 @@ Missed the window? That's what the rest of this guide is for — specials + spli
 
 **3. Pounce post-chart.** After first chart, leftover VIP/defence/middle-station seats release as CURR_AVBL — confirmed, normal price, bookable till ~30 mins before. Check [Get Confirmed Tickets](/) right after chart (timing on [Chart Times](/chart-times)). My sister grabbed Mumbai–Surat CC at 9 PM for next morning this way. Keep IRCTC logged in + UPI ready — these fly.
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/diwali-smart-seats-delhi-patna.png)
 _Direct REGRET, both halves green and confirmed — same train._
 
 ---
@@ -65,7 +64,6 @@ Quotas change daily, so re-search your date. But these breaks repeat most Diwali
 - Train **12954 August Kranti Rajdhani**, NZM → MMCT, 3AC REGRET? Every year.
 - Break: **NZM → Kota** confirmed + **Kota → MMCT** confirmed. Same Rajdhani. Kota halt is enough to shift; Rajdhani khana makes the extra ticket feel okay.
 
-![Smart Seats Split Booking Example: Delhi to Mumbai](/images/blog/diwali-smart-seats-delhi-mumbai.png)
 _Delhi–Mumbai splits usually break at Kota — less searched, more seats._
 
 ### Mumbai → Ahmedabad (festival weekend)
@@ -73,7 +71,6 @@ _Delhi–Mumbai splits usually break at Kota — less searched, more seats._
 - Train **12009 Shatabdi**, MMCT → ADI, CC REGRET? Gujarati families + office-goers + students all moving together.
 - Break: **MMCT → Surat (ST)** confirmed + **Surat → ADI** confirmed. Same Shatabdi. Barely finish your cutting chai and it's time to shift.
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/diwali-smart-seats-mumbai-ahmedabad.png)
 _Short routes open Surat splits constantly — check it first._
 
 ---

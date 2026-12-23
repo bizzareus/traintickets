@@ -25,7 +25,7 @@ tags:
 > - [ന്യൂഡൽഹി ➔ അമൃത്സർ ജം. ട്രെയിനുകൾ തിരയുക](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [ഭോപ്പാൽ ജം. ➔ ന്യൂഡൽഹി എക്സ്പ്രസ് ബെർത്തുകൾ തിരയുക](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [നാന്ദേഡ് ➔ ന്യൂഡൽഹി കൺഫേംഡ് ടിക്കറ്റുകൾ തിരയുക](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - മുഴുവൻ സ്റ്റോപ്പുകളും [12715 Sachkhand Sf Ex](/trains/12715), [12716 Sachkhand Exp](/trains/12716) എന്നിവയിൽ പരിശോധിക്കുക, അല്ലെങ്കിൽ [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times), [Chart Vacancy](/chart-vacancy) എന്നിവയിൽ ചാർട്ടിംഗ് ട്രാക്ക് ചെയ്യുക.
+> - മുഴുവൻ സ്റ്റോപ്പുകളും [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex), [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) എന്നിവയിൽ പരിശോധിക്കുക, അല്ലെങ്കിൽ [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times), [Chart Vacancy](/chart-vacancy) എന്നിവയിൽ ചാർട്ടിംഗ് ട്രാക്ക് ചെയ്യുക.
 >
 > _നിരാകരണം: LastBerth ഒരു സ്വതന്ത്ര തിരയൽ, വിശകലന പ്ലാറ്റ്‌ഫോമാണ്. ഇത് IRCTC-യുമായോ ഇന്ത്യൻ റെയിൽവേയുമായോ ബന്ധപ്പെട്ടതല്ല. എല്ലാ ഔദ്യോഗിക ബുക്കിംഗുകളും അംഗീകൃത IRCTC പോർട്ടലുകൾ വഴി മാത്രമേ പൂർത്തിയാക്കാവൂ._
 
@@ -148,7 +148,7 @@ Tatkal തുറക്കുന്നത് **ട്രെയിൻ അതിന
 
 ### 12715/12716-ന്റെ മുഴുവൻ സ്റ്റേഷൻ സ്റ്റോപ്പുകളും തത്സമയ ചാർട്ട് ഒഴിവുകളും എവിടെ പരിശോധിക്കാം?
 
-എല്ലാ സ്റ്റോപ്പുകൾക്കുമായി [12715 ട്രെയിൻ പേജ്](/trains/12715) അല്ലെങ്കിൽ [12716 ട്രെയിൻ പേജ്](/trains/12716) തുറക്കുക, സ്റ്റേഷൻ തിരിച്ചുള്ള ചാർട്ട് നിയമങ്ങൾ [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) എന്നതിലും ഒഴിവുള്ള ബെർത്തുകൾ [Chart Vacancy](/chart-vacancy) എന്നതിലും പരിശോധിക്കുക.
+എല്ലാ സ്റ്റോപ്പുകൾക്കുമായി [12715 ട്രെയിൻ പേജ്](/trains/12715-sachkhand-sf-ex) അല്ലെങ്കിൽ [12716 ട്രെയിൻ പേജ്](/trains/12716-sachkhand-exp) തുറക്കുക, സ്റ്റേഷൻ തിരിച്ചുള്ള ചാർട്ട് നിയമങ്ങൾ [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) എന്നതിലും ഒഴിവുള്ള ബെർത്തുകൾ [Chart Vacancy](/chart-vacancy) എന്നതിലും പരിശോധിക്കുക.
 
 ---
 

@@ -81,7 +81,7 @@ tags:
 | **SBC**    | KSR বেঙ্গালুরু সিটি জংশন                | পৌঁছায়: 08:50 IST (দিন 2)      | ছাড়ে: 20:45 IST (দিন 1)         | 1,134 কিমি |
 
 - [11301 উদ্যান এক্সপ্রেস চার্ট সময় দেখুন](/chart-times/11301-udyan-express-chart-times)
-- [11302 উদ্যান এক্সপ্রেস চার্ট সময় দেখুন](/chart-times/11302-udyan-express-chart-times)
+- [11302 উদ্যান এক্সপ্রেস চার্ট সময় দেখুন](/chart-times/11302-udyan-exp-chart-times)
 
 ---
 

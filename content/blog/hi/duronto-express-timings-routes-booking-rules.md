@@ -23,7 +23,7 @@ tags:
 > - [Secunderabad ➔ Hazrat Nizamuddin ट्रेनें खोजें](/?from=SC&to=NZM&fromName=Secunderabad%20Jn&toName=H%20Nizamuddin&src=blog_duronto)
 > - [Sealdah ➔ New Delhi Express बर्थ खोजें](/?from=SDAH&to=NDLS&fromName=Sealdah&toName=New%20Delhi&src=blog_duronto)
 > - [Pune Jn ➔ Howrah ट्रंक ट्रेनें खोजें](/?from=PUNE&to=HWH&fromName=Pune%20Jn&toName=Howrah%20Jn&src=blog_duronto)
-> - [Duronto Express भोजन मेनू और शुल्क](/irctc-train-food-menu/duronto) की तुलना करें, [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, या [Chart Times](/chart-times) पर चार्टिंग ट्रैक करें।
+> - [Duronto Express भोजन मेनू और शुल्क](/irctc-train-food-menu/duronto-express-food-menu-prices) की तुलना करें, [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, या [Chart Times](/chart-times) पर चार्टिंग ट्रैक करें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज और एनालिटिक्स प्लेटफॉर्म है। यह IRCTC या भारतीय रेलवे से संबद्ध नहीं है। सभी आधिकारिक ट्रेन बुकिंग अधिकृत IRCTC पोर्टल के माध्यम से ही पूरी की जानी चाहिए।_
 
@@ -85,7 +85,7 @@ tags:
 
 **Duronto Express में कैटरिंग मुफ्त नहीं है; जब तक आप बुकिंग के दौरान स्पष्ट रूप से "No Food" नहीं चुनते, तब तक प्रीपेड भोजन शुल्क डिफ़ॉल्ट रूप से आपके टिकट किराए में जुड़ा होता है। बाहर निकलने (ऑप्ट-आउट) पर आपके कुल किराए से भोजन अधिभार हट जाता है, यह उस PNR के सभी यात्रियों पर लागू होता है, और इसे बाद में IRCTC पर बदला नहीं जा सकता।**
 
-भोजन की लागत यात्रा की अवधि और भोजन की संख्या (सुबह की चाय, नाश्ता, दोपहर का भोजन, शाम का नाश्ता, रात का खाना) के अनुसार अलग होती है। आप [Duronto भोजन मेनू गाइड](/irctc-train-food-menu/duronto) पर आइटम-वार शुल्क देख सकते हैं।
+भोजन की लागत यात्रा की अवधि और भोजन की संख्या (सुबह की चाय, नाश्ता, दोपहर का भोजन, शाम का नाश्ता, रात का खाना) के अनुसार अलग होती है। आप [Duronto भोजन मेनू गाइड](/irctc-train-food-menu/duronto-express-food-menu-prices) पर आइटम-वार शुल्क देख सकते हैं।
 
 - **ऑप्ट-आउट कैसे करें:** भुगतान से पहले यात्री विवरण स्क्रीन पर **"No Food"** चुनें (या कैटरिंग का विकल्प अनटिक करें) जिससे प्रति यात्री कई सौ रुपये बच सकते हैं।
 - **ऑनबोर्ड ऑर्डरिंग:** यदि आपने भोजन छोड़ा है और बाद में भूख लगती है, तो आप IRCTC e-Catering पार्टनर्स से भुगतान करके भोजन ऑर्डर कर सकते हैं या उपलब्धता के अनुसार ट्रेन में मानक पैंट्री आइटम खरीद सकते हैं।

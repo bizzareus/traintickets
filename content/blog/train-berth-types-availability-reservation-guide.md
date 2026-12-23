@@ -33,7 +33,7 @@ tags:
 > - [Search KSR Bengaluru ➔ MGR Chennai Berths](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_berth_types)
 > - [Search New Delhi ➔ Mumbai Central Berths](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_berth_types)
 > - [Search Howrah ➔ Puri Confirmed Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_berth_types)
-> - Inspect open berths on [Chart Vacancy](/chart-vacancy), verify berth legs on [Seat Status](/seat-status), or track release timings on [Chart Times](/chart-times).
+> - Inspect open berths on [Chart Vacancy](/chart-vacancy), verify berth legs on [Seat Status](/chart-vacancy), or track release timings on [Chart Times](/chart-times).
 
 ---
 
@@ -122,7 +122,7 @@ Under Railway Board operating rules:
 - You cannot insist on lying down flat during the afternoon if your middle or upper bay co-passengers wish to sit upright.
 - At **10:00 PM**, the middle berth is hoisted, and the lower berth occupant gains full, exclusive rights to sleep until 6:00 AM.
 
-To check live coach layout and track where vacant berths fall along your route, use **[Seat Status](/seat-status)**.
+To check live coach layout and track where vacant berths fall along your route, use **[Seat Status](/chart-vacancy)**.
 
 ---
 

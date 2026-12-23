@@ -67,7 +67,7 @@ Rajdhani Express ആദ്യ ചാർട്ടുകൾ **പുറപ്പ�
 
 - [Rajdhani Express ചാർട്ട് തയ്യാറാക്കൽ സമയം: എല്ലാ ട്രെയിനുകളും](/chart-times/rajdhani-express)
 - [12423 ദിബ്രുഗഡ് Rajdhani ചാർട്ട് തയ്യാറാക്കൽ സമയങ്ങൾ ട്രാക്ക് ചെയ്യുക](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 മുംബൈ Tejas Rajdhani ചാർട്ട് തയ്യാറാക്കൽ സമയങ്ങൾ ട്രാക്ക് ചെയ്യുക](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 മുംബൈ Tejas Rajdhani ചാർട്ട് തയ്യാറാക്കൽ സമയങ്ങൾ ട്രാക്ക് ചെയ്യുക](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani ചാർട്ട് തയ്യാറാക്കൽ സമയം ട്രാക്ക് ചെയ്യുക](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 മുംബൈ Tejas Rajdhani ചാർട്ട് തയ്യാറാക്കൽ സമയം ട്രാക്ക് ചെയ്യുക](/chart-times/12952-mmct-tejas-raj-chart-times)
 

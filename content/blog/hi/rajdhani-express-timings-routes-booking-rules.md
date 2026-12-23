@@ -67,7 +67,7 @@ Rajdhani Express का पहला चार्ट **प्रस्थान 
 
 - [Rajdhani Express चार्ट तैयारी समय (सभी ट्रेनें)](/chart-times/rajdhani-express)
 - [12423 डिब्रूगढ़ Rajdhani चार्ट तैयारी समय ट्रैक करें](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 मुंबई Tejas Rajdhani चार्ट तैयारी समय ट्रैक करें](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 मुंबई Tejas Rajdhani चार्ट तैयारी समय ट्रैक करें](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani चार्ट तैयारी समय ट्रैक करें](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 मुंबई Tejas Rajdhani चार्ट तैयारी समय ट्रैक करें](/chart-times/12952-mmct-tejas-raj-chart-times)
 

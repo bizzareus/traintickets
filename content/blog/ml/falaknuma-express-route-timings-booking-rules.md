@@ -25,7 +25,7 @@ tags:
 > - [ഹൗറ ➔ വിശാഖപട്ടണം എക്സ്പ്രസ് ബെർത്തുകൾ തിരയുക](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [ഭുവനേശ്വർ ➔ സെക്കന്തരാബാദ് ട്രെയിനുകൾ തിരയുക](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [വിശാഖപട്ടണം ➔ സെക്കന്തരാബാദ് സീറ്റുകൾ തിരയുക](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - [12703 Falaknuma Exp](/trains/12703), [12704 Falaknuma Sf Ex](/trains/12704) എന്നിവയിൽ പൂർണ്ണ ഷെഡ്യൂൾ കാണുക, അല്ലെങ്കിൽ [Chart Times](/chart-times/12703-falaknuma-exp-chart-times), [Chart Vacancy](/chart-vacancy) എന്നിവയിൽ ചാർട്ടിംഗ് ട്രാക്ക് ചെയ്യുക.
+> - [12703 Falaknuma Exp](/trains/12703-falaknuma-exp), [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex) എന്നിവയിൽ പൂർണ്ണ ഷെഡ്യൂൾ കാണുക, അല്ലെങ്കിൽ [Chart Times](/chart-times/12703-falaknuma-exp-chart-times), [Chart Vacancy](/chart-vacancy) എന്നിവയിൽ ചാർട്ടിംഗ് ട്രാക്ക് ചെയ്യുക.
 >
 > _നിരാകരണം: LastBerth ഒരു സ്വതന്ത്ര തിരയൽ, അനലിറ്റിക്സ് പ്ലാറ്റ്‌ഫോമാണ്. ഇതിന് IRCTC-യുമായോ ഇന്ത്യൻ റെയിൽവേയുമായോ ബന്ധമില്ല. എല്ലാ ഔദ്യോഗിക ട്രെയിൻ ബുക്കിംഗുകളും അംഗീകൃത IRCTC പോർട്ടലുകൾ വഴി തന്നെ പൂർത്തിയാക്കണം._
 
@@ -153,7 +153,7 @@ Tatkal ബുക്കിംഗ് **ഒറിജിൻ പുറപ്പെട
 
 ### Falaknuma Express-ന്റെ എല്ലാ സ്റ്റോപ്പുകളും ഒഴിവുള്ള ബെർത്തുകളും എവിടെ പരിശോധിക്കാം?
 
-[12703 ട്രെയിൻ പേജിലും](/trains/12703) [12704 ട്രെയിൻ പേജിലും](/trains/12704) പൂർണ്ണ സ്റ്റോപ്പുകൾ കാണുക, കൂടാതെ [Chart Vacancy](/chart-vacancy)-യിൽ ചാർട്ടിന് ശേഷമുള്ള ഒഴിവുള്ള സീറ്റുകൾ പരിശോധിക്കുക.
+[12703 ട്രെയിൻ പേജിലും](/trains/12703-falaknuma-exp) [12704 ട്രെയിൻ പേജിലും](/trains/12704-falaknuma-sf-ex) പൂർണ്ണ സ്റ്റോപ്പുകൾ കാണുക, കൂടാതെ [Chart Vacancy](/chart-vacancy)-യിൽ ചാർട്ടിന് ശേഷമുള്ള ഒഴിവുള്ള സീറ്റുകൾ പരിശോധിക്കുക.
 
 ---
 

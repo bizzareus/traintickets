@@ -243,7 +243,7 @@ When faced with no direct availability, use these four proven rescue strategies:
 1. **Smart Seats Split Booking:** When a direct route (such as New Delhi to Patna) is completely sold out, [Finding Smart Seats](/) discovers contiguous confirmed legs on the same train (for example, New Delhi to Kanpur in Coach B2, and Kanpur to Patna in Coach B5). You remain on the same train without having to disembark.
 2. **Post-Charting Vacant Berths:** Monitor [Chart Vacancy](/chart-vacancy) after primary charts are finalized (~8 hours prior to departure) to discover empty berths released across remote location quotas and book them as `CURR_AVBL`.
 3. **Chart Finalization Tracking:** Verify your train's historical charting timeline and set up alerts on [Chart Times](/chart-times) so you know the exact minute current availability seats go live.
-4. **Mid-Route Seat Status Lookup:** Use [Seat Status Lookup](/seat-status) to inspect station-to-station berth occupancy and spot seats that fall vacant mid-journey when passengers deboard at intermediate junctions.
+4. **Mid-Route Seat Status Lookup:** Use [Seat Status Lookup](/chart-vacancy) to inspect station-to-station berth occupancy and spot seats that fall vacant mid-journey when passengers deboard at intermediate junctions.
 
 ---
 

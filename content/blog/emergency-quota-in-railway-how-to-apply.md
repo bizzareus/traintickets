@@ -125,7 +125,7 @@ Because each train holds only a handful of EQ seats, rejection is common even fo
 
 1. **Book 10% Discounted Current Availability (`CURR_AVBL`):** Immediately after the first chart is prepared (~8 hours before departure), any unallocated VIP, Foreign Tourist, or Defense quota berths go on public sale as a **current available ticket**. This is a **100% confirmed seat with an assigned coach and berth** at a **10% discount on base fare**, bookable up to **30 minutes before departure**.
 2. **Search Split Seats on the Same Train:** A train showing `WL 25` from Delhi to Patna often has empty berths from Delhi to Kanpur and Kanpur to Patna in different coaches. Use [LastBerth Smart Seats](/) to find contiguous confirmed legs on the exact same train without stepping onto the platform.
-3. **Check Coach-by-Coach Empty Legs:** Already holding an unreserved counter ticket or travelling mid-route? Enter your train number on [Coach Journey Lookup](/seat-status) to see which specific berths sit empty between upcoming junctions.
+3. **Check Coach-by-Coach Empty Legs:** Already holding an unreserved counter ticket or travelling mid-route? Enter your train number on [Coach Journey Lookup](/chart-vacancy) to see which specific berths sit empty between upcoming junctions.
 4. **Verify Counter vs E-Ticket Travel Rules:** If you hold a physical PRS counter waitlisted ticket, it doesn't auto-cancel, allowing travel in unreserved General (`GS`) coaches only. Online waitlisted e-tickets carry zero boarding rights under any circumstance.
 
 ---

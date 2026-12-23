@@ -25,7 +25,7 @@ tags:
 > - [KSR বেঙ্গালুরু ➔ কোয়েম্বাটুর জং ট্রেন খুঁজুন](/?from=SBC&to=CBE&fromName=KSR%20Bengaluru&toName=Coimbatore%20Jn&src=blog_ers_sbc_vb)
 > - [কোয়েম্বাটুর জং ➔ এর্নাকুলাম জং ট্রেন খুঁজুন](/?from=CBE&to=ERS&fromName=Coimbatore%20Jn&toName=Ernakulam%20Jn&src=blog_ers_sbc_vb)
 > - [KSR বেঙ্গালুরু ➔ ত্রিশূর ট্রেন খুঁজুন](/?from=SBC&to=TCR&fromName=KSR%20Bengaluru&toName=Thrissur&src=blog_ers_sbc_vb)
-> - [26651 সময়সূচি](/trains/26651), [26652 সময়সূচি](/trains/26652), [26651 অফিসিয়াল মেনু ও ভাড়া](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), এবং [Chart Vacancy](/chart-vacancy) দেখুন।
+> - [26651 সময়সূচি](/trains/26651-ers-vandebharat), [26652 সময়সূচি](/trains/26652-sbc-vande-bharat), [26651 অফিসিয়াল মেনু ও ভাড়া](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), এবং [Chart Vacancy](/chart-vacancy) দেখুন।
 >
 > _দাবিত্যাগ: LastBerth একটি স্বাধীন অনুসন্ধান ও বিশ্লেষণ প্ল্যাটফর্ম। এটি IRCTC বা ভারতীয় রেলের সাথে যুক্ত নয়। সমস্ত সরকারি ট্রেন বুকিং অনুমোদিত IRCTC পোর্টালের মাধ্যমেই সম্পন্ন করতে হবে।_
 

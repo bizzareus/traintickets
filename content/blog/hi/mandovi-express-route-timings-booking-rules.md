@@ -17,7 +17,7 @@ tags:
 >
 > - [CSMT से मडगांव खोजें](/?from=CSMT&to=MAO&fromName=CSMT&toName=Madgaon&src=blog_mandovi)
 > - [मुंबई से गोवा रूट](/routes/mumbai-to-goa)
-> - [10103 समयसारणी](/trains/10103) और [चार्ट](/chart-times/10103-mandovi-express-chart-times)
+> - [10103 समयसारणी](/trains/10103-mandovi-express) और [चार्ट](/chart-times/10103-mandovi-express-chart-times)
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज मंच है। यह IRCTC या भारतीय रेल से संबद्ध नहीं है।_
 

@@ -33,7 +33,7 @@ tags:
 > - [KSR বেঙ্গালুরু ➔ MGR চেন্নাই বার্থ খুঁজুন](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_berth_types)
 > - [নতুন দিল্লি ➔ মুম্বাই সেন্ট্রাল বার্থ খুঁজুন](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_berth_types)
 > - [হাওড়া ➔ পুরী কনফার্মড বার্থ খুঁজুন](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_berth_types)
-> - খালি বার্থ দেখতে [Chart Vacancy](/chart-vacancy), বার্থের লেগ যাচাই করতে [Seat Status](/seat-status), বা চার্ট প্রকাশের সময় দেখতে [Chart Times](/chart-times) দেখুন।
+> - খালি বার্থ দেখতে [Chart Vacancy](/chart-vacancy), বার্থের লেগ যাচাই করতে [Seat Status](/chart-vacancy), বা চার্ট প্রকাশের সময় দেখতে [Chart Times](/chart-times) দেখুন।
 
 ---
 
@@ -122,7 +122,7 @@ Lower বার্থ কোচের মেঝে থেকে প্রায�
 - আপনার মিডল বা আপার বে-র সহযাত্রীরা সোজা হয়ে বসতে চাইলে আপনি বিকেলে শুয়ে থাকার জন্য জোর করতে পারবেন না।
 - **রাত 10:00 PM**-এ মিডল বার্থ তুলে দেওয়া হয় এবং সকাল 6:00 AM পর্যন্ত লোয়ার বার্থের যাত্রী ঘুমানোর পূর্ণ ও একচ্ছত্র অধিকার পান।
 
-লাইভ কোচ লেআউট দেখতে এবং আপনার রুটে কোথায় বার্থ খালি হচ্ছে তা জানতে **[Seat Status](/seat-status)** ব্যবহার করুন।
+লাইভ কোচ লেআউট দেখতে এবং আপনার রুটে কোথায় বার্থ খালি হচ্ছে তা জানতে **[Seat Status](/chart-vacancy)** ব্যবহার করুন।
 
 ---
 

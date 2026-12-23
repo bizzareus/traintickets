@@ -165,7 +165,7 @@ Instead of risking fines or falling prey to touts, use these proven booking stra
 1. **[Finding Smart Seats with Route Pre-filling](/)**: When direct tickets between New Delhi and Howrah are waitlisted, LastBerth's engine identifies confirmed segments on the exact same train (e.g., Coach B2 from New Delhi to Kanpur, shifting to Coach B5 from Kanpur to Howrah) without deboarding.
 2. **[Live Chart Vacancy Map](/chart-vacancy)**: View coach-by-coach physical vacant berths released after chart preparation (~8 hours prior to departure) and claim them online without paying Tatkal surcharges.
 3. **[Chart Preparation Times & Alerts](/chart-times)**: Look up the exact historical charting hour for your train and set up free alerts to book released berths the moment the reservation chart finalizes.
-4. **[Seat Status Coach Lookup](/seat-status)**: Identify berths that fall vacant mid-journey between specific intermediate stations so you can request them directly from the TTE.
+4. **[Seat Status Coach Lookup](/chart-vacancy)**: Identify berths that fall vacant mid-journey between specific intermediate stations so you can request them directly from the TTE.
 
 ---
 

@@ -88,16 +88,16 @@ For morning Vande Bharat trains departing at 06:00 AM (such as the New Delhi to 
 
 The table below outlines scheduled departure times, First Chart preparation milestones, and final chart cutoffs across popular Vande Bharat Express routes:
 
-| Route & Train Name                | Train Number | Scheduled Departure | First Chart Preparation Time | Final Chart Cutoff    | Schedule & Chart Times Link                                               |
-| :-------------------------------- | :----------- | :------------------ | :--------------------------- | :-------------------- | :------------------------------------------------------------------------ |
-| **New Delhi ➔ Varanasi**          | 22436        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22436 Chart Times](/chart-times/22436-ndls-bsb-vande-bharat-chart-times) |
-| **KSR Bengaluru ➔ Dharwad**       | 20661        | 05:45 IST (SBC)     | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20661 Chart Times](/chart-times/20661-dwr-vande-bharat-chart-times)      |
-| **Mumbai CSMT ➔ Solapur**         | 22225        | 16:05 IST (CSMT)    | **Departure Day ~08:05 IST** | 15:50 IST (15m prior) | [22225 Chart Times](/chart-times/22225-sur-vande-bharat-chart-times)      |
-| **Mumbai Central ➔ Gandhinagar**  | 20901        | 06:00 IST (MMCT)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [20901 Chart Times](/chart-times/20901-vande-bharat-exp-chart-times)      |
-| **Visakhapatnam ➔ Secunderabad**  | 20833        | 05:45 IST (VSKP)    | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20833 Chart Times](/chart-times/20833-vande-bharat-exp-chart-times)      |
-| **H. Sahib Nanded ➔ Mumbai CSMT** | 20705        | 05:20 IST (NED)     | **Previous Night 21:00 IST** | 05:05 IST (15m prior) | [20705 Chart Times](/chart-times/20705-vande-bharat-exp-chart-times)      |
-| **New Delhi ➔ Katra**             | 22439        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22439 Chart Times](/chart-times/22439-vande-bharat-chart-times)          |
-| **Chennai Central ➔ Coimbatore**  | 20643        | 14:15 IST (MAS)     | **Departure Day ~06:15 IST** | 14:00 IST (15m prior) | [20643 Chart Times](/chart-times/20643-cbe-vande-bharat-chart-times)      |
+| Route & Train Name                | Train Number | Scheduled Departure | First Chart Preparation Time | Final Chart Cutoff    | Schedule & Chart Times Link                                          |
+| :-------------------------------- | :----------- | :------------------ | :--------------------------- | :-------------------- | :------------------------------------------------------------------- |
+| **New Delhi ➔ Varanasi**          | 22436        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22436 Chart Times](/chart-times/22436-vande-bharat-ex-chart-times)  |
+| **KSR Bengaluru ➔ Dharwad**       | 20661        | 05:45 IST (SBC)     | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20661 Chart Times](/chart-times/20661-dwr-vande-bharat-chart-times) |
+| **Mumbai CSMT ➔ Solapur**         | 22225        | 16:05 IST (CSMT)    | **Departure Day ~08:05 IST** | 15:50 IST (15m prior) | [22225 Chart Times](/chart-times/22225-sur-vande-bharat-chart-times) |
+| **Mumbai Central ➔ Gandhinagar**  | 20901        | 06:00 IST (MMCT)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [20901 Chart Times](/chart-times/20901-vande-bharat-exp-chart-times) |
+| **Visakhapatnam ➔ Secunderabad**  | 20833        | 05:45 IST (VSKP)    | **Previous Night 21:00 IST** | 05:30 IST (15m prior) | [20833 Chart Times](/chart-times/20833-vande-bharat-exp-chart-times) |
+| **H. Sahib Nanded ➔ Mumbai CSMT** | 20705        | 05:20 IST (NED)     | **Previous Night 21:00 IST** | 05:05 IST (15m prior) | [20705 Chart Times](/chart-times/20705-csmt-vandebharat-chart-times) |
+| **New Delhi ➔ Katra**             | 22439        | 06:00 IST (NDLS)    | **Previous Night 21:00 IST** | 05:45 IST (15m prior) | [22439 Chart Times](/chart-times/22439-vande-bharat-ex-chart-times)  |
+| **Chennai Central ➔ Coimbatore**  | 20643        | 14:15 IST (MAS)     | **Departure Day ~06:15 IST** | 14:00 IST (15m prior) | [20643 Chart Times](/chart-times/20643-cbe-vandebharat-chart-times)  |
 
 ---
 
@@ -197,7 +197,7 @@ Ticket checking staff use Handheld Terminals (HHTs) to detect unauthorized passe
 3. **Live Coach Vacancy Mapping:**
    Review real-time empty seat distributions across coaches using [Chart Vacancy](/chart-vacancy). The interactive layout displays exact vacant seat numbers in every CC and EC coach, allowing you to select your preferred aisle or window seat before booking.
 4. **Intermediate Seat Status Tracking:**
-   If you need to know whether a particular seat is vacant along specific segments of a train's journey, use [Seat Status](/seat-status). This tool displays station-to-station occupancy, helping you identify open legs along high-demand routes.
+   If you need to know whether a particular seat is vacant along specific segments of a train's journey, use [Seat Status](/chart-vacancy). This tool displays station-to-station occupancy, helping you identify open legs along high-demand routes.
 
 Securing confirmed Vande Bharat seats requires understanding morning booking windows: 60-day ARP opens at 08:00 AM IST, while AC Tatkal unlocks at 10:00 AM IST one day prior with Aadhaar OTP verification. Because chair cars have no RAC category, waitlisted tickets skip intermediate steps to confirm directly. If your journey is waitlisted, monitor post-chart releases on [Chart Vacancy](/chart-vacancy) or check preparation patterns on [Chart Times](/chart-times) to grab confirmed seats up to 15 minutes before platform departure.
 

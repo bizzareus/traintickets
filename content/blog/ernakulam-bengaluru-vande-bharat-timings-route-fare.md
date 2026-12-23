@@ -25,7 +25,7 @@ The **KSR Bengaluru – Ernakulam Vande Bharat Express (Trains 26651 and 26652)*
 > - [Search KSR Bengaluru ➔ Coimbatore Jn Trains](/?from=SBC&to=CBE&fromName=KSR%20Bengaluru&toName=Coimbatore%20Jn&src=blog_ers_sbc_vb)
 > - [Search Coimbatore Jn ➔ Ernakulam Jn Trains](/?from=CBE&to=ERS&fromName=Coimbatore%20Jn&toName=Ernakulam%20Jn&src=blog_ers_sbc_vb)
 > - [Search KSR Bengaluru ➔ Thrissur Trains](/?from=SBC&to=TCR&fromName=KSR%20Bengaluru&toName=Thrissur&src=blog_ers_sbc_vb)
-> - Inspect [26651 Timetable](/trains/26651), [26652 Timetable](/trains/26652), [26651 Official Menu & Tariffs](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), and [Chart Vacancy](/chart-vacancy).
+> - Inspect [26651 Timetable](/trains/26651-ers-vandebharat), [26652 Timetable](/trains/26652-sbc-vande-bharat), [26651 Official Menu & Tariffs](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), and [Chart Vacancy](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent search and analytics platform. It is not affiliated with IRCTC or Indian Railways. All official train bookings must be completed through authorized IRCTC portals._
 

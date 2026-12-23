@@ -138,7 +138,7 @@ That built-in prediction gives a quick estimate, but when direct routes show hig
 
 Remember that **WL full form is Waiting List**, and tickets follow the queue **WL (Waiting List) -> RAC (Reservation Against Cancellation) -> Confirmed**. Online waitlisted e-tickets cancel automatically after final charting (30 to 45 minutes prior to departure) and never permit entry into Sleeper or AC coaches.
 
-When direct trains show WL or `REGRET`, check [Smart Seats](/) for contiguous confirmed legs on the same train, inspect post-chart open berths on [Chart Vacancy](/chart-vacancy), or verify station-to-station availability on [Seat Status](/seat-status) before settling for an unreserved coach.
+When direct trains show WL or `REGRET`, check [Smart Seats](/) for contiguous confirmed legs on the same train, inspect post-chart open berths on [Chart Vacancy](/chart-vacancy), or verify station-to-station availability on [Seat Status](/chart-vacancy) before settling for an unreserved coach.
 
 ---
 

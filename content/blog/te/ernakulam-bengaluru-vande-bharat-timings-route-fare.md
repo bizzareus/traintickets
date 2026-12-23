@@ -25,7 +25,7 @@ tags:
 > - [KSR బెంగళూరు ➔ కోయంబత్తూరు జం. రైళ్లను శోధించండి](/?from=SBC&to=CBE&fromName=KSR%20Bengaluru&toName=Coimbatore%20Jn&src=blog_ers_sbc_vb)
 > - [కోయంబత్తూరు జం. ➔ ఎర్నాకుళం జం. రైళ్లను శోధించండి](/?from=CBE&to=ERS&fromName=Coimbatore%20Jn&toName=Ernakulam%20Jn&src=blog_ers_sbc_vb)
 > - [KSR బెంగళూరు ➔ త్రిసూర్ రైళ్లను శోధించండి](/?from=SBC&to=TCR&fromName=KSR%20Bengaluru&toName=Thrissur&src=blog_ers_sbc_vb)
-> - [26651 టైమ్‌టేబుల్](/trains/26651), [26652 టైమ్‌టేబుల్](/trains/26652), [26651 అధికారిక మెనూ & ధరలు](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), మరియు [Chart Vacancy](/chart-vacancy) చూడండి.
+> - [26651 టైమ్‌టేబుల్](/trains/26651-ers-vandebharat), [26652 టైమ్‌టేబుల్](/trains/26652-sbc-vande-bharat), [26651 అధికారిక మెనూ & ధరలు](/irctc-train-food-menu/ers-sbc-vande-bharat-express-26651), [Chart Times](/chart-times/26651-ers-vandebharat-chart-times), మరియు [Chart Vacancy](/chart-vacancy) చూడండి.
 >
 > _నిరాకరణ: LastBerth ఒక స్వతంత్ర శోధన మరియు విశ్లేషణ వేదిక. ఇది IRCTC లేదా భారతీయ రైల్వేతో అనుబంధించబడలేదు. అన్ని అధికారిక రైలు బుకింగ్‌లు అధీకృత IRCTC పోర్టల్‌ల ద్వారా మాత్రమే పూర్తి చేయాలి._
 

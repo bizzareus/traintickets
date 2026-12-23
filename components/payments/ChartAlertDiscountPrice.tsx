@@ -33,7 +33,7 @@ export function ChartAlertSaleStrip({
         className,
       )}
     >
-      <span>50% sale on alerts</span>
+      <span>Introductory pricing </span>
       <span className="font-medium text-emerald-800/80 line-through decoration-emerald-800/80">
         ₹{price * 2}
       </span>

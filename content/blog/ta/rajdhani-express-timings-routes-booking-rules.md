@@ -67,7 +67,7 @@ Rajdhani Express முதல் chart-கள் **புறப்படுவ�
 
 - [Rajdhani Express Chart Preparation Time (அனைத்து ரயில்களும்)](/chart-times/rajdhani-express)
 - [12423 திப்ருகர் Rajdhani Chart தயாரிப்பு நேரங்களைக் கண்காணிக்கவும்](/chart-times/12423-rajdhani-exp-chart-times)
-- [12951 மும்பை Tejas Rajdhani Chart தயாரிப்பு நேரங்களைக் கண்காணிக்கவும்](/chart-times/12951-tejas-rajdhani-chart-times)
+- [12951 மும்பை Tejas Rajdhani Chart தயாரிப்பு நேரங்களைக் கண்காணிக்கவும்](/chart-times/12951-ndls-tejas-raj-chart-times)
 - [22692 SBC Rajdhani Chart தயாரிப்பு நேரத்தைக் கண்காணிக்கவும்](/chart-times/22692-sbc-rajdhani-chart-times)
 - [12952 மும்பை Tejas Rajdhani Chart தயாரிப்பு நேரத்தைக் கண்காணிக்கவும்](/chart-times/12952-mmct-tejas-raj-chart-times)
 

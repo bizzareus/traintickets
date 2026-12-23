@@ -25,7 +25,7 @@ tags:
 > - [Search Howrah ➔ Visakhapatnam Express Berths](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [Search Bhubaneswar ➔ Secunderabad Trains](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [Search Visakhapatnam ➔ Secunderabad Seats](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - Check full schedules on [12703 Falaknuma Exp](/trains/12703) and [12704 Falaknuma Sf Ex](/trains/12704), or track charting on [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) and [Chart Vacancy](/chart-vacancy).
+> - Check full schedules on [12703 Falaknuma Exp](/trains/12703-falaknuma-exp) and [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex), or track charting on [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) and [Chart Vacancy](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent search and analytics platform. It is not affiliated with IRCTC or Indian Railways. All official train bookings must be completed through authorized IRCTC portals._
 
@@ -153,7 +153,7 @@ If an online IRCTC e-ticket remains completely on the waiting list (`WL`) after 
 
 ### Where can I check all stops and vacant berths for Falaknuma Express?
 
-View complete halts on the [12703 Train Page](/trains/12703) and [12704 Train Page](/trains/12704), and check post-chart empty seats on [Chart Vacancy](/chart-vacancy).
+View complete halts on the [12703 Train Page](/trains/12703-falaknuma-exp) and [12704 Train Page](/trains/12704-falaknuma-sf-ex), and check post-chart empty seats on [Chart Vacancy](/chart-vacancy).
 
 ---
 

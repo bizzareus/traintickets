@@ -25,7 +25,7 @@ tags:
 > - [নয়াদিল্লি ➔ অমৃতসর জং ট্রেন খুঁজুন](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [ভোপাল জং ➔ নয়াদিল্লি এক্সপ্রেস বার্থ খুঁজুন](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [নান্দেদ ➔ নয়াদিল্লি কনফার্ম টিকিট খুঁজুন](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - সম্পূর্ণ স্টপেজ দেখতে [12715 Sachkhand Sf Ex](/trains/12715) এবং [12716 Sachkhand Exp](/trains/12716) দেখুন, অথবা [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) ও [Chart Vacancy](/chart-vacancy)-তে চার্ট ট্র্যাক করুন।
+> - সম্পূর্ণ স্টপেজ দেখতে [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) এবং [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) দেখুন, অথবা [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) ও [Chart Vacancy](/chart-vacancy)-তে চার্ট ট্র্যাক করুন।
 >
 > _দাবিত্যাগ: LastBerth একটি স্বাধীন অনুসন্ধান ও বিশ্লেষণ প্ল্যাটফর্ম। এটি IRCTC বা ভারতীয় রেলওয়ের সাথে যুক্ত নয়। সমস্ত অফিসিয়াল বুকিং অবশ্যই অনুমোদিত IRCTC পোর্টালের মাধ্যমে সম্পন্ন করতে হবে।_
 
@@ -148,7 +148,7 @@ Tatkal **ট্রেনটি তার প্রারম্ভিক স্�
 
 ### 12715/12716-এর সম্পূর্ণ স্টেশন স্টপ এবং লাইভ চার্ট ভ্যাকেন্সি কোথায় দেখা যাবে?
 
-সব স্টপের জন্য [12715 ট্রেন পেজ](/trains/12715) বা [12716 ট্রেন পেজ](/trains/12716) খুলুন, স্টেশন-ভিত্তিক চার্ট নিয়ম দেখতে [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) দেখুন এবং খালি বার্থ পরীক্ষা করতে [Chart Vacancy](/chart-vacancy) দেখুন।
+সব স্টপের জন্য [12715 ট্রেন পেজ](/trains/12715-sachkhand-sf-ex) বা [12716 ট্রেন পেজ](/trains/12716-sachkhand-exp) খুলুন, স্টেশন-ভিত্তিক চার্ট নিয়ম দেখতে [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) দেখুন এবং খালি বার্থ পরীক্ষা করতে [Chart Vacancy](/chart-vacancy) দেখুন।
 
 ---
 

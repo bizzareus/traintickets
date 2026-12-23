@@ -129,7 +129,7 @@ IRCTC Executive Lounges முக்கிய ரயில்வே நிலை
 
 ### Can you sleep overnight in an IRCTC Executive Lounge?
 
-நீங்கள் கூட்டுத்தொகுப்பான மணிநேர தங்குதலுக்கான கட்டணங்களை செலுத்தி இரவு தங்கலாம், ஆனால் லாங்கள் முழு படுக்கைகள் இல்லாமல் கைகளை மற்றும் ரிக்லைனர்கள் கொண்டுள்ளன. முழு படுக்கைகளுடன் இரவு தங்குவதற்கான தனிப்பட்ட வசதிக்கு, நிலைய வளாகத்தில் [IRCTC Retiring Room or Dormitory](/irctc-retiring-room-booking-rules-dormitory) ஐ பதிவு செய்ய பரிசீலிக்கவும்.
+நீங்கள் கூட்டுத்தொகுப்பான மணிநேர தங்குதலுக்கான கட்டணங்களை செலுத்தி இரவு தங்கலாம், ஆனால் லாங்கள் முழு படுக்கைகள் இல்லாமல் கைகளை மற்றும் ரிக்லைனர்கள் கொண்டுள்ளன. முழு படுக்கைகளுடன் இரவு தங்குவதற்கான தனிப்பட்ட வசதிக்கு, நிலைய வளாகத்தில் [IRCTC Retiring Room or Dormitory](/blog/irctc-retiring-room-booking-rules-dormitory) ஐ பதிவு செய்ய பரிசீலிக்கவும்.
 
 ### What documents are required to enter the Executive Lounge?
 

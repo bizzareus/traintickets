@@ -220,7 +220,7 @@ When your required train displays `WL` or `REGRET`, you do not have to cancel yo
 1. **Search Smart Seats on LastBerth:** The [Smart Seats](/) tool splits your journey into contiguous confirmed segments on the exact same train rake. For example, on a journey from Delhi to Patna, you travel confirmed in coach B3 from Delhi to Kanpur, and shift to coach B5 from Kanpur to Patna without deboarding.
 2. **Book Current Availability (CURR_AVBL):** After the first chart prepares (approximately 8 hours before departure), all unallocated VIP and emergency quotas convert into `CURR_AVBL`. These berths carry a **10% discount on the base fare** and can be booked online until 30 minutes before train departure.
 3. **Inspect the Live Chart Vacancy Map:** Open the [Chart Vacancy Map](/chart-vacancy) immediately after charting to view real-time physical empty berths coach by coach across all classes.
-4. **Lookup Intermediate Vacancies with Seat Status:** Use the [Seat Status Coach Journey Lookup](/seat-status) to see exactly which stations a berth is occupied for. If a berth empties out at an intermediate junction, you can legally request the onboard TTE to regularize it for the remainder of your trip.
+4. **Lookup Intermediate Vacancies with Seat Status:** Use the [Seat Status Coach Journey Lookup](/chart-vacancy) to see exactly which stations a berth is occupied for. If a berth empties out at an intermediate junction, you can legally request the onboard TTE to regularize it for the remainder of your trip.
 5. **Explore Trunk Corridor Guides:** Check alternate train schedules and frequencies on dedicated route guides like [Delhi to Patna Trains](/routes/delhi-to-patna) and [Mumbai to Danapur Trains](/routes/mumbai-to-danapur).
 
 ---

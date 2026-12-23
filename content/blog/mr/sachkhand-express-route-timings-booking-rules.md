@@ -25,7 +25,7 @@ tags:
 > - [नवी दिल्ली ➔ अमृतसर जं. गाड्या शोधा](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [भोपाळ जं. ➔ नवी दिल्ली एक्सप्रेस बर्थ शोधा](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [नांदेड ➔ नवी दिल्ली कन्फर्म तिकिटे शोधा](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - सर्व थांबे [12715 Sachkhand Sf Ex](/trains/12715) आणि [12716 Sachkhand Exp](/trains/12716) वर पहा, किंवा [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) व [Chart Vacancy](/chart-vacancy) वर चार्टिंग ट्रॅक करा.
+> - सर्व थांबे [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) आणि [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) वर पहा, किंवा [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) व [Chart Vacancy](/chart-vacancy) वर चार्टिंग ट्रॅक करा.
 >
 > _अस्वीकरण: LastBerth हे एक स्वतंत्र शोध आणि विश्लेषण व्यासपीठ आहे. ते IRCTC किंवा भारतीय रेल्वेशी संलग्न नाही. सर्व अधिकृत तिकीट बुकिंग अधिकृत IRCTC पोर्टलवरूनच करणे आवश्यक आहे._
 
@@ -148,7 +148,7 @@ Tatkal **गाडी मूळ स्थानकातून सुटण्�
 
 ### 12715/12716 चे सर्व स्थानक थांबे आणि लाइव्ह चार्ट वेकेंसी कुठे तपासता येतील?
 
-सर्व थांब्यांसाठी [12715 गाडीचे पान](/trains/12715) किंवा [12716 गाडीचे पान](/trains/12716) उघडा, स्थानकनिहाय चार्ट नियम [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) वर पहा आणि रिकाम्या बर्थ [Chart Vacancy](/chart-vacancy) वर तपासा.
+सर्व थांब्यांसाठी [12715 गाडीचे पान](/trains/12715-sachkhand-sf-ex) किंवा [12716 गाडीचे पान](/trains/12716-sachkhand-exp) उघडा, स्थानकनिहाय चार्ट नियम [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) वर पहा आणि रिकाम्या बर्थ [Chart Vacancy](/chart-vacancy) वर तपासा.
 
 ---
 

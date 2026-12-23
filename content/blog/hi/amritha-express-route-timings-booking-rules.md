@@ -16,7 +16,7 @@ tags:
 > **दक्षिण भारत की रात की ट्रेन**
 >
 > - [त्रिवेंद्रम से रामेश्वरम खोजें](/?from=TVC&to=RMM&fromName=Trivandrum%20Central&toName=Rameswaram&src=blog_amritha)
-> - [16343 समयसारणी](/trains/16343) और [चार्ट](/chart-times/16343-amritha-exp-chart-times)
+> - [16343 समयसारणी](/trains/16343-amritha-exp) और [चार्ट](/chart-times/16343-amritha-exp-chart-times)
 > - केरल तरफ [एर्नाकुलम से त्रिवेंद्रम रूट](/routes/ernakulam-to-trivandrum)
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज मंच है। यह IRCTC या भारतीय रेल से संबद्ध नहीं है।_

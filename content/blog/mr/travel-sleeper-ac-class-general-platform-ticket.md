@@ -158,7 +158,7 @@ Travelling Ticket Examiners (TTEs) स्लीपर कोचमध्ये �
 
 ### 4. Chart Vacancy आणि Seat Status वर थेट रिकाम्या बर्थ तपासा
 
-ट्रेनमध्ये चढण्यापूर्वी किंवा TTE शी बोलण्यापूर्वी, [Chart Vacancy](/chart-vacancy) वर कोचनिहाय रिकाम्या बर्थ तपासा किंवा [Seat Status](/seat-status) वर टप्प्यानिहाय बर्थ उपलब्धता पहा, आणि [Chart Times](/chart-times) द्वारे प्रवासाच्या दिवसाचे अलर्ट सेट करा.
+ट्रेनमध्ये चढण्यापूर्वी किंवा TTE शी बोलण्यापूर्वी, [Chart Vacancy](/chart-vacancy) वर कोचनिहाय रिकाम्या बर्थ तपासा किंवा [Seat Status](/chart-vacancy) वर टप्प्यानिहाय बर्थ उपलब्धता पहा, आणि [Chart Times](/chart-times) द्वारे प्रवासाच्या दिवसाचे अलर्ट सेट करा.
 
 ---
 

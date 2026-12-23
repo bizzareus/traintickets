@@ -17,7 +17,7 @@ tags:
 > **Howrah to north India**
 >
 > - [Search Howrah to Kalka](/?from=HWH&to=KLK&fromName=Howrah%20Jn&toName=Kalka&src=blog_netaji)
-> - [12311 timetable](/trains/12311)
+> - [12311 timetable](/trains/12311-netaji-express)
 > - [Kolkata to Delhi routes](/routes/kolkata-to-delhi) if you only need Delhi
 >
 > _Disclaimer: LastBerth is an independent search platform. It is not affiliated with IRCTC or Indian Railways._

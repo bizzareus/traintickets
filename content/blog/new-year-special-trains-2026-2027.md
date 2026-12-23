@@ -135,7 +135,7 @@ Follow this practical checklist instead of risking an unconfirmable `PQWL` or `W
 1. **Split-Leg Seats on the Same Train:** Search your corridor on [LastBerth Smart Seats](/) (for example, [Chennai Egmore to Kanniyakumari](/?from=MS&to=CAPE&fromName=Chennai%20Egmore&toName=Kanniyakumari&src=blog_new_year_specials) or [New Delhi to Dehradun](/?from=NDLS&to=DDN&fromName=New%20Delhi&toName=Dehradun&src=blog_new_year_specials)) to combine two confirmed segments on the same train without switching rakes.
 2. **Grab 10% Off `CURR_AVBL` After Charting:** Check IRCTC ~8 hours before departure (or 9:00 PM / 21:00 IST the night prior for morning specials before 14:00) when unallocated quotas release to `CURR_AVBL`.
 3. **Spot Empty Coach Berths Visually:** Use [Chart Vacancy](/chart-vacancy) after first charting to see exact vacant berth numbers by coach before approaching the booking portal or TTE.
-4. **Verify Intermediate Berth Gaps:** Use [Seat Status](/seat-status) to inspect station-to-station occupancy for individual seats on running trains.
+4. **Verify Intermediate Berth Gaps:** Use [Seat Status](/chart-vacancy) to inspect station-to-station occupancy for individual seats on running trains.
 
 ---
 

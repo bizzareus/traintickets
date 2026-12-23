@@ -236,7 +236,7 @@ Direct Search: New Delhi ➔ Patna (3A: REGRET / WL 95)
    - Once the chart is finalized, open **[Chart Vacancy](/chart-vacancy)** to view a visual, coach-by-coach layout of unsold berths across your train.
    - You can book them directly on IRCTC before departure or approach the onboard TTE for official allotment.
 4. **Track Seat Vacancies En Route with Seat Status:**
-   - If you need to know which berths empty out at intermediate stations along your route, use **[Seat Status](/seat-status)** to view station-to-station occupancy and request open berths from the TTE.
+   - If you need to know which berths empty out at intermediate stations along your route, use **[Seat Status](/chart-vacancy)** to view station-to-station occupancy and request open berths from the TTE.
 
 For dedicated route guides covering train frequencies, distance, and booking windows, explore our guides for [Delhi to Patna Trains](/routes/delhi-to-patna) and [Mumbai to Danapur Trains](/routes/mumbai-to-danapur).
 

@@ -62,7 +62,7 @@ At **6:00 AM**, the rule flips in reverse. You must wake up, fold the middle ber
        [ Lower Berth (LB) ]  <── Shared sitting 6:00 AM to 10:00 PM; private bed at night
 ```
 
-> **Stuck with a Middle Berth or Side Upper?** Check live empty Lower and Side Lower berths released after charting on [Chart Vacancy](/chart-vacancy), verify station-by-station seat availability on [Seat Status](/seat-status), or find confirmed split-leg berths on [Smart Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_sleeping_time).
+> **Stuck with a Middle Berth or Side Upper?** Check live empty Lower and Side Lower berths released after charting on [Chart Vacancy](/chart-vacancy), verify station-by-station seat availability on [Seat Status](/chart-vacancy), or find confirmed split-leg berths on [Smart Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_sleeping_time).
 
 > **Platform Insider Tip:** Check both locking chains and wall latches on your middle berth before the train picks up speed. If a latch is loose or bent in an older ICF or Sleeper coach, report it on **RailMadad** (`Coach Maintenance`) immediately so carriage staff fix it before 10:00 PM.
 
@@ -191,7 +191,7 @@ Here are four practical ways to avoid waitlists without risking a ₹500 fine:
 
 1. **Smart Seats Split Ticketing on the Same Train:** A train might show `WL 65` from New Delhi to Patna yet have confirmed berths from New Delhi to Kanpur (`B2`) and Kanpur to Patna (`B5`). Use [LastBerth Smart Seats](/) to stitch these contiguous segments together on the exact same train.
 2. **Current Availability (`CURR_AVBL`) at 10% Off:** First charts finalize **~8 to 10 hours before departure** (or **20:00 to 21:00 IST** the previous evening for trains departing before 14:00). Unsold quota seats drop into `CURR_AVBL` at a **10% base fare discount** and remain bookable on IRCTC until the second chart closes **30 to 45 minutes before departure**.
-3. **Live Coach Vacancy & Mid-Journey Lookup:** Open the [Chart Vacancy Map](/chart-vacancy) post-charting to see empty Lower, Middle, and Upper berths coach by coach, or check [Seat Status](/seat-status) to see which stations a specific berth becomes free between.
+3. **Live Coach Vacancy & Mid-Journey Lookup:** Open the [Chart Vacancy Map](/chart-vacancy) post-charting to see empty Lower, Middle, and Upper berths coach by coach, or check [Seat Status](/chart-vacancy) to see which stations a specific berth becomes free between.
 4. **Watch the Midnight Server Maintenance Cutoff:** Remember that IRCTC shuts down daily from **11:45 PM to 12:20 AM IST (23:45 to 00:20)** for CRIS database maintenance. If you're hunting late-night `CURR_AVBL` seats for an early morning train, complete checkout before 11:45 PM or wait until 12:20 AM.
 
 > **Don't leave your seat to chance:** Check historical charting patterns for your train on [Chart Times](/chart-times) or view live vacant berths released after chart preparation on [Chart Vacancy](/chart-vacancy).

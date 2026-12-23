@@ -28,7 +28,7 @@ In IRCTC ticket booking, **REGRET** means both confirmed berths and the maximum 
 > - [Search Bengaluru ➔ Chennai Central](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_regret)
 > - [Search Howrah ➔ Puri Express](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_regret)
 > - [Search Pune ➔ Danapur Express](/?from=PUNE&to=DNR&fromName=Pune%20Jn&toName=Danapur&src=blog_regret)
-> - Check exact charting schedules on [Chart Times](/chart-times) or inspect coach-by-coach seat stretches on [Seat Status](/seat-status).
+> - Check exact charting schedules on [Chart Times](/chart-times) or inspect coach-by-coach seat stretches on [Seat Status](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent railway search and seat discovery tool, NOT IRCTC and NOT Indian Railways. All official ticket bookings and payments must be completed through authorized IRCTC portals._
 
@@ -285,7 +285,7 @@ If you want to know exactly how many physical berths remain empty on your train 
 
 - Open **[Chart Vacancy](/chart-vacancy)** to view a visual, coach-by-coach layout of vacant seats released after chart finalization with zero Tatkal markups.
 - Visit **[Chart Preparation Times & Alerts](/chart-times)** to verify the exact historical chart preparation timing for your specific train and set up a free departure notification alert.
-- Use **[Seat Status Coach Journey Lookup](/seat-status)** to check which specific station stretches a berth is booked for, allowing you to identify seats that fall vacant mid-journey and request them legally from the TTE.
+- Use **[Seat Status Coach Journey Lookup](/chart-vacancy)** to check which specific station stretches a berth is booked for, allowing you to identify seats that fall vacant mid-journey and request them legally from the TTE.
 
 To evaluate route-level frequencies, average waitlist clearing probabilities, and travel schedules between major junctions, explore our dedicated regional route directories:
 

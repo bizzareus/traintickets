@@ -132,7 +132,7 @@ Instead of waiting blindly in the aisle, prepare before you step onto the platfo
 
 1. **Know Your Chart Time:** Check exact historical charting schedules on [Chart Times](/chart-times) (~8 to 10 hours first chart, **30 to 45 minutes** second/final chart before departure).
 2. **Spot Empty Seats Ahead of Time:** Once the first chart publishes, open [Chart Vacancy](/chart-vacancy) to view coach-by-coach unsold berths along your route.
-3. **Trace Intermediate Legs:** Use [Coach Journey Lookup](/seat-status) to see which seats become vacant at upcoming intermediate stations.
+3. **Trace Intermediate Legs:** Use [Coach Journey Lookup](/chart-vacancy) to see which seats become vacant at upcoming intermediate stations.
 
 Walking up to the TTE with exact coach and berth numbers (for example, _"Berth 34 in B3 is vacant from Kanpur to Patna"_) turns a vague request into an actionable HHT allotment. If the TTE upgrades your companion to a higher class (such as `SL` to `3A`), you pay only the official fare difference on a QR-coded EFT receipt.
 

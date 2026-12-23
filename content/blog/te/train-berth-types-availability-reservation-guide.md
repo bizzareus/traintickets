@@ -33,7 +33,7 @@ tags:
 > - [KSR Bengaluru ➔ MGR Chennai బెర్తులు వెతకండి](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_berth_types)
 > - [New Delhi ➔ Mumbai Central బెర్తులు వెతకండి](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_berth_types)
 > - [Howrah ➔ Puri కన్ఫర్మ్ బెర్తులు వెతకండి](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_berth_types)
-> - ఖాళీ బెర్తులను [Chart Vacancy](/chart-vacancy) లో చూడండి, బెర్త్ లెగ్స్‌ను [Seat Status](/seat-status) లో సరిచూసుకోండి, లేదా విడుదల సమయాలను [Chart Times](/chart-times) లో ట్రాక్ చేయండి.
+> - ఖాళీ బెర్తులను [Chart Vacancy](/chart-vacancy) లో చూడండి, బెర్త్ లెగ్స్‌ను [Seat Status](/chart-vacancy) లో సరిచూసుకోండి, లేదా విడుదల సమయాలను [Chart Times](/chart-times) లో ట్రాక్ చేయండి.
 
 ---
 
@@ -122,7 +122,7 @@ Lower బెర్తులు కోచ్ నేల నుండి సుమ�
 - మీ మిడిల్ లేదా అప్పర్ బే సహ-ప్రయాణికులు నిటారుగా కూర్చోవాలనుకుంటే మధ్యాహ్నం పూట మీరు చదునుగా పడుకుని ఉంటానని పట్టుబట్టలేరు.
 - **రాత్రి 10:00 PMకు**, మిడిల్ బెర్త్ పైకి ఎత్తబడుతుంది మరియు ఉదయం 6:00 AM వరకు నిద్రపోవడానికి లోయర్ బెర్త్ ప్రయాణికుడికి పూర్తి, ప్రత్యేక హక్కు లభిస్తుంది.
 
-లైవ్ కోచ్ లేఅవుట్‌ను తనిఖీ చేయడానికి మరియు మీ మార్గంలో ఖాళీ బెర్తులు ఎక్కడ ఉన్నాయో ట్రాక్ చేయడానికి, **[Seat Status](/seat-status)** ఉపయోగించండి.
+లైవ్ కోచ్ లేఅవుట్‌ను తనిఖీ చేయడానికి మరియు మీ మార్గంలో ఖాళీ బెర్తులు ఎక్కడ ఉన్నాయో ట్రాక్ చేయడానికి, **[Seat Status](/chart-vacancy)** ఉపయోగించండి.
 
 ---
 

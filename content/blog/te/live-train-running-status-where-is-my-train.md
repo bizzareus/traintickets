@@ -159,58 +159,58 @@ LastBerth ఈ సమయాన్ని నిర్ధారిత ప్రయ�
 
 0తో ప్రారంభమయ్యే సంఖ్యలు పండుగ మరియు ప్రకటన ప్రత్యేకాలు తాత్కాలిక సంఖ్యలతో ఉంటాయి, కాబట్టి అవి శాశ్వత టైమ్‌టేబుల్స్‌లో లేదా LastBerth షెడ్యూల్ పేజీలలో కనిపించవు. వాటిని అధికారిక [NTES పోర్టల్](https://enquiry.indianrail.gov.in/mntes)లో ప్రత్యక్షంగా ట్రాక్ చేయండి, మరియు బుకింగ్ వివరాల కోసం మా [పండుగ ప్రత్యేకాల జాబితా](/special-trains)ను తనిఖీ చేయండి.
 
-| రైలు                                                         | మార్గం                                                                       |
-| :----------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)   | ఇండోర్ ➔ త్రివేంద్రం నార్త్                                                  |
-| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)       | సికింద్రాబాద్ ➔ హిసార్                                                       |
-| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)   | భువనేశ్వర్ ➔ SMVT బెంగళూరు                                                   |
-| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)   | త్రివేంద్రం నార్త్ ➔ అమృత్‌సర్                                               |
-| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)   | ముంబై LTT ➔ భువనేశ్వర్                                                       |
-| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)           | సికింద్రాబాద్ ➔ ముంబై LTT                                                    |
-| **09324** (0-సిరీస్ ప్రత్యేకం)                               | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
-| [**22104 Ltt Express**](/trains/22104-ltt-express)           | అయోధ్య కాంట్ ➔ ముంబై LTT                                                     |
-| **09011** (0-సిరీస్ ప్రత్యేకం)                               | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
-| **09426** (0-సిరీస్ ప్రత్యేకం)                               | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
-| **08610** (0-సిరీస్ ప్రత్యేకం)                               | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
-| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)   | కాకినాడ పోర్ట్ ➔ ముంబై LTT                                                   |
-| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)       | యేస్వంత్‌పూర్ ➔ కొర్బా                                                       |
-| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)   | H సాహిబ్ నాందేడ్ ➔ అంబ్ ఆండౌరా                                               |
-| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)         | భువనేశ్వర్ న్యూ ➔ చార్లపల్లి                                                 |
-| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)     | రాజేంద్ర నగర్ ➔ న్యూఢిల్లీ                                                   |
-| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)     | సూరత్ ➔ బాంద్రా టెర్మినస్                                                    |
-| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)           | మైసూరు ➔ కాకినాడ టౌన్                                                        |
-| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)     | హౌరా ➔ చెన్నై సెంట్రల్                                                       |
-| **13038**                                                    | [NTESలో ప్రత్యక్షంగా ట్రాక్ చేయండి](https://enquiry.indianrail.gov.in/mntes) |
-| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)       | హౌరా ➔ SMVT బెంగళూరు                                                         |
-| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)       | హరిద్వార్ ➔ ముంబై LTT                                                        |
-| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp) | హౌరా ➔ SMVT బెంగళూరు                                                         |
-| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)   | ముంబై LTT ➔ త్రివేంద్రం నార్త్                                               |
-| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)     | చెన్నై సెంట్రల్ ➔ హౌరా                                                       |
-| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)     | చెన్నై సెంట్రల్ ➔ మంగళూరు                                                    |
-| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)         | త్రివేంద్రం ➔ హజ్రత్ నిజాముద్దీన్                                            |
-| [**22955 Kutch Express**](/trains/22955-kutch-express)       | బాంద్రా టెర్మినస్ ➔ భుజ్                                                     |
-| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)           | మడ్గావ్ ➔ చండీగఢ్                                                            |
-| **13201**                                                    | [NTESలో ప్రత్యక్షంగా ట్రాక్ చేయండి](https://enquiry.indianrail.gov.in/mntes) |
-| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)   | SMVT బెంగళూరు ➔ హౌరా                                                         |
-| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)           | జయనగర్ ➔ ముంబై LTT                                                           |
-| [**12919 Malwa Express**](/trains/12919-malwa-express)       | డాక్టర్ అంబేద్కర్ నగర్ ➔ శ్రీ మాత వైష్ణో దేవి కత్రా                          |
-| [**17016 Visakha Exp**](/trains/17016-visakha-exp)           | సికింద్రాబాద్ ➔ భువనేశ్వర్ న్యూ                                              |
-| **02564** (0-సిరీస్ ప్రత్యేకం)                               | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
-| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)       | బాంద్రా టెర్మినస్ ➔ ఢిల్లీ సరాయ్ రోహిల్లా                                    |
-| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)   | విశాఖపట్నం ➔ ముంబై LTT                                                       |
-| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)           | వాస్కో డా గామా ➔ యేస్వంత్‌పూర్                                               |
-| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)   | KSR బెంగళూరు ➔ కanyakumari                                                   |
-| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-exp)   | చెన్నై సెంట్రల్ ➔ న్యూఢిల్లీ                                                 |
-| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)     | ముంబై CSMT ➔ హౌరా                                                            |
-| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp) | మంగళూరు ➔ థానే                                                               |
-| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)   | విశాఖపట్నం ➔ లింగంపల్లి                                                      |
-| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)   | అమృత్‌సర్ ➔ బిలాస్పూర్                                                       |
-| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)   | లక్నో ➔ న్యూఢిల్లీ                                                           |
-| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)     | జబల్‌పూర్ ➔ హౌరా                                                             |
-| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)   | లింగంపల్లి ➔ కాకినాడ టౌన్                                                    |
-| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)           | హరిద్వార్ ➔ బాంద్రా టెర్మినస్                                                |
-| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)     | ముంబై సెంట్రల్ ➔ జైపూర్                                                      |
-| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)     | లింగంపల్లి ➔ విశాఖపట్నం                                                      |
+| రైలు                                                           | మార్గం                                                                       |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)     | ఇండోర్ ➔ త్రివేంద్రం నార్త్                                                  |
+| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)         | సికింద్రాబాద్ ➔ హిసార్                                                       |
+| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)     | భువనేశ్వర్ ➔ SMVT బెంగళూరు                                                   |
+| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)     | త్రివేంద్రం నార్త్ ➔ అమృత్‌సర్                                               |
+| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)     | ముంబై LTT ➔ భువనేశ్వర్                                                       |
+| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)             | సికింద్రాబాద్ ➔ ముంబై LTT                                                    |
+| **09324** (0-సిరీస్ ప్రత్యేకం)                                 | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
+| [**22104 Ltt Express**](/trains/22104-ltt-express)             | అయోధ్య కాంట్ ➔ ముంబై LTT                                                     |
+| **09011** (0-సిరీస్ ప్రత్యేకం)                                 | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
+| **09426** (0-సిరీస్ ప్రత్యేకం)                                 | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
+| **08610** (0-సిరీస్ ప్రత్యేకం)                                 | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
+| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)     | కాకినాడ పోర్ట్ ➔ ముంబై LTT                                                   |
+| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)         | యేస్వంత్‌పూర్ ➔ కొర్బా                                                       |
+| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)     | H సాహిబ్ నాందేడ్ ➔ అంబ్ ఆండౌరా                                               |
+| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)           | భువనేశ్వర్ న్యూ ➔ చార్లపల్లి                                                 |
+| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)       | రాజేంద్ర నగర్ ➔ న్యూఢిల్లీ                                                   |
+| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)       | సూరత్ ➔ బాంద్రా టెర్మినస్                                                    |
+| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)             | మైసూరు ➔ కాకినాడ టౌన్                                                        |
+| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)       | హౌరా ➔ చెన్నై సెంట్రల్                                                       |
+| **13038**                                                      | [NTESలో ప్రత్యక్షంగా ట్రాక్ చేయండి](https://enquiry.indianrail.gov.in/mntes) |
+| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)         | హౌరా ➔ SMVT బెంగళూరు                                                         |
+| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)         | హరిద్వార్ ➔ ముంబై LTT                                                        |
+| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp)   | హౌరా ➔ SMVT బెంగళూరు                                                         |
+| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)     | ముంబై LTT ➔ త్రివేంద్రం నార్త్                                               |
+| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)       | చెన్నై సెంట్రల్ ➔ హౌరా                                                       |
+| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)       | చెన్నై సెంట్రల్ ➔ మంగళూరు                                                    |
+| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)           | త్రివేంద్రం ➔ హజ్రత్ నిజాముద్దీన్                                            |
+| [**22955 Kutch Express**](/trains/22955-kutch-express)         | బాంద్రా టెర్మినస్ ➔ భుజ్                                                     |
+| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)             | మడ్గావ్ ➔ చండీగఢ్                                                            |
+| **13201**                                                      | [NTESలో ప్రత్యక్షంగా ట్రాక్ చేయండి](https://enquiry.indianrail.gov.in/mntes) |
+| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)     | SMVT బెంగళూరు ➔ హౌరా                                                         |
+| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)             | జయనగర్ ➔ ముంబై LTT                                                           |
+| [**12919 Malwa Express**](/trains/12919-malwa-express)         | డాక్టర్ అంబేద్కర్ నగర్ ➔ శ్రీ మాత వైష్ణో దేవి కత్రా                          |
+| [**17016 Visakha Exp**](/trains/17016-visakha-exp)             | సికింద్రాబాద్ ➔ భువనేశ్వర్ న్యూ                                              |
+| **02564** (0-సిరీస్ ప్రత్యేకం)                                 | [పండుగ ప్రత్యేకాల జాబితా](/special-trains)                                   |
+| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)         | బాంద్రా టెర్మినస్ ➔ ఢిల్లీ సరాయ్ రోహిల్లా                                    |
+| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)     | విశాఖపట్నం ➔ ముంబై LTT                                                       |
+| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)             | వాస్కో డా గామా ➔ యేస్వంత్‌పూర్                                               |
+| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)     | KSR బెంగళూరు ➔ కanyakumari                                                   |
+| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-express) | చెన్నై సెంట్రల్ ➔ న్యూఢిల్లీ                                                 |
+| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)       | ముంబై CSMT ➔ హౌరా                                                            |
+| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp)   | మంగళూరు ➔ థానే                                                               |
+| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)     | విశాఖపట్నం ➔ లింగంపల్లి                                                      |
+| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)     | అమృత్‌సర్ ➔ బిలాస్పూర్                                                       |
+| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)     | లక్నో ➔ న్యూఢిల్లీ                                                           |
+| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)       | జబల్‌పూర్ ➔ హౌరా                                                             |
+| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)     | లింగంపల్లి ➔ కాకినాడ టౌన్                                                    |
+| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)             | హరిద్వార్ ➔ బాంద్రా టెర్మినస్                                                |
+| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)       | ముంబై సెంట్రల్ ➔ జైపూర్                                                      |
+| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)       | లింగంపల్లి ➔ విశాఖపట్నం                                                      |
 
 ---
 

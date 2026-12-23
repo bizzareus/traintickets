@@ -22,7 +22,7 @@ tags:
 > - [हावड़ा ➔ पुरी हॉलिडे ट्रेनें खोजें](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_cloak_room)
 > - [बेंगलुरु ➔ चेन्नई ट्रेनें देखें](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_cloak_room)
 > - [नई दिल्ली ➔ मुंबई सेंट्रल बर्थ खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_cloak_room)
-> - [Chart Times](/chart-times) पर चार्टिंग विंडो ट्रैक करें, [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, या [Coach Journey Seats](/seat-status) चेक करें।
+> - [Chart Times](/chart-times) पर चार्टिंग विंडो ट्रैक करें, [Chart Vacancy](/chart-vacancy) पर खाली बर्थ देखें, या [Coach Journey Seats](/chart-vacancy) चेक करें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र खोज और डिस्कवरी टूल है। यह IRCTC, CRIS या भारतीय रेलवे से संबद्ध नहीं है। सभी क्लोक रूम बुकिंग और ट्रेन टिकट अधिकृत रेलवे काउंटरों या आधिकारिक IRCTC चैनलों के माध्यम से ही पूरे किए जाने चाहिए।_
 

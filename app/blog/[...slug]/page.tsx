@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  FAQ_HEADING_PATTERN,
   countMarkdownWords,
   getBlogPost,
   listBlogPostSlugs,
@@ -284,7 +285,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   };
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: baseUrl },
+    { name: "Home", item: `${baseUrl}/` },
     { name: "Blog", item: `${baseUrl}/blog` },
     ...(lang !== "en"
       ? [{ name: getLanguageName(lang), item: `${baseUrl}/blog/${lang}` }]
@@ -325,8 +326,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const routeContext = detectRouteContext(post.slug, post.title, post.tags);
   const linkedMarkdown = autoLinkRoutes(autoLinkGlossaryTerms(post.content));
 
-  // Split markdown around FAQ or halfway to insert a high-converting mid-article CTA
-  const faqRegex = /(^##\s+(?:.*faq.*|common.*question.*))/im;
+  // Split markdown around FAQ to insert a high-converting mid-article CTA
+  const faqRegex = new RegExp(
+    `^##\\s+.*(?:${FAQ_HEADING_PATTERN.source})`,
+    "im",
+  );
   const faqMatch = linkedMarkdown.match(faqRegex);
   const midIndex = faqMatch ? faqMatch.index : -1;
 

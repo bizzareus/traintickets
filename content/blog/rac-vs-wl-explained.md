@@ -115,7 +115,7 @@ To avoid fines and platform stress, never board with an unconfirmed e-ticket. In
 
 1. **Smart Seats Split Ticketing:** Search [LastBerth Smart Seats](/) to combine two confirmed contiguous segments on the exact same train without disembarking.
 2. **Current Availability (`CURR_AVBL`):** After first charting (~8 to 10 hours before departure), unsold quota berths go on sale online with a **10% base fare discount** up to 30 minutes before departure.
-3. **Live Coach Maps:** Inspect empty station-to-station berths post-charting on [Chart Vacancy](/chart-vacancy) or check running occupancy on [Coach Journey Lookup](/seat-status).
+3. **Live Coach Maps:** Inspect empty station-to-station berths post-charting on [Chart Vacancy](/chart-vacancy) or check running occupancy on [Coach Journey Lookup](/chart-vacancy).
 
 ---
 

@@ -23,7 +23,7 @@ The traditional **Two-Stop Rule** is no longer an automatic two-station grace pe
 > - [Search New Delhi ➔ Mumbai Central Trains](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_two_stop_rule)
 > - [Search KSR Bengaluru ➔ MGR Chennai Central](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_two_stop_rule)
 > - [Search Howrah ➔ Puri Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_two_stop_rule)
-> - Check exact train charting timings on [Chart Times](/chart-times), live empty berths on [Chart Vacancy](/chart-vacancy), or station-by-station seat occupancy on [Seat Status](/seat-status).
+> - Check exact train charting timings on [Chart Times](/chart-times), live empty berths on [Chart Vacancy](/chart-vacancy), or station-by-station seat occupancy on [Seat Status](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent rail discovery and charting tool, NOT IRCTC and NOT Indian Railways. Complete all official ticket bookings, boarding point changes, and TDR filings exclusively through authorized IRCTC portals._
 
@@ -110,7 +110,7 @@ Standing in long PRS queues wastes critical minutes while subsequent trains depa
 
 - **Search Contiguous Split Tickets on [Smart Seats](/):** If the next train shows Waitlist (`WL`) or `REGRET` from start to finish, Smart Seats checks intermediate station pairs on the exact same train so you travel 100% confirmed across two back-to-back legs without deboarding.
 - **Book Current Availability (`CURR_AVBL`):** After a train's first chart is finalized (**~8 to 10 hours before departure**, or **20:00–21:00 IST** the previous evening for pre-14:00 departures), unsold quota berths go on sale as `CURR_AVBL` at a **10% discount on base fare** up to **30 minutes before departure**.
-- **Check [Chart Vacancy](/chart-vacancy) and [Seat Status](/seat-status):** View exact empty berth numbers across every coach after charting, or spot legs where a seat opens midway along a running train.
+- **Check [Chart Vacancy](/chart-vacancy) and [Seat Status](/chart-vacancy):** View exact empty berth numbers across every coach after charting, or spot legs where a seat opens midway along a running train.
 - **Track Upcoming Trains on [Chart Times](/chart-times):** Check historical chart finalization times for later trains on your corridor so you catch `CURR_AVBL` releases the minute they open.
 
 ---

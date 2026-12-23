@@ -18,7 +18,7 @@ tags:
 >
 > - [Search CSMT to Madgaon](/?from=CSMT&to=MAO&fromName=CSMT&toName=Madgaon&src=blog_mandovi)
 > - [Mumbai to Goa routes](/routes/mumbai-to-goa)
-> - [10103 timetable](/trains/10103) and [chart times](/chart-times/10103-mandovi-express-chart-times)
+> - [10103 timetable](/trains/10103-mandovi-express) and [chart times](/chart-times/10103-mandovi-express-chart-times)
 >
 > _Disclaimer: LastBerth is an independent search platform. It is not affiliated with IRCTC or Indian Railways._
 

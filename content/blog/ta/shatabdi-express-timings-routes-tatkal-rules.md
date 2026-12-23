@@ -84,11 +84,11 @@ tags:
 | **சென்னை சென்ட்ரல் ↔ மைசூரு**             | 12007 / 12008 | 06:00 IST (MAS)            | 13:00 IST (MYS)        | **முந்தைய இரவு 21:00 IST** | [12007 Chart Times](/chart-times/12007-mys-shatabdi-chart-times)     |
 | **மும்பை சென்ட்ரல் ↔ அகமதாபாத்**          | 12009 / 12010 | 06:20 IST (MMCT)           | 12:45 IST (ADI)        | **முந்தைய இரவு 21:00 IST** | [12009 Chart Times](/chart-times/12009-adi-shatabdi-exp-chart-times) |
 | **புது தில்லி ↔ அஜ்மீர்**                 | 12015 / 12016 | 06:10 IST (NDLS)           | 12:55 IST (AII)        | **முந்தைய இரவு 21:00 IST** | [12015 Chart Times](/chart-times/12015-ajmer-shatabdi-chart-times)   |
-| **அஜ்மீர் ➔ புது தில்லி (மறுமார்க்கம்)**  | 12016         | 15:55 IST (AII)            | 22:30 IST (NDLS)       | **பயண நாள் 11:55 IST**     | [12016 Chart Times](/chart-times/12016-ajmer-shatabdi-chart-times)   |
+| **அஜ்மீர் ➔ புது தில்லி (மறுமார்க்கம்)**  | 12016         | 15:55 IST (AII)            | 22:30 IST (NDLS)       | **பயண நாள் 11:55 IST**     | [12016 Chart Times](/chart-times/12016-aii-ndls-shatbi-chart-times)  |
 | **சென்னை சென்ட்ரல் ↔ கேஎஸ்ஆர் பெங்களூரு** | 12027 / 12028 | 17:30 IST (MAS)            | 22:25 IST (SBC)        | **பயண நாள் 13:30 IST**     | [12027 Chart Times](/chart-times/12027-mas-sbc-shatabdi-chart-times) |
 | **புது தில்லி ↔ அமிர்தசரஸ் (ஸ்வர்ண)**     | 12029 / 12030 | 07:20 IST (NDLS)           | 13:45 IST (ASR)        | **முந்தைய இரவு 21:00 IST** | [12029 Chart Times](/chart-times/12029-swarn-shatabdi-chart-times)   |
 | **புது தில்லி ↔ சண்டிகர்**                | 12045 / 12046 | 19:15 IST (NDLS)           | 22:35 IST (CDG)        | **பயண நாள் 15:15 IST**     | [12045 Chart Times](/chart-times/12045-cdg-shatabdi-chart-times)     |
-| **சண்டிகர் ➔ புது தில்லி (மறுமார்க்கம்)** | 12046         | 12:05 IST (CDG)            | 15:20 IST (NDLS)       | **பயண நாள் 08:05 IST**     | [12046 Chart Times](/chart-times/12046-cdg-shatabdi-chart-times)     |
+| **சண்டிகர் ➔ புது தில்லி (மறுமார்க்கம்)** | 12046         | 12:05 IST (CDG)            | 15:20 IST (NDLS)       | **பயண நாள் 08:05 IST**     | [12046 Chart Times](/chart-times/12046-ndls-shatabdi-chart-times)    |
 
 ---
 

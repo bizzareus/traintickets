@@ -25,7 +25,7 @@ tags:
 > - [हावडा ➔ विशाखापट्टणम एक्सप्रेस बर्थ शोधा](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [भुवनेश्वर ➔ सिकंदराबाद गाड्या शोधा](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [विशाखापट्टणम ➔ सिकंदराबाद सीट्स शोधा](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - संपूर्ण वेळापत्रकासाठी [12703 Falaknuma Exp](/trains/12703) आणि [12704 Falaknuma Sf Ex](/trains/12704) पहा, किंवा [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) आणि [Chart Vacancy](/chart-vacancy) वर चार्टिंग तपासा.
+> - संपूर्ण वेळापत्रकासाठी [12703 Falaknuma Exp](/trains/12703-falaknuma-exp) आणि [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex) पहा, किंवा [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) आणि [Chart Vacancy](/chart-vacancy) वर चार्टिंग तपासा.
 >
 > _अस्वीकरण: LastBerth हे एक स्वतंत्र सर्च आणि अ‍ॅनालिटिक्स प्लॅटफॉर्म आहे. याचा IRCTC किंवा भारतीय रेल्वेशी कोणताही संबंध नाही. सर्व अधिकृत ट्रेन बुकिंग केवळ अधिकृत IRCTC पोर्टलवरूनच पूर्ण केले पाहिजे._
 
@@ -153,7 +153,7 @@ Tatkal बुकिंग **मूळ प्रस्थानाच्या 1 
 
 ### Falaknuma Express चे सर्व थांबे आणि रिकाम्या बर्थ कुठे तपासता येतील?
 
-[12703 ट्रेन पेज](/trains/12703) आणि [12704 ट्रेन पेज](/trains/12704) वर संपूर्ण थांबे पहा, आणि [Chart Vacancy](/chart-vacancy) वर चार्टनंतरच्या रिकाम्या सीट्स तपासा.
+[12703 ट्रेन पेज](/trains/12703-falaknuma-exp) आणि [12704 ट्रेन पेज](/trains/12704-falaknuma-sf-ex) वर संपूर्ण थांबे पहा, आणि [Chart Vacancy](/chart-vacancy) वर चार्टनंतरच्या रिकाम्या सीट्स तपासा.
 
 ---
 

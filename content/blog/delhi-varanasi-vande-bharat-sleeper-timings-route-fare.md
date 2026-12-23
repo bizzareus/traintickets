@@ -156,7 +156,7 @@ Baggage allowances match standard AC class rules: **70 kg free in 1A**, **50 kg 
 Try these four practical workarounds before giving up on your overnight trip:
 
 1. **Split-Ticket Contiguous Legs on Smart Seats:** Use [LastBerth Smart Seats](/) to check whether separate confirmed berths exist from New Delhi (`NDLS`) to Kanpur (`CNB`) or Prayagraj (`PRYJ`), paired with `PRYJ` to Varanasi (`BSB`) on the same night train or a parallel overnight express.
-2. **Track Post-Charting Empty Berths:** Immediately after midday chart finalization (~11:00 AM to 14:00 IST), scan [Chart Vacancy](/chart-vacancy) and [Seat Status](/seat-status) for unoccupied `CURR_AVBL` berths released from unused official quotas.
+2. **Track Post-Charting Empty Berths:** Immediately after midday chart finalization (~11:00 AM to 14:00 IST), scan [Chart Vacancy](/chart-vacancy) and [Seat Status](/chart-vacancy) for unoccupied `CURR_AVBL` berths released from unused official quotas.
 3. **Origin Booking with Boarding Point Modification:** If you are boarding at Ghaziabad (`GZB`) or Aligarh (`ALJN`) and local intermediate quotas show unavailable, check availability from New Delhi (`NDLS`) and update your boarding point online before final chart closure.
 4. **Compare Parallel Delhi–Varanasi Trains:** If overnight sleeper berths are full, compare the daytime [Delhi to Varanasi route hub](/routes/delhi-to-varanasi) featuring Vande Bharat Chair Cars (`22435/22436` and `22415/22416`), Shiv Ganga Express (`12559/12560`), and Kashi Vishwanath Express (`15127/15128`).
 

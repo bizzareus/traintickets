@@ -25,7 +25,7 @@ tags:
 > - [புது டெல்லி ➔ அமிர்தசரஸ் ஜங் ரயில்களைத் தேடுங்கள்](/?from=NDLS&to=ASR&fromName=New%20Delhi&toName=Amritsar%20Jn&src=blog_sachkhand)
 > - [போபால் ஜங் ➔ புது டெல்லி எக்ஸ்பிரஸ் பெர்த்களைத் தேடுங்கள்](/?from=BPL&to=NDLS&fromName=Bhopal%20Jn&toName=New%20Delhi&src=blog_sachkhand)
 > - [நாந்தேட் ➔ புது டெல்லி உறுதிசெய்யப்பட்ட டிக்கெட்டுகளைத் தேடுங்கள்](/?from=NED&to=NDLS&fromName=Hazur%20Sahib%20Nanded&toName=New%20Delhi&src=blog_sachkhand)
-> - முழு நிறுத்தங்களை [12715 Sachkhand Sf Ex](/trains/12715) மற்றும் [12716 Sachkhand Exp](/trains/12716) பக்கங்களில் பார்க்கவும், அல்லது [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) மற்றும் [Chart Vacancy](/chart-vacancy) மூலம் சார்ட்டிங்கைப் பின்தொடரவும்.
+> - முழு நிறுத்தங்களை [12715 Sachkhand Sf Ex](/trains/12715-sachkhand-sf-ex) மற்றும் [12716 Sachkhand Exp](/trains/12716-sachkhand-exp) பக்கங்களில் பார்க்கவும், அல்லது [Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) மற்றும் [Chart Vacancy](/chart-vacancy) மூலம் சார்ட்டிங்கைப் பின்தொடரவும்.
 >
 > _பொறுப்புத்துறப்பு: LastBerth ஒரு சுயாதீன தேடல் மற்றும் பகுப்பாய்வு தளமாகும். இது IRCTC அல்லது இந்திய ரயில்வேயுடன் இணைக்கப்படவில்லை. அனைத்து அதிகாரப்பூர்வ முன்பதிவுகளும் அங்கீகரிக்கப்பட்ட IRCTC போர்ட்டல்கள் மூலமாகவே முடிக்கப்பட வேண்டும்._
 
@@ -148,7 +148,7 @@ Tatkal **ரயில் அதன் தொடக்க நிலையத்�
 
 ### 12715/12716 ரயில்களின் முழு நிலைய நிறுத்தங்களையும் நேரடி சார்ட் காலியிடத்தையும் எங்கே பார்க்கலாம்?
 
-அனைத்து நிறுத்தங்களுக்கும் [12715 ரயில் பக்கம்](/trains/12715) அல்லது [12716 ரயில் பக்கம்](/trains/12716) திறக்கவும், நிலைய வாரியான சார்ட் விதிகளை [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) பக்கத்திலும், காலியான பெர்த்களை [Chart Vacancy](/chart-vacancy) பக்கத்திலும் பார்க்கவும்.
+அனைத்து நிறுத்தங்களுக்கும் [12715 ரயில் பக்கம்](/trains/12715-sachkhand-sf-ex) அல்லது [12716 ரயில் பக்கம்](/trains/12716-sachkhand-exp) திறக்கவும், நிலைய வாரியான சார்ட் விதிகளை [12715 Chart Times](/chart-times/12715-sachkhand-sf-ex-chart-times) பக்கத்திலும், காலியான பெர்த்களை [Chart Vacancy](/chart-vacancy) பக்கத்திலும் பார்க்கவும்.
 
 ---
 

@@ -22,7 +22,7 @@ tags:
 > - [Find Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_cloak_room)
 > - [Check Bengaluru ➔ Chennai Trains](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_cloak_room)
 > - [Search New Delhi ➔ Mumbai Central Berths](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_cloak_room)
-> - Track charting windows on [Chart Times](/chart-times), spot empty berths on [Chart Vacancy](/chart-vacancy), or look up [Coach Journey Seats](/seat-status).
+> - Track charting windows on [Chart Times](/chart-times), spot empty berths on [Chart Vacancy](/chart-vacancy), or look up [Coach Journey Seats](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent search and discovery tool. It is not affiliated with IRCTC, CRIS, or Indian Railways. All cloakroom bookings and train tickets must be completed through authorized railway counters or official IRCTC channels._
 

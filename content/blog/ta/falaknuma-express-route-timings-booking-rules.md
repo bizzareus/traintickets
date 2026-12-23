@@ -25,7 +25,7 @@ tags:
 > - [ஹவுரா ➔ விசாகப்பட்டினம் எக்ஸ்பிரஸ் பெர்த்களைத் தேடுங்கள்](/?from=HWH&to=VSKP&fromName=Howrah%20Jn&toName=Visakhapatnam&src=blog_falaknuma)
 > - [புவனேஸ்வர் ➔ செகந்தராபாத் ரயில்களைத் தேடுங்கள்](/?from=BBS&to=SC&fromName=Bhubaneswar&toName=Secunderabad%20Jn&src=blog_falaknuma)
 > - [விசாகப்பட்டினம் ➔ செகந்தராபாத் இருக்கைகளைத் தேடுங்கள்](/?from=VSKP&to=SC&fromName=Visakhapatnam&toName=Secunderabad%20Jn&src=blog_falaknuma)
-> - [12703 Falaknuma Exp](/trains/12703) மற்றும் [12704 Falaknuma Sf Ex](/trains/12704) ஆகியவற்றில் முழு அட்டவணையைப் பாருங்கள், அல்லது [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) மற்றும் [Chart Vacancy](/chart-vacancy) வழியாக சார்ட்டிங்கைக் கண்காணிக்கவும்.
+> - [12703 Falaknuma Exp](/trains/12703-falaknuma-exp) மற்றும் [12704 Falaknuma Sf Ex](/trains/12704-falaknuma-sf-ex) ஆகியவற்றில் முழு அட்டவணையைப் பாருங்கள், அல்லது [Chart Times](/chart-times/12703-falaknuma-exp-chart-times) மற்றும் [Chart Vacancy](/chart-vacancy) வழியாக சார்ட்டிங்கைக் கண்காணிக்கவும்.
 >
 > _பொறுப்புத் துறப்பு: LastBerth என்பது ஒரு சுயாதீன தேடல் மற்றும் பகுப்பாய்வு தளமாகும். இது IRCTC அல்லது இந்திய ரயில்வேயுடன் இணைக்கப்படவில்லை. அனைத்து அதிகாரப்பூர்வ ரயில் முன்பதிவுகளும் அங்கீகரிக்கப்பட்ட IRCTC தளங்கள் மூலமாகவே செய்யப்பட வேண்டும்._
 
@@ -153,7 +153,7 @@ Tatkal முன்பதிவு **தொடக்க நிலையப் �
 
 ### Falaknuma Express-ன் அனைத்து நிறுத்தங்களையும் காலி பெர்த்களையும் எங்கே பார்க்கலாம்?
 
-[12703 ரயில் பக்கம்](/trains/12703) மற்றும் [12704 ரயில் பக்கம்](/trains/12704)-இல் முழு நிறுத்தங்களையும், [Chart Vacancy](/chart-vacancy)-இல் சார்ட்டுக்குப் பிந்தைய காலி இருக்கைகளையும் பார்க்கவும்.
+[12703 ரயில் பக்கம்](/trains/12703-falaknuma-exp) மற்றும் [12704 ரயில் பக்கம்](/trains/12704-falaknuma-sf-ex)-இல் முழு நிறுத்தங்களையும், [Chart Vacancy](/chart-vacancy)-இல் சார்ட்டுக்குப் பிந்தைய காலி இருக்கைகளையும் பார்க்கவும்.
 
 ---
 
