@@ -50,16 +50,20 @@ function FirstChart({
   s,
   journeyDate,
   compact,
+  align = "start",
 }: {
   s: ChartTimeStationRow;
   journeyDate?: string | null;
   compact?: boolean;
+  align?: "start" | "end";
 }) {
   if (!s.chartTimeLocal) {
     return <span className="text-slate-400">awaiting chart data</span>;
   }
   return (
-    <div className={`flex flex-col ${compact ? "gap-0.5" : "gap-1"}`}>
+    <div
+      className={`flex flex-col ${compact ? "gap-0.5" : "gap-1"} ${align === "end" ? "items-end" : ""}`}
+    >
       <span
         className={`inline-flex w-fit items-center rounded-md bg-blue-50 font-semibold text-blue-700 ${chartBadgePad(compact)}`}
       >
@@ -159,7 +163,7 @@ export default function ChartTimesTable({
               key={`mobile-${s.stationCode}-${i}`}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm"
             >
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-2 border-b border-slate-100 pb-2">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 font-mono text-[11px] font-semibold text-slate-600">
                   {i + 1}
                 </span>
@@ -192,25 +196,35 @@ export default function ChartTimesTable({
                 </div>
               </div>
 
-              <div className="mt-2 flex items-center justify-between gap-2 pl-7">
-                <dl className="min-w-0 flex-1 space-y-1 text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <dt className="shrink-0 text-slate-500">1st chart</dt>
-                    <dd className="min-w-0">
-                      <FirstChart s={s} journeyDate={journeyDate} compact />
+              <dl className="divide-y divide-slate-100 text-xs">
+                <div className="flex items-start justify-between gap-2 py-2">
+                  <dt className="shrink-0 pt-0.5 font-medium text-slate-500">
+                    1st Chart
+                  </dt>
+                  <dd className="min-w-0 text-right">
+                    <FirstChart
+                      s={s}
+                      journeyDate={journeyDate}
+                      compact
+                      align="end"
+                    />
+                  </dd>
+                </div>
+                {s.chartTwoTimeLocal ? (
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="shrink-0 font-medium text-slate-500">
+                      2nd Chart
+                    </dt>
+                    <dd className="min-w-0 text-right">
+                      <SecondChart s={s} journeyDate={journeyDate} compact />
                     </dd>
                   </div>
-                  {s.chartTwoTimeLocal ? (
-                    <div className="flex items-center gap-1.5">
-                      <dt className="shrink-0 text-slate-500">2nd chart</dt>
-                      <dd className="min-w-0">
-                        <SecondChart s={s} journeyDate={journeyDate} compact />
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-                {alert ? <div className="shrink-0">{alert}</div> : null}
-              </div>
+                ) : null}
+              </dl>
+
+              {alert ? (
+                <div className="border-t border-slate-100 pt-2">{alert}</div>
+              ) : null}
             </article>
           );
         })}
