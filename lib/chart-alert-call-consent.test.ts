@@ -1,23 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  chartAlertCallConsentLabel,
+  CHART_ALERT_CALL_CONSENT_LABEL,
+  CHART_ALERT_CALL_FROM_NUMBER,
+  chartAlertCallFromNumberNotice,
   chartAlertCallSignupFields,
   chartAlertMobileConsentError,
 } from "./chart-alert-call-consent";
 
-test("consent label includes formatted chart time when available", () => {
+test("consent copy asks for a seats-available phone call", () => {
   assert.equal(
-    chartAlertCallConsentLabel("19:08"),
-    "Call me around chart preparation (7:08 PM IST) if seats are found",
+    CHART_ALERT_CALL_CONSENT_LABEL,
+    "Receive a phone call when seats are available",
   );
   assert.equal(
-    chartAlertCallConsentLabel(null),
-    "Call me around chart preparation if seats are found",
-  );
-  assert.equal(
-    chartAlertCallConsentLabel("Wed, Dec 22 at 7:08 PM"),
-    "Call me around chart preparation (Wed, Dec 22 at 7:08 PM) if seats are found",
+    chartAlertCallFromNumberNotice(),
+    `Please save this number ${CHART_ALERT_CALL_FROM_NUMBER} from where you will get a call, otherwise it will be marked as a SPAM call.`,
   );
 });
 

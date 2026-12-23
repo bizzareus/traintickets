@@ -1,8 +1,17 @@
-import { formatClock12h } from "@/lib/chartTimeDisplay";
 import { isValidIndianMobile } from "@/lib/validation";
 
 export const CHART_ALERT_SEATS_FOUND_CALLS_FLAG =
   "chart-alert-seats-found-calls";
+
+/** Public caller ID used for seats-found phone alerts. */
+export const CHART_ALERT_CALL_FROM_NUMBER = "+918064276144";
+
+export const CHART_ALERT_CALL_CONSENT_LABEL =
+  "Receive a phone call when seats are available";
+
+export function chartAlertCallFromNumberNotice(): string {
+  return `Please save this number ${CHART_ALERT_CALL_FROM_NUMBER} from where you will get a call, otherwise it will be marked as a SPAM call.`;
+}
 
 export function chartAlertCallSignupFields(
   enabled: boolean,
@@ -15,17 +24,6 @@ export function chartAlertCallSignupFields(
     mobile: trimmed || undefined,
     phoneCallConsent,
   };
-}
-
-export function chartAlertCallConsentLabel(
-  chartTimeLocal?: string | null,
-): string {
-  const time = chartTimeLocal?.trim();
-  if (!time) return "Call me around chart preparation if seats are found";
-  const display = /^\d{1,2}:\d{2}$/.test(time)
-    ? `${formatClock12h(time)} IST`
-    : time;
-  return `Call me around chart preparation (${display}) if seats are found`;
 }
 
 export function chartAlertMobileConsentError(params: {

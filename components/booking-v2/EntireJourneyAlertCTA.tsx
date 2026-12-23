@@ -351,7 +351,6 @@ export function EntireJourneyAlertCTA({
           onMobileChange={setMobile}
           phoneCallConsent={phoneCallConsent}
           onPhoneCallConsentChange={setPhoneCallConsent}
-          chartTimeLocal={originChartTime}
         />
 
         {error && (

@@ -304,7 +304,7 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
         )}
       </header>
 
-      <section className="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 p-5 text-sm leading-relaxed text-slate-800 shadow-sm">
+      <section className="mb-6 hidden rounded-xl border border-blue-100 bg-blue-50/60 p-5 text-sm leading-relaxed text-slate-800 shadow-sm md:block">
         {/* <h2 className="mb-2 text-base font-semibold text-slate-900">
           {data.trainNumber} chart preparation time at a glance
         </h2> */}

@@ -43,9 +43,9 @@ test("12952 shows pricing only in the existing payment popup", async ({
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
   await expect(form.getByLabel("Mobile number")).toHaveCount(0);
-  await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
-    0,
-  );
+  await expect(
+    form.getByLabel("Receive a phone call when seats are available"),
+  ).toHaveCount(0);
   const submitted = page.waitForRequest(
     (request) =>
       request.method() === "POST" &&
@@ -115,9 +115,7 @@ for (const paid of [false, true]) {
       await dialog.getByLabel("Email address").fill("test@example.com");
       await expect(dialog.getByLabel("Mobile number")).toHaveCount(0);
       await expect(
-        dialog.getByLabel(
-          "Call me around chart preparation (7:08 PM IST) if seats are found",
-        ),
+        dialog.getByLabel("Receive a phone call when seats are available"),
       ).toHaveCount(0);
       await expect(dialog.getByLabel("Journey date")).toHaveValue("2026-09-29");
       if (changedDate)
@@ -181,9 +179,9 @@ test("chart alert hides call consent unless the email rollout is on", async ({
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
   await expect(form.getByLabel("Mobile number")).toHaveCount(0);
-  await expect(form.getByLabel(/Call me around chart preparation/)).toHaveCount(
-    0,
-  );
+  await expect(
+    form.getByLabel("Receive a phone call when seats are available"),
+  ).toHaveCount(0);
 });
 
 test("chart alert popup can show the sample seats-found email", async ({

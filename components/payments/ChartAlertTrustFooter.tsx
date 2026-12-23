@@ -8,12 +8,9 @@ import { ShieldCheck } from "lucide-react";
  */
 export function ChartAlertTrustFooter() {
   return (
-    <div className="w-full space-y-2 border-t border-blue-100 pt-3">
-      <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center text-xs text-slate-600">
+    <div className="w-full border-t border-blue-100 pt-3">
+      <p className="flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-center text-[11px] font-semibold text-amber-800">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-        <span>Instant alert the moment the chart is prepared</span>
-      </p>
-      <p className="w-full rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-center text-[11px] font-semibold text-amber-800">
         60% times found tickets · Trusted by 10K+ travelers
       </p>
     </div>

@@ -405,7 +405,7 @@ export default function RowAlertButton({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/40 p-0 sm:items-center sm:p-4"
           onClick={() => {
             setShowSampleEmail(false);
             setOpen(false);
@@ -414,7 +414,7 @@ export default function RowAlertButton({
           aria-modal="true"
         >
           <div
-            className={`max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white p-5 shadow-xl ${showSampleEmail ? "max-w-lg" : "max-w-md"}`}
+            className={`h-dvh w-full overflow-y-auto bg-white p-5 shadow-xl sm:h-auto sm:max-h-[90vh] sm:rounded-xl ${showSampleEmail ? "sm:max-w-lg" : "sm:max-w-md"}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -558,7 +558,6 @@ export default function RowAlertButton({
                   onMobileChange={setMobile}
                   phoneCallConsent={phoneCallConsent}
                   onPhoneCallConsentChange={setPhoneCallConsent}
-                  chartTimeLocal={chartTimeLocal}
                 />
 
                 {error && (
@@ -567,27 +566,29 @@ export default function RowAlertButton({
                   </p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {loading
-                    ? getButtonLabel({
-                        loading,
-                        price: alertPrice,
-                        verb: "set",
-                        showPrice: false,
-                      })
-                    : "Seat Alert"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowSampleEmail(true)}
-                  className="inline-flex items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-5 py-2.5 font-medium text-blue-700 transition hover:bg-blue-100"
-                >
-                  Sample Email
-                </button>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {loading
+                      ? getButtonLabel({
+                          loading,
+                          price: alertPrice,
+                          verb: "set",
+                          showPrice: false,
+                        })
+                      : "Seat Alert"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSampleEmail(true)}
+                    className="inline-flex items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+                  >
+                    Sample Email
+                  </button>
+                </div>
                 {!isFreeAlerts && <ChartAlertSaleStrip price={alertPrice} />}
                 {isAdmin && (
                   <p className="text-[11px] leading-relaxed text-slate-500">

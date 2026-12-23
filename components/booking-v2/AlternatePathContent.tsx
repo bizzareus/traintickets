@@ -717,7 +717,6 @@ function CompactLegChartCta({
               onMobileChange={setMobile}
               phoneCallConsent={phoneCallConsent}
               onPhoneCallConsentChange={setPhoneCallConsent}
-              chartTimeLocal={meta?.chartOneTime}
             />
           </div>
           <div className="mt-2.5 flex items-center">
