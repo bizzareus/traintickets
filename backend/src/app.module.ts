@@ -26,6 +26,7 @@ import { ShortLinkModule } from './short-link/short-link.module';
 import { ChartAlertPaymentsModule } from './chart-alert-payments/chart-alert-payments.module';
 import { RefundRequestModule } from './refund-request/refund-request.module';
 import { ResendWebhookModule } from './resend-webhook/resend-webhook.module';
+import { SorankModule } from './sorank/sorank.module';
 import { SplitBookingModule } from './split-booking/split-booking.module';
 import { SearchCreditsModule } from './search-credits/search-credits.module';
 import { MarketingModule } from './marketing/marketing.module';
@@ -67,6 +68,7 @@ import { createValidationPipe } from './common/validation-pipe';
     ChartAlertPaymentsModule,
     RefundRequestModule,
     ResendWebhookModule,
+    SorankModule,
     SplitBookingModule,
     SearchCreditsModule,
     MarketingModule,

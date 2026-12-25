@@ -9,6 +9,8 @@ import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { DeferredMonetizationScripts } from "@/components/DeferredMonetizationScripts";
 import { getBaseUrl } from "@/lib/site-url";
+import { headers } from "next/headers";
+import { getSorankArticle } from "@/lib/sorank";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -191,16 +193,36 @@ const rootEntityJsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const chartTimesPages = listPopularChartTimes().slice(0, 6);
   const foodMenuPages = listTrainFoodMenuIndex().slice(0, 6);
+  const headerStore = await headers();
+  const pathname =
+    headerStore.get("x-sorank-path") ||
+    headerStore.get("next-url") ||
+    headerStore.get("x-invoke-path") ||
+    "";
+  const blogSlug =
+    pathname.startsWith("/blog/") &&
+    pathname.split("/").filter(Boolean).length === 2
+      ? pathname.split("/").filter(Boolean)[1]
+      : null;
+  const sorankArticle = blogSlug ? await getSorankArticle(blogSlug) : null;
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={sorankArticle?.language || "en"} suppressHydrationWarning>
       <head>
+        {sorankArticle?.jsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(sorankArticle.jsonLd),
+            }}
+          />
+        ) : null}
         {/* Impact requires a non-standard `value` attribute (not `content`). */}
         <meta
           name="impact-site-verification"

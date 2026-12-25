@@ -38,8 +38,12 @@ import { BlogLanguageSelector } from "@/components/blog/BlogLanguageSelector";
 import { AuthorBio } from "@/components/blog/AuthorBio";
 import { OfficialSources } from "@/components/blog/OfficialSources";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
+import { SorankArticleView } from "@/components/blog/SorankArticleView";
+import { getSorankArticle } from "@/lib/sorank";
+import { getBaseUrl as getSorankBaseUrl } from "@/lib/site-url";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
   const params: { slug: string[] }[] = [];
@@ -127,7 +131,37 @@ export async function generateMetadata({
   }
 
   const post = getBlogPost(slug, lang);
-  if (!post) return {};
+  if (!post) {
+    if (lang === "en" && slugArray.length === 1) {
+      const sorank = await getSorankArticle(slug);
+      if (sorank) {
+        const canonical = `/blog/${sorank.slug}`;
+        return {
+          title: { absolute: sorank.title },
+          description: sorank.metaDescription,
+          alternates: { canonical },
+          openGraph: {
+            title: sorank.title,
+            description: sorank.metaDescription,
+            url: canonical,
+            type: "article",
+            images: sorank.featuredImageUrl
+              ? [
+                  {
+                    url: sorank.featuredImageUrl,
+                    alt: sorank.featuredImageAlt || sorank.title,
+                  },
+                ]
+              : undefined,
+            publishedTime: sorank.publishedAt,
+            modifiedTime: sorank.updatedAt,
+          },
+          robots: { index: true, follow: true },
+        };
+      }
+    }
+    return {};
+  }
 
   const canonicalUrl =
     lang === "en" ? `/blog/${post.slug}` : `/blog/${lang}/${post.slug}`;
@@ -236,7 +270,31 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const post = getBlogPost(slug, lang);
-  if (!post) notFound();
+  if (!post) {
+    if (lang === "en" && slugArray.length === 1) {
+      const sorank = await getSorankArticle(slug);
+      if (sorank) {
+        return (
+          <>
+            {sorank.jsonLd ? (
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                  __html: JSON.stringify(sorank.jsonLd),
+                }}
+              />
+            ) : null}
+            <link
+              rel="canonical"
+              href={`${getSorankBaseUrl()}/blog/${sorank.slug}`}
+            />
+            <SorankArticleView article={sorank} />
+          </>
+        );
+      }
+    }
+    notFound();
+  }
 
   const baseUrl = getBaseUrl();
 

@@ -865,3 +865,66 @@ model BookingCancellationRequest {
   @@index([status, createdAt])
   @@map("booking_cancellation_request")
 }
+
+/// Sorank-published blog article. `sorankArticleId` is the only lookup key
+/// for publish/update events. `publishedAt` is immutable after creation.
+model SorankArticle {
+  id                String   @id @default(cuid())
+  sorankArticleId   String   @unique @map("sorank_article_id")
+  slug              String   @unique
+  title             String
+  h1                String
+  metaDescription   String   @map("meta_description") @db.Text
+  contentHtml       String   @map("content_html") @db.Text
+  featuredImageUrl  String?  @map("featured_image_url")
+  featuredImageAlt  String?  @map("featured_image_alt")
+  language          String
+  businessName      String   @map("business_name")
+  publishedAt       DateTime @map("published_at")
+  updatedAt         DateTime @map("updated_at")
+  revision          Int      @default(0)
+  lastOperationId   String?  @map("last_operation_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([publishedAt])
+  @@map("sorank_article")
+}
+
+/// Successful Sorank webhook deliveries. Only 2xx responses are stored so a
+/// retry after failure is processed again. `processing` rows block duplicates.
+model SorankIdempotency {
+  key          String   @id
+  status       String
+  httpStatus   Int?     @map("http_status")
+  responseBody Json?    @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("sorank_idempotency")
+}
+
+/// Audit-fix overrides for any public page, keyed by normalized path.
+/// `previousValues` keeps the pre-fix snapshot so a fix can be reverted.
+model SorankPageOverride {
+  id             String   @id @default(cuid())
+  pageKey        String   @unique @map("page_key")
+  pageUrl        String   @map("page_url")
+  slug           String?
+  overrides      Json
+  previousValues Json     @map("previous_values")
+  history        Json
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([slug])
+  @@map("sorank_page_override")
+}
+
+/// Single-row persistent settings (IndexNow key, etc.).
+model SorankSetting {
+  id        String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("sorank_setting")
+}

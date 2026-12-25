@@ -13,6 +13,7 @@ import { HOME_LANGS } from "@/lib/home/home-langs";
 import { buildLocalizedHreflang } from "@/lib/seo/metadata";
 import type { SitemapBucket } from "@/lib/seo/sitemap-buckets";
 import { getBaseUrl } from "@/lib/site-url";
+import { listSorankArticles } from "@/lib/sorank";
 
 export const SITEMAP_BASE_URL = getBaseUrl();
 
@@ -155,6 +156,12 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  const sorankPosts = await listSorankArticles();
+  const sorankRoutes: MetadataRoute.Sitemap = sorankPosts.map((article) => ({
+    url: article.canonicalUrl,
+    lastModified: new Date(article.updatedAt),
+  }));
+
   return [
     ...homeRoutes,
     ...chartVacancyRoutes,
@@ -163,6 +170,7 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     ...trainRouteRoutes,
     ...blogIndexRoutes,
     ...postRoutes,
+    ...sorankRoutes,
   ];
 }
 

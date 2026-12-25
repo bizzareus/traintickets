@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listBlogPosts, getLanguageName } from "@/lib/blog";
+import { listSorankArticles } from "@/lib/sorank";
 import { getBlogTranslation } from "@/lib/blog-translations";
 import { BlogIndexLanguageSelector } from "@/components/blog/BlogIndexLanguageSelector";
 import { chunkArray } from "@/lib/utils";
@@ -15,11 +16,38 @@ function formatYmd(ymd: string): string {
   });
 }
 
-export function BlogIndexContent({ lang = "en" }: { lang?: string }) {
+export async function BlogIndexContent({ lang = "en" }: { lang?: string }) {
   const posts = listBlogPosts(lang);
   const isFallback = lang !== "en" && posts.length === 0;
-  const displayPosts = isFallback ? listBlogPosts("en") : posts;
+  const markdownPosts = isFallback ? listBlogPosts("en") : posts;
   const displayLang = isFallback ? "en" : lang;
+  const sorankPosts =
+    displayLang === "en"
+      ? (await listSorankArticles()).map((article) => ({
+          slug: article.slug,
+          title: article.title,
+          description: article.metaDescription,
+          date: article.publishedAt.slice(0, 10),
+          updated: article.updatedAt.slice(0, 10),
+          tags: [] as string[],
+          readingTimeMinutes: Math.max(
+            1,
+            Math.round(
+              article.contentHtml
+                .replace(/<[^>]+>/g, " ")
+                .split(/\s+/)
+                .filter(Boolean).length / 200,
+            ),
+          ),
+          sources: [] as string[],
+          publishedAt: article.publishedAt,
+        }))
+      : [];
+  const displayPosts = [...sorankPosts, ...markdownPosts].sort((a, b) => {
+    const dateA = "publishedAt" in a ? String(a.publishedAt) : a.date;
+    const dateB = "publishedAt" in b ? String(b.publishedAt) : b.date;
+    return dateB < dateA ? -1 : dateB > dateA ? 1 : 0;
+  });
 
   return (
     <div>

@@ -13,6 +13,8 @@ type BlogIndexPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
+export const dynamic = "force-dynamic";
+
 const BLOG_INDEX_TITLE = "Train Travel Guides & IRCTC Tips";
 const BLOG_INDEX_DESCRIPTION =
   "Practical guides on finding confirmed IRCTC train tickets, reservation chart preparation times, Tatkal rules, and split-berth strategies.";
