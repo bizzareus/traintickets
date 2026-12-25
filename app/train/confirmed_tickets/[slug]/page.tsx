@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { trainNumber, local } = resolveTrainParam(slug);
   const train = await fetchTrainData(trainNumber);
-  const trainName = train?.trainName || local?.trainName;
+  const trainName = local?.trainName || train?.trainName;
   const origin = train?.originStation || local?.originStation;
   const dest = train?.destinationStation || local?.destinationStation;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
@@ -102,7 +102,7 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
   const { trainNumber, local } = resolveTrainParam(slug);
   const train = await fetchTrainData(trainNumber);
 
-  const trainName = train?.trainName || local?.trainName;
+  const trainName = local?.trainName || train?.trainName;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   if (trainName && slug !== canonicalSlug) {

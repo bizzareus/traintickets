@@ -82,8 +82,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? await getChartTimesPageData(trainNumber)
     : null;
 
+  // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =
-    train?.trainName || chartTimesData?.trainName || local?.trainName;
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
   const origin =
     train?.originStation ||
     chartTimesData?.originStation ||
@@ -140,8 +141,9 @@ export default async function TrainDetailPage({ params }: Props) {
     getChartTimesPageData(trainNumber),
   ]);
 
+  // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =
-    train?.trainName || chartTimesData?.trainName || local?.trainName;
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   // Canonicalize to slugged URL (/trains/12015-ajmer-shatabdi)

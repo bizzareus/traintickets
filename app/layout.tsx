@@ -9,6 +9,7 @@ import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { DeferredMonetizationScripts } from "@/components/DeferredMonetizationScripts";
 import { getBaseUrl } from "@/lib/site-url";
+import { resolveHtmlLang } from "@/lib/seo/metadata";
 import { headers } from "next/headers";
 import { getSorankArticle } from "@/lib/sorank";
 import "./globals.css";
@@ -212,8 +213,9 @@ export default async function RootLayout({
       ? pathname.split("/").filter(Boolean)[1]
       : null;
   const sorankArticle = blogSlug ? await getSorankArticle(blogSlug) : null;
+  const htmlLang = resolveHtmlLang(pathname, sorankArticle?.language);
   return (
-    <html lang={sorankArticle?.language || "en"} suppressHydrationWarning>
+    <html lang={htmlLang} suppressHydrationWarning>
       <head>
         {sorankArticle?.jsonLd ? (
           <script

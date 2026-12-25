@@ -7,6 +7,7 @@ import {
   buildWebPageJsonLd,
   composeMetaDescription,
   pickFittingTitle,
+  resolveHtmlLang,
   shortenTrainName,
   truncateMetaDescription,
   truncateTitle,
@@ -142,4 +143,16 @@ test("shortenTrainName - compacts verbose train suffixes cleanly", () => {
     ),
     "Mumbai CSMT - SMVT Bengaluru Vande Bharat Sleeper",
   );
+});
+
+test("resolveHtmlLang - resolves locale from localized routes and overrides", () => {
+  assert.equal(resolveHtmlLang("/"), "en");
+  assert.equal(resolveHtmlLang("/hi"), "hi");
+  assert.equal(resolveHtmlLang("/hi/chart-vacancy"), "hi");
+  assert.equal(resolveHtmlLang("/ta"), "ta");
+  assert.equal(resolveHtmlLang("/blog/mr/some-slug"), "mr");
+  assert.equal(resolveHtmlLang("/blog/some-english-slug"), "en");
+  assert.equal(resolveHtmlLang("/glossary/te/wl"), "te");
+  assert.equal(resolveHtmlLang("/glossary/wl"), "en");
+  assert.equal(resolveHtmlLang("/blog/custom", "bn"), "bn");
 });

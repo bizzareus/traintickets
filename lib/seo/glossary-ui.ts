@@ -5,6 +5,8 @@ type GlossaryUiStrings = {
   related: string;
   crumb: string;
   language: string;
+  metaSuffix: string;
+  shortMetaSuffix: string;
 };
 
 export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
@@ -15,6 +17,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "Related Terms",
     crumb: "Glossary",
     language: "Language:",
+    metaSuffix: "Check IRCTC booking rules, confirmation odds & chart timings.",
+    shortMetaSuffix: "IRCTC booking & chart rules.",
   },
   hi: {
     title: "भारतीय रेलवे शब्दावली",
@@ -23,6 +27,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "संबंधित शब्द",
     crumb: "शब्दावली",
     language: "भाषा:",
+    metaSuffix: "IRCTC बुकिंग नियम, कन्फर्मेशन और चार्ट तैयारी की जानकारी।",
+    shortMetaSuffix: "IRCTC बुकिंग और चार्ट नियम।",
   },
   mr: {
     title: "भारतीय रेल्वे शब्दकोश",
@@ -31,6 +37,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "संबंधित संज्ञा",
     crumb: "शब्दकोश",
     language: "भाषा:",
+    metaSuffix: "IRCTC तिकीट बुकिंग नियम आणि चार्ट वेळेची माहिती.",
+    shortMetaSuffix: "IRCTC बुकिंग व चार्ट नियम.",
   },
   bn: {
     title: "ভারতীয় রেলওয়ে শব্দকোষ",
@@ -39,6 +47,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "সম্পর্কিত শব্দ",
     crumb: "শব্দকোষ",
     language: "ভাষা:",
+    metaSuffix: "IRCTC টিকিট বুকিং নিয়ম এবং চার্ট প্রস্তুতির তথ্য।",
+    shortMetaSuffix: "IRCTC বুকিং ও চার্ট নিয়ম।",
   },
   ta: {
     title: "இந்திய ரயில்வே சொற்களஞ்சியம்",
@@ -47,6 +57,9 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "தொடர்புடைய சொற்கள்",
     crumb: "சொற்களஞ்சியம்",
     language: "மொழி:",
+    metaSuffix:
+      "IRCTC டிக்கெட் முன்பதிவு விதிகள் மற்றும் சார்ட் நேர விவரங்கள்.",
+    shortMetaSuffix: "IRCTC முன்பதிவு மற்றும் சார்ட் விதிகள்.",
   },
   te: {
     title: "భారతీయ రైల్వే పదకోశం",
@@ -55,6 +68,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "సంబంధిత పదాలు",
     crumb: "పదకోశం",
     language: "భాష:",
+    metaSuffix: "IRCTC టికెట్ బుకింగ్ నియమాలు మరియు చార్ట్ సమయ వివరాలు.",
+    shortMetaSuffix: "IRCTC బుకింగ్ & చార్ట్ నియమాలు.",
   },
   ml: {
     title: "ഇന്ത്യൻ റെയിൽവേ പദകോശം",
@@ -63,6 +78,8 @@ export const GLOSSARY_UI: Record<string, GlossaryUiStrings> = {
     related: "ബന്ധപ്പെട്ട പദങ്ങൾ",
     crumb: "പദകോശം",
     language: "ഭാഷ:",
+    metaSuffix: "IRCTC ടിക്കറ്റ് ബുക്കിംഗ് നിയമങ്ങളും ചാർട്ട് സമയ വിവരങ്ങളും.",
+    shortMetaSuffix: "IRCTC ബുക്കിംഗ് & ചാർട്ട് നിയമങ്ങൾ.",
   },
 };
 

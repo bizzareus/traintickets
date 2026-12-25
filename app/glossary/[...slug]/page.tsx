@@ -15,6 +15,7 @@ import {
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
+  composeMetaDescription,
   pickFittingTitle,
   truncateMetaDescription,
   truncateTitle,
@@ -92,13 +93,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const firstSentence =
       item.definition.split(/(?<=[.!?।])\s+/)[0] ?? item.definition;
     const conciseCandidate = `${item.term} in Indian Railways: ${firstSentence}`;
-    const description = truncateMetaDescription(
+    const baseDescription =
       fullCandidate.length <= 158
         ? fullCandidate
         : conciseCandidate.length >= 110 && conciseCandidate.length <= 158
           ? conciseCandidate
-          : fullCandidate,
-    );
+          : fullCandidate;
+    const description = composeMetaDescription(baseDescription, [
+      ui.metaSuffix,
+      ui.shortMetaSuffix,
+    ]);
     const fullTitle = `${title} | LastBerth`;
     return {
       title,

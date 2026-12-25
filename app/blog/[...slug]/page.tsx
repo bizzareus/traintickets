@@ -27,6 +27,10 @@ import {
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
+  DEFAULT_GOOGLEBOT_ROBOTS,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  getOgLocale,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
@@ -40,7 +44,6 @@ import { OfficialSources } from "@/components/blog/OfficialSources";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
 import { SorankArticleView } from "@/components/blog/SorankArticleView";
 import { getSorankArticle } from "@/lib/sorank";
-import { getBaseUrl as getSorankBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 export const dynamic = "force-dynamic";
@@ -136,6 +139,14 @@ export async function generateMetadata({
       const sorank = await getSorankArticle(slug);
       if (sorank) {
         const canonical = `/blog/${sorank.slug}`;
+        const ogImage = sorank.featuredImageUrl
+          ? [
+              {
+                url: sorank.featuredImageUrl,
+                alt: sorank.featuredImageAlt || sorank.title,
+              },
+            ]
+          : [{ ...DEFAULT_OG_IMAGE }];
         return {
           title: { absolute: sorank.title },
           description: sorank.metaDescription,
@@ -144,19 +155,24 @@ export async function generateMetadata({
             title: sorank.title,
             description: sorank.metaDescription,
             url: canonical,
+            siteName: "LastBerth",
+            locale: getOgLocale(sorank.language),
             type: "article",
-            images: sorank.featuredImageUrl
-              ? [
-                  {
-                    url: sorank.featuredImageUrl,
-                    alt: sorank.featuredImageAlt || sorank.title,
-                  },
-                ]
-              : undefined,
+            images: ogImage,
             publishedTime: sorank.publishedAt,
             modifiedTime: sorank.updatedAt,
           },
-          robots: { index: true, follow: true },
+          twitter: {
+            card: "summary_large_image",
+            title: sorank.title,
+            description: sorank.metaDescription,
+            images: [sorank.featuredImageUrl || DEFAULT_TWITTER_IMAGE],
+          },
+          robots: {
+            index: true,
+            follow: true,
+            googleBot: DEFAULT_GOOGLEBOT_ROBOTS,
+          },
         };
       }
     }
@@ -280,23 +296,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     if (lang === "en" && slugArray.length === 1) {
       const sorank = await getSorankArticle(slug);
       if (sorank) {
-        return (
-          <>
-            {sorank.jsonLd ? (
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                  __html: JSON.stringify(sorank.jsonLd),
-                }}
-              />
-            ) : null}
-            <link
-              rel="canonical"
-              href={`${getSorankBaseUrl()}/blog/${sorank.slug}`}
-            />
-            <SorankArticleView article={sorank} />
-          </>
-        );
+        // Canonical and JSON-LD are already emitted in <head> via generateMetadata and RootLayout.
+        return <SorankArticleView article={sorank} />;
       }
     }
     notFound();
