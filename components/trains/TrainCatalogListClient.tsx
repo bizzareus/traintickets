@@ -11,7 +11,7 @@ import {
   Clock,
   Utensils,
 } from "lucide-react";
-import { buildSearchUrl, type TrainEntry } from "@/lib/trainCatalog";
+import { buildSearchUrl, type TrainEntry } from "@/lib/trainCatalogShared";
 import { chunkArray } from "@/lib/utils";
 
 type Props = {
