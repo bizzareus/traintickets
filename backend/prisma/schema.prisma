@@ -882,7 +882,7 @@ model SorankArticle {
   businessName      String   @map("business_name")
   publishedAt       DateTime @map("published_at")
   updatedAt         DateTime @map("updated_at")
-  revision          Int      @default(0)
+  revision          BigInt   @default(0)
   lastOperationId   String?  @map("last_operation_id")
   createdAt         DateTime @default(now()) @map("created_at")
 

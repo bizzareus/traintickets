@@ -240,7 +240,7 @@ export class SorankService {
           businessName: fields.businessName,
           publishedAt,
           updatedAt: publishedAt,
-          revision: revision ?? 0,
+          revision: revision ?? 0n,
           lastOperationId: idempotencyKey,
         },
       });
@@ -654,10 +654,10 @@ function stringField(map: JsonMap, key: string): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-function parseRevision(raw?: string): number | null {
-  if (!raw) return null;
-  const n = Number.parseInt(raw, 10);
-  return Number.isFinite(n) ? n : null;
+function parseRevision(raw?: string): bigint | null {
+  const value = raw?.trim();
+  if (!value || !/^\d+$/.test(value)) return null;
+  return BigInt(value);
 }
 
 function parseTimestamp(raw: unknown): Date | null {

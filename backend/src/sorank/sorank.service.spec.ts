@@ -135,6 +135,18 @@ describe('SorankService', () => {
     );
   });
 
+  it('accepts a microsecond Sorank revision that does not fit in a 32-bit integer', async () => {
+    const result = await post(articlePayload(), {
+      idempotencyKey: 'pub-micro',
+      revision: '1798179559843671',
+    });
+    expect(result.status).toBe(201);
+    const stored = await prisma.sorankArticle.findUnique({
+      where: { sorankArticleId: 'sorank-1' },
+    });
+    expect(stored?.revision).toBe(1798179559843671n);
+  });
+
   it('a second article.published with the same id does not duplicate and keeps published_at', async () => {
     await post(articlePayload(), { idempotencyKey: 'pub-1', revision: '1' });
     const first = await prisma.sorankArticle.findUnique({
