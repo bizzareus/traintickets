@@ -125,7 +125,7 @@ Last-minute booking works better when you decide your fallback before the pressu
 
 ### Tatkal vs. Current Availability Comparison Table
 
-Both options are extremely useful for last-minute travelers, but they operate under completely different rules. According to the [official IRCTC Tatkal Booking Rules](https://contents.irctc.co.in/en/tatkalBookingRules.html), here are the key differences:
+Both options are extremely useful for last-minute travelers, but they operate under completely different rules. According to the [official IRCTC Tatkal Booking Rules](https://contents.irctc.co.in/en/TatkalBooking.html), here are the key differences:
 
 | Feature                 | Tatkal Quota                                                                                        | Current Availability                                                                                         |
 | :---------------------- | :-------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |

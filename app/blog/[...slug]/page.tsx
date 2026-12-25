@@ -179,10 +179,16 @@ export async function generateMetadata({
   const description = post.description
     ? truncateMetaDescription(post.description)
     : undefined;
+  const truncatedTitle = truncateTitle(post.title, 60);
   const resolvedTitle =
     post.title.length <= 48
       ? post.title
-      : { absolute: truncateTitle(post.title, 60) };
+      : {
+          absolute:
+            truncatedTitle.length >= 45
+              ? truncatedTitle
+              : post.title.slice(0, 60).trimEnd(),
+        };
   const socialTitle =
     post.title.length <= 48
       ? `${post.title} | LastBerth`

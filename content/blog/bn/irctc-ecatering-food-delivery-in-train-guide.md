@@ -1,8 +1,8 @@
 ---
-title: "IRCTC eCatering Food Delivery in Train: 1323 & Rules"
-description: "Order food in train online via IRCTC eCatering Food on Track app or 1323. Learn seat delivery steps, partner restaurants, cash on delivery, and refund rules."
+title: "IRCTC ই-ক্যাটারিং ট্রেনে খাবার ডেলিভারি: ১৩২৩ ও নিয়ম"
+description: "IRCTC eCatering Food on Track অ্যাপ বা ১৩২৩ দিয়ে ট্রেনে অনলাইনে খাবার অর্ডার করুন। সিট ডেলিভারি, রেস্টুরেন্ট, ক্যাশ অন ডেলিভারি ও রিফান্ড নিয়ম জানুন।"
 date: "2026-06-20"
-updated: "2026-08-24"
+updated: "2026-12-25"
 tags:
   - train booking
   - irctc

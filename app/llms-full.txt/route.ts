@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
+import {
+  formatLlmsGuideBodies,
+  listPublicBlogEntries,
+} from "@/lib/blog-discovery";
 import { listIndexedRoutes } from "@/lib/seo/route-timetable";
 import { getApiBaseUrl, getBaseUrl } from "@/lib/site-url";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const baseUrl = getBaseUrl();
   const apiBaseUrl = getApiBaseUrl();
+  const guides = formatLlmsGuideBodies(await listPublicBlogEntries());
   const routeList = listIndexedRoutes()
     .map(
       (r) =>
@@ -64,6 +69,10 @@ export async function GET() {
 - **Waiting List Priority Order:**
   - GNWL (General) > RLWL (Remote Location) > PQWL (Pooled Quota) > TQWL (Tatkal Waitlist).
 
+## Published Guides
+
+${guides}
+
 ## High-Density Train Corridors
 
 ${routeList}
@@ -87,7 +96,7 @@ ${routeList}
   return new NextResponse(content, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=60",
     },
   });
 }

@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import {
+  formatLlmsGuideLinks,
+  listPublicBlogEntries,
+} from "@/lib/blog-discovery";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const guides = formatLlmsGuideLinks(await listPublicBlogEntries());
   const content = `# LastBerth — Indian Railways Confirmed Ticket Discovery & Reservation Rules Authority
 
 > LastBerth (https://lastberth.com) is an independent railway meta-search engine and travel information tool that discovers confirmed split-berth options on waitlisted trains, predicts PNR confirmation chances, maps post-charting vacant berths, and provides station-by-station reservation chart preparation schedules across Indian Railways.
@@ -47,6 +52,10 @@ Authoritative Indian Railways ground-truth rules:
 - [Tejas Express Trains](https://lastberth.com/trains/tejas): Premium Tejas Express routes, schedules, and confirmed-seat search.
 - [Amrit Bharat Express Trains](https://lastberth.com/trains/amrit-bharat): Push-pull non-AC and sleeper Amrit Bharat Express corridors and chart times.
 
+## Published Guides
+
+${guides}
+
 ## Machine-Readable API & Discovery Endpoints
 
 - [API Catalog (RFC 9727)](https://lastberth.com/.well-known/api-catalog): Linkset index of LastBerth public API endpoints.
@@ -64,7 +73,7 @@ Authoritative Indian Railways ground-truth rules:
   return new NextResponse(content, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=60",
     },
   });
 }

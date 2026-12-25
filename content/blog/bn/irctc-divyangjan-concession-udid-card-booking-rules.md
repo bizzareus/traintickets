@@ -1,8 +1,8 @@
 ---
-title: "IRCTC Divyangjan Concession: UDID Card & Booking Rules 2026"
-description: "Guide to IRCTC Divyangjan disability concessions (25%–75%), UDID card rules, DRM photo ID card registration, escort booking, and lower berth quota in 2026."
+title: "IRCTC দিব্যাঙ্গজন ছাড়: UDID কার্ড ও বুকিং নিয়ম ২০২৬"
+description: "IRCTC দিব্যাঙ্গজন ছাড় ২৫%–৭৫%, UDID কার্ড নিয়ম, DRM ফটো আইডি নিবন্ধন, এসকর্ট বুকিং এবং ২০২৬ সালের লোয়ার বার্থ কোটা নিয়ে পূর্ণ গাইড।"
 date: "2026-09-05"
-updated: "2026-09-05"
+updated: "2026-12-25"
 tags:
   - divyangjan concession
   - irctc

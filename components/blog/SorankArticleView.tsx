@@ -1,4 +1,5 @@
 import { formatSorankDate, type SorankArticle } from "@/lib/sorank";
+import { prepareBlogMarkdown } from "@/lib/blog-seo";
 
 export function SorankArticleView({ article }: { article: SorankArticle }) {
   const showUpdated = article.updatedAt > article.publishedAt;
@@ -38,7 +39,9 @@ export function SorankArticleView({ article }: { article: SorankArticle }) {
       ) : null}
       <div
         className="prose prose-slate max-w-none prose-headings:scroll-mt-24 prose-img:rounded-lg"
-        dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+        dangerouslySetInnerHTML={{
+          __html: prepareBlogMarkdown(article.contentHtml),
+        }}
       />
     </article>
   );

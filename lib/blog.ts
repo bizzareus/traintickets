@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { cache as reactCache } from "react";
 import { clearQualityCaches } from "./blog-quality";
+import { prepareBlogMarkdown, resolveBlogSources } from "./blog-seo";
 const cache =
   reactCache || (<T extends (...args: unknown[]) => unknown>(fn: T): T => fn);
 
@@ -172,7 +173,9 @@ function parseMetaFromMatter(
   const date = ymdOrNull(data.date) ?? "1970-01-01";
   const updated = ymdOrNull(data.updated);
   const tags = normalizeTags(data.tags);
-  const sources = Array.isArray(data.sources) ? data.sources.map(String) : [];
+  const sources = resolveBlogSources(
+    Array.isArray(data.sources) ? data.sources.map(String) : [],
+  );
   const readingTimeMinutes = estimateReadingTimeMinutes(content);
   return {
     slug,
@@ -282,7 +285,7 @@ export const getBlogPost = cache(
       data as Record<string, unknown>,
       content,
     );
-    const post: BlogPost = { ...meta, content };
+    const post: BlogPost = { ...meta, content: prepareBlogMarkdown(content) };
     postCache.set(key, post);
     return post;
   },

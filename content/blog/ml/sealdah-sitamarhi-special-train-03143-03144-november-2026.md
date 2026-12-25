@@ -1,8 +1,8 @@
 ---
-title: "Sealdah to Sitamarhi Special Train 2026: 03143/03144 Dates"
-description: "Special trains 03143/03144 connect Sealdah and Sitamarhi on November 11, 12, 18 and 19 for Chhath Puja 2026. Timings, halts, coaches and confirmed seat tips."
+title: "സിയാൽദഹ–സീതാമഢി സ്പെഷ്യൽ ട്രെയിൻ 2026: 03143/03144"
+description: "03143/03144 സ്പെഷ്യൽ ട്രെയിനുകൾ 2026 ഛഠ് പൂജയ്ക്ക് നവംബർ 11, 12, 18, 19 തീയതികളിൽ സിയാൽദഹയും സീതാമഢിയും ബന്ധിപ്പിക്കുന്നു. സമയം, സ്റ്റോപ്പുകൾ, കോച്ചുകൾ."
 date: "2026-10-28"
-updated: "2026-11-02"
+updated: "2026-12-25"
 tags:
   - train booking
   - irctc

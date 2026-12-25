@@ -1,8 +1,8 @@
 ---
-title: "East Central Railway Festival Specials 2026: Patna Train List"
-description: "ECR festival special trains 2026 for Diwali & Chhath Puja: complete Patna, Danapur, Muzaffarpur & Darbhanga train list, IRCTC booking dates, routes & seat rules."
+title: "ഈസ്റ്റ് സെൻട്രൽ റെയിൽവേ ഉത്സവ സ്പെഷ്യൽ 2026: പട്ന ലിസ്റ്റ്"
+description: "ദീപാവലി, ഛഠ് പൂജ 2026-ലെ ECR ഉത്സവ സ്പെഷ്യൽ ട്രെയിനുകൾ: പട്ന, ദാനാപൂർ, മുസഫർപൂർ, ദർഭംഗ ലിസ്റ്റ്, IRCTC ബുക്കിംഗ് തീയതികൾ, റൂട്ടുകൾ, സീറ്റ് നിയമങ്ങൾ."
 date: "2026-10-08"
-updated: "2026-10-12"
+updated: "2026-12-25"
 tags:
   - train booking
   - irctc

@@ -33,6 +33,9 @@ export async function POST(request: Request) {
     revalidatePath("/blog");
     revalidatePath("/sitemap.xml");
     revalidatePath("/sitemaps/pages.xml");
+    revalidatePath("/llms.txt");
+    revalidatePath("/llms-full.txt");
+    revalidatePath("/blog/rss.xml");
     try {
       const parsed = JSON.parse(text) as { article_url?: string };
       if (parsed.article_url) {
