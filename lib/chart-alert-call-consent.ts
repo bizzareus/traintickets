@@ -9,8 +9,13 @@ export const CHART_ALERT_CALL_FROM_NUMBER = "+918064276144";
 export const CHART_ALERT_CALL_CONSENT_LABEL =
   "Receive a phone call when seats are available";
 
+export const CHART_ALERT_CALL_FROM_NUMBER_NOTICE_BEFORE =
+  "Please save this number ";
+export const CHART_ALERT_CALL_FROM_NUMBER_NOTICE_AFTER =
+  " from where you will get a call, otherwise it will be marked as a SPAM call.";
+
 export function chartAlertCallFromNumberNotice(): string {
-  return `Please save this number ${CHART_ALERT_CALL_FROM_NUMBER} from where you will get a call, otherwise it will be marked as a SPAM call.`;
+  return `${CHART_ALERT_CALL_FROM_NUMBER_NOTICE_BEFORE}${CHART_ALERT_CALL_FROM_NUMBER}${CHART_ALERT_CALL_FROM_NUMBER_NOTICE_AFTER}`;
 }
 
 export function chartAlertCallSignupFields(

@@ -2,7 +2,9 @@
 
 import {
   CHART_ALERT_CALL_CONSENT_LABEL,
-  chartAlertCallFromNumberNotice,
+  CHART_ALERT_CALL_FROM_NUMBER,
+  CHART_ALERT_CALL_FROM_NUMBER_NOTICE_AFTER,
+  CHART_ALERT_CALL_FROM_NUMBER_NOTICE_BEFORE,
 } from "@/lib/chart-alert-call-consent";
 
 export function ChartAlertCallConsentFields({
@@ -66,9 +68,16 @@ export function ChartAlertCallConsentFields({
             />
           </label>
           <p
-            className={`text-xs leading-relaxed ${dark ? "text-slate-400" : "text-slate-600"}`}
+            className={`text-xs font-bold leading-relaxed ${dark ? "text-slate-400" : "text-slate-600"}`}
           >
-            {chartAlertCallFromNumberNotice()}
+            {CHART_ALERT_CALL_FROM_NUMBER_NOTICE_BEFORE}
+            <a
+              href={`tel:${CHART_ALERT_CALL_FROM_NUMBER}`}
+              className="underline"
+            >
+              {CHART_ALERT_CALL_FROM_NUMBER}
+            </a>
+            {CHART_ALERT_CALL_FROM_NUMBER_NOTICE_AFTER}
           </p>
         </>
       )}
