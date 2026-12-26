@@ -548,14 +548,22 @@ enum RefundRequestStatus {
   REJECTED
 }
 
-/// Manual refund requests submitted via the /refund form (mobile + train +
-/// journey date + optional txn id). An email goes to the monitoring admin on
-/// every submission; fulfilment is manual via the admin dashboard.
+enum RefundRequestKind {
+  CHART_ALERT
+  SEARCH_CREDITS
+}
+
+/// Manual refund requests submitted via the /refund form. Chart-alert requests
+/// carry email + train + journey date (+ optional txn id). Search-credits
+/// requests carry an email and/or phone. An email goes to the monitoring admin
+/// on every submission; fulfilment is manual via the admin dashboard.
 model RefundRequest {
   id                String              @id @default(cuid())
-  email             String              @map("email")
-  trainNumber       String              @map("train_number")
-  journeyDate       DateTime            @map("journey_date") @db.Date
+  kind              RefundRequestKind   @default(CHART_ALERT)
+  email             String?
+  phone             String?
+  trainNumber       String?             @map("train_number")
+  journeyDate       DateTime?           @map("journey_date") @db.Date
   txnId             String?             @map("txn_id")
   status            RefundRequestStatus @default(PENDING)
   refundId          String?             @map("refund_id")
@@ -567,7 +575,9 @@ model RefundRequest {
   updatedAt         DateTime            @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
+  @@index([kind, status, createdAt])
   @@index([email])
+  @@index([phone])
   @@map("refund_request")
 }
 
