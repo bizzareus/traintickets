@@ -79,4 +79,17 @@ export class FlightApiSessionService {
     );
     return status;
   }
+
+  /** Stored JWT for outbound search calls. Never log the return value. */
+  async getValidJwt(): Promise<string | null> {
+    const session = await this.prisma.flightApiSession.findUnique({
+      where: { id: FLIGHT_API_SESSION_ID },
+      select: { jwt: true, expiresAt: true },
+    });
+    if (!session?.jwt) return null;
+    if (session.expiresAt && session.expiresAt.getTime() <= Date.now()) {
+      return null;
+    }
+    return session.jwt;
+  }
 }

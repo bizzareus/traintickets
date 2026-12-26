@@ -17,6 +17,7 @@ const TOKEN =
 describe('FlightApiSessionService', () => {
   let service: FlightApiSessionService;
   let upsert: jest.Mock;
+  let findUnique: jest.Mock;
   let logSpy: jest.SpyInstance;
   const originalSecret = process.env.FLIGHT_TOKEN_WEBHOOK_SECRET;
 
@@ -25,11 +26,15 @@ describe('FlightApiSessionService', () => {
     upsert = jest.fn().mockResolvedValue({
       updatedAt: new Date('2026-12-26T18:00:00.000Z'),
     });
+    findUnique = jest.fn();
     const module = await Test.createTestingModule({
       providers: [
         FlightApiSessionService,
         ConfigService,
-        { provide: PrismaService, useValue: { flightApiSession: { upsert } } },
+        {
+          provide: PrismaService,
+          useValue: { flightApiSession: { upsert, findUnique } },
+        },
       ],
     }).compile();
     service = module.get(FlightApiSessionService);
@@ -115,5 +120,22 @@ describe('FlightApiSessionService', () => {
       },
       select: { updatedAt: true },
     });
+  });
+
+  it('returns the JWT only while it is present and unexpired', async () => {
+    findUnique.mockResolvedValueOnce(null);
+    await expect(service.getValidJwt()).resolves.toBeNull();
+
+    findUnique.mockResolvedValueOnce({
+      jwt: TOKEN,
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    await expect(service.getValidJwt()).resolves.toBeNull();
+
+    findUnique.mockResolvedValueOnce({
+      jwt: TOKEN,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    await expect(service.getValidJwt()).resolves.toBe(TOKEN);
   });
 });
