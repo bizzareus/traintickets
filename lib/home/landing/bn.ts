@@ -303,6 +303,11 @@ export const bnLanding: HomeLandingCopy = {
     searchFailed: "অনুসন্ধান ব্যর্থ। আবার চেষ্টা করুন।",
   },
   flights: {
+    bannerTitle: "সবচেয়ে সস্তা ফ্লাইট",
+    nonstop: "ননস্টপ",
+    oneStop: "১টি স্টপ",
+    stopsMany: "{count}টি স্টপ",
+    requestBooking: "বুকিংয়ের অনুরোধ করুন",
     callbackEyebrow: "ফ্লাইট বুকিং",
     callbackTitle: "আমরা আপনাকে কল করব",
     callbackBody:

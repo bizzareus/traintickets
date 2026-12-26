@@ -304,6 +304,11 @@ export const hiLanding: HomeLandingCopy = {
     searchFailed: "खोज असफल रही। फिर कोशिश करें।",
   },
   flights: {
+    bannerTitle: "सबसे सस्ती फ्लाइट",
+    nonstop: "नॉनस्टॉप",
+    oneStop: "1 स्टॉप",
+    stopsMany: "{count} स्टॉप",
+    requestBooking: "बुकिंग का अनुरोध करें",
     callbackEyebrow: "फ्लाइट बुकिंग",
     callbackTitle: "हम आपको कॉल करेंगे",
     callbackBody:
@@ -314,7 +319,8 @@ export const hiLanding: HomeLandingCopy = {
     submit: "कॉलबैक माँगें",
     submitting: "सहेजा जा रहा है…",
     successTitle: "हम जल्द कॉल करेंगे",
-    successBody: "धन्यवाद। इस फ्लाइट को बुक करने के लिए हम जल्द आपको कॉल करेंगे।",
+    successBody:
+      "धन्यवाद। इस फ्लाइट को बुक करने के लिए हम जल्द आपको कॉल करेंगे।",
     close: "बंद करें",
     submitFailed: "नंबर सहेजा नहीं जा सका। फिर कोशिश करें।",
   },

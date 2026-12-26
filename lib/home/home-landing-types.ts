@@ -244,6 +244,11 @@ export type HomeProgressCopy = {
 };
 
 export type HomeFlightCopy = {
+  bannerTitle: string;
+  nonstop: string;
+  oneStop: string;
+  stopsMany: string;
+  requestBooking: string;
   callbackEyebrow: string;
   callbackTitle: string;
   callbackBody: string;
