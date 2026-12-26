@@ -19,6 +19,7 @@ describe('FlightApiSessionService', () => {
   let upsert: jest.Mock;
   let findUnique: jest.Mock;
   let logSpy: jest.SpyInstance;
+  let warnSpy: jest.SpyInstance;
   const originalSecret = process.env.FLIGHT_TOKEN_WEBHOOK_SECRET;
 
   beforeEach(async () => {
@@ -39,6 +40,7 @@ describe('FlightApiSessionService', () => {
     }).compile();
     service = module.get(FlightApiSessionService);
     logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
   });
 
   afterEach(() => {
@@ -55,6 +57,10 @@ describe('FlightApiSessionService', () => {
     expect(() => service.authorize(SECRET)).toThrow(
       ServiceUnavailableException,
     );
+    expect(warnSpy.mock.calls.flat().join(' ')).toContain(
+      'configured=false outcome=rejected',
+    );
+    expect(warnSpy.mock.calls.flat().join(' ')).not.toContain(SECRET);
   });
 
   it('rejects a bad secret', () => {
@@ -64,6 +70,10 @@ describe('FlightApiSessionService', () => {
     expect(() => service.authorize(undefined, 'Bearer wrong-secret')).toThrow(
       UnauthorizedException,
     );
+    const logs = warnSpy.mock.calls.flat().join(' ');
+    expect(logs).toContain('configured=true outcome=rejected');
+    expect(logs).not.toContain(SECRET);
+    expect(logs).not.toContain('wrong-secret');
   });
 
   it('accepts x-webhook-secret or a Bearer secret', () => {
@@ -71,6 +81,10 @@ describe('FlightApiSessionService', () => {
     expect(() =>
       service.authorize(undefined, `Bearer ${SECRET}`),
     ).not.toThrow();
+    expect(logSpy.mock.calls.flat().join(' ')).toContain(
+      'configured=true outcome=accepted',
+    );
+    expect(logSpy.mock.calls.flat().join(' ')).not.toContain(SECRET);
   });
 
   it('stores the token without returning or logging the JWT', async () => {
@@ -124,18 +138,29 @@ describe('FlightApiSessionService', () => {
 
   it('returns the JWT only while it is present and unexpired', async () => {
     findUnique.mockResolvedValueOnce(null);
+    await expect(service.inspectSession()).resolves.toEqual({
+      state: 'absent',
+      jwt: null,
+    });
+    findUnique.mockResolvedValueOnce(null);
     await expect(service.getValidJwt()).resolves.toBeNull();
 
     findUnique.mockResolvedValueOnce({
       jwt: TOKEN,
       expiresAt: new Date(Date.now() - 1000),
     });
-    await expect(service.getValidJwt()).resolves.toBeNull();
+    await expect(service.inspectSession()).resolves.toEqual({
+      state: 'expired',
+      jwt: null,
+    });
 
     findUnique.mockResolvedValueOnce({
       jwt: TOKEN,
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await expect(service.getValidJwt()).resolves.toBe(TOKEN);
+    await expect(service.inspectSession()).resolves.toEqual({
+      state: 'present',
+      jwt: TOKEN,
+    });
   });
 });

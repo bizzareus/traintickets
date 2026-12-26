@@ -54,21 +54,21 @@ describe('FlightsService', () => {
   const findMany = jest.fn();
   const cacheGet = jest.fn();
   const cacheSet = jest.fn();
-  const getValidJwt = jest.fn();
+  const inspectSession = jest.fn();
   let service: FlightsService;
   let warnSpy: jest.SpyInstance;
   let logSpy: jest.SpyInstance;
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    post.mockResolvedValue({ data: searchEnvelope(8457) });
+    post.mockResolvedValue({ status: 200, data: searchEnvelope(8457) });
     findMany.mockResolvedValue([
       { stationCode: 'NDLS', airportIata: 'DEL' },
       { stationCode: 'HWH', airportIata: 'CCU' },
     ]);
     cacheGet.mockResolvedValue(null);
     cacheSet.mockResolvedValue(undefined);
-    getValidJwt.mockResolvedValue(JWT);
+    inspectSession.mockResolvedValue({ state: 'present', jwt: JWT });
     jest.mocked(createRetryingAxiosClient).mockReturnValue({
       post,
     } as unknown as ReturnType<typeof createRetryingAxiosClient>);
@@ -87,7 +87,7 @@ describe('FlightsService', () => {
         },
         {
           provide: FlightApiSessionService,
-          useValue: { getValidJwt },
+          useValue: { inspectSession },
         },
       ],
     }).compile();
@@ -123,13 +123,23 @@ describe('FlightsService', () => {
   });
 
   it('returns no offer when the stored JWT is missing or expired', async () => {
-    getValidJwt.mockResolvedValueOnce(null);
+    inspectSession.mockResolvedValueOnce({ state: 'absent', jwt: null });
     await expect(
       service.cheapest('NDLS', 'HWH', '2026-12-30'),
     ).resolves.toEqual({
       offer: null,
     });
     expect(post).not.toHaveBeenCalled();
+    expect(logSpy.mock.calls.flat().join(' ')).toContain('session absent');
+    expect(logSpy.mock.calls.flat().join(' ')).not.toContain(JWT);
+
+    inspectSession.mockResolvedValueOnce({ state: 'expired', jwt: null });
+    await expect(
+      service.cheapest('NDLS', 'HWH', '2026-12-30'),
+    ).resolves.toEqual({
+      offer: null,
+    });
+    expect(logSpy.mock.calls.flat().join(' ')).toContain('session expired');
   });
 
   it('searches with the stored JWT, caches the offer, and never logs the token', async () => {
@@ -180,7 +190,7 @@ describe('FlightsService', () => {
     const result = await service.cheapest('NDLS', 'HWH', '2026-12-30');
     expect(result.offer?.fare).toBe(8457);
     expect(post).not.toHaveBeenCalled();
-    expect(getValidJwt).not.toHaveBeenCalled();
+    expect(inspectSession).not.toHaveBeenCalled();
   });
 
   it('returns no offer when the fare API fails', async () => {

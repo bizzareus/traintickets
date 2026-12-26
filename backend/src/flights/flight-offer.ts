@@ -139,6 +139,19 @@ function offerFromSegment(
   };
 }
 
+export type CheapestOfferParseReason =
+  | 'ok'
+  | 'invalid_envelope'
+  | 'invalid_content'
+  | 'no_journeys'
+  | 'no_matching_itinerary';
+
+export type CheapestOfferParseResult = {
+  offer: CheapestFlightOffer | null;
+  matchingCount: number;
+  reason: CheapestOfferParseReason;
+};
+
 /** Parse a trip-management search envelope and keep the cheapest matching itinerary. */
 export function parseCheapestOffer(
   payload: unknown,
@@ -146,26 +159,38 @@ export function parseCheapestOffer(
   destination: string,
   date: string,
 ): CheapestFlightOffer | null {
+  return parseCheapestOfferResult(payload, origin, destination, date).offer;
+}
+
+export function parseCheapestOfferResult(
+  payload: unknown,
+  origin: string,
+  destination: string,
+  date: string,
+): CheapestOfferParseResult {
   const envelope = asRecord(payload);
   if (
     !envelope ||
     envelope.status !== 'OK' ||
     typeof envelope.content !== 'string'
   ) {
-    return null;
+    return { offer: null, matchingCount: 0, reason: 'invalid_envelope' };
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(envelope.content);
   } catch {
-    return null;
+    return { offer: null, matchingCount: 0, reason: 'invalid_content' };
   }
 
   const journeys = asRecord(parsed)?.Journeys;
-  if (!Array.isArray(journeys)) return null;
+  if (!Array.isArray(journeys)) {
+    return { offer: null, matchingCount: 0, reason: 'no_journeys' };
+  }
 
   let cheapest: CheapestFlightOffer | null = null;
+  let matchingCount = 0;
   for (const journey of journeys) {
     const segments = asRecord(journey)?.Segments;
     if (!Array.isArray(segments)) continue;
@@ -173,8 +198,12 @@ export function parseCheapestOffer(
       const segment = asRecord(raw);
       if (!segment) continue;
       const offer = offerFromSegment(segment, origin, destination, date);
-      if (offer && (!cheapest || offer.fare < cheapest.fare)) cheapest = offer;
+      if (!offer) continue;
+      matchingCount += 1;
+      if (!cheapest || offer.fare < cheapest.fare) cheapest = offer;
     }
   }
-  return cheapest;
+  return cheapest
+    ? { offer: cheapest, matchingCount, reason: 'ok' }
+    : { offer: null, matchingCount: 0, reason: 'no_matching_itinerary' };
 }
