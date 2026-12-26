@@ -139,6 +139,11 @@ export async function generateMetadata({
       const sorank = await getSorankArticle(slug);
       if (sorank) {
         const canonical = `/blog/${sorank.slug}`;
+        const pageTitle =
+          sorank.title.length <= 60
+            ? sorank.title
+            : truncateTitle(sorank.title, 60);
+        const pageDescription = truncateMetaDescription(sorank.metaDescription);
         const ogImage = sorank.featuredImageUrl
           ? [
               {
@@ -148,12 +153,12 @@ export async function generateMetadata({
             ]
           : [{ ...DEFAULT_OG_IMAGE }];
         return {
-          title: { absolute: sorank.title },
-          description: sorank.metaDescription,
+          title: { absolute: pageTitle },
+          description: pageDescription,
           alternates: { canonical },
           openGraph: {
-            title: sorank.title,
-            description: sorank.metaDescription,
+            title: pageTitle,
+            description: pageDescription,
             url: canonical,
             siteName: "LastBerth",
             locale: getOgLocale(sorank.language),
@@ -164,8 +169,8 @@ export async function generateMetadata({
           },
           twitter: {
             card: "summary_large_image",
-            title: sorank.title,
-            description: sorank.metaDescription,
+            title: pageTitle,
+            description: pageDescription,
             images: [sorank.featuredImageUrl || DEFAULT_TWITTER_IMAGE],
           },
           robots: {
