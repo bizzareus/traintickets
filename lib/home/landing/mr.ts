@@ -299,4 +299,19 @@ export const mrLanding: HomeLandingCopy = {
     summaryNone: "कनेक्टिंग ट्रेनच्या सर्व क्लास वेटिंग यादीत आहेत",
     searchFailed: "शोध अयशस्वी. पुन्हा प्रयत्न करा.",
   },
+  flights: {
+    callbackEyebrow: "फ्लाइट बुकिंग",
+    callbackTitle: "आम्ही तुम्हाला कॉल करू",
+    callbackBody:
+      "तुमचा १० अंकी भारतीय मोबाइल नंबर लिहा. ही फ्लाइट बुक करण्यासाठी आम्ही तुम्हाला कॉल करू.",
+    mobileLabel: "मोबाइल नंबर",
+    mobilePlaceholder: "9876543210",
+    mobileInvalid: "वैध १० अंकी भारतीय मोबाइल नंबर लिहा.",
+    submit: "कॉलबॅक मागा",
+    submitting: "जतन होत आहे…",
+    successTitle: "आम्ही लवकरच कॉल करू",
+    successBody: "धन्यवाद. ही फ्लाइट बुक करण्यासाठी आम्ही लवकरच कॉल करू.",
+    close: "बंद करा",
+    submitFailed: "नंबर जतन झाला नाही. पुन्हा प्रयत्न करा.",
+  },
 };
