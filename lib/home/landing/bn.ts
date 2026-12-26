@@ -302,4 +302,19 @@ export const bnLanding: HomeLandingCopy = {
     summaryNone: "কানেক্টিং ট্রেনের সব ক্লাস ওয়েটিং লিস্টে",
     searchFailed: "অনুসন্ধান ব্যর্থ। আবার চেষ্টা করুন।",
   },
+  flights: {
+    callbackEyebrow: "ফ্লাইট বুকিং",
+    callbackTitle: "আমরা আপনাকে কল করব",
+    callbackBody:
+      "আপনার ১০ সংখ্যার ভারতীয় মোবাইল নম্বর লিখুন। এই ফ্লাইট বুক করতে আমরা আপনাকে কল করব।",
+    mobileLabel: "মোবাইল নম্বর",
+    mobilePlaceholder: "9876543210",
+    mobileInvalid: "একটি বৈধ ১০ সংখ্যার ভারতীয় মোবাইল নম্বর লিখুন।",
+    submit: "কলব্যাক চান",
+    submitting: "সংরক্ষণ হচ্ছে…",
+    successTitle: "আমরা শীঘ্রই কল করব",
+    successBody: "ধন্যবাদ। এই ফ্লাইট বুক করতে আমরা শীঘ্রই আপনাকে কল করব।",
+    close: "বন্ধ করুন",
+    submitFailed: "নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  },
 };

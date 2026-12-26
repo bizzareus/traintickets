@@ -243,6 +243,21 @@ export type HomeProgressCopy = {
   directAvailable: string;
 };
 
+export type HomeFlightCopy = {
+  callbackEyebrow: string;
+  callbackTitle: string;
+  callbackBody: string;
+  mobileLabel: string;
+  mobilePlaceholder: string;
+  mobileInvalid: string;
+  submit: string;
+  submitting: string;
+  successTitle: string;
+  successBody: string;
+  close: string;
+  submitFailed: string;
+};
+
 export type HomeConnectingCopy = {
   oneStopDuration: string;
   searching: string;
@@ -273,4 +288,5 @@ export type HomeLandingCopy = {
   card: HomeCardCopy;
   progress: HomeProgressCopy;
   connecting: HomeConnectingCopy;
+  flights: HomeFlightCopy;
 };
