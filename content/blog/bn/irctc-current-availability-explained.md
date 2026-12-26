@@ -1,8 +1,8 @@
 ---
-title: "ট্রেনে Curr Available (CURR_AVBL): সময়, 10% ছাড় ও নিয়ম"
-description: "Curr Available (CURR_AVBL) মানে যাত্রার ~8 ঘণ্টা আগে 10% বেস ভাড়া ছাড়ে কনফার্ম বার্থ। খোলার সময়, CUR BKG ও নিয়ম জানুন।"
+title: "CUR BKG ENABLED ও CURR_AVBL মানে কী: সময়, 10% ছাড় ও নিয়ম"
+description: "CUR BKG ENABLED মানে Current Booking চালু (CURR_AVBL): ছাড়ার ~8 ঘণ্টা আগে মূল ভাড়ায় 10% ছাড়ে 100% কনফার্ম বার্থ। সময়, কাটঅফ ও নিয়ম জানুন।"
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - ট্রেন বুকিং
   - IRCTC

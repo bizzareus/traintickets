@@ -1,8 +1,8 @@
 ---
-title: "ரயிலில் Curr Available (CURR_AVBL): நேரம், 10% சலுகை & விதிகள்"
-description: "Curr Available (CURR_AVBL) என்பது புறப்படும் ~8 மணி முன் 10% அடிப்படை கட்டண சலுகையில் கிடைக்கும் உறுதிப்படுத்தப்பட்ட படுக்கை. நேரம், CUR BKG, விதிகளை அறிக."
+title: "CUR BKG ENABLED & CURR_AVBL அர்த்தம்: விதிகள், நேரம் & 10% சலுகை"
+description: "CUR BKG ENABLED என்றால் Current Booking (CURR_AVBL) திறந்துள்ளது: புறப்படும் ~8 மணி முன் 10% சலுகையில் 100% உறுதிப்படுத்தப்பட்ட படுக்கை. நேரம் & விதிகளை அறிக."
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - ரயில் டிக்கெட் முன்பதிவு
   - IRCTC
