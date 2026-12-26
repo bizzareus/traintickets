@@ -114,7 +114,11 @@ function TrainClassDropdown({
   return (
     <div
       ref={wrapRef}
-      className={cn("relative", compact && "w-[116px]", className)}
+      className={cn(
+        "relative",
+        compact && "w-[116px] sm:w-[92px] lg:w-[116px]",
+        className,
+      )}
     >
       <button
         type="button"
@@ -127,12 +131,12 @@ function TrainClassDropdown({
           "block w-full touch-manipulation truncate rounded-md text-left font-semibold",
           compact
             ? "h-6 border-0 bg-transparent py-0 pl-0 pr-6 text-sm text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/25"
-            : "border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-8 text-base text-gray-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-4",
+            : "border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-8 text-base text-gray-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-2.5 sm:pl-2 sm:pr-6 sm:text-sm lg:py-4 lg:pl-3 lg:pr-8 lg:text-base",
         )}
       >
         {label}
         <span
-          className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-center text-gray-400"
+          className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-center text-gray-400 sm:w-6 lg:w-8"
           aria-hidden
         >
           <svg
