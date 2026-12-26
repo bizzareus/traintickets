@@ -41,6 +41,9 @@ import {
   type ConnectingJourneyDto,
 } from "@/lib/connectingTrains";
 import { TrainSearchSkeleton } from "@/components/home/TrainSearchSkeleton";
+import { FlightCallbackDialog } from "@/components/flights/FlightCallbackDialog";
+import { FlightCheapestBanner } from "@/components/flights/FlightCheapestBanner";
+import { fetchCheapestFlight, type CheapestFlightOffer } from "@/lib/flights";
 import {
   sortTrainSearchV2,
   extractScanMetaFromResult,
@@ -362,6 +365,11 @@ function BookingV2PageContent({
   } | null>(null);
   const resultClasses = submittedSearch?.classes;
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [flightOffer, setFlightOffer] = useState<CheapestFlightOffer | null>(
+    null,
+  );
+  const [flightDialogOpen, setFlightDialogOpen] = useState(false);
+  const flightSearchSeq = useRef(0);
 
   const handleJourneyDateChange = useCallback(
     (ymd: string) => {
@@ -916,6 +924,16 @@ function BookingV2PageContent({
       to: toSt,
       date: journeyDate,
       classes: [...selectedClasses],
+    });
+    const flightSeq = ++flightSearchSeq.current;
+    setFlightOffer(null);
+    setFlightDialogOpen(false);
+    void fetchCheapestFlight(
+      fromSt.stationCode,
+      toSt.stationCode,
+      journeyDate,
+    ).then((offer) => {
+      if (flightSearchSeq.current === flightSeq) setFlightOffer(offer);
     });
     trackAnalyticsEvent({
       name: "search_tickets_clicked",
@@ -1818,6 +1836,13 @@ function BookingV2PageContent({
                 )}
               </div>
 
+              {hasSearched && flightOffer && (
+                <FlightCheapestBanner
+                  offer={flightOffer}
+                  copy={landing.flights}
+                  onClick={() => setFlightDialogOpen(true)}
+                />
+              )}
               {searchError && (
                 <div
                   className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
@@ -2327,6 +2352,21 @@ function BookingV2PageContent({
           form={t.form}
           chrome={chrome}
           classLabels={classLabels}
+        />
+      )}
+      {flightOffer && (
+        <FlightCallbackDialog
+          open={flightDialogOpen}
+          onClose={() => setFlightDialogOpen(false)}
+          quote={{
+            originAirportIata: flightOffer.fromIata,
+            destinationAirportIata: flightOffer.toIata,
+            travelDate: flightOffer.date,
+            quotedFare: flightOffer.fare,
+            airline: flightOffer.carrier,
+            flightNumbers: flightOffer.flightNumbers,
+          }}
+          copy={landing.flights}
         />
       )}
     </div>

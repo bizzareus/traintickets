@@ -300,6 +300,10 @@ export const mrLanding: HomeLandingCopy = {
     searchFailed: "शोध अयशस्वी. पुन्हा प्रयत्न करा.",
   },
   flights: {
+    bannerTitle: "सर्वात स्वस्त फ्लाइट",
+    nonstop: "नॉनस्टॉप",
+    oneStop: "1 स्टॉप",
+    stopsMany: "{count} स्टॉप",
     callbackEyebrow: "फ्लाइट बुकिंग",
     callbackTitle: "आम्ही तुम्हाला कॉल करू",
     callbackBody:
