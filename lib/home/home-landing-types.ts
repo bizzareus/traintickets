@@ -248,6 +248,7 @@ export type HomeFlightCopy = {
   nonstop: string;
   oneStop: string;
   stopsMany: string;
+  requestBooking: string;
   callbackEyebrow: string;
   callbackTitle: string;
   callbackBody: string;

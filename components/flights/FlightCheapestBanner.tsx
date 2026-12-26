@@ -23,11 +23,7 @@ export function FlightCheapestBanner({
 }: FlightCheapestBannerProps) {
   const flights = offer.flightNumbers.join(", ");
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="shadow-xs mb-4 flex w-full touch-manipulation flex-col gap-1 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-left transition hover:border-sky-300 hover:bg-sky-100 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-    >
+    <div className="shadow-xs mb-4 flex w-full flex-col gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <span className="min-w-0">
         <span className="block text-[10px] font-bold uppercase tracking-wide text-sky-700">
           {copy.bannerTitle}
@@ -41,9 +37,18 @@ export function FlightCheapestBanner({
           {stopLabel(offer.stops, copy)} · {offer.date}
         </span>
       </span>
-      <span className="shrink-0 text-lg font-extrabold text-slate-900">
-        ₹{offer.fare.toLocaleString("en-IN")}
-      </span>
-    </button>
+      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+        <span className="text-lg font-extrabold text-slate-900">
+          ₹{offer.fare.toLocaleString("en-IN")}
+        </span>
+        <button
+          type="button"
+          onClick={onClick}
+          className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+        >
+          {copy.requestBooking}
+        </button>
+      </div>
+    </div>
   );
 }
