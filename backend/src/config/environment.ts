@@ -55,6 +55,10 @@ const environmentSchema = z
     AUTH0_AUDIENCE: optionalTrimmedString,
     SEARCH_CREDITS_ENABLED: booleanString.optional(),
     SEARCH_CREDITS_IP_SALT: optionalSecret,
+    FLIGHT_TOKEN_WEBHOOK_SECRET: optionalSecret,
+    TRIP_MANAGEMENT_FLIGHT_SEARCH_URL: optionalTrimmedString.default(
+      'https://tripmanagement.in/Flight/Search',
+    ),
     TICKET_PDF_S3_BUCKET: optionalTrimmedString.default(
       'lastberth-ticket-storage',
     ),

@@ -59,6 +59,12 @@ describe('validateEnvironment', () => {
     expect(validate).toThrow(/RAZORPAY_WEBHOOK_SECRET/);
   });
 
+  it('defaults the trip-management flight search URL', () => {
+    expect(validateEnvironment({}).TRIP_MANAGEMENT_FLIGHT_SEARCH_URL).toBe(
+      'https://tripmanagement.in/Flight/Search',
+    );
+  });
+
   it('rejects surrounding webhook-secret whitespace', () => {
     expect(() =>
       validateEnvironment({
