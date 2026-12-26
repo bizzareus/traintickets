@@ -33,6 +33,7 @@ import { MarketingModule } from './marketing/marketing.module';
 import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { HealthModule } from './health/health.module';
+import { FlightsModule } from './flights/flights.module';
 import { configModuleOptions } from './config/environment';
 import { ObserveModule } from './observe';
 import { createValidationPipe } from './common/validation-pipe';
@@ -74,6 +75,7 @@ import { createValidationPipe } from './common/validation-pipe';
     MarketingModule,
     CreditRetargetingModule,
     HealthModule,
+    FlightsModule,
   ],
   controllers: [AppController],
   providers: [

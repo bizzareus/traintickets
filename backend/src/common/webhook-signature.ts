@@ -22,3 +22,18 @@ export function verifyHmacSha256(
     return false;
   }
 }
+
+/** Constant-time compare for webhook shared secrets of unequal length. */
+export function secretsEqual(
+  provided: string | undefined,
+  expected: string | undefined,
+): boolean {
+  if (!provided || !expected) return false;
+  const providedDigest = createHmac('sha256', 'webhook-secret')
+    .update(provided)
+    .digest();
+  const expectedDigest = createHmac('sha256', 'webhook-secret')
+    .update(expected)
+    .digest();
+  return timingSafeEqual(providedDigest, expectedDigest);
+}
