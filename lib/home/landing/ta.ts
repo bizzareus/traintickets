@@ -312,6 +312,10 @@ export const taLanding: HomeLandingCopy = {
     searchFailed: "தேடல் தோல்வி. மீண்டும் முயலவும்.",
   },
   flights: {
+    bannerTitle: "மலிவான விமானம்",
+    nonstop: "நேரடி",
+    oneStop: "1 நிறுத்தம்",
+    stopsMany: "{count} நிறுத்தங்கள்",
     callbackEyebrow: "விமான முன்பதிவு",
     callbackTitle: "நாங்கள் உங்களை அழைப்போம்",
     callbackBody:

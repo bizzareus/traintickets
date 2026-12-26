@@ -305,6 +305,10 @@ export const enLanding: HomeLandingCopy = {
     searchFailed: "Search failed. Please retry.",
   },
   flights: {
+    bannerTitle: "Cheapest flight",
+    nonstop: "Nonstop",
+    oneStop: "1 stop",
+    stopsMany: "{count} stops",
     callbackEyebrow: "Flight booking",
     callbackTitle: "We will call you",
     callbackBody:

@@ -311,6 +311,10 @@ export const mlLanding: HomeLandingCopy = {
     searchFailed: "തിരയൽ പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക.",
   },
   flights: {
+    bannerTitle: "ഏറ്റവും വിലകുറഞ്ഞ ഫ്ലൈറ്റ്",
+    nonstop: "നോൺസ്റ്റോപ്പ്",
+    oneStop: "1 സ്റ്റോപ്പ്",
+    stopsMany: "{count} സ്റ്റോപ്പുകൾ",
     callbackEyebrow: "ഫ്ലൈറ്റ് ബുക്കിങ്",
     callbackTitle: "ഞങ്ങൾ നിങ്ങളെ വിളിക്കും",
     callbackBody:
