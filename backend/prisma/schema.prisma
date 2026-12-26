@@ -928,3 +928,53 @@ model SorankSetting {
 
   @@map("sorank_setting")
 }
+
+/// Scheduled commercial airport used for train-search flight lookups.
+model Airport {
+  iata        String              @id
+  name        String
+  city        String
+  state       String?
+  isActive    Boolean             @default(true) @map("is_active")
+  stationMaps StationAirportMap[]
+
+  @@map("airport")
+}
+
+/// One primary commercial airport per railway station. Unmapped stations have no row.
+model StationAirportMap {
+  stationCode String  @id @map("station_code")
+  airportIata String  @map("airport_iata")
+  airport     Airport @relation(fields: [airportIata], references: [iata])
+
+  @@index([airportIata])
+  @@map("station_airport_map")
+}
+
+/// Singleton JWT for the trip-management flight search API.
+model FlightApiSession {
+  id        String    @id
+  jwt       String    @db.Text
+  expiresAt DateTime? @map("expires_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  source    String?
+
+  @@map("flight_api_session")
+}
+
+/// Callback request after a passenger clicks a quoted flight fare.
+model FlightBookingLead {
+  id                     String   @id @default(cuid())
+  mobile                 String
+  originAirportIata      String   @map("origin_airport_iata")
+  destinationAirportIata String   @map("destination_airport_iata")
+  travelDate             DateTime @map("travel_date") @db.Date
+  quotedFare             Int      @map("quoted_fare")
+  airline                String
+  flightNumbers          String[] @default([]) @map("flight_numbers")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([mobile])
+  @@map("flight_booking_lead")
+}

@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { AIRPORTS, stationAirportRows } from './flight-airport-seed';
 
 const connectionString =
   process.env.DATABASE_URL ?? 'postgresql://localhost:5432/railchart';
@@ -32,7 +33,40 @@ function parseTrainListFile(
     .filter(({ trainNumber }) => trainNumber.length > 0);
 }
 
+async function seedFlightAirports() {
+  for (const airport of AIRPORTS) {
+    await prisma.airport.upsert({
+      where: { iata: airport.iata },
+      update: {
+        name: airport.name,
+        city: airport.city,
+        state: airport.state,
+        isActive: true,
+      },
+      create: airport,
+    });
+  }
+
+  const maps = stationAirportRows();
+  await prisma.stationAirportMap.deleteMany({
+    where: { stationCode: { notIn: maps.map((row) => row.stationCode) } },
+  });
+  for (const row of maps) {
+    await prisma.stationAirportMap.upsert({
+      where: { stationCode: row.stationCode },
+      update: { airportIata: row.airportIata },
+      create: row,
+    });
+  }
+
+  console.log(
+    `Flight airports: ${AIRPORTS.length} airports, ${maps.length} station maps.`,
+  );
+}
+
 async function main() {
+  await seedFlightAirports();
+
   const train1 = await prisma.train.upsert({
     where: { trainNumber: '12952' },
     update: {},
@@ -287,7 +321,7 @@ async function main() {
   });
 
   console.log(
-    'Seed completed: trains, chart rules, schedule cache (12958), train list, chart times.',
+    'Seed completed: flight airports, trains, chart rules, schedule cache (12958), train list, chart times.',
   );
 }
 
