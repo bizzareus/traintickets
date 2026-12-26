@@ -17,11 +17,17 @@ import {
   createMuzoboxClient,
   muzoboxAuthHeaders,
 } from '../common/muzobox-client';
-import { isValidEmail } from '../common/validation.utils';
+import {
+  extract10DigitIndianMobile,
+  isValidEmail,
+  normalizeEmailInput,
+} from '../common/validation.utils';
 import { to5DigitTrainNo } from '../irctc/irctc.service';
 
 export type CreateRefundRequestInput = {
+  kind?: string;
   email?: string;
+  phone?: string;
   trainNumber?: string;
   journeyDate?: string;
   txnId?: string;
@@ -69,6 +75,14 @@ const JOURNEY_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TRAIN_NUMBER_RE = /^\d{5}$/;
 const DUPLICATE_WINDOW_MS = 24 * 3600 * 1000;
 
+const isSearchCreditsKind = (kind: unknown): boolean =>
+  typeof kind === 'string' && kind.trim().toUpperCase() === 'SEARCH_CREDITS';
+
+const phoneLookupVariants = (phone: string | null | undefined): string[] => {
+  const digits = extract10DigitIndianMobile(phone);
+  return digits ? [digits, `91${digits}`, `+91${digits}`, `0${digits}`] : [];
+};
+
 @Injectable()
 export class RefundRequestService {
   private readonly logger = new Logger(RefundRequestService.name);
@@ -92,6 +106,10 @@ export class RefundRequestService {
   async create(
     input: CreateRefundRequestInput,
   ): Promise<CreateRefundRequestResult> {
+    if (isSearchCreditsKind(input.kind)) {
+      return this.createCreditsRefund(input);
+    }
+
     const email = String(input.email ?? '')
       .trim()
       .toLowerCase();
@@ -128,6 +146,7 @@ export class RefundRequestService {
 
     const existing = await this.prisma.refundRequest.findFirst({
       where: {
+        kind: 'CHART_ALERT',
         email,
         trainNumber,
         journeyDate: journeyDateObj,
@@ -145,7 +164,13 @@ export class RefundRequestService {
     }
 
     const created = await this.prisma.refundRequest.create({
-      data: { email, trainNumber, journeyDate: journeyDateObj, txnId },
+      data: {
+        kind: 'CHART_ALERT',
+        email,
+        trainNumber,
+        journeyDate: journeyDateObj,
+        txnId,
+      },
     });
 
     // Evaluate auto-refund: only for transaction-verified requests where the
@@ -239,6 +264,69 @@ export class RefundRequestService {
   }
 
   /**
+   * Queue a search-credits refund. The customer only needs to share the email
+   * or phone used at checkout; fulfilment stays with admin review.
+   */
+  private async createCreditsRefund(
+    input: CreateRefundRequestInput,
+  ): Promise<CreateRefundRequestResult> {
+    const emailRaw = normalizeEmailInput(
+      String(input.email ?? ''),
+    ).toLowerCase();
+    const email = emailRaw || null;
+    if (email && !isValidEmail(email)) {
+      throw new BadRequestException({
+        code: 'INVALID_EMAIL',
+        message: 'Email must be a valid email address.',
+      });
+    }
+
+    const phoneDigits = extract10DigitIndianMobile(input.phone);
+    if (String(input.phone ?? '').trim() && !phoneDigits) {
+      throw new BadRequestException({
+        code: 'INVALID_PHONE',
+        message: 'Phone must be a valid 10-digit Indian mobile number.',
+      });
+    }
+    const phone = phoneDigits ? `+91${phoneDigits}` : null;
+
+    if (!email && !phone) {
+      throw new BadRequestException({
+        code: 'CONTACT_REQUIRED',
+        message:
+          'Enter the email or phone number used for the credits purchase.',
+      });
+    }
+
+    const existing = await this.prisma.refundRequest.findFirst({
+      where: {
+        kind: 'SEARCH_CREDITS',
+        status: 'PENDING',
+        createdAt: { gte: new Date(Date.now() - DUPLICATE_WINDOW_MS) },
+        OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
+      },
+    });
+    if (existing) {
+      void this.sendAdminEmail({ ...existing, duplicate: true }).catch((err) =>
+        this.logger.error(
+          `Refund admin email failed (duplicate ${existing.id}): ${err instanceof Error ? err.message : String(err)}`,
+        ),
+      );
+      return { id: existing.id, duplicate: true };
+    }
+
+    const created = await this.prisma.refundRequest.create({
+      data: { kind: 'SEARCH_CREDITS', email, phone },
+    });
+    void this.sendAdminEmail({ ...created, duplicate: false }).catch((err) =>
+      this.logger.error(
+        `Refund admin email failed (${created.id}): ${err instanceof Error ? err.message : String(err)}`,
+      ),
+    );
+    return { id: created.id, duplicate: false, autoRefunded: false };
+  }
+
+  /**
    * Preview/quote the refund amount from transaction ID / details before final submission.
    */
   async getQuote(input: CreateRefundRequestInput): Promise<{
@@ -261,7 +349,9 @@ export class RefundRequestService {
 
     const dummyEntry: RefundRequest = {
       id: 'quote-preview',
+      kind: 'CHART_ALERT',
       email,
+      phone: null,
       trainNumber,
       journeyDate: journeyDate ? new Date(journeyDate) : new Date(),
       txnId,
@@ -333,10 +423,121 @@ export class RefundRequestService {
       if (p.muzoboxPaymentId) paymentMap.set(p.muzoboxPaymentId, p.amount);
     }
 
+    const creditEntries = entries.filter((e) => e.kind === 'SEARCH_CREDITS');
+    const creditPurchasesByRequest =
+      await this.findCreditPurchasesForRequests(creditEntries);
+
     return entries.map((entry) => ({
       ...entry,
-      paymentAmount: entry.txnId ? (paymentMap.get(entry.txnId) ?? null) : null,
+      paymentAmount:
+        entry.kind === 'SEARCH_CREDITS'
+          ? (creditPurchasesByRequest.get(entry.id)?.[0]?.amount ?? null)
+          : entry.txnId
+            ? (paymentMap.get(entry.txnId) ?? null)
+            : null,
+      creditPurchases: creditPurchasesByRequest.get(entry.id) ?? [],
     }));
+  }
+
+  private async findCreditPurchasesForRequests(
+    entries: Array<{ id: string; email: string | null; phone: string | null }>,
+  ): Promise<
+    Map<
+      string,
+      Array<{
+        id: string;
+        purchaseRef: string;
+        amount: number;
+        creditQuantity: number;
+        bonusCredits: number;
+        contactEmail: string | null;
+        contactMobile: string | null;
+        paidAt: Date | null;
+      }>
+    >
+  > {
+    const result = new Map<
+      string,
+      Array<{
+        id: string;
+        purchaseRef: string;
+        amount: number;
+        creditQuantity: number;
+        bonusCredits: number;
+        contactEmail: string | null;
+        contactMobile: string | null;
+        paidAt: Date | null;
+      }>
+    >();
+    if (!entries.length) return result;
+
+    const emails = [
+      ...new Set(
+        entries
+          .map((e) => e.email?.trim().toLowerCase())
+          .filter((e): e is string => Boolean(e)),
+      ),
+    ];
+    const phones = [
+      ...new Set(entries.flatMap((e) => phoneLookupVariants(e.phone))),
+    ];
+    if (!emails.length && !phones.length) return result;
+
+    const purchases = await this.prisma.searchCreditPurchase.findMany({
+      where: {
+        status: 'PAID',
+        OR: [
+          ...emails.map((email) => ({
+            contactEmail: { equals: email, mode: 'insensitive' as const },
+          })),
+          ...emails.map((email) => ({
+            user: { email: { equals: email, mode: 'insensitive' as const } },
+          })),
+          ...(phones.length
+            ? [
+                { contactMobile: { in: phones } },
+                { user: { phone: { in: phones } } },
+              ]
+            : []),
+        ],
+      },
+      select: {
+        id: true,
+        purchaseRef: true,
+        amount: true,
+        creditQuantity: true,
+        bonusCredits: true,
+        contactEmail: true,
+        contactMobile: true,
+        paidAt: true,
+        user: { select: { email: true, phone: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+
+    for (const entry of entries) {
+      const email = entry.email?.trim().toLowerCase() || null;
+      const phoneDigits = extract10DigitIndianMobile(entry.phone);
+      result.set(
+        entry.id,
+        purchases
+          .filter((p) => {
+            const purchaseEmail = String(p.contactEmail ?? p.user.email ?? '')
+              .trim()
+              .toLowerCase();
+            const purchasePhone =
+              extract10DigitIndianMobile(p.contactMobile) ||
+              extract10DigitIndianMobile(p.user.phone);
+            return (
+              (email && purchaseEmail === email) ||
+              (phoneDigits && purchasePhone === phoneDigits)
+            );
+          })
+          .map(({ user: _user, ...purchase }) => purchase),
+      );
+    }
+    return result;
   }
 
   /**
@@ -371,6 +572,15 @@ export class RefundRequestService {
         data: { status: 'REJECTED' },
       });
       return { ok: true, status: 'REJECTED' };
+    }
+
+    // Credits refunds are fulfilled by admin after looking up the purchase.
+    if (entry.kind === 'SEARCH_CREDITS') {
+      await this.prisma.refundRequest.update({
+        where: { id: entry.id },
+        data: { status: 'RESOLVED' },
+      });
+      return { ok: true, status: 'RESOLVED' };
     }
 
     // 1. Locate payment and find Razorpay payment ID
@@ -483,6 +693,10 @@ export class RefundRequestService {
         .trim()
         .toLowerCase() === email;
 
+    if (!email || !entry.trainNumber || !entry.journeyDate) {
+      return { payment: null, razorpayPaymentId: null, matchedVia: null };
+    }
+
     if (txnId) {
       // 1. Payment CUID reference (sent to users as paymentRef in confirmation email)
       const byCuid = await this.prisma.chartAlertPayment.findUnique({
@@ -533,8 +747,8 @@ export class RefundRequestService {
       const candidates = await this.prisma.chartAlertPayment.findMany({
         where: {
           OR: [
-            { contactEmail: { equals: entry.email, mode: 'insensitive' } },
-            { contactEmail: entry.email },
+            { contactEmail: { equals: email, mode: 'insensitive' } },
+            { contactEmail: email },
           ],
           status: 'PAID',
         },
@@ -546,7 +760,7 @@ export class RefundRequestService {
         entry.journeyDate instanceof Date
           ? entry.journeyDate.toISOString().slice(0, 10)
           : String(entry.journeyDate).slice(0, 10);
-      const cleanEntryTrain = entry.trainNumber.replace(/\D/g, '');
+      const cleanEntryTrain = String(entry.trainNumber).replace(/\D/g, '');
 
       for (const candidate of candidates) {
         const payload = (candidate.journeyPayload ?? {}) as Record<string, any>;
@@ -637,7 +851,7 @@ export class RefundRequestService {
         {
           amount: refundAmount,
           reason:
-            `Manual 50% refund for ${entry.email} - Train ${entry.trainNumber}`.slice(
+            `Manual 50% refund for ${entry.email ?? 'unknown'} - Train ${entry.trainNumber ?? 'N/A'}`.slice(
               0,
               500,
             ),
@@ -720,7 +934,7 @@ export class RefundRequestService {
               refundRequestId: entry.id,
               paymentRef: payment.id,
               reason:
-                `Manual 50% refund for ${entry.email} - Train ${entry.trainNumber}`.slice(
+                `Manual 50% refund for ${entry.email ?? 'unknown'} - Train ${entry.trainNumber ?? 'N/A'}`.slice(
                   0,
                   200,
                 ),
@@ -812,7 +1026,7 @@ export class RefundRequestService {
       payload.journeyDate ||
         (entry.journeyDate instanceof Date
           ? entry.journeyDate.toISOString().slice(0, 10)
-          : entry.journeyDate),
+          : (entry.journeyDate ?? '')),
     ).slice(0, 10);
     const classCode = String(payload.classCode || '').trim();
     const recipient =
@@ -841,18 +1055,24 @@ export class RefundRequestService {
 
   private sendAdminEmail(entry: {
     id: string;
-    email: string;
-    trainNumber: string;
-    journeyDate: Date;
+    kind?: string | null;
+    email: string | null;
+    phone?: string | null;
+    trainNumber: string | null;
+    journeyDate: Date | null;
     txnId: string | null;
     createdAt: Date;
     duplicate: boolean;
   }): Promise<boolean> {
     return this.notifications.sendRefundRequestAdminEmail({
       id: entry.id,
-      email: entry.email,
-      trainNumber: entry.trainNumber,
-      journeyDate: entry.journeyDate.toISOString().slice(0, 10),
+      kind: entry.kind === 'SEARCH_CREDITS' ? 'SEARCH_CREDITS' : 'CHART_ALERT',
+      email: entry.email ?? '',
+      phone: entry.phone,
+      trainNumber: entry.trainNumber ?? '',
+      journeyDate: entry.journeyDate
+        ? entry.journeyDate.toISOString().slice(0, 10)
+        : '',
       txnId: entry.txnId,
       createdAt: entry.createdAt.toISOString(),
       duplicate: entry.duplicate,
@@ -862,7 +1082,8 @@ export class RefundRequestService {
   private describeMuzoboxError(err: unknown): string {
     if (isAxiosError(err)) {
       const payload = err.response?.data as
-        { message?: unknown; error?: unknown } | undefined;
+        | { message?: unknown; error?: unknown }
+        | undefined;
       const fromBody =
         (Array.isArray(payload?.message)
           ? payload?.message.join('; ')

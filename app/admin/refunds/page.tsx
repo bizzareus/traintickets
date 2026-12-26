@@ -6,9 +6,11 @@ import { trackAnalyticsEvent } from "@/lib/analytics";
 
 type RefundEntry = {
   id: string;
-  email: string;
-  trainNumber: string;
-  journeyDate: string;
+  kind?: "CHART_ALERT" | "SEARCH_CREDITS";
+  email: string | null;
+  phone?: string | null;
+  trainNumber: string | null;
+  journeyDate: string | null;
   txnId: string | null;
   status: "PENDING" | "RESOLVED" | "REJECTED";
   refundId?: string | null;
@@ -18,7 +20,17 @@ type RefundEntry = {
   refundedAt?: string | null;
   refundError?: string | null;
   createdAt: string;
+  creditPurchases?: Array<{
+    purchaseRef: string;
+    amount: number;
+    creditQuantity: number;
+    bonusCredits: number;
+  }>;
 };
+
+const isCredits = (entry: RefundEntry) => entry.kind === "SEARCH_CREDITS";
+const contactLabel = (entry: RefundEntry) =>
+  [entry.email, entry.phone].filter(Boolean).join(" · ") || "—";
 
 function extractError(err: unknown, fallback: string): string {
   const ax = err as {
@@ -86,10 +98,16 @@ export default function AdminRefundsPage() {
     void load();
   };
 
-  async function handleSetStatus(id: string, status: "RESOLVED" | "REJECTED") {
+  async function handleSetStatus(
+    id: string,
+    status: "RESOLVED" | "REJECTED",
+    credits = false,
+  ) {
     const isResolve = status === "RESOLVED";
     const confirmMsg = isResolve
-      ? "Issue 50% refund for this request via Muzobox and email the customer?"
+      ? credits
+        ? "Mark this credits refund as resolved after you have processed the payment?"
+        : "Issue 50% refund for this request via Muzobox and email the customer?"
       : "Mark this refund request as rejected?";
     if (!confirm(confirmMsg)) return;
 
@@ -113,7 +131,7 @@ export default function AdminRefundsPage() {
         name: "admin_refund_status_changed",
         properties: { status },
       });
-      if (isResolve && data?.refund?.refundId) {
+      if (isResolve && !credits && data?.refund?.refundId) {
         alert(
           `50% Refund processed successfully via Muzobox!\nAmount: ₹${data.refund.amount ?? 5}\nRefund ID: ${data.refund.refundId}\nPayment ID: ${data.refund.razorpayPaymentId || "on record"}\nCustomer email: ${data.refund.emailSent ? "Sent" : "Failed to send"}`,
         );
@@ -131,7 +149,7 @@ export default function AdminRefundsPage() {
     const q = search.trim().toLowerCase();
     if (
       q &&
-      !`${e.email} ${e.trainNumber} ${e.txnId ?? ""} ${e.refundId ?? ""} ${e.razorpayPaymentId ?? ""}`
+      !`${e.email ?? ""} ${e.phone ?? ""} ${e.trainNumber ?? ""} ${e.txnId ?? ""} ${e.refundId ?? ""} ${e.razorpayPaymentId ?? ""} ${e.kind ?? ""}`
         .toLowerCase()
         .includes(q)
     )
@@ -154,8 +172,9 @@ export default function AdminRefundsPage() {
             )}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manual refund requests submitted via the /refund form. Resolving
-            issues a 50% refund to the customer via Muzobox and emails them.
+            Manual refund requests submitted via the /refund form. Chart alert
+            resolve issues a 50% refund via Muzobox. Search credits requests
+            only include the customer email or phone for lookup.
           </p>
         </div>
         <button
@@ -210,7 +229,7 @@ export default function AdminRefundsPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search email, train, txn…"
+            placeholder="Search email, phone, train, txn…"
             className="w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
@@ -253,7 +272,10 @@ export default function AdminRefundsPage() {
               <thead className="border-b border-slate-100 bg-slate-50/50">
                 <tr>
                   <th className="px-6 py-4 font-semibold text-slate-900">
-                    Email
+                    Type
+                  </th>
+                  <th className="px-6 py-4 font-semibold text-slate-900">
+                    Contact
                   </th>
                   <th className="px-6 py-4 font-semibold text-slate-900">
                     Train
@@ -284,23 +306,36 @@ export default function AdminRefundsPage() {
                     key={entry.id}
                     className="transition hover:bg-slate-50/50"
                   >
-                    <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-900">
-                      {entry.email}
+                    <td className="whitespace-nowrap px-6 py-4 text-xs font-medium text-slate-700">
+                      {isCredits(entry) ? "Credits" : "Chart alert"}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-900">
-                      {entry.trainNumber}
+                      {contactLabel(entry)}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 font-mono text-xs text-slate-900">
+                      {entry.trainNumber || (
+                        <span className="italic text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-xs text-slate-600">
-                      {entry.journeyDate.slice(0, 10)}
+                      {entry.journeyDate ? (
+                        entry.journeyDate.slice(0, 10)
+                      ) : (
+                        <span className="italic text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="max-w-44 px-6 py-4 font-mono text-xs text-slate-600">
                       <div
                         className="truncate"
                         title={entry.txnId ?? undefined}
                       >
-                        {entry.txnId || (
-                          <span className="italic text-slate-400">—</span>
-                        )}
+                        {isCredits(entry)
+                          ? entry.creditPurchases?.[0]?.purchaseRef || (
+                              <span className="italic text-slate-400">—</span>
+                            )
+                          : entry.txnId || (
+                              <span className="italic text-slate-400">—</span>
+                            )}
                       </div>
                       {entry.refundId && (
                         <div
@@ -319,7 +354,17 @@ export default function AdminRefundsPage() {
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-xs">
-                      {entry.status === "RESOLVED" && entry.refundAmount ? (
+                      {isCredits(entry) ? (
+                        entry.paymentAmount ? (
+                          <span className="text-slate-700">
+                            ₹{entry.paymentAmount} purchase
+                          </span>
+                        ) : (
+                          <span className="italic text-slate-400">
+                            Lookup by contact
+                          </span>
+                        )
+                      ) : entry.status === "RESOLVED" && entry.refundAmount ? (
                         <span className="font-semibold text-emerald-700">
                           ₹{entry.refundAmount} (50%)
                         </span>
@@ -349,14 +394,20 @@ export default function AdminRefundsPage() {
                         <span className="flex gap-2">
                           <button
                             onClick={() =>
-                              handleSetStatus(entry.id, "RESOLVED")
+                              handleSetStatus(
+                                entry.id,
+                                "RESOLVED",
+                                isCredits(entry),
+                              )
                             }
                             disabled={actingId === entry.id}
                             className="rounded bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                           >
                             {actingId === entry.id
                               ? "Resolving…"
-                              : "Resolve (50%)"}
+                              : isCredits(entry)
+                                ? "Mark resolved"
+                                : "Resolve (50%)"}
                           </button>
                           <button
                             onClick={() =>
@@ -370,9 +421,9 @@ export default function AdminRefundsPage() {
                         </span>
                       ) : entry.status === "RESOLVED" ? (
                         <div className="flex items-center gap-2">
-                          {entry.refundId ? (
+                          {isCredits(entry) || entry.refundId ? (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                              ✓ Refunded{" "}
+                              ✓ {isCredits(entry) ? "Resolved" : "Refunded"}{" "}
                               {entry.refundAmount
                                 ? `(₹${entry.refundAmount})`
                                 : ""}
@@ -380,7 +431,11 @@ export default function AdminRefundsPage() {
                           ) : (
                             <button
                               onClick={() =>
-                                handleSetStatus(entry.id, "RESOLVED")
+                                handleSetStatus(
+                                  entry.id,
+                                  "RESOLVED",
+                                  isCredits(entry),
+                                )
                               }
                               disabled={actingId === entry.id}
                               title="Initiate 50% refund via Muzobox and email customer"

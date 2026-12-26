@@ -142,9 +142,10 @@ export default function TermsOfServicePage() {
               through our official refund portal at{" "}
               <Link href="/refund" className="text-blue-600 underline">
                 lastberth.com/refund
-              </Link>{" "}
-              by providing their email, train number, journey date, and payment
-              transaction ID.
+              </Link>
+              . Chart alert requests need the email, train number, journey date,
+              and payment transaction ID. Search credits refunds only need the
+              email or phone number used at checkout.
             </li>
             <li>
               <strong>Processing Timeline:</strong> Approved refunds are

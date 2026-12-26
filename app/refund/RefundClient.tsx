@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createRefundRequest, getRefundQuote } from "@/lib/refund-requests";
-import { isValidEmail } from "@/lib/validation";
+import { isValidEmail, parseEmailOrPhone } from "@/lib/validation";
 import { getStoredContact, saveStoredContact } from "@/lib/contact";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 
 type Status = "idle" | "done" | "error";
+type RefundKind = "chart_alert" | "search_credits";
 
 const inputClass =
   "mt-1 w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
@@ -33,6 +34,20 @@ export function RefundClient() {
   const searchParams = useSearchParams();
   const stored = getStoredContact();
   const queryDate = searchParams.get("date") ?? "";
+  const queryType = searchParams.get("type")?.trim().toLowerCase() ?? "";
+  const [kind, setKind] = useState<RefundKind>(
+    queryType === "credits" || queryType === "search_credits"
+      ? "search_credits"
+      : "chart_alert",
+  );
+  const [creditsContact, setCreditsContact] = useState(
+    searchParams.get("email")?.trim() ||
+      searchParams.get("phone")?.trim() ||
+      stored.email ||
+      stored.mobile ||
+      "",
+  );
+  const [creditsSubmitting, setCreditsSubmitting] = useState(false);
   const [email, setEmail] = useState(
     searchParams.get("email")?.trim().toLowerCase() || stored.email || "",
   );
@@ -139,6 +154,7 @@ export function RefundClient() {
       trackAnalyticsEvent({
         name: "refund_request_submitted",
         properties: {
+          kind: "chart_alert",
           train_number: cleanTrain,
           journey_date: journeyDate,
           has_txn_id: Boolean(txnId.trim()),
@@ -153,6 +169,51 @@ export function RefundClient() {
       setShowConfirmModal(false);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleCreditsSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (creditsSubmitting) return;
+
+    const parsed = parseEmailOrPhone(creditsContact);
+    if (parsed.error) {
+      setErrorMessage(parsed.error);
+      setStatus("error");
+      return;
+    }
+
+    setCreditsSubmitting(true);
+    setErrorMessage("");
+    try {
+      const res = await createRefundRequest({
+        kind: "SEARCH_CREDITS",
+        email: parsed.email ?? undefined,
+        phone: parsed.phone ?? undefined,
+      });
+      saveStoredContact({
+        email: parsed.email ?? undefined,
+        mobile: parsed.phone ?? undefined,
+      });
+      setReferenceId(res.id);
+      setWasDuplicate(res.duplicate);
+      setAutoRefundResult(null);
+      setStatus("done");
+      trackAnalyticsEvent({
+        name: "refund_request_submitted",
+        properties: {
+          kind: "search_credits",
+          has_email: Boolean(parsed.email),
+          has_phone: Boolean(parsed.phone),
+          duplicate: res.duplicate,
+          auto_refunded: false,
+        },
+      });
+    } catch (err) {
+      setErrorMessage(extractError(err));
+      setStatus("error");
+    } finally {
+      setCreditsSubmitting(false);
     }
   }
 
@@ -214,11 +275,15 @@ export function RefundClient() {
               Refund request received.
             </p>
             <p className="mt-1 text-sm text-emerald-800">
-              {wasDuplicate
-                ? "We already have a pending request for this journey — our team will review it."
-                : quoteFound
-                  ? `Our team will review your refund of ₹${quoteAmount} and update you on your email.`
-                  : "Our team will review your request and confirm the refund amount over email."}{" "}
+              {kind === "search_credits"
+                ? wasDuplicate
+                  ? "We already have a pending credits refund request for this contact — our team will review it."
+                  : `Our team will look up your search credits purchase and follow up on ${creditsContact.trim()}.`
+                : wasDuplicate
+                  ? "We already have a pending request for this journey — our team will review it."
+                  : quoteFound
+                    ? `Our team will review your refund of ₹${quoteAmount} and update you on your email.`
+                    : "Our team will review your request and confirm the refund amount over email."}{" "}
               Reference: <span className="font-mono">{referenceId}</span>
             </p>
             <Link
@@ -231,85 +296,160 @@ export function RefundClient() {
         )
       ) : (
         <>
-          <p className="mb-6 text-slate-600">
-            Paid for a chart alert but didn&apos;t get a confirmed end-to-end
-            ticket? Share your details below to request a refund. Please note
-            that approved chart alert refunds are issued at 50% of the alert
-            subscription amount.
-          </p>
-          <form onSubmit={handleInitialSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="refund-email" className={labelClass}>
-                Email
-              </label>
-              <input
-                id="refund-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className={inputClass}
-                required
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="refund-train" className={labelClass}>
-                  Train number
-                </label>
-                <input
-                  id="refund-train"
-                  type="text"
-                  inputMode="numeric"
-                  value={trainNumber}
-                  onChange={(e) => setTrainNumber(e.target.value)}
-                  placeholder="12951"
-                  className={inputClass}
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="refund-date" className={labelClass}>
-                  Date of journey
-                </label>
-                <input
-                  id="refund-date"
-                  type="date"
-                  value={journeyDate}
-                  onChange={(e) => setJourneyDate(e.target.value)}
-                  className={inputClass}
-                  required
-                />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="refund-txn" className={labelClass}>
-                Transaction ID{" "}
-                <span className="font-normal text-slate-400">(optional)</span>
-              </label>
-              <input
-                id="refund-txn"
-                type="text"
-                value={txnId}
-                onChange={(e) => setTxnId(e.target.value)}
-                placeholder="pay_ or payment reference ID from your receipt"
-                className={inputClass}
-              />
-            </div>
-            {status === "error" && errorMessage && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                {errorMessage}
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={loadingQuote || submitting}
-              className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-            >
-              {loadingQuote ? "Checking details…" : "Submit refund request"}
-            </button>
-          </form>
+          <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+            {(
+              [
+                ["chart_alert", "Chart alert"],
+                ["search_credits", "Search credits"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={kind === value}
+                onClick={() => {
+                  setKind(value);
+                  setStatus("idle");
+                  setErrorMessage("");
+                }}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  kind === value
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {kind === "search_credits" ? (
+            <>
+              <p className="mb-6 text-slate-600">
+                Need a refund for a search credits purchase? Enter the email or
+                phone number you used at checkout and our team will look up the
+                payment.
+              </p>
+              <form onSubmit={handleCreditsSubmit} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="refund-credits-contact"
+                    className={labelClass}
+                  >
+                    Email or phone number
+                  </label>
+                  <input
+                    id="refund-credits-contact"
+                    type="text"
+                    autoComplete="email"
+                    value={creditsContact}
+                    onChange={(e) => setCreditsContact(e.target.value)}
+                    placeholder="you@example.com or 9876543210"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+                {status === "error" && errorMessage && (
+                  <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {errorMessage}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={creditsSubmitting}
+                  className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                  {creditsSubmitting
+                    ? "Submitting…"
+                    : "Submit credits refund request"}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <p className="mb-6 text-slate-600">
+                Paid for a chart alert but didn&apos;t get a confirmed
+                end-to-end ticket? Share your details below to request a refund.
+                Please note that approved chart alert refunds are issued at 50%
+                of the alert subscription amount.
+              </p>
+              <form onSubmit={handleInitialSubmit} className="space-y-4">
+                <div>
+                  <label htmlFor="refund-email" className={labelClass}>
+                    Email
+                  </label>
+                  <input
+                    id="refund-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="refund-train" className={labelClass}>
+                      Train number
+                    </label>
+                    <input
+                      id="refund-train"
+                      type="text"
+                      inputMode="numeric"
+                      value={trainNumber}
+                      onChange={(e) => setTrainNumber(e.target.value)}
+                      placeholder="12951"
+                      className={inputClass}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="refund-date" className={labelClass}>
+                      Date of journey
+                    </label>
+                    <input
+                      id="refund-date"
+                      type="date"
+                      value={journeyDate}
+                      onChange={(e) => setJourneyDate(e.target.value)}
+                      className={inputClass}
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="refund-txn" className={labelClass}>
+                    Transaction ID{" "}
+                    <span className="font-normal text-slate-400">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="refund-txn"
+                    type="text"
+                    value={txnId}
+                    onChange={(e) => setTxnId(e.target.value)}
+                    placeholder="pay_ or payment reference ID from your receipt"
+                    className={inputClass}
+                  />
+                </div>
+                {status === "error" && errorMessage && (
+                  <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {errorMessage}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={loadingQuote || submitting}
+                  className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                  {loadingQuote ? "Checking details…" : "Submit refund request"}
+                </button>
+              </form>
+            </>
+          )}
         </>
       )}
 

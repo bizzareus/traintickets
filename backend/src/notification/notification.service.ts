@@ -386,7 +386,9 @@ export class NotificationService {
    */
   async sendRefundRequestAdminEmail(params: {
     id: string;
+    kind?: 'CHART_ALERT' | 'SEARCH_CREDITS';
     email: string;
+    phone?: string | null;
     trainNumber: string;
     journeyDate: string;
     txnId?: string | null;
@@ -401,7 +403,11 @@ export class NotificationService {
       return false;
     }
 
-    const subject = `[LastBerth] Refund requested — ${params.trainNumber} (${params.journeyDate})`;
+    const contact = params.email.trim() || params.phone?.trim() || 'unknown';
+    const subject =
+      params.kind === 'SEARCH_CREDITS'
+        ? `[LastBerth] Credits refund requested — ${contact}`
+        : `[LastBerth] Refund requested — ${params.trainNumber} (${params.journeyDate})`;
     const html = renderRefundRequestAdminEmailHtml(params);
     return this.sendEmail(to, subject, html);
   }

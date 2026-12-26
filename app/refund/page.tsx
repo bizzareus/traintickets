@@ -12,9 +12,9 @@ import { getBaseUrl } from "@/lib/site-url";
 import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Request a Chart Alert Refund",
+  title: "Request a Refund",
   description:
-    "Ask for a refund of your LastBerth chart alert payment. Share your email, train number, journey date, and transaction ID and our team will review it.",
+    "Ask for a refund of a LastBerth chart alert or search credits purchase. Chart alerts need your email, train number, journey date, and transaction ID. Credits refunds only need the email or phone from checkout.",
   canonical: "/refund",
 });
 
@@ -25,6 +25,11 @@ const REFUND_FAQS = [
       "If your chart alert subscription did not deliver timely vacancy monitoring or you were charged twice for the same train and journey date, submit the form above with your Razorpay transaction ID for a review. Eligible alert fees are refunded at 50% to your original payment method.",
   },
   {
+    question: "How do I request a search credits refund?",
+    answer:
+      "Choose Search credits on this page and enter the email or phone number you used when you bought the credits. Our team looks up the purchase and follows up on that contact.",
+  },
+  {
     question: "How long does a Razorpay refund take to credit?",
     answer:
       "Once approved, refunds are processed immediately and usually appear in your UPI, bank account, or card statement within 5 to 7 business days depending on your bank.",
@@ -32,7 +37,7 @@ const REFUND_FAQS = [
   {
     question: "Does this page refund Indian Railways or IRCTC ticket fares?",
     answer:
-      "No. This form only covers LastBerth chart alert service fees. Train ticket fares booked on IRCTC follow Indian Railways cancellation and Ticket Deposit Receipt (TDR) rules and are refunded directly by IRCTC.",
+      "No. This form only covers LastBerth chart alert fees and search credits purchases. Train ticket fares booked on IRCTC follow Indian Railways cancellation and Ticket Deposit Receipt (TDR) rules and are refunded directly by IRCTC.",
   },
 ];
 
@@ -41,9 +46,9 @@ export default function RefundPage() {
   const canonicalUrl = `${baseUrl}/refund`;
   const webPageJsonLd = buildWebPageJsonLd({
     url: canonicalUrl,
-    name: "Request a Chart Alert Refund",
+    name: "Request a Refund",
     description:
-      "Ask for a refund of your LastBerth chart alert payment using your email, train number, journey date, and transaction ID.",
+      "Ask for a refund of a LastBerth chart alert payment or search credits purchase.",
     baseUrl,
   });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -76,7 +81,7 @@ export default function RefundPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-slate-900">
-          Request a Chart Alert Refund
+          Request a Refund
         </h1>
 
         <Suspense
@@ -133,16 +138,27 @@ export default function RefundPage() {
           </p>
 
           <h2 className="pt-2 text-base font-bold text-slate-900">
+            Search Credits Refunds
+          </h2>
+          <p>
+            For a search credits purchase, switch to{" "}
+            <span className="font-medium text-slate-800">Search credits</span>{" "}
+            and share the email or phone number from checkout. Our team matches
+            that contact to the purchase and reviews the refund.
+          </p>
+
+          <h2 className="pt-2 text-base font-bold text-slate-900">
             How refunds work
           </h2>
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>
-              Submit the form above with the email you used at checkout, your
-              train number, journey date, and Razorpay transaction ID.
+              For chart alerts, submit the email you used at checkout, your
+              train number, journey date, and Razorpay transaction ID. For
+              search credits, submit the email or phone from checkout.
             </li>
             <li>
-              We check that your alert was active and whether monitoring ran for
-              your train.
+              We check the matching LastBerth payment and whether the service
+              ran as expected.
             </li>
             <li>
               If approved, we send the refund to your original payment method
@@ -168,11 +184,7 @@ export default function RefundPage() {
           </p>
         </section>
 
-        <FaqSection
-          title="Chart Alert Refund FAQs"
-          faqs={REFUND_FAQS}
-          className="mt-8"
-        />
+        <FaqSection title="Refund FAQs" faqs={REFUND_FAQS} className="mt-8" />
       </div>
     </div>
   );

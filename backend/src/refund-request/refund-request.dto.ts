@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -7,8 +8,18 @@ import {
 } from 'class-validator';
 
 export class CreateRefundRequestDto {
+  @IsOptional()
+  @IsIn(['CHART_ALERT', 'SEARCH_CREDITS'])
+  kind?: 'CHART_ALERT' | 'SEARCH_CREDITS';
+
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  phone?: string;
 
   @IsOptional()
   @IsString()
