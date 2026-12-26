@@ -18,6 +18,12 @@ export type FlightTokenStatus = {
   updatedAt: string;
 };
 
+export type FlightSessionState = 'present' | 'absent' | 'expired';
+
+export type FlightSessionLookup =
+  | { state: 'present'; jwt: string }
+  | { state: 'absent' | 'expired'; jwt: null };
+
 @Injectable()
 export class FlightApiSessionService {
   private readonly logger = new Logger(FlightApiSessionService.name);
@@ -32,6 +38,9 @@ export class FlightApiSessionService {
       .get<string>('FLIGHT_TOKEN_WEBHOOK_SECRET')
       ?.trim();
     if (!expected) {
+      this.logger.warn(
+        'flight-token webhook configured=false outcome=rejected',
+      );
       throw new ServiceUnavailableException('Webhook is not configured');
     }
     const bearer = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
@@ -39,8 +48,10 @@ export class FlightApiSessionService {
       !secretsEqual(webhookSecret?.trim(), expected) &&
       !secretsEqual(bearer, expected)
     ) {
+      this.logger.warn('flight-token webhook configured=true outcome=rejected');
       throw new UnauthorizedException('Unauthorized');
     }
+    this.logger.log('flight-token webhook configured=true outcome=accepted');
   }
 
   async storeToken(
@@ -80,16 +91,21 @@ export class FlightApiSessionService {
     return status;
   }
 
-  /** Stored JWT for outbound search calls. Never log the return value. */
-  async getValidJwt(): Promise<string | null> {
+  /** Session presence for the cheapest-flight path. Never log `jwt`. */
+  async inspectSession(): Promise<FlightSessionLookup> {
     const session = await this.prisma.flightApiSession.findUnique({
       where: { id: FLIGHT_API_SESSION_ID },
       select: { jwt: true, expiresAt: true },
     });
-    if (!session?.jwt) return null;
+    if (!session?.jwt) return { state: 'absent', jwt: null };
     if (session.expiresAt && session.expiresAt.getTime() <= Date.now()) {
-      return null;
+      return { state: 'expired', jwt: null };
     }
-    return session.jwt;
+    return { state: 'present', jwt: session.jwt };
+  }
+
+  /** Stored JWT for outbound search calls. Never log the return value. */
+  async getValidJwt(): Promise<string | null> {
+    return (await this.inspectSession()).jwt;
   }
 }
