@@ -1,8 +1,8 @@
 ---
-title: "ട്രെയിനിൽ Curr Available (CURR_AVBL): സമയം, ഇളവ് & നിയമം"
-description: "Curr Available (CURR_AVBL) എന്നാൽ പുറപ്പെടുന്നതിന് ~8h മുമ്പ് 10% അടിസ്ഥാന നിരക്ക് ഇളവോടെ ലഭിക്കുന്ന കൺഫേം ബെർത്തുകളാണ്. സമയവും നിയമങ്ങളും അറിയുക."
+title: "CUR BKG ENABLED & CURR_AVBL അർത്ഥം: നിയമം, സമയം & 10% ഇളവ്"
+description: "CUR BKG ENABLED എന്നാൽ Current Booking (CURR_AVBL) ലൈവ് ആണ്: പുറപ്പെടുന്നതിന് ~8h മുമ്പ് 10% അടിസ്ഥാന നിരക്ക് ഇളവിൽ 100% കൺഫേം ബെർത്തുകൾ. സമയം & നിയമം."
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - ട്രെയിൻ ബുക്കിംഗ്
   - IRCTC

@@ -1,8 +1,8 @@
 ---
-title: "ट्रेन में Curr Available (CURR_AVBL): समय, 10% छूट और नियम"
-description: "Curr Available (CURR_AVBL) का मतलब प्रस्थान से ~8 घंटे पहले 10% बेस किराए छूट पर मिलने वाली कन्फर्म बर्थ है। सटीक समय, CUR BKG और नियम जानें।"
+title: "CUR BKG ENABLED और CURR_AVBL का अर्थ: नियम, समय और 10% छूट"
+description: "CUR BKG ENABLED का मतलब Current Booking चालू है (CURR_AVBL): प्रस्थान से ~8 घंटे पहले 10% बेस किराए छूट पर 100% कन्फर्म बर्थ। समय, कटऑफ और नियम जानें।"
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - ट्रेन बुकिंग
   - IRCTC

@@ -1,8 +1,8 @@
 ---
-title: "Curr Available in Train (CURR_AVBL): Time, 10% Off & Rules"
-description: "Curr available (CURR_AVBL) means confirmed berths released ~8h pre-departure with a 10% base fare discount. Check exact opening times, CUR BKG & rules."
+title: "CUR BKG ENABLED & CURR_AVBL Meaning: Rules, Time & 10% Off"
+description: "CUR BKG ENABLED means Current Booking is live (CURR_AVBL): 100% confirmed berths ~8h pre-departure at 10% off base fare. Check opening time, cutoff & rules."
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - train booking
   - irctc

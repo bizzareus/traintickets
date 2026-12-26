@@ -78,9 +78,9 @@
       "scheduled_for": "2026-12-29T08:00:00",
       "scheduled_for_display": "12/29/2026, 08:00",
       "sorank_status": "Scheduled",
-      "writer_status": "pending",
-      "slug": null,
-      "written_at": null
+      "writer_status": "done",
+      "slug": "20629-coach-position",
+      "written_at": "2026-12-26"
     },
     {
       "id": 7,

@@ -1,8 +1,8 @@
 ---
-title: "రైలులో Curr Available (CURR_AVBL): సమయం, 10% ఆఫ్ & నియమాలు"
-description: "Curr Available (CURR_AVBL) అంటే బయలుదేరే ~8గం ముందు 10% బేస్ ఫేర్ తగ్గింపుతో వచ్చే కన్ఫర్మ్ బెర్త్‌లు. సమయాలు, CUR BKG & నియమాలు చూడండి."
+title: "CUR BKG ENABLED & CURR_AVBL అర్థం: నియమాలు, సమయం & 10% ఆఫ్"
+description: "CUR BKG ENABLED అంటే కరెంట్ బుకింగ్ లైవ్ (CURR_AVBL): బయలుదేరే ~8గం ముందు 10% తగ్గింపుతో 100% కన్ఫర్మ్ బెర్త్‌లు. ఓపెనింగ్ సమయం, కటాఫ్ & నియమాలు చూడండి."
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - రైలు బుకింగ్
   - IRCTC

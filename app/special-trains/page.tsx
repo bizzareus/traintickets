@@ -184,7 +184,7 @@ export default function SpecialTrainsHubPage() {
             <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
               Every festive season, Indian Railways introduces dedicated
               0-series Trains on Demand (TOD) to meet surge passenger demand
-              across Diwali, Chhath Puja, Dusshera, and Durga Puja. Select a
+              across Diwali, Chhath Puja, Dussehra, and Durga Puja. Select a
               festival category below or search across all {allTrains.length}{" "}
               scheduled special trains.
             </p>
