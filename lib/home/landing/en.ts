@@ -304,4 +304,19 @@ export const enLanding: HomeLandingCopy = {
     summaryNone: "All classes waitlisted on connecting trains",
     searchFailed: "Search failed. Please retry.",
   },
+  flights: {
+    callbackEyebrow: "Flight booking",
+    callbackTitle: "We will call you",
+    callbackBody:
+      "Enter your 10-digit Indian mobile number. We will call you to book this flight.",
+    mobileLabel: "Mobile number",
+    mobilePlaceholder: "9876543210",
+    mobileInvalid: "Enter a valid 10-digit Indian mobile number.",
+    submit: "Request a callback",
+    submitting: "Saving…",
+    successTitle: "We will call you shortly",
+    successBody: "Thanks. We will call you shortly to book this flight.",
+    close: "Close",
+    submitFailed: "Could not save your number. Try again.",
+  },
 };
