@@ -60,3 +60,25 @@ RAC means Reservation Against Cancellation.
   assert.equal(faqs[0].question, "What is PNR?");
   assert.ok(faqs[0].answer.includes("Passenger Name Record"));
 });
+
+test("parseFaqFromMarkdown - matches Frequently asked questions and regional FAQ headings", () => {
+  const enFaqs = parseFaqFromMarkdown(`
+## Frequently asked questions
+
+### Does it run daily?
+Yes, it operates daily.
+
+## Related Guides
+`);
+  assert.equal(enFaqs.length, 1);
+  assert.equal(enFaqs[0].question, "Does it run daily?");
+
+  const hiFaqs = parseFaqFromMarkdown(`
+## अक्सर पूछे जाने वाले सवाल
+
+### क्या यह ट्रेन रोज़ चलती है?
+हाँ, यह ट्रेन प्रतिदिन चलती है।
+`);
+  assert.equal(hiFaqs.length, 1);
+  assert.equal(hiFaqs[0].question, "क्या यह ट्रेन रोज़ चलती है?");
+});

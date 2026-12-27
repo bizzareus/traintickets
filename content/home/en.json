@@ -1,7 +1,7 @@
 {
   "hero": {
     "titleLead": "Find ",
-    "titleHighlight": "Confirmed Train Tickets",
+    "titleHighlight": "Confirmed Tickets",
     "titleTail": " in Waitlisted Trains",
     "subtitle": "Find the best seat available throughout your journey in the train you want to travel"
   },
@@ -25,7 +25,8 @@
     "pnrStatus": "PNR Status",
     "chartTimes": "Chart Times",
     "foodMenu": "Food Menu",
-    "blog": "Blog"
+    "blog": "Guides",
+    "about": "About"
   },
   "seo": {
     "heading": "Current availability, Tatkal & waiting-list tickets explained",
@@ -33,7 +34,7 @@
     "faqs": [
       {
         "q": "When does current availability open in IRCTC?",
-        "a": "Current availability opens once the reservation chart is prepared, which is usually about four hours before the train leaves its originating station. A second chart is prepared closer to departure (often thirty minutes to a couple of hours before). During this window, berths that were never booked or were cancelled at the last minute are released at the normal fare, and anyone can book them with a real coach and berth. The exact time differs by train and boarding station."
+        "a": "Current availability opens once the reservation chart is prepared, which is usually about eight hours before the train leaves its originating station (or at 9:00 PM IST the previous evening for trains departing before 14:00). A second chart is prepared closer to departure (often thirty minutes to a couple of hours before). During this window, berths that were never booked or were cancelled at the last minute are released at the normal fare, and anyone can book them with a real coach and berth. The exact time differs by train and boarding station."
       },
       {
         "q": "What does current availability (current booking) mean?",
@@ -59,6 +60,7 @@
     "relatedIntro": "See also:",
     "linkChartTimes": "chart preparation times",
     "linkChartVacancy": "IRCTC chart vacancy",
+    "linkRoutes": "train routes",
     "linkGlossary": "railway glossary",
     "linkPnr": "check your PNR status",
     "glossaryLangsNote": "(also in Hindi, Marathi, Tamil, Telugu, Bengali and Malayalam)"

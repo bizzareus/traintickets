@@ -1,8 +1,8 @@
 ---
-title: "Curr Available in Train (CURR_AVBL): Time, 10% Off & Rules"
-description: "Curr available (CURR_AVBL) means confirmed berths released ~8h pre-departure with a 10% base fare discount. Check exact opening times, CUR BKG & rules."
+title: "CUR BKG ENABLED & CURR_AVBL Meaning: Rules, Time & 10% Off"
+description: "CUR BKG ENABLED means Current Booking is live (CURR_AVBL): 100% confirmed berths ~8h pre-departure at 10% off base fare. Check opening time, cutoff & rules."
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - train booking
   - irctc
@@ -29,6 +29,7 @@ tags:
 > - [Search Delhi ➔ Mumbai Confirmed Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_curr_avbl) | [Delhi to Mumbai Trains](/routes/delhi-to-mumbai)
 > - [Search Howrah ➔ Puri Holiday Trains](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_curr_avbl)
 > - Inspect coach-by-coach vacant berths on [Chart Vacancy](/chart-vacancy) or track live charting windows on [Chart Times](/chart-times).
+> - Browse [Humsafar](/trains/humsafar), [Duronto](/trains/duronto), [Tejas](/trains/tejas), and [Amrit Bharat](/trains/amrit-bharat) rakes, or open corridors such as [Delhi to Agra](/routes/delhi-to-agra) and [Chennai to Coimbatore](/routes/chennai-to-coimbatore).
 >
 > _Disclaimer: LastBerth is an independent train seat search and discovery platform. It is not affiliated with IRCTC or Indian Railways, and all ticket bookings must be completed through authorized IRCTC portals or railway counters._
 
@@ -198,7 +199,7 @@ Sold-out direct routes often still have open intermediate segments hiding inside
 
 1. **Find Contiguous Split Berths on Smart Seats:** When a direct berth from Station A to Station C is exhausted, [Smart Seats](/) pairs two confirmed legs on the exact same train (Station A to B in one berth, Station B to C in another) so you never step off the train.
 2. **Scan Physical Coach Maps on Chart Vacancy:** Open the [Chart Vacancy Map](/chart-vacancy) right after first chart finalization to spot exact coach-by-coach vacant berths between intermediate stations.
-3. **Check Live Berth Legs on Seat Status:** Look up station-to-station occupancy via [Seat Status](/seat-status) to see where seated passengers deboard along your corridor before requesting an onboard upgrade from the TTE.
+3. **Check Live Berth Legs on Seat Status:** Look up station-to-station occupancy via [Seat Status](/chart-vacancy) to see where seated passengers deboard along your corridor before requesting an onboard upgrade from the TTE.
 4. **Check Corridor Alternatives:** Compare parallel trains and connecting routes on [Delhi to Patna Trains](/routes/delhi-to-patna) and [Mumbai to Danapur Trains](/routes/mumbai-to-danapur).
 
 ---

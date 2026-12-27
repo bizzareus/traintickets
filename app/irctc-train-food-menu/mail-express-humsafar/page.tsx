@@ -6,9 +6,12 @@ import {
   type CateringSection,
 } from "@/lib/mailExpressCatering";
 import { dishVisual } from "@/lib/foodEmoji";
-import { buildPageMetadata } from "@/lib/seo/metadata";
-
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 // CTR title (≤48 ch before the "%s | LastBerth" template): keyword + a
 // value hook. "Humsafar" stays in the description rather than the title.
@@ -119,6 +122,8 @@ const FAQS: { q: string; a: string }[] = [
 const TOC = CATERING_BLOCKS.map((b) => ({ id: b.id, heading: b.heading }));
 
 export default function MailExpressHumsafarPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/irctc-train-food-menu/mail-express-humsafar`;
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -128,28 +133,60 @@ export default function MailExpressHumsafarPage() {
       acceptedAnswer: { "@type": "Answer", text: f.a },
     })),
   };
-  const breadcrumbJsonLd = {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Train Food Menu", item: `${baseUrl}/irctc-train-food-menu` },
+    {
+      name: "Mail / Express / Humsafar catering charges",
+      item: canonicalUrl,
+    },
+  ]);
+  const menuJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Train Food Menu",
-        item: `${SITE_URL}/irctc-train-food-menu`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: "Mail / Express / Humsafar catering charges",
-        item: `${SITE_URL}/irctc-train-food-menu/mail-express-humsafar`,
-      },
-    ],
+    "@type": "Menu",
+    "@id": `${canonicalUrl}#menu`,
+    name: "Mail, Express & Humsafar Train Food Menu & Prices",
+    url: canonicalUrl,
+    hasMenuSection: CATERING_BLOCKS.map((b) => ({
+      "@type": "MenuSection",
+      name: b.heading,
+      hasMenuItem: b.sections.flatMap((s) =>
+        s.items.map((it) => ({
+          "@type": "MenuItem",
+          name: it.item,
+          ...(it.desc ? { description: it.desc } : {}),
+          ...(it.inTrain != null || it.price != null
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  price: it.inTrain ?? it.price,
+                  priceCurrency: "INR",
+                },
+              }
+            : {}),
+        })),
+      ),
+    })),
   };
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Mail, Express & Humsafar Train Food Menu & Prices",
+    description:
+      "Official IRCTC catering rates on Mail, Express & Humsafar trains: breakfast, veg/egg/chicken meals, tea, Rail Neer water, and full tariff.",
+    baseUrl,
+    mainEntity: { "@id": `${canonicalUrl}#menu` },
+  });
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(menuJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

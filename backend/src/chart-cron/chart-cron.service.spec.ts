@@ -145,7 +145,7 @@ describe('ChartCronService', () => {
 
   it('records failed notification attempts in the resend cron status', async () => {
     const journey = {
-      resendFailedWhatsAppNotifications: jest
+      resendFailedNotifications: jest
         .fn()
         .mockResolvedValue({ found: 1, resent: 0, failed: 1 }),
       logCronRun: jest.fn().mockResolvedValue(undefined),
@@ -168,7 +168,6 @@ describe('ChartCronService', () => {
           {
             status: 'completed',
             emailStatus: 'pending_retry',
-            whatsappStatus: 'sent',
           },
         ],
       }),
@@ -202,7 +201,7 @@ describe('ChartCronService', () => {
     const journeyTask = {
       runDueTasks: jest.fn().mockResolvedValue(mockRunResult),
       logCronRun: jest.fn().mockResolvedValue({ id: 'log-1' }),
-      resendFailedWhatsAppNotifications: jest
+      resendFailedNotifications: jest
         .fn()
         .mockResolvedValue({ found: 0, resent: 0, failed: 0 }),
     };
@@ -223,7 +222,7 @@ describe('ChartCronService', () => {
     const journeyTask = {
       runDueTasks: jest.fn().mockReturnValue(running),
       logCronRun: jest.fn().mockResolvedValue({ id: 'log-1' }),
-      resendFailedWhatsAppNotifications: jest
+      resendFailedNotifications: jest
         .fn()
         .mockResolvedValue({ found: 0, resent: 0, failed: 0 }),
     };
@@ -249,9 +248,7 @@ describe('ChartCronService', () => {
     expect(
       alternativeSearchTask.processDueTasksWithStats,
     ).toHaveBeenCalledTimes(1);
-    expect(journeyTask.resendFailedWhatsAppNotifications).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(journeyTask.resendFailedNotifications).toHaveBeenCalledTimes(1);
     expect(journeyTask.runDueTasks).toHaveBeenCalledTimes(1);
     expect(leader.isLeader).toHaveBeenCalledWith('alternative-search');
     expect(leader.isLeader).toHaveBeenCalledWith('failed-notification-resend');

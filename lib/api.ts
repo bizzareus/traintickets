@@ -6,33 +6,46 @@ import { captureApiException } from "@/lib/analytics/track";
 export const PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE =
   "Payment system is currently unavailable. Please try again later.";
 
-/** Report a backend/API error to PostHog and Sentry when applicable, then let the original rejection flow on. */
-function reportApiError(error: AxiosError): Promise<never> {
-  const data = error.response?.data as
-    | {
+/** Nest/axios body shapes → a single user-facing message. */
+export function getApiErrorMessage(err: unknown, fallback: string): string {
+  const e = err as {
+    response?: {
+      data?: {
         message?: string | string[];
         error?: string;
         errors?: Array<{ message?: string }>;
-      }
-    | undefined;
+      };
+    };
+    message?: string;
+  };
+  const raw =
+    e?.response?.data?.errors?.[0]?.message ??
+    (Array.isArray(e?.response?.data?.message)
+      ? e.response.data.message[0]
+      : e?.response?.data?.message) ??
+    e?.response?.data?.error ??
+    (typeof e?.message === "string" ? e.message : undefined) ??
+    fallback;
+  return typeof raw === "string" && raw.trim() ? raw : fallback;
+}
 
-  const responseMessage =
-    data?.errors?.[0]?.message ||
-    (Array.isArray(data?.message) ? data.message[0] : data?.message) ||
-    (typeof data?.error === "string" ? data.error : undefined);
+/** Report a backend/API error to PostHog and Sentry when applicable, then let the original rejection flow on. */
+function reportApiError(error: AxiosError): Promise<never> {
+  const responseMessage = getApiErrorMessage(error, "");
+  const usableResponseMessage = responseMessage || undefined;
 
   captureApiException(error, {
     method: error.config?.method?.toUpperCase(),
     url: error.config?.url,
     status: error.response?.status,
     message: error.message,
-    responseMessage,
+    responseMessage: usableResponseMessage,
   });
 
   if (
-    responseMessage === PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE ||
-    (typeof responseMessage === "string" &&
-      responseMessage.includes(PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE))
+    usableResponseMessage === PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE ||
+    (typeof usableResponseMessage === "string" &&
+      usableResponseMessage.includes(PAYMENT_SYSTEM_UNAVAILABLE_MESSAGE))
   ) {
     (
       error as unknown as { __sentry_reported__?: boolean }
@@ -42,7 +55,7 @@ function reportApiError(error: AxiosError): Promise<never> {
         payment_system: "unavailable",
       },
       extra: {
-        responseMessage,
+        responseMessage: usableResponseMessage,
         status: error.response?.status,
         url: error.config?.url,
       },

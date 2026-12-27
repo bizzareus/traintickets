@@ -54,6 +54,11 @@ export function initPosthogBrowser(): void {
             password: true,
           },
         },
+        // Attribute LCP/INP to elements + timing phases for CWV debugging in PostHog.
+        capture_performance: {
+          web_vitals: true,
+          web_vitals_attribution: ["LCP", "INP"],
+        },
         disable_surveys: true,
         autocapture: false,
         persistence: "localStorage+cookie",
@@ -74,20 +79,20 @@ export function initPosthogBrowser(): void {
   }
 }
 
-/** Ids the server needs to evaluate the same flag variant this browser has. */
+/** Ids the purchase API needs so server flags + conversion share this browser. */
 export function readPosthogFlagIdentity(): {
-  distinctId?: string;
-  anonDistinctId?: string;
+  posthogDistinctId?: string;
+  posthogAnonDistinctId?: string;
 } {
   if (typeof window === "undefined") return {};
   try {
-    const distinctId = posthog.get_distinct_id()?.trim();
+    const posthogDistinctId = posthog.get_distinct_id()?.trim();
     const anon = posthog.get_property?.("$anon_distinct_id");
-    const anonDistinctId = typeof anon === "string" ? anon.trim() : "";
+    const posthogAnonDistinctId = typeof anon === "string" ? anon.trim() : "";
     return {
-      ...(distinctId ? { distinctId } : {}),
-      ...(anonDistinctId && anonDistinctId !== distinctId
-        ? { anonDistinctId }
+      ...(posthogDistinctId ? { posthogDistinctId } : {}),
+      ...(posthogAnonDistinctId && posthogAnonDistinctId !== posthogDistinctId
+        ? { posthogAnonDistinctId }
         : {}),
     };
   } catch {

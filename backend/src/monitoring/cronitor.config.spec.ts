@@ -5,13 +5,12 @@ import {
 } from './cronitor.config';
 
 describe('Cronitor monitor plan', () => {
-  it('defines all six enabled backend workloads with explicit schedules and timezones', () => {
+  it('defines all five enabled backend workloads with explicit schedules and timezones', () => {
     const monitors = cronitorMonitorDefinitions({
       NODE_ENV: 'production',
-      WASENDER_HEALTHCHECK_ENABLED: 'true',
     });
-    expect(monitors).toHaveLength(6);
-    expect(new Set(monitors.map((m) => m.key)).size).toBe(6);
+    expect(monitors).toHaveLength(5);
+    expect(new Set(monitors.map((m) => m.key)).size).toBe(5);
     expect(
       monitors.find((m) => m.key.endsWith('failed-delivery-refund')),
     ).toMatchObject({ schedules: ['0 9 * * *'], timezone: 'Asia/Kolkata' });

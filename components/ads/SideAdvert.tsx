@@ -5,6 +5,11 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { trackAdvertClicked, trackAdvertImpression } from "@/lib/analytics";
+import {
+  DEFAULT_SIDE_ADVERT_CREATIVE,
+  isRemoteAdvertImageSrc,
+} from "@/lib/ads/side-advert-creatives";
+import { useSideAdvertCreative } from "@/lib/hooks/useSideAdvertCreative";
 
 export type AdvertUtmMedium =
   | "external_website_homepage"
@@ -18,6 +23,18 @@ interface SideAdvertProps {
   utmMedium?: AdvertUtmMedium;
   utmSource?: string;
   utmCampaign?: string;
+  /** Full destination URL. When set, UTM params are not appended. */
+  href?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  /** Tailwind aspect utility, e.g. aspect-[220/600] or aspect-[1/3]. */
+  aspectClassName?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Serve the static asset directly (skip `/_next/image`). */
+  unoptimized?: boolean;
+  creativeId?: string;
+  loading?: "lazy" | "eager";
 }
 
 interface MobileAdvertProps {
@@ -25,9 +42,148 @@ interface MobileAdvertProps {
   utmMedium?: AdvertUtmMedium;
   utmSource?: string;
   utmCampaign?: string;
+  href?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  /** Tailwind aspect utility, e.g. aspect-[4/1] or aspect-[2/1]. */
+  aspectClassName?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Serve the static asset directly (skip `/_next/image`). */
+  unoptimized?: boolean;
+  creativeId?: string;
+  loading?: "lazy" | "eager";
 }
 
 const BASE_ADVERT_URL = "https://nariofficial.co/collection/velvet";
+
+export const MAKEMYTRIP_HOTELS_HREF = DEFAULT_SIDE_ADVERT_CREATIVE.href;
+
+export const MAKEMYTRIP_ADVERT = {
+  href: DEFAULT_SIDE_ADVERT_CREATIVE.href,
+  imageSrc: DEFAULT_SIDE_ADVERT_CREATIVE.imageSrc,
+  mobileImageSrc: DEFAULT_SIDE_ADVERT_CREATIVE.mobileImageSrc,
+  imageAlt: DEFAULT_SIDE_ADVERT_CREATIVE.imageAlt,
+  utmCampaign: DEFAULT_SIDE_ADVERT_CREATIVE.utmCampaign,
+  /** Web-optimized 2× sidebar creative (1:3). */
+  imageWidth: 440,
+  imageHeight: 1320,
+  aspectClassName: "aspect-[1/3]",
+  /** Web-optimized mobile banner (4:1). */
+  mobileImageWidth: 1600,
+  mobileImageHeight: 400,
+  mobileAspectClassName: "aspect-[4/1]",
+} as const;
+
+function AdvertImage({
+  src,
+  alt,
+  width,
+  height,
+  className,
+  sizes,
+  unoptimized,
+  loading = "lazy",
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+  sizes?: string;
+  unoptimized?: boolean;
+  loading?: "lazy" | "eager";
+}) {
+  // Remote URLs from PostHog may not be on an allowlisted host — use <img>.
+  if (isRemoteAdvertImageSrc(src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- arbitrary PostHog CDN hosts
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        className={className}
+        loading={loading}
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      sizes={sizes}
+      className={className}
+      loading={loading}
+      priority={false}
+      unoptimized={unoptimized}
+    />
+  );
+}
+
+/**
+ * Vertical advert driven by PostHog `side-adverts` (random sticky creative),
+ * falling back to the hardcoded MakeMyTrip creative.
+ */
+export function MakeMyTripSideAdvert({
+  className,
+  utmMedium = "external_website_homepage",
+}: {
+  className?: string;
+  utmMedium?: AdvertUtmMedium;
+} = {}) {
+  const creative = useSideAdvertCreative();
+  return (
+    <SideAdvert
+      className={className}
+      utmMedium={utmMedium}
+      utmCampaign={creative.utmCampaign}
+      href={creative.href}
+      imageSrc={creative.imageSrc}
+      imageAlt={creative.imageAlt}
+      aspectClassName={MAKEMYTRIP_ADVERT.aspectClassName}
+      imageWidth={MAKEMYTRIP_ADVERT.imageWidth}
+      imageHeight={MAKEMYTRIP_ADVERT.imageHeight}
+      creativeId={creative.id}
+      unoptimized
+    />
+  );
+}
+
+/**
+ * Mobile banner driven by the same PostHog creative as the vertical ad.
+ */
+export function MakeMyTripMobileAdvert({
+  className,
+  utmMedium = "external_website_homepage",
+  loading = "eager",
+}: {
+  className?: string;
+  utmMedium?: AdvertUtmMedium;
+  loading?: "lazy" | "eager";
+} = {}) {
+  const creative = useSideAdvertCreative();
+  return (
+    <MobileAdvert
+      className={className}
+      utmMedium={utmMedium}
+      utmCampaign={creative.utmCampaign}
+      href={creative.href}
+      imageSrc={creative.mobileImageSrc}
+      imageAlt={creative.imageAlt}
+      aspectClassName={MAKEMYTRIP_ADVERT.mobileAspectClassName}
+      imageWidth={MAKEMYTRIP_ADVERT.mobileImageWidth}
+      imageHeight={MAKEMYTRIP_ADVERT.mobileImageHeight}
+      creativeId={creative.id}
+      loading={loading}
+      unoptimized
+    />
+  );
+}
 
 export function getAdvertHref({
   utmMedium = "external_website_homepage",
@@ -45,6 +201,21 @@ export function getAdvertHref({
   return url.toString();
 }
 
+function resolveAdvertHref({
+  href,
+  utmMedium,
+  utmSource,
+  utmCampaign,
+}: {
+  href?: string;
+  utmMedium?: string;
+  utmSource?: string;
+  utmCampaign?: string;
+}) {
+  if (href) return href;
+  return getAdvertHref({ utmMedium, utmSource, utmCampaign });
+}
+
 function useAdvertImpression({
   ref,
   href,
@@ -52,6 +223,7 @@ function useAdvertImpression({
   utmMedium,
   utmSource,
   utmCampaign,
+  creativeId,
 }: {
   ref: React.RefObject<HTMLElement | null>;
   href: string;
@@ -59,6 +231,7 @@ function useAdvertImpression({
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }) {
   const pathname = usePathname();
   const lastTrackedPageRef = useRef<string | null>(null);
@@ -84,6 +257,7 @@ function useAdvertImpression({
         utmMedium,
         utmSource,
         utmCampaign,
+        creativeId,
       });
     };
 
@@ -107,22 +281,43 @@ function useAdvertImpression({
     return () => {
       observer.disconnect();
     };
-  }, [ref, href, format, pathname, utmMedium, utmSource, utmCampaign]);
+  }, [
+    ref,
+    href,
+    format,
+    pathname,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+    creativeId,
+  ]);
 }
 
 /**
  * Vertical skyscraper side advertisement banner (220x600).
- * Displays advert.jpeg with sponsored link to Nari Velvet Collection.
- * Accepts `utmMedium` to differentiate traffic between homepage and blogs.
+ * Defaults to the Nari Velvet creative; pass overrides for other sponsors.
  */
 export function SideAdvert({
   className,
   utmMedium = "external_website_homepage",
   utmSource = "lastberth",
   utmCampaign = "velvet",
+  href: hrefOverride,
+  imageSrc = "/advert.png",
+  imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
+  aspectClassName = "aspect-[220/600]",
+  imageWidth = 220,
+  imageHeight = 600,
+  unoptimized = false,
+  creativeId,
 }: SideAdvertProps) {
   const adRef = useRef<HTMLElement>(null);
-  const href = getAdvertHref({ utmMedium, utmSource, utmCampaign });
+  const href = resolveAdvertHref({
+    href: hrefOverride,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+  });
 
   useAdvertImpression({
     ref: adRef,
@@ -131,6 +326,7 @@ export function SideAdvert({
     utmMedium,
     utmSource,
     utmCampaign,
+    creativeId,
   });
 
   const handleClick = () => {
@@ -140,6 +336,7 @@ export function SideAdvert({
       utmMedium,
       utmSource,
       utmCampaign,
+      creativeId,
     });
   };
 
@@ -158,15 +355,18 @@ export function SideAdvert({
           onClick={handleClick}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="shadow-xs group block aspect-[220/600] w-[220px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+          className={cn(
+            "shadow-xs group block w-[220px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 transition-all duration-200 hover:border-slate-300 hover:shadow-md",
+            aspectClassName,
+          )}
         >
-          <Image
-            src="/advert.png"
-            alt="Nāri Velvet Collection — A jacket, worth keeping"
-            width={220}
-            height={600}
+          <AdvertImage
+            src={imageSrc}
+            alt={imageAlt}
+            width={imageWidth}
+            height={imageHeight}
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-            priority={false}
+            unoptimized={unoptimized}
           />
         </a>
       </div>
@@ -176,16 +376,30 @@ export function SideAdvert({
 
 /**
  * Horizontal banner advertisement for mobile devices (1600x400 / 4:1 ratio).
- * Displays advert_mobile.png with sponsored link to Nari Velvet Collection.
+ * Defaults to the Nari Velvet creative; pass overrides for other sponsors.
  */
 export function MobileAdvert({
   className,
   utmMedium = "external_website_homepage",
   utmSource = "lastberth",
   utmCampaign = "velvet",
+  href: hrefOverride,
+  imageSrc = "/advert_mobile.png",
+  imageAlt = "Nāri Velvet Collection — A jacket, worth keeping",
+  aspectClassName = "aspect-[4/1]",
+  imageWidth = 1600,
+  imageHeight = 400,
+  unoptimized = false,
+  creativeId,
+  loading = "eager",
 }: MobileAdvertProps) {
   const adRef = useRef<HTMLDivElement>(null);
-  const href = getAdvertHref({ utmMedium, utmSource, utmCampaign });
+  const href = resolveAdvertHref({
+    href: hrefOverride,
+    utmMedium,
+    utmSource,
+    utmCampaign,
+  });
 
   useAdvertImpression({
     ref: adRef,
@@ -194,6 +408,7 @@ export function MobileAdvert({
     utmMedium,
     utmSource,
     utmCampaign,
+    creativeId,
   });
 
   const handleClick = () => {
@@ -203,6 +418,7 @@ export function MobileAdvert({
       utmMedium,
       utmSource,
       utmCampaign,
+      creativeId,
     });
   };
 
@@ -221,16 +437,20 @@ export function MobileAdvert({
           onClick={handleClick}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="shadow-2xs hover:shadow-xs group block aspect-[4/1] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-1 transition-all duration-200 hover:border-slate-300"
+          className={cn(
+            "shadow-2xs hover:shadow-xs group block w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-1 transition-all duration-200 hover:border-slate-300",
+            aspectClassName,
+          )}
         >
-          <Image
-            src="/advert_mobile.png"
-            alt="Nāri Velvet Collection — A jacket, worth keeping"
-            width={1600}
-            height={400}
+          <AdvertImage
+            src={imageSrc}
+            alt={imageAlt}
+            width={imageWidth}
+            height={imageHeight}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 768px, 1200px"
             className="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.005]"
-            priority={false}
+            loading={loading}
+            unoptimized={unoptimized}
           />
         </a>
       </div>

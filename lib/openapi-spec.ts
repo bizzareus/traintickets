@@ -1,10 +1,19 @@
-import { getBaseUrl } from "@/lib/site-url";
+import { getApiBaseUrl, getBaseUrl } from "@/lib/site-url";
 
 /**
  * Builds the OpenAPI 3.1.0 document for LastBerth APIs.
  */
-export function buildOpenApiSpec(origin?: string) {
+export function buildOpenApiSpec(origin?: string, apiOrigin?: string) {
   const baseUrl = origin ? origin.replace(/\/+$/, "") : getBaseUrl();
+  const apiBaseUrl = apiOrigin
+    ? apiOrigin.replace(/\/+$/, "")
+    : getApiBaseUrl();
+  const apiServers = [
+    { url: apiBaseUrl, description: "LastBerth Backend API Server" },
+  ];
+  const webServers = [
+    { url: baseUrl, description: "LastBerth Web & Reference Server" },
+  ];
 
   return {
     openapi: "3.1.0",
@@ -20,8 +29,13 @@ export function buildOpenApiSpec(origin?: string) {
     },
     servers: [
       {
+        url: apiBaseUrl,
+        description:
+          "Backend API Server (Search, PNR, Alternate Paths, Credits)",
+      },
+      {
         url: baseUrl,
-        description: "Primary Server",
+        description: "Web & Reference Server (Chart Times, Health)",
       },
     ],
     paths: {
@@ -52,6 +66,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/booking-v2/stations/suggest": {
+        servers: apiServers,
         get: {
           summary: "Station Autocomplete",
           description:
@@ -93,6 +108,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/booking-v2/trains/search": {
+        servers: apiServers,
         get: {
           summary: "Search Trains",
           description:
@@ -158,6 +174,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/booking-v2/alternate-paths": {
+        servers: apiServers,
         post: {
           summary: "Find Alternate Seat Options",
           description:
@@ -212,12 +229,13 @@ export function buildOpenApiSpec(origin?: string) {
             },
             "402": {
               description:
-                "Free IP quota for the current 24h window exhausted and paid credit balance is 0",
+                "Free IP quota for the current IST week exhausted and paid credit balance is 0",
             },
           },
         },
       },
       "/api/booking-v2/alternate-paths/stream": {
+        servers: apiServers,
         post: {
           summary: "Stream Alternate Seat Options",
           description:
@@ -255,6 +273,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/booking-v2/best-trains/stream": {
+        servers: apiServers,
         post: {
           summary: "Stream Best Available Trains",
           description:
@@ -273,10 +292,11 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/search-credits/balance": {
+        servers: apiServers,
         get: {
           summary: "Get Search Credit Balance",
           description:
-            "Returns the caller's remaining free IP quota (refreshes every 24 hours; `freeResetsAt` is the window end) and authenticated wallet balance.",
+            "Returns the caller's remaining free IP quota (refreshes every Monday 00:00 IST; `freeResetsAt` is that instant) and authenticated wallet balance.",
           operationId: "getSearchCreditBalance",
           security: [{ BearerAuth: [] }, {}],
           responses: {
@@ -285,6 +305,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/booking-v2/pnr/{pnr}": {
+        servers: apiServers,
         get: {
           summary: "Live PNR Status",
           description:
@@ -339,6 +360,7 @@ export function buildOpenApiSpec(origin?: string) {
         },
       },
       "/api/chart-times-data/{id}": {
+        servers: webServers,
         get: {
           summary: "Train Chart Preparation Times",
           description:

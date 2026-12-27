@@ -97,7 +97,7 @@ describe('chart alert confirmation email', () => {
     [undefined, 'by email.'],
     ['', 'by email.'],
     ['   ', 'by email.'],
-    ['9876543210', 'by email and WhatsApp.'],
+    ['9876543210', 'by email.'],
   ])('describes only the subscribed channels (%j)', (mobile, expected) => {
     const html = renderChartAlertConfirmationEmailHtml({ ...params, mobile });
 
@@ -122,6 +122,34 @@ describe('chart alert confirmation email', () => {
     expect(html).toContain(
       'href="https://lastberth.com/refund?train=11061&amp;date=2026-11-05"',
     );
+  });
+
+  it('mentions the call from-number and chart time when a notice is provided', () => {
+    const html = renderChartAlertConfirmationEmailHtml({
+      ...params,
+      phoneCallNotice:
+        'You will get a call from +918064276144 at 4 Nov 2026, 8:45 PM IST.',
+    });
+
+    expect(html).toContain(
+      'You will get a call from +918064276144 at 4 Nov 2026, 8:45 PM IST.',
+    );
+  });
+
+  it('omits the call notice when the user did not opt in', () => {
+    const html = renderChartAlertConfirmationEmailHtml(params);
+    expect(html).not.toContain('You will get a call from');
+  });
+
+  it('escapes the call notice', () => {
+    const html = renderChartAlertConfirmationEmailHtml({
+      ...params,
+      phoneCallNotice: 'You will get a call from <script>alert(1)</script>.',
+    });
+    expect(html).toContain(
+      'You will get a call from &lt;script&gt;alert(1)&lt;/script&gt;.',
+    );
+    expect(html).not.toContain('<script>alert(1)</script>');
   });
 
   it('escapes dynamic content in the preview, journey, payment, and schedule', () => {

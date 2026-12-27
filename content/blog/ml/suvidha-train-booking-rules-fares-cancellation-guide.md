@@ -1,8 +1,8 @@
 ---
-title: "Suvidha Train Rules 2026: Fares, Booking & 50% Refund Policy"
-description: "Learn Suvidha train booking rules in 2026. Understand dynamic pricing slabs, 50% cancellation refund policy, quota limits & confirmed alternatives."
+title: "സുവിധ ട്രെയിൻ നിയമങ്ങൾ 2026: നിരക്ക്, ബുക്കിംഗ്, 50% റീഫണ്ട്"
+description: "2026-ലെ സുവിധ ട്രെയിൻ ബുക്കിംഗ് നിയമങ്ങൾ അറിയുക. ഡൈനാമിക് നിരക്ക് സ്ലാബുകൾ, 50% റദ്ദാക്കൽ റീഫണ്ട്, ക്വാട്ട പരിധി, കൺഫേംഡ് ബദലുകൾ മനസ്സിലാക്കുക."
 date: "2026-08-23"
-updated: "2026-08-23"
+updated: "2026-12-25"
 tags:
   - suvidha train
   - train booking

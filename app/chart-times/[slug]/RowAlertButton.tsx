@@ -7,7 +7,7 @@ import {
   trackAnalyticsEvent,
   trackAlertRequested,
 } from "@/lib/analytics/track";
-import { isValidIndianMobile, isValidEmail } from "@/lib/validation";
+import { isValidEmail } from "@/lib/validation";
 import { useContactFields } from "@/lib/contact";
 import { useChartAlertPayments } from "@/lib/hooks/useChartAlertPayments";
 import {
@@ -26,7 +26,15 @@ import {
   type ChartAlertPaymentModalJourney,
 } from "@/components/payments/ChartAlertPaymentModal";
 import { ChartAlertSuccessBox } from "@/components/payments/ChartAlertSuccessBox";
+import { ChartAlertSaleStrip } from "@/components/payments/ChartAlertDiscountPrice";
 import { ChartAlertTrustFooter } from "@/components/payments/ChartAlertTrustFooter";
+import { ChartAlertCallConsentFields } from "@/components/payments/ChartAlertCallConsentFields";
+import { ChartAlertSampleEmail } from "@/components/payments/ChartAlertSampleEmail";
+import {
+  chartAlertCallSignupFields,
+  chartAlertMobileConsentError,
+} from "@/lib/chart-alert-call-consent";
+import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
 
 const FALLBACK_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
 
@@ -55,7 +63,7 @@ function ymdPlusDays(days: number): string {
 }
 
 /**
- * Per-station "Set Alert" button. Opens a dialog that asks for the destination
+ * Per-station "Seat Alert" button. Opens a dialog that asks for the destination
  * station, travel class, journey date, and contact details — with the boarding
  * station pre-selected from the table row. Subscribes via the journey
  * monitoring engine so the user is notified at this station's chart-preparation time.
@@ -74,6 +82,9 @@ export default function RowAlertButton({
   chartOneDayOffset,
   chartTwoTimeLocal,
   chartTwoDayOffset,
+  trigger = "row",
+  source = "chart_times_row",
+  paymentSource = "row",
 }: {
   trainNumber: string;
   trainName: string;
@@ -92,8 +103,12 @@ export default function RowAlertButton({
   chartOneDayOffset?: number | null;
   chartTwoTimeLocal?: string | null;
   chartTwoDayOffset?: number | null;
+  trigger?: "row" | "cta";
+  source?: "chart_times_cta" | "chart_times_row";
+  paymentSource?: "page" | "row";
 }) {
   const [open, setOpen] = useState(false);
+  const [showSampleEmail, setShowSampleEmail] = useState(false);
   const destinationOptions = useMemo(
     () => destinationStations || [],
     [destinationStations],
@@ -183,6 +198,8 @@ export default function RowAlertButton({
   const [journeyDate, setJourneyDate] = useState(initialBoardingYmd || "");
   const { email, setEmail, mobile, setMobile, persistContact } =
     useContactFields();
+  const [phoneCallConsent, setPhoneCallConsent] = useState(false);
+  const callsEnabled = useChartAlertSeatsFoundCallsEnabled(email);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [subscribedJourney, setSubscribedJourney] =
@@ -205,7 +222,10 @@ export default function RowAlertButton({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setShowSampleEmail(false);
+        setOpen(false);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -221,6 +241,16 @@ export default function RowAlertButton({
     if (!isValidEmail(em)) {
       setError("Please enter a valid email address.");
       return;
+    }
+    if (callsEnabled) {
+      const mobileError = chartAlertMobileConsentError({
+        mobile: mob,
+        phoneCallConsent,
+      });
+      if (mobileError) {
+        setError(mobileError);
+        return;
+      }
     }
     if (!journeyDate.trim()) {
       setError("Please pick a journey date.");
@@ -255,7 +285,7 @@ export default function RowAlertButton({
           trainStartDate: resolvedTrainStart,
           stationCodesToMonitor: [stationCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
           chartTimeLocal: chartTimeLocal?.trim() || undefined,
           chartOneDayOffset:
             chartOneDayOffset === null || chartOneDayOffset === undefined
@@ -271,7 +301,7 @@ export default function RowAlertButton({
         setSubscribedJourney(journey);
         trackAlertRequested({
           success: true,
-          source: "chart_times_row",
+          source,
           trainNumber: journey.trainNumber,
           trainName: journey.trainName,
           fromCode: journey.fromStationCode,
@@ -289,7 +319,7 @@ export default function RowAlertButton({
           trainStartDate: resolvedTrainStart,
           stationCodesToMonitor: [stationCode.trim().toUpperCase()],
           email: em || undefined,
-          mobile: mob || undefined,
+          ...chartAlertCallSignupFields(callsEnabled, mob, phoneCallConsent),
           chartTimeLocal: chartTimeLocal?.trim() || undefined,
           chartOneDayOffset:
             chartOneDayOffset === null || chartOneDayOffset === undefined
@@ -301,7 +331,7 @@ export default function RowAlertButton({
               ? undefined
               : chartTwoDayOffset,
         },
-        "row",
+        paymentSource,
         alertPrice,
       );
       setOpen(false);
@@ -315,14 +345,14 @@ export default function RowAlertButton({
       trackAnalyticsEvent({
         name: "chart_alert_payment_link_failed",
         properties: {
-          source: "row",
+          source: paymentSource,
           train_number: trainNumber.trim(),
           error: errMsg.slice(0, 200),
         },
       });
       trackAlertRequested({
         success: false,
-        source: "chart_times_row",
+        source,
         trainNumber: trainNumber.trim(),
         trainName: trainName?.trim() || undefined,
         fromCode: stationCode.trim().toUpperCase(),
@@ -350,33 +380,41 @@ export default function RowAlertButton({
           type="button"
           onClick={() => {
             setOpen(true);
+            setShowSampleEmail(false);
             setError(null);
             trackAnalyticsEvent({
               name: "chart_alert_opened",
               properties: {
-                source: "row",
+                source: paymentSource,
                 train_number: trainNumber,
                 station_code: stationCode,
                 to_code: toStationCode,
               },
             });
           }}
-          className="inline-flex touch-manipulation items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+          className={
+            trigger === "cta"
+              ? "shrink-0 rounded-md bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700"
+              : "inline-flex touch-manipulation items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+          }
         >
-          <BellRing className="h-3.5 w-3.5" />
-          Set Alert
+          {trigger === "row" && <BellRing className="h-3.5 w-3.5" />}
+          Seat Alert
         </button>
       )}
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+          onClick={() => {
+            setShowSampleEmail(false);
+            setOpen(false);
+          }}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+            className={`h-dvh w-full overflow-y-auto bg-white p-5 shadow-xl sm:h-auto sm:max-h-[90vh] sm:rounded-xl ${showSampleEmail ? "sm:max-w-lg" : "sm:max-w-md"}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -386,7 +424,7 @@ export default function RowAlertButton({
                 </span>
                 <div>
                   <h3 className="text-base font-bold leading-tight text-slate-900">
-                    Seat Alert from {stationName} ({stationCode})
+                    Confirmed Seats from {stationName} ({stationCode})
                   </h3>
                   <p className="text-xs font-medium text-slate-500">
                     {trainNumber} · {trainName}
@@ -395,7 +433,10 @@ export default function RowAlertButton({
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setShowSampleEmail(false);
+                  setOpen(false);
+                }}
                 aria-label="Close"
                 className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
@@ -404,7 +445,7 @@ export default function RowAlertButton({
             </div>
 
             <p className="mb-3 text-xs text-slate-600">
-              Select your destination — when the chart is prepared at{" "}
+              When the chart is prepared at{" "}
               <span className="font-semibold text-slate-800">
                 {stationName}
               </span>
@@ -413,6 +454,31 @@ export default function RowAlertButton({
             </p>
             {subscribedJourney ? (
               <ChartAlertSuccessBox journey={subscribedJourney} compact />
+            ) : showSampleEmail ? (
+              <div className="flex flex-col gap-3">
+                <ChartAlertSampleEmail
+                  trainNumber={trainNumber}
+                  trainName={trainName}
+                  fromStationCode={stationCode}
+                  fromStationName={stationName}
+                  toStationCode={toStationCode}
+                  toStationName={
+                    destinationOptions.find(
+                      (s) => s.stationCode === toStationCode,
+                    )?.stationName || toStationCode
+                  }
+                  destinationStations={destinationOptions}
+                  journeyDate={journeyDate}
+                  classCode={classCode}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSampleEmail(false)}
+                  className="text-sm font-medium text-slate-500 hover:text-slate-700"
+                >
+                  Back to alert
+                </button>
+              </div>
             ) : (
               <form
                 onSubmit={(e) => {
@@ -485,21 +551,14 @@ export default function RowAlertButton({
                   />
                 </label>
 
-                {/* Mobile input commented out - email is mandatory
-              <label className="text-xs font-semibold text-slate-700">
-                <span className="mb-1 block">
-                  Mobile number (WhatsApp / SMS)
-                </span>
-                <input
-                  type="tel"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  placeholder="Mobile"
-                  autoComplete="tel"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 font-normal"
+                <ChartAlertCallConsentFields
+                  idPrefix={`chart-times-${trigger}-${stationCode}`}
+                  enabled={callsEnabled}
+                  mobile={mobile}
+                  onMobileChange={setMobile}
+                  phoneCallConsent={phoneCallConsent}
+                  onPhoneCallConsentChange={setPhoneCallConsent}
                 />
-              </label>
-              */}
 
                 {error && (
                   <p className="rounded-md bg-red-50 p-2 text-xs font-medium text-red-700">
@@ -507,18 +566,30 @@ export default function RowAlertButton({
                   </p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {getButtonLabel({
-                    loading,
-                    price: alertPrice,
-                    verb: "set",
-                    showPrice: false,
-                  })}
-                </button>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {loading
+                      ? getButtonLabel({
+                          loading,
+                          price: alertPrice,
+                          verb: "set",
+                          showPrice: false,
+                        })
+                      : "Seat Alert"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSampleEmail(true)}
+                    className="inline-flex items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+                  >
+                    Sample Email
+                  </button>
+                </div>
+                {!isFreeAlerts && <ChartAlertSaleStrip price={alertPrice} />}
                 {isAdmin && (
                   <p className="text-[11px] leading-relaxed text-slate-500">
                     Admin mode — no charge, the alert is created directly.
@@ -537,7 +608,7 @@ export default function RowAlertButton({
           payment={payment.link}
           paymentRef={payment.ref}
           journey={payment.journey}
-          source="row"
+          source={paymentSource}
           onPaid={(j) => {
             setSubscribedJourney(j);
             setOpen(false);

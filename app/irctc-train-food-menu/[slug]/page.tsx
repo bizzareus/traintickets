@@ -12,10 +12,14 @@ import {
   buildFaqPageJsonLd,
   buildOpenGraph,
   buildTwitterCard,
+  buildWebPageJsonLd,
   composeMetaDescription,
-  truncateTitle,
+  pickFittingTitle,
+  shortenTrainName,
 } from "@/lib/seo/metadata";
 import { FaqSection } from "@/components/seo/FaqSection";
+import { getChartTimesCanonicalSlug } from "@/lib/chartTimes";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 
@@ -25,7 +29,7 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const SITE_URL = getBaseUrl();
 
 /** Service names in first-seen order across all classes (for the FAQ text). */
 function serviceOrder(menu: TrainFoodMenu): string[] {
@@ -45,11 +49,17 @@ function allPrices(menu: TrainFoodMenu): number[] {
 }
 
 function title(menu: TrainFoodMenu): string {
-  const full = `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`;
-  if (full.length <= 48) return full;
-  const medium = `${menu.trainName} Food Menu & Prices`;
-  if (medium.length <= 48) return medium;
-  return truncateTitle(`${menu.trainName} Food Menu`, 48);
+  const shortTrain = shortenTrainName(menu.trainName);
+  return pickFittingTitle([
+    `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`,
+    `${menu.trainName} Food Menu & Prices`,
+    `${menu.trainName} (${menu.trainNumber}) Food Menu`,
+    `${menu.trainName} Food Menu`,
+    `${shortTrain} (${menu.trainNumber}) Food Menu`,
+    `${shortTrain} Food Menu`,
+    `${shortTrain} (${menu.trainNumber}) Menu`,
+    `${menu.trainNumber} Food Menu & Prices`,
+  ]);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -62,6 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: fallbackTitle,
       description: fallbackDesc,
+      robots: { index: false, follow: false },
       alternates: { canonical: `/irctc-train-food-menu/${slug}` },
       openGraph: buildOpenGraph({
         title: `${fallbackTitle} | LastBerth`,
@@ -124,6 +135,7 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   }
 
   const canonicalUrl = `${SITE_URL}/irctc-train-food-menu/${menu.slug}`;
+  const chartTimesSlug = getChartTimesCanonicalSlug(menu.trainNumber);
   const services = serviceOrder(menu);
   const prices = allPrices(menu);
   const min = prices.length ? Math.min(...prices) : null;
@@ -133,6 +145,7 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   const menuJsonLd = {
     "@context": "https://schema.org",
     "@type": "Menu",
+    "@id": `${canonicalUrl}#menu`,
     name: `${menu.trainName} (${menu.trainNumberPair}) Food Menu`,
     url: canonicalUrl,
     hasMenuSection: menu.classes.map((c) => ({
@@ -207,9 +220,20 @@ export default async function TrainFoodMenuPage({ params }: Props) {
   ];
 
   const faqJsonLd = buildFaqPageJsonLd(faqEntries);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: `${menu.trainName} (${menu.trainNumber}) Food Menu & Prices`,
+    description: `Official IRCTC food menu and catering charges for ${menu.trainName} (${menu.trainNumberPair}).`,
+    baseUrl: SITE_URL,
+    mainEntity: { "@id": `${canonicalUrl}#menu` },
+  });
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(menuJsonLd) }}
@@ -289,14 +313,19 @@ export default async function TrainFoodMenuPage({ params }: Props) {
           className="font-medium text-blue-700 hover:underline"
         >
           all train food menus
-        </Link>{" "}
-        or the{" "}
-        <Link
-          href={`/chart-times/${menu.trainNumber}`}
-          className="font-medium text-blue-700 hover:underline"
-        >
-          {menu.trainNumber} chart preparation times
         </Link>
+        {chartTimesSlug ? (
+          <>
+            {" "}
+            or the{" "}
+            <Link
+              href={`/chart-times/${chartTimesSlug}`}
+              className="font-medium text-blue-700 hover:underline"
+            >
+              {menu.trainNumber} chart preparation times
+            </Link>
+          </>
+        ) : null}
         .
       </p>
     </>

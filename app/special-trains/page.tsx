@@ -8,7 +8,13 @@ import {
 } from "@/lib/specialTrains";
 import { SpecialTrainsListClient } from "@/components/special-trains/SpecialTrainsListClient";
 import { FestivalNavTabs } from "@/components/special-trains/FestivalNavTabs";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import {
   Sparkles,
   ChevronRight,
@@ -92,6 +98,7 @@ export default function SpecialTrainsHubPage() {
     },
   ];
 
+  const baseUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -107,33 +114,32 @@ export default function SpecialTrainsHubPage() {
         name: t.trainName,
         identifier: t.trainNumber,
         description: `Festival Special train from ${t.fromStation.name} (${t.fromStation.code}) to ${t.toStation.name} (${t.toStation.code})`,
+        provider: { "@type": "Organization", name: "Indian Railways" },
       },
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Special Trains",
-        item: "https://lastberth.com/special-trains",
-      },
-    ],
-  };
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/special-trains`,
+    name: "Indian Railways Special Trains 2026",
+    description:
+      "Directory of Indian Railways festival special trains for Diwali, Chhath Puja, Dussehra, and Durga Puja 2026.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Special Trains", item: `${baseUrl}/special-trains` },
+  ]);
 
   const faqJsonLd = buildFaqPageJsonLd(SPECIAL_TRAINS_FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -178,7 +184,7 @@ export default function SpecialTrainsHubPage() {
             <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
               Every festive season, Indian Railways introduces dedicated
               0-series Trains on Demand (TOD) to meet surge passenger demand
-              across Diwali, Chhath Puja, Dusshera, and Durga Puja. Select a
+              across Diwali, Chhath Puja, Dussehra, and Durga Puja. Select a
               festival category below or search across all {allTrains.length}{" "}
               scheduled special trains.
             </p>

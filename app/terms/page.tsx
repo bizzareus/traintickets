@@ -1,6 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service & Refund Rules",
@@ -10,27 +15,27 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TermsOfServicePage() {
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Terms of Service",
-        item: "https://lastberth.com/terms",
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/terms`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Terms of Service", item: canonicalUrl },
+  ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Terms of Service & Refund Rules",
+    description:
+      "LastBerth Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, and the 50% refund policy.",
+    baseUrl,
+    dateModified: "2026-11-26",
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -137,9 +142,10 @@ export default function TermsOfServicePage() {
               through our official refund portal at{" "}
               <Link href="/refund" className="text-blue-600 underline">
                 lastberth.com/refund
-              </Link>{" "}
-              by providing their email, train number, journey date, and payment
-              transaction ID.
+              </Link>
+              . Chart alert requests need the email, train number, journey date,
+              and payment transaction ID. Search credits refunds only need the
+              email or phone number used at checkout.
             </li>
             <li>
               <strong>Processing Timeline:</strong> Approved refunds are

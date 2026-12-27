@@ -32,7 +32,7 @@ describe('real cron execution boundaries', () => {
           { status: 'completed' },
         ],
       }),
-      resendFailedWhatsAppNotifications: jest
+      resendFailedNotifications: jest
         .fn()
         .mockResolvedValue({ found: 3, resent: 2, failed: 1 }),
       logCronRun: jest.fn().mockResolvedValue(undefined),
@@ -101,7 +101,7 @@ describe('real cron execution boundaries', () => {
     });
     const cron = new ChartCronService(
       {
-        resendFailedWhatsAppNotifications: () => pending,
+        resendFailedNotifications: () => pending,
         logCronRun: jest.fn(),
       } as never,
       { isLeader: jest.fn().mockResolvedValue(true) } as never,

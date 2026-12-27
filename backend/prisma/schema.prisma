@@ -14,12 +14,16 @@ model User {
   passwordHash       String?             @map("password_hash")
   auth0Sub           String?             @unique @map("auth0_sub")
   phoneVerifiedAt    DateTime?           @map("phone_verified_at")
+  /// Browser contact sign-in (email/phone, no OTP). Same header as guest checkout.
+  contactSessionHash String?             @unique @map("contact_session_hash") @db.VarChar(64)
   createdAt          DateTime            @default(now()) @map("created_at")
   monitoringRequests MonitoringRequest[]
   creditWallet       SearchCreditWallet?
   creditPurchases    SearchCreditPurchase[]
   searchUsageLogs    SearchUsageLog[]
   creditRetargeting  CreditRetargeting?
+
+  @@index([phone])
 }
 
 model Train {
@@ -171,14 +175,16 @@ model JourneyMonitoringRequest {
 }
 
 model JourneyMonitorContact {
-  id               String   @id @default(cuid())
-  journeyRequestId String   @unique @map("journey_request_id")
-  email            String?  @db.VarChar(255)
-  mobile           String?  @db.VarChar(20)
-  createdAt        DateTime @default(now()) @map("created_at")
+  id                 String    @id @default(cuid())
+  journeyRequestId   String    @unique @map("journey_request_id")
+  email              String?   @db.VarChar(255)
+  mobile             String?   @db.VarChar(20)
+  phoneCallConsent   Boolean   @default(false) @map("phone_call_consent")
+  phoneCallConsentAt DateTime? @map("phone_call_consent_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
 
   @@index([journeyRequestId])
-  tasks            ChartTimeAvailabilityTask[]
+  tasks              ChartTimeAvailabilityTask[]
 }
 
 model ChartTimeAvailabilityTask {
@@ -542,14 +548,22 @@ enum RefundRequestStatus {
   REJECTED
 }
 
-/// Manual refund requests submitted via the /refund form (mobile + train +
-/// journey date + optional txn id). An email goes to the monitoring admin on
-/// every submission; fulfilment is manual via the admin dashboard.
+enum RefundRequestKind {
+  CHART_ALERT
+  SEARCH_CREDITS
+}
+
+/// Manual refund requests submitted via the /refund form. Chart-alert requests
+/// carry email + train + journey date (+ optional txn id). Search-credits
+/// requests carry an email and/or phone. An email goes to the monitoring admin
+/// on every submission; fulfilment is manual via the admin dashboard.
 model RefundRequest {
   id                String              @id @default(cuid())
-  email             String              @map("email")
-  trainNumber       String              @map("train_number")
-  journeyDate       DateTime            @map("journey_date") @db.Date
+  kind              RefundRequestKind   @default(CHART_ALERT)
+  email             String?
+  phone             String?
+  trainNumber       String?             @map("train_number")
+  journeyDate       DateTime?           @map("journey_date") @db.Date
   txnId             String?             @map("txn_id")
   status            RefundRequestStatus @default(PENDING)
   refundId          String?             @map("refund_id")
@@ -561,7 +575,9 @@ model RefundRequest {
   updatedAt         DateTime            @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
+  @@index([kind, status, createdAt])
   @@index([email])
+  @@index([phone])
   @@map("refund_request")
 }
 
@@ -705,14 +721,14 @@ enum SearchUsageDebitStatus {
 }
 
 /// Free ticket-search allowance per client IP (3 free searches, refreshed lazily
-/// on the next request once 24h have passed since `windowStartedAt`).
+/// on the next request once `windowStartedAt` is before the current Monday 00:00 IST).
 /// `ipHash` is the sha256 of the canonical client IP + optional salt.
 model SearchIpQuota {
   id              String    @id @default(cuid())
   ipHash          String    @unique @map("ip_hash")
   ipDisplay       String?   @map("ip_display")
   freeUsed        Int       @default(0) @map("free_used")
-  /// First settled free search of the current 24h window; null = no window open.
+  /// First settled free search of the current IST week; null = no week open.
   windowStartedAt DateTime? @map("window_started_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
@@ -759,6 +775,8 @@ model SearchCreditPurchase {
   /// Browser id the paywall was priced for. Paid events use this, not the user id.
   posthogDistinctId String?                    @map("posthog_distinct_id") @db.VarChar(200)
   pricingVariant   String?                     @map("pricing_variant") @db.VarChar(64)
+  /// Lets the browser that paid poll this purchase. Spending works only while the holder is unclaimed.
+  guestTokenHash   String?                     @unique @map("guest_token_hash") @db.VarChar(64)
   paidAt           DateTime?                   @map("paid_at")
   createdAt        DateTime                    @default(now()) @map("created_at")
   updatedAt        DateTime                    @updatedAt @map("updated_at")
@@ -856,4 +874,117 @@ model BookingCancellationRequest {
   @@index([bookingRef])
   @@index([status, createdAt])
   @@map("booking_cancellation_request")
+}
+
+/// Sorank-published blog article. `sorankArticleId` is the only lookup key
+/// for publish/update events. `publishedAt` is immutable after creation.
+model SorankArticle {
+  id                String   @id @default(cuid())
+  sorankArticleId   String   @unique @map("sorank_article_id")
+  slug              String   @unique
+  title             String
+  h1                String
+  metaDescription   String   @map("meta_description") @db.Text
+  contentHtml       String   @map("content_html") @db.Text
+  featuredImageUrl  String?  @map("featured_image_url")
+  featuredImageAlt  String?  @map("featured_image_alt")
+  language          String
+  businessName      String   @map("business_name")
+  publishedAt       DateTime @map("published_at")
+  updatedAt         DateTime @map("updated_at")
+  revision          BigInt   @default(0)
+  lastOperationId   String?  @map("last_operation_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([publishedAt])
+  @@map("sorank_article")
+}
+
+/// Successful Sorank webhook deliveries. Only 2xx responses are stored so a
+/// retry after failure is processed again. `processing` rows block duplicates.
+model SorankIdempotency {
+  key          String   @id
+  status       String
+  httpStatus   Int?     @map("http_status")
+  responseBody Json?    @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("sorank_idempotency")
+}
+
+/// Audit-fix overrides for any public page, keyed by normalized path.
+/// `previousValues` keeps the pre-fix snapshot so a fix can be reverted.
+model SorankPageOverride {
+  id             String   @id @default(cuid())
+  pageKey        String   @unique @map("page_key")
+  pageUrl        String   @map("page_url")
+  slug           String?
+  overrides      Json
+  previousValues Json     @map("previous_values")
+  history        Json
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([slug])
+  @@map("sorank_page_override")
+}
+
+/// Single-row persistent settings (IndexNow key, etc.).
+model SorankSetting {
+  id        String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("sorank_setting")
+}
+
+/// Scheduled commercial airport used for train-search flight lookups.
+model Airport {
+  iata        String              @id
+  name        String
+  city        String
+  state       String?
+  isActive    Boolean             @default(true) @map("is_active")
+  stationMaps StationAirportMap[]
+
+  @@map("airport")
+}
+
+/// One primary commercial airport per railway station. Unmapped stations have no row.
+model StationAirportMap {
+  stationCode String  @id @map("station_code")
+  airportIata String  @map("airport_iata")
+  airport     Airport @relation(fields: [airportIata], references: [iata])
+
+  @@index([airportIata])
+  @@map("station_airport_map")
+}
+
+/// Singleton JWT for the trip-management flight search API.
+model FlightApiSession {
+  id        String    @id
+  jwt       String    @db.Text
+  expiresAt DateTime? @map("expires_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  source    String?
+
+  @@map("flight_api_session")
+}
+
+/// Callback request after a passenger clicks a quoted flight fare.
+model FlightBookingLead {
+  id                     String   @id @default(cuid())
+  mobile                 String
+  originAirportIata      String   @map("origin_airport_iata")
+  destinationAirportIata String   @map("destination_airport_iata")
+  travelDate             DateTime @map("travel_date") @db.Date
+  quotedFare             Int      @map("quoted_fare")
+  airline                String
+  flightNumbers          String[] @default([]) @map("flight_numbers")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([mobile])
+  @@map("flight_booking_lead")
 }

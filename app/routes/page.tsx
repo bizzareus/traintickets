@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getRouteData, getTopRoutes } from "@/lib/seo/routes-db";
+import { listIndexedRoutes } from "@/lib/seo/route-timetable";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
@@ -9,45 +9,72 @@ export const dynamic = "force-static";
 export const metadata: Metadata = buildPageMetadata({
   title: "Indian Railways Train Routes & Timetables",
   description:
-    "Browse major Indian Railways train corridors between Delhi, Mumbai, Bengaluru, Chennai, Kolkata, Patna, Pune, and Hyderabad with train numbers and schedules.",
+    "Browse Indian Railways train corridors with timetables, boarding stations, and live seat search across major city pairs.",
   canonical: "/routes",
 });
 
 export default async function RoutesDirectoryPage() {
   const baseUrl = getBaseUrl();
   const canonicalUrl = `${baseUrl}/routes`;
-  const routePairs = await getTopRoutes();
-  const routes = (
-    await Promise.all(routePairs.map((r) => getRouteData(r.origin, r.dest)))
-  ).filter((r): r is NonNullable<typeof r> => r !== null);
+  const routes = listIndexedRoutes();
+  const groups = new Map<string, typeof routes>();
+  for (const route of routes) {
+    const group = groups.get(route.originCity) ?? [];
+    group.push(route);
+    groups.set(route.originCity, group);
+  }
+  const groupedRoutes = [...groups.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(
+      ([city, cityRoutes]) =>
+        [
+          city,
+          [...cityRoutes].sort((a, b) =>
+            a.destinationCity < b.destinationCity
+              ? -1
+              : a.destinationCity > b.destinationCity
+                ? 1
+                : 0,
+          ),
+        ] as const,
+    );
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Train Routes", item: canonicalUrl },
   ]);
 
-  const itemListJsonLd = {
+  const collectionJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Popular Indian Railways Train Corridors",
-    numberOfItems: routes.length,
-    itemListElement: routes.map((route, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      name: `${route.originCity} to ${route.destinationCity} Trains`,
-      url: `${baseUrl}/routes/${route.origin.slug}-to-${route.destination.slug}`,
-    })),
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#collection`,
+    name: "Popular Indian Railways Train Routes",
+    description:
+      "Directory of Indian Railways intercity corridors with timetables, boarding stations, and live seat search.",
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: routes.length,
+      itemListElement: routes.slice(0, 50).map((route, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: `${route.originCity} to ${route.destinationCity}`,
+        url: `${baseUrl}/routes/${route.slug}`,
+      })),
+    },
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <nav
         className="mb-6 flex text-xs font-medium text-slate-500 sm:text-sm"
@@ -68,35 +95,38 @@ export default async function RoutesDirectoryPage() {
           Popular Indian Railways Train Routes
         </h1>
         <p className="mb-8 mt-2 text-sm text-slate-600 sm:text-base">
-          Compare train timetables, boarding stations, and primary express
-          services across India&apos;s busiest intercity rail corridors, then
-          search live seat availability and split-berth options.
+          {routes.length} city-to-city corridors, each with every train from the
+          timetable that stops in the origin city before the destination. Open a
+          route to compare departure times, then search live seats.
         </p>
 
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {routes.map((route) => {
-            const slug = `${route.origin.slug}-to-${route.destination.slug}`;
-            return (
-              <li key={slug}>
-                <Link
-                  href={`/routes/${slug}`}
-                  className="block rounded-xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-blue-300 hover:bg-white hover:shadow-sm"
-                >
-                  <div className="text-base font-bold text-slate-900">
-                    {route.originCity} to {route.destinationCity}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-slate-600">
-                    {route.origin.name} ({route.origin.code}) →{" "}
-                    {route.destination.name} ({route.destination.code})
-                  </div>
-                  <div className="mt-2 text-xs text-blue-700">
-                    Trains: {route.trainNumbers.join(", ")} →
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-8">
+          {groupedRoutes.map(([city, cityRoutes]) => (
+            <section key={city}>
+              <h2 className="mb-3 text-lg font-bold text-slate-900">
+                From {city}
+              </h2>
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {cityRoutes.map((route) => (
+                  <li key={route.slug}>
+                    <Link
+                      href={`/routes/${route.slug}`}
+                      className="block rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-blue-300"
+                    >
+                      <span className="font-semibold text-slate-900">
+                        {route.originCity} to {route.destinationCity}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {route.origin.code} → {route.destination.code} ·{" "}
+                        {route.trainCount} trains
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </>
   );

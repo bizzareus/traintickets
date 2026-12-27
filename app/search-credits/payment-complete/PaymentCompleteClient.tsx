@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
   CREDIT_PACK_QUANTITY,
   notifySearchCreditsUpdated,
@@ -16,6 +15,7 @@ const noopSubscribe = () => () => {};
 /**
  * Shown on the Muzobox `redirectUrl` after off-site UPI/card payment.
  * Polls `/verify` so credits appear immediately even before webhook retries.
+ * Conversion analytics are emitted by the purchase grant on the server.
  */
 export function PaymentCompleteClient({
   purchaseRef,
@@ -30,11 +30,11 @@ export function PaymentCompleteClient({
     () => null,
   );
   const returnHref = savedReturnHref ?? "/";
-  const trackedRef = useRef(false);
 
   useEffect(() => {
     if (!purchaseRef) return;
     let active = true;
+    let notifiedPaid = false;
     const check = async () => {
       try {
         // Explicit verify triggers server-to-server confirmation while pending.
@@ -42,17 +42,8 @@ export function PaymentCompleteClient({
         if (!active) return;
         setStatus(next);
         setError(null);
-        if (next.status === "PAID" && !trackedRef.current) {
-          trackedRef.current = true;
-          trackAnalyticsEvent({
-            name: "search_credits_checkout_completed",
-            properties: {
-              revenue: next.amount,
-              purchase_ref: next.purchaseRef,
-              credits: next.credits,
-              verification_source: "payment_complete_page",
-            },
-          });
+        if (next.status === "PAID" && !notifiedPaid) {
+          notifiedPaid = true;
           notifySearchCreditsUpdated();
         }
         if (next.status !== "PENDING") clearInterval(timer);

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchPnrPanel } from "@/components/booking-v2/SearchPnrPanel";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const siteUrl = getBaseUrl();
 const canonicalUrl = `${siteUrl}/pnr-status`;
 
 export const metadata: Metadata = buildPageMetadata({
@@ -36,15 +37,35 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "When is the PNR status final?",
-    a: "Your PNR status is finalised when the reservation chart is prepared, usually about 4 hours before the train departs from its originating station, with a second chart closer to departure. After charting, a still-waitlisted e-ticket is automatically cancelled and refunded.",
+    a: "Your PNR status is finalised when the reservation chart is prepared, usually about 8 hours before the train departs from its originating station (or at 21:00 IST the previous evening for trains departing before 14:00), with a second chart closer to departure. After charting, a still-waitlisted e-ticket is automatically cancelled and refunded.",
   },
   {
     q: "What is current availability and current booking?",
-    a: "A current available ticket is a fully confirmed seat with coach and berth, sold from leftover berths after charting. This current booking window opens about 4 hours before departure and closes around 30 minutes before, and is often the fastest way to get a confirmed last-minute seat.",
+    a: "A current available ticket is a fully confirmed seat with coach and berth, sold from leftover berths after charting. This current booking window opens about 8 hours before departure (or 21:00 IST the prior evening for pre-14:00 trains) and closes around 30 minutes before, and is often the fastest way to get a confirmed last-minute seat.",
   },
 ];
 
 export default function PnrStatusPage() {
+  const webAppJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
+    name: "Live PNR Status Check & Confirmation Predictor",
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    provider: { "@id": `${siteUrl}/#organization` },
+    applicationCategory: "TravelApplication",
+    operatingSystem: "All",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+    },
+    description:
+      "Check 10-digit Indian Railways PNR status live, view coach and berth allotments, waiting list confirmation probability, and split-berth alternatives.",
+  };
+
   const webPageJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -53,6 +74,9 @@ export default function PnrStatusPage() {
     description:
       "Check IRCTC PNR status live, view waiting list confirmation chances, and understand CNF, RAC and WL statuses.",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    mainEntity: { "@id": `${canonicalUrl}#webapp` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -79,6 +103,10 @@ export default function PnrStatusPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
@@ -200,8 +228,9 @@ export default function PnrStatusPage() {
         <h2>When does the PNR status become final?</h2>
         <p>
           The status is finalised when the reservation chart is prepared,
-          usually about <strong>4 hours before departure</strong> from the
-          originating station, with a second chart closer to departure. A
+          usually about <strong>8 hours before departure</strong> from the
+          originating station (or 21:00 IST the previous evening for trains
+          departing before 14:00), with a second chart closer to departure. A
           still-waitlisted e-ticket is automatically cancelled and refunded
           after charting. You can look up the exact{" "}
           <Link href="/chart-times" className="text-blue-600 hover:underline">
@@ -215,8 +244,9 @@ export default function PnrStatusPage() {
           If your ticket is unlikely to confirm, you still have options. A{" "}
           <em>current available ticket</em> is a fully confirmed seat sold from
           berths left vacant after charting — this current booking window opens
-          about 4 hours before departure and closes around 30 minutes before.
-          LastBerth can also find{" "}
+          about 8 hours before departure (or 21:00 IST the previous evening for
+          pre-14:00 trains) and closes around 30 minutes before. LastBerth can
+          also find{" "}
           <Link href="/" className="text-blue-600 hover:underline">
             alternate confirmed seats across coaches and segments
           </Link>{" "}

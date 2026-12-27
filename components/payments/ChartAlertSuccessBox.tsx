@@ -47,14 +47,12 @@ export function ChartAlertSuccessBox({
               compact ? "text-xs" : "text-sm",
             )}
           >
-            We&apos;ll notify you when the chart for{" "}
+            We&apos;ll notify you from email (notification@lastberth.com) when
+            the chart for{" "}
             <strong>
               {journey.trainName ?? journey.trainNumber} ({journey.trainNumber})
             </strong>{" "}
             is prepared at <strong>{journey.fromStationCode}</strong>
-            {journey.toStationCode
-              ? ` for ${journey.fromStationCode} → ${journey.toStationCode}`
-              : ""}
             {journey.journeyDate
               ? ` on ${journey.journeyDate.slice(0, 10)}`
               : ""}{" "}

@@ -1,6 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy & Data Protection",
@@ -10,27 +15,27 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function PrivacyPolicyPage() {
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Privacy Policy",
-        item: "https://lastberth.com/privacy",
-      },
-    ],
-  };
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/privacy`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Privacy Policy", item: canonicalUrl },
+  ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Privacy Policy & Data Protection",
+    description:
+      "LastBerth Privacy Policy covering personal data collection, cookies, Google AdSense advertising preferences, security, and user privacy rights.",
+    baseUrl,
+    dateModified: "2026-12-08",
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -47,7 +52,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <div className="prose prose-slate max-w-none text-slate-600">
-          <p>Last updated: June 18, 2026</p>
+          <p>Last updated: December 8, 2026</p>
           <p>
             Welcome to LastBerth. We respect your privacy and are committed to
             protecting your personal data. This privacy policy will inform you
@@ -121,20 +126,31 @@ export default function PrivacyPolicyPage() {
 
           <h2>5. Third-Party Advertising and Google AdSense</h2>
           <p>
-            LastBerth uses Google AdSense and other third-party advertising
-            companies to serve advertisements when you visit our website.
+            LastBerth uses Google AdSense to serve advertisements on content
+            pages such as travel guides and reference articles. Third-party
+            vendors, including Google, use cookies to serve ads based on a
+            user&apos;s prior visits to LastBerth or other websites.
           </p>
           <ul>
-            <li>
-              <strong>Third-Party Vendors:</strong> Third-party vendors,
-              including Google, use cookies to serve ads based on a user&apos;s
-              prior visits to LastBerth or other websites.
-            </li>
             <li>
               <strong>Advertising Cookies:</strong> Google&apos;s use of
               advertising cookies enables it and its partners to serve ads to
               users based on their visit to LastBerth and/or other sites on the
               Internet.
+            </li>
+            <li>
+              <strong>Cookie consent &amp; partners:</strong> Google and its
+              partners may use cookies for personalization and measurement. How
+              Google uses data when you use partner sites is described in{" "}
+              <a
+                href="https://policies.google.com/technologies/partner-sites"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 underline"
+              >
+                Google&apos;s Partner Sites policy
+              </a>
+              .
             </li>
             <li>
               <strong>Opting Out:</strong> Users may opt out of personalized
@@ -155,6 +171,14 @@ export default function PrivacyPolicyPage() {
                 className="text-blue-600 underline"
               >
                 aboutads.info
+              </a>
+              .
+            </li>
+            <li>
+              <strong>ads.txt:</strong> Our authorized digital sellers file is
+              published at{" "}
+              <a href="/ads.txt" className="text-blue-600 underline">
+                lastberth.com/ads.txt
               </a>
               .
             </li>

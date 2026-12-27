@@ -217,8 +217,8 @@ export function SubscribeClient() {
                 Alert Subscribed! 🔔
               </h1>
               <p className="mt-1.5 text-sm text-slate-600">
-                You will receive a WhatsApp & Email notification as soon as
-                chart preparation completes.
+                You will receive an email notification as soon as chart
+                preparation completes.
               </p>
             </div>
 
@@ -255,7 +255,7 @@ export function SubscribeClient() {
                     <div className="flex items-center gap-3 text-slate-700">
                       <Phone className="h-4 w-4 text-emerald-600" />
                       <span>
-                        WhatsApp alert configured for{" "}
+                        Phone number saved for call alerts:{" "}
                         <strong className="font-semibold text-slate-900">
                           {mobile}
                         </strong>

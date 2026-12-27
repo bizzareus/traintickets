@@ -177,7 +177,6 @@ describe('AlternativeSearchTaskService', () => {
       results: mockCandidates,
     });
     (notification.notifyUserAlternativeTrains as jest.Mock).mockResolvedValue({
-      whatsappSent: true,
       emailSent: true,
     });
 

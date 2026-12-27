@@ -59,10 +59,17 @@ from either tool, use those instead of/in addition to the live pages.
 - Trends is JS-rendered/bot-protected: read it via rendered Chrome (`get_page_text`), or from
   an uploaded Trends CSV export.
 
-**Merge the two:** GSC tells you where you're already close (highest ROI); Trends tells you
-what's surging now. Cross-reference — a query that's both rising on Trends AND sitting at GSC
-position 5–20 is the top priority. Filter out navigational/brand/stock/competitor terms
-(`irctc login`, `irctc share price`, `redbus`, etc.) — they have no content play.
+**C. Google News + IRCTC/Railway policy scan (MANDATORY)** — catch rule changes that make
+existing guides wrong overnight:
+
+- Search: `https://news.google.com/search?q=indian+railways+OR+IRCTC+OR+%22vande+bharat%22&hl=en-IN&gl=IN&ceid=IN:en`
+- Cross-check IRCTC alerts, IRCTC/Ministry X, PIB, and reputable desks quoting Board letters.
+- **P0 FACT STALE** → Playbook F refresh of the canonical slug before CTR/rank work.
+- Every run summary must include a News scan line (or "no actionable policy news" after checking).
+
+**Merge signals:** GSC = where you already rank; Trends = demand spikes; News = factual
+correctness. A P0 stale-fact always outranks theoretical CTR headroom. Filter
+navigational/brand/stock/competitor terms (`irctc login`, `irctc share price`, `redbus`).
 
 **If both are unreachable** (no Chrome, no CSV): fall back to writing ONE genuinely uncovered
 new post from knowledge (Playbook D), and say so in the summary.
@@ -87,6 +94,7 @@ _The largest headroom estimate wins and determines the prioritized action._
 
 Classify each opportunity (default priority order):
 
+0. **NEWS/POLICY (Playbook F)** — Railway Board/IRCTC/PIB change that contradicts an existing guide. Hard override: refresh canonical slug (EN+6), state rollout dates, update related claims + `memory/lastberth-railway-canonical-facts.md`. Do not spawn a thin news-clone URL.
 1. **EXPAND (Playbook A)** — high `rank` headroom (pos 5–20) where page is thin.
 2. **CTR REWRITE (Playbook A/B)** — high `ctr` headroom (pos 1–10) where title/meta description underperforms.
 3. **REFRESH (Playbook B)** — high `recover` headroom (traffic regression or stale railway rules/fees).
@@ -124,6 +132,19 @@ State the chosen action and the evidence (query, position, CTR, trend, page) bef
 - Do NOT implement redirects or routing/config changes yourself (that touches app config).
   If a redirect or merge is warranted, RECOMMEND it to the user in the summary instead.
 - Apply the same internal-link/differentiation edits across the relevant translations.
+
+### Playbook F — NEWS / POLICY REFRESH
+
+When a Railway Board / IRCTC / PIB story changes fees, opt-out defaults, ARP, Tatkal,
+chart timings, refunds, fines, or launches:
+
+1. Verify with a primary trail (Board letter date, IRCTC alert/X text, PIB, or a desk quoting
+   the annexure/tariff table).
+2. Refresh the **canonical** slug from the policy→slug map; add a question H2 + FAQ matching
+   the news wording; state whether the change is pilot, staggered, or already live.
+3. Patch related pages that still assert the old one-line rule; bump `updated`; regenerate
+   all 6 translations; update `memory/lastberth-railway-canonical-facts.md` when durable.
+4. Log the news URL(s) under "News scan" in the run summary.
 
 ### Playbook D — WRITE a new post
 
@@ -196,7 +217,22 @@ TREE=$(git write-tree) && C=$(echo "<msg>" | git commit-tree $TREE -p HEAD) && e
 .git/refs/heads/main && cp /tmp/idx .git/index` — then tell the user to clear the stale locks
 (`rm -f .git/index.lock .git/HEAD.lock .git/refs/heads/main.lock`) before pushing.
 
-## Step 6.5 — Social Media Distribution (LinkedIn)
+## Step 6.5 — CDN purge (after push / deploy)
+
+Anonymous `/blog` HTML is eligible for a short Cloudflare edge TTL. After the
+content is live on production, purge the published URL(s) so readers are not
+served a stale HTML or RSC variant until TTL expiry:
+
+```bash
+npm run cdn:purge -- https://lastberth.com/blog/<slug>
+# locales, when touched:
+npm run cdn:purge -- https://lastberth.com/blog/hi/<slug> https://lastberth.com/blog/bn/<slug>
+```
+
+See `docs/cdn-caching.md`. Skip when `CLOUDFLARE_*` credentials are unavailable;
+the 5-minute `s-maxage` bounds staleness.
+
+## Step 6.6 — Social Media Distribution (LinkedIn)
 
 1. **LinkedIn Distribution:** Run `npx tsx scripts/generate_linkedin_post.ts <slug>` and post to the [LastBerth Company Page](https://www.linkedin.com/company/146318972/admin/page-posts/published) via browser/MCP.
    _(Note: Instagram social distribution is decoupled from the blog workflow and managed via its own dedicated daily ticket discovery automation skill)._

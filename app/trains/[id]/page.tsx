@@ -10,7 +10,13 @@ import {
 } from "@/lib/trainSlug";
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainByNumber } from "@/lib/trainCatalog";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  composeMetaDescription,
+  pickFittingTitle,
+  shortenTrainName,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 
@@ -76,8 +82,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? await getChartTimesPageData(trainNumber)
     : null;
 
+  // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =
-    train?.trainName || chartTimesData?.trainName || local?.trainName;
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
   const origin =
     train?.originStation ||
     chartTimesData?.originStation ||
@@ -96,9 +103,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
 
+  const shortTrain = shortenTrainName(trainName);
+  const title = pickFittingTitle([
+    `${trainName} (${trainNumber}) Schedule & Route`,
+    `${trainName} (${trainNumber}) Timetable`,
+    `${trainName} (${trainNumber}) Schedule`,
+    `${trainName} (${trainNumber})`,
+    `${shortTrain} (${trainNumber}) Schedule`,
+    `${shortTrain} (${trainNumber})`,
+  ]);
+  const routeBase =
+    origin && dest
+      ? `Check ${trainName} (${trainNumber}) running status, ${origin} to ${dest} timetable & station halts.`
+      : `Check ${trainName} (${trainNumber}) running status, full timetable & station halts.`;
+  const safeBase =
+    routeBase.length <= 158
+      ? routeBase
+      : `Check ${shortTrain} (${trainNumber}) running status, timetable & station halts.`;
+
   return buildPageMetadata({
-    title: `${trainName} (${trainNumber}) Schedule & Route`,
-    description: `Check ${trainName} (${trainNumber}) running status, ${origin} to ${dest} timetable, station halts, Tatkal timings, and IRCTC chart preparation times.`,
+    title,
+    description: composeMetaDescription(safeBase, [
+      "Includes Tatkal timings and IRCTC chart preparation times.",
+      "Includes IRCTC chart preparation times.",
+    ]),
     canonical: `/trains/${canonicalSlug}`,
   });
 }
@@ -113,8 +141,9 @@ export default async function TrainDetailPage({ params }: Props) {
     getChartTimesPageData(trainNumber),
   ]);
 
+  // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =
-    train?.trainName || chartTimesData?.trainName || local?.trainName;
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   // Canonicalize to slugged URL (/trains/12015-ajmer-shatabdi)
@@ -122,7 +151,7 @@ export default async function TrainDetailPage({ params }: Props) {
     permanentRedirect(`/trains/${canonicalSlug}`);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/trains/${canonicalSlug}`;
   const displayName = trainName || `Train ${trainNumber}`;
 
@@ -247,6 +276,44 @@ export default async function TrainDetailPage({ params }: Props) {
           ? { name: "Garib Rath Express", path: "/trains/garib-rath" }
           : { name: "Trains", path: "/trains" };
 
+  const firstStop = stationList?.[0];
+  const lastStop = stationList?.[stationList.length - 1];
+  const depTime =
+    firstStop?.departureTime && /^\d{1,2}:\d{2}/.test(firstStop.departureTime)
+      ? firstStop.departureTime
+      : undefined;
+  const arrTime =
+    lastStop?.arrivalTime && /^\d{1,2}:\d{2}/.test(lastStop.arrivalTime)
+      ? lastStop.arrivalTime
+      : undefined;
+  const trainTripJsonLd =
+    origin && dest
+      ? {
+          "@context": "https://schema.org",
+          "@type": "TrainTrip",
+          "@id": `${canonicalUrl}#traintrip`,
+          name: `${displayName} (${trainNumber})`,
+          url: canonicalUrl,
+          trainNumber,
+          departureStation: {
+            "@type": "TrainStation",
+            name: firstStop?.stationName || origin,
+            identifier: firstStop?.stationCode || origin,
+          },
+          arrivalStation: {
+            "@type": "TrainStation",
+            name: lastStop?.stationName || dest,
+            identifier: lastStop?.stationCode || dest,
+          },
+          ...(depTime ? { departureTime: depTime } : {}),
+          ...(arrTime ? { arrivalTime: arrTime } : {}),
+          provider: {
+            "@type": "Organization",
+            name: "Indian Railways",
+          },
+        }
+      : null;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -254,6 +321,11 @@ export default async function TrainDetailPage({ params }: Props) {
     name: `${displayName} (${trainNumber}) Schedule, Route & Stops`,
     description: `Timetable, station halts, platforms, Tatkal booking windows and chart preparation times for ${displayName} (${trainNumber}).`,
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    ...(trainTripJsonLd
+      ? { mainEntity: { "@id": `${canonicalUrl}#traintrip` } }
+      : {}),
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -274,38 +346,6 @@ export default async function TrainDetailPage({ params }: Props) {
     },
   };
 
-  const firstStop = stationList?.[0];
-  const lastStop = stationList?.[stationList.length - 1];
-  const trainTripJsonLd =
-    origin && dest
-      ? {
-          "@context": "https://schema.org",
-          "@type": "TrainTrip",
-          name: `${displayName} (${trainNumber})`,
-          trainNumber,
-          departureStation: {
-            "@type": "TrainStation",
-            name: firstStop?.stationName || origin,
-            identifier: firstStop?.stationCode || origin,
-          },
-          arrivalStation: {
-            "@type": "TrainStation",
-            name: lastStop?.stationName || dest,
-            identifier: lastStop?.stationCode || dest,
-          },
-          ...(firstStop?.departureTime
-            ? { departureTime: firstStop.departureTime }
-            : {}),
-          ...(lastStop?.arrivalTime
-            ? { arrivalTime: lastStop.arrivalTime }
-            : {}),
-          provider: {
-            "@type": "Organization",
-            name: "Indian Railways",
-          },
-        }
-      : null;
-
   const faqEntries: { q: string; a: string }[] = [];
   if (trainName) {
     const originChartTime =
@@ -320,7 +360,7 @@ export default async function TrainDetailPage({ params }: Props) {
     if (originChartTime) {
       faqEntries.push({
         q: `When is the reservation chart prepared for ${trainName} (${trainNumber})?`,
-        a: `The first reservation chart for ${trainName} (${trainNumber}) is prepared at ${origin} around ${originChartTime} (about 4 to 8 hours before departure). The second and final chart is finalized 30 minutes before departure.`,
+        a: `The first reservation chart for ${trainName} (${trainNumber}) is prepared at ${origin} around ${originChartTime} (about 8 hours before departure, or 21:00 IST the previous evening for trains departing before 14:00). The second and final chart is finalized 30 minutes before departure.`,
       });
     }
     if (origin && dest) {

@@ -9,7 +9,7 @@ The backend image has two entry points:
 
 Only `WorkerModule` imports `ScheduleModule.forRoot()`. It runs chart alerts,
 alternative searches, notification retries, daily failed-delivery refunds, seat
-cache warming, abandoned-booking marketing reminders, and the Wasender healthcheck.
+cache warming, and abandoned-booking marketing reminders.
 Existing enable/disable switches still apply. IRCTC cookies are managed manually
 in the API process.
 

@@ -1,5 +1,5 @@
 ---
-title: "TTR Full Form in Train: TTE Rules, Fines & Night Hours (2026)"
+title: "TTR Full Form in Train: TTE Rules & Fines (2026)"
 description: "TTR full form in train is Travelling Ticket Examiner (TTE). Check 2026 night checking ban (10 PM-6 AM), ₹500 Section 138 fines, Two-Stop rule & HHT seat rules."
 date: "2026-06-30"
 updated: "2026-11-27"

@@ -990,11 +990,9 @@ function SplitBookingsAdminContent() {
       const res = await apiClient.post<{
         ok: boolean;
         emailSent: boolean;
-        whatsappSent: boolean;
       }>(
         `/api/split-booking/admin/${notifyBooking.id}/notify-user`,
         {
-          channel: "email",
           message: notifyMessage.trim() || undefined,
           pnrLeg1: notifyLegPnrs[0]?.trim() || undefined,
           pnrLeg2: notifyLegPnrs[1]?.trim() || undefined,
@@ -2228,7 +2226,7 @@ function SplitBookingsAdminContent() {
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">WhatsApp:</span>
+                  <span className="text-slate-500">Mobile:</span>
                   <span className="font-semibold text-slate-900">
                     {notifyBooking.contactMobile}
                   </span>
@@ -2600,8 +2598,7 @@ function SplitBookingsAdminContent() {
                   Notification Channel
                 </p>
                 <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
-                  Email only. Customer booking WhatsApp notifications are
-                  paused.
+                  Email only. Customer booking notifications are sent by email.
                 </p>
               </div>
 

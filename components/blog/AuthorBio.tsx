@@ -1,15 +1,18 @@
 import React from "react";
 import Link from "next/link";
+import { getBaseUrl } from "@/lib/site-url";
 
 export function AuthorBio() {
+  const baseUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${baseUrl}/#person-kartik-arora`,
     name: "Kartik Arora",
-    url: "https://lastberth.com/about",
+    url: `${baseUrl}/about`,
     jobTitle: "Railway Travel Expert",
     sameAs: ["https://linkedin.com/in/kartikarora"],
-    worksFor: { "@id": "https://lastberth.com/#organization" },
+    worksFor: { "@id": `${baseUrl}/#organization` },
     description:
       "Kartik has completed over 500 train journeys across India and specializes in decoding IRCTC booking algorithms, Tatkal tricks, and PNR confirmation probabilities.",
     knowsAbout: [

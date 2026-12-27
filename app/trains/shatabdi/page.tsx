@@ -3,7 +3,14 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { getTrains } from "@/lib/trainCatalog";
 import { TrainCatalogListClient } from "@/components/trains/TrainCatalogListClient";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import {
   ChevronRight,
   Train,
@@ -56,47 +63,36 @@ const FAQS = [
 
 export default function ShatabdiTrainsPage() {
   const trains = getTrains("shatabdi");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
+  const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
     name: "Shatabdi Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Shatabdi Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
+    trains,
+    baseUrl,
+    familyLabel: "Shatabdi Express",
+  });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Trains", item: `${baseUrl}/trains` },
+    { name: "Shatabdi Express", item: `${baseUrl}/trains/shatabdi` },
+  ]);
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Shatabdi Express",
-        item: "https://lastberth.com/trains/shatabdi",
-      },
-    ],
-  };
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/shatabdi`,
+    name: "Shatabdi Express Trains 2026",
+    description:
+      "Complete list of Shatabdi & Jan Shatabdi Express trains in India with routes, timetables, Chair Car & Executive classes.",
+    baseUrl,
+    type: "CollectionPage",
+  });
 
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -119,6 +115,13 @@ export default function ShatabdiTrainsPage() {
         >
           <Link href="/" className="transition-colors hover:text-blue-600">
             Home
+          </Link>
+          <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <Link
+            href="/trains"
+            className="transition-colors hover:text-blue-600"
+          >
+            Trains
           </Link>
           <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="truncate font-semibold text-slate-900">

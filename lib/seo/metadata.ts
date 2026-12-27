@@ -19,6 +19,29 @@ const OG_LOCALE_BY_LANG: Record<string, string> = {
   ml: "ml_IN",
 };
 
+const isNonEnLocale = (lang?: string): lang is string =>
+  Boolean(lang && lang !== "en" && lang in OG_LOCALE_BY_LANG);
+
+/** Resolve the HTML `lang` attribute from a request pathname (or explicit override). */
+export function resolveHtmlLang(
+  pathname: string,
+  overrideLang?: string | null,
+): string {
+  const override = overrideLang?.trim();
+  if (override) return override;
+
+  const segments = pathname.split("/").filter(Boolean);
+  const first = segments[0];
+  if (isNonEnLocale(first)) return first;
+  if (
+    (first === "blog" || first === "glossary") &&
+    isNonEnLocale(segments[1])
+  ) {
+    return segments[1];
+  }
+  return "en";
+}
+
 /** Resolve an OpenGraph locale code (e.g. "hi_IN") from a route language code. */
 export function getOgLocale(lang?: string): string {
   return (lang && OG_LOCALE_BY_LANG[lang]) || "en_IN";
@@ -80,6 +103,31 @@ function truncateAtWord(
 /** Cap a page title prefix at a clean word boundary so "%s | LastBerth" stays <= 60 chars. */
 export function truncateTitle(text: string, max = 48): string {
   return truncateAtWord(text, max, 20);
+}
+
+/** Pick the first non-empty title candidate that fits within `max` chars, avoiding ellipsis truncation. */
+export function pickFittingTitle(
+  candidates: readonly string[],
+  max = 48,
+): string {
+  const cleaned = candidates
+    .map((c) => c.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  for (const candidate of cleaned) {
+    if (candidate.length <= max) return candidate;
+  }
+  return truncateTitle(cleaned[cleaned.length - 1] ?? "", max);
+}
+
+/** Compact verbose Indian Railways train-type suffixes when building length-constrained SEO titles. */
+export function shortenTrainName(trainName: string): string {
+  return trainName
+    .replace(/\bVande Bharat Sleeper Express\b/gi, "Vande Bharat Sleeper")
+    .replace(/\bVande Bharat Express\b/gi, "Vande Bharat")
+    .replace(/\bSuperfast Express\b/gi, "SF Express")
+    .replace(/\bExpress\b/gi, "Exp")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** Cap a meta description at a clean word boundary within SEO display limits. */
@@ -188,6 +236,22 @@ export function buildPageMetadata({
   };
 }
 
+/** Build consistent hreflang alternates (lang + lang-IN + x-default) from a URL mapper. */
+export function buildLocalizedHreflang(
+  langs: readonly string[],
+  urlForLang: (lang: string) => string,
+  defaultLang = "en",
+): Record<string, string> {
+  const alternates: Record<string, string> = {};
+  for (const lang of langs) {
+    const u = urlForLang(lang);
+    alternates[lang] = u;
+    alternates[`${lang}-IN`] = u;
+  }
+  alternates["x-default"] = urlForLang(defaultLang);
+  return alternates;
+}
+
 /** Build schema.org FAQPage JSON-LD from question/answer pairs. */
 export function buildFaqPageJsonLd(
   faqs: ReadonlyArray<{ question: string; answer: string }>,
@@ -218,6 +282,86 @@ export function buildBreadcrumbJsonLd(
       position: idx + 1,
       name: entry.name,
       item: entry.item,
+    })),
+  };
+}
+
+/** Build schema.org WebPage / CollectionPage JSON-LD connected to the root #website entity. */
+export function buildWebPageJsonLd({
+  url,
+  name,
+  description,
+  baseUrl,
+  type = "WebPage",
+  inLanguage = "en-IN",
+  mainEntity,
+  breadcrumb,
+  dateModified,
+}: {
+  url: string;
+  name: string;
+  description: string;
+  baseUrl: string;
+  type?: "WebPage" | "CollectionPage" | "AboutPage" | "ContactPage";
+  inLanguage?: string;
+  mainEntity?: Record<string, unknown>;
+  breadcrumb?: Record<string, unknown>;
+  dateModified?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    name,
+    description,
+    url,
+    inLanguage,
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    ...(dateModified ? { dateModified } : {}),
+    ...(mainEntity ? { mainEntity } : {}),
+    ...(breadcrumb ? { breadcrumb } : {}),
+  };
+}
+
+/** Build schema.org ItemList JSON-LD for train family hub pages. */
+export function buildTrainTripItemListJsonLd({
+  name,
+  trains,
+  baseUrl,
+  familyLabel,
+  limit = 20,
+}: {
+  name: string;
+  trains: ReadonlyArray<{
+    trainName: string;
+    trainNumber: string;
+    trainDetailUrl: string;
+    originStation: { name: string };
+    destinationStation: { name: string };
+  }>;
+  baseUrl: string;
+  familyLabel: string;
+  limit?: number;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: trains.length,
+    itemListElement: trains.slice(0, limit).map((t, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Trip",
+        name: t.trainName,
+        identifier: t.trainNumber,
+        url: `${baseUrl}${t.trainDetailUrl}`,
+        description: `${familyLabel} from ${t.originStation.name} to ${t.destinationStation.name}`,
+        provider: {
+          "@type": "Organization",
+          name: "Indian Railways",
+        },
+      },
     })),
   };
 }

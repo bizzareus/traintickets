@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  FAQ_HEADING_PATTERN,
+  countMarkdownWords,
   getBlogPost,
   listBlogPostSlugs,
   listBlogPosts,
@@ -22,8 +24,13 @@ import { detectRouteContext } from "@/lib/seo/route-detector";
 import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
+  buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
+  DEFAULT_GOOGLEBOT_ROBOTS,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TWITTER_IMAGE,
+  getOgLocale,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
@@ -35,8 +42,11 @@ import { BlogLanguageSelector } from "@/components/blog/BlogLanguageSelector";
 import { AuthorBio } from "@/components/blog/AuthorBio";
 import { OfficialSources } from "@/components/blog/OfficialSources";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
+import { SorankArticleView } from "@/components/blog/SorankArticleView";
+import { getSorankArticle } from "@/lib/sorank";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
   const params: { slug: string[] }[] = [];
@@ -83,13 +93,9 @@ export async function generateMetadata({
     const lang = slugArray[0];
     const canonicalUrl = `/blog/${lang}`;
     const allLangs = ["en", "mr", "hi", "bn", "ta", "te", "ml"];
-    const languages: Record<string, string> = {};
-    for (const l of allLangs) {
-      const url = l === "en" ? "/blog" : `/blog/${l}`;
-      languages[l] = url;
-      languages[`${l}-IN`] = url;
-    }
-    languages["x-default"] = "/blog";
+    const languages = buildLocalizedHreflang(allLangs, (l) =>
+      l === "en" ? "/blog" : `/blog/${l}`,
+    );
 
     const langName = getLanguageName(lang);
     const title = `Train Travel Guides & IRCTC Tips (${langName})`;
@@ -128,20 +134,64 @@ export async function generateMetadata({
   }
 
   const post = getBlogPost(slug, lang);
-  if (!post) return {};
+  if (!post) {
+    if (lang === "en" && slugArray.length === 1) {
+      const sorank = await getSorankArticle(slug);
+      if (sorank) {
+        const canonical = `/blog/${sorank.slug}`;
+        const pageTitle =
+          sorank.title.length <= 60
+            ? sorank.title
+            : truncateTitle(sorank.title, 60);
+        const pageDescription = truncateMetaDescription(sorank.metaDescription);
+        const ogImage = sorank.featuredImageUrl
+          ? [
+              {
+                url: sorank.featuredImageUrl,
+                alt: sorank.featuredImageAlt || sorank.title,
+              },
+            ]
+          : [{ ...DEFAULT_OG_IMAGE }];
+        return {
+          title: { absolute: pageTitle },
+          description: pageDescription,
+          alternates: { canonical },
+          openGraph: {
+            title: pageTitle,
+            description: pageDescription,
+            url: canonical,
+            siteName: "LastBerth",
+            locale: getOgLocale(sorank.language),
+            type: "article",
+            images: ogImage,
+            publishedTime: sorank.publishedAt,
+            modifiedTime: sorank.updatedAt,
+          },
+          twitter: {
+            card: "summary_large_image",
+            title: pageTitle,
+            description: pageDescription,
+            images: [sorank.featuredImageUrl || DEFAULT_TWITTER_IMAGE],
+          },
+          robots: {
+            index: true,
+            follow: true,
+            googleBot: DEFAULT_GOOGLEBOT_ROBOTS,
+          },
+        };
+      }
+    }
+    return {};
+  }
 
   const canonicalUrl =
     lang === "en" ? `/blog/${post.slug}` : `/blog/${lang}/${post.slug}`;
   // Only advertise indexable languages as hreflang alternates — a broken
   // machine translation is neither listed nor pointed at as an alternate.
   const availableLangs = indexableTranslations(post.slug);
-  const languages: Record<string, string> = {};
-  for (const l of availableLangs) {
-    const url = l === "en" ? `/blog/${post.slug}` : `/blog/${l}/${post.slug}`;
-    languages[l] = url;
-    languages[`${l}-IN`] = url;
-  }
-  languages["x-default"] = `/blog/${post.slug}`;
+  const languages = buildLocalizedHreflang(availableLangs, (l) =>
+    l === "en" ? `/blog/${post.slug}` : `/blog/${l}/${post.slug}`,
+  );
 
   // A low-quality translation gets noindex (follow kept, so link equity still
   // flows). Google was already declining to index these; this makes it explicit
@@ -150,10 +200,16 @@ export async function generateMetadata({
   const description = post.description
     ? truncateMetaDescription(post.description)
     : undefined;
+  const truncatedTitle = truncateTitle(post.title, 60);
   const resolvedTitle =
     post.title.length <= 48
       ? post.title
-      : { absolute: truncateTitle(post.title, 60) };
+      : {
+          absolute:
+            truncatedTitle.length >= 45
+              ? truncatedTitle
+              : post.title.slice(0, 60).trimEnd(),
+        };
   const socialTitle =
     post.title.length <= 48
       ? `${post.title} | LastBerth`
@@ -241,7 +297,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const post = getBlogPost(slug, lang);
-  if (!post) notFound();
+  if (!post) {
+    if (lang === "en" && slugArray.length === 1) {
+      const sorank = await getSorankArticle(slug);
+      if (sorank) {
+        // Canonical and JSON-LD are already emitted in <head> via generateMetadata and RootLayout.
+        return <SorankArticleView article={sorank} />;
+      }
+    }
+    notFound();
+  }
 
   const baseUrl = getBaseUrl();
 
@@ -250,6 +315,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       ? `${baseUrl}/blog/${post.slug}`
       : `${baseUrl}/blog/${lang}/${post.slug}`;
 
+  const wordCount = countMarkdownWords(post.content);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -257,12 +324,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: post.description,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
+    wordCount,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,
     },
+    isPartOf: {
+      "@id": `${baseUrl}${lang === "en" ? "/blog" : `/blog/${lang}`}#blog`,
+    },
     author: {
       "@type": "Person",
+      "@id": `${baseUrl}/#person-kartik-arora`,
       name: "Kartik Arora",
       url: `${baseUrl}/about`,
       jobTitle: "Railway Travel Expert",
@@ -286,8 +358,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   };
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: baseUrl },
+    { name: "Home", item: `${baseUrl}/` },
     { name: "Blog", item: `${baseUrl}/blog` },
+    ...(lang !== "en"
+      ? [{ name: getLanguageName(lang), item: `${baseUrl}/blog/${lang}` }]
+      : []),
     { name: post.title, item: canonicalUrl },
   ]);
 
@@ -324,8 +399,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const routeContext = detectRouteContext(post.slug, post.title, post.tags);
   const linkedMarkdown = autoLinkRoutes(autoLinkGlossaryTerms(post.content));
 
-  // Split markdown around FAQ or halfway to insert a high-converting mid-article CTA
-  const faqRegex = /(^##\s+(?:.*faq.*|common.*question.*))/im;
+  // Split markdown around FAQ to insert a high-converting mid-article CTA
+  const faqRegex = new RegExp(
+    `^##\\s+.*(?:${FAQ_HEADING_PATTERN.source})`,
+    "im",
+  );
   const faqMatch = linkedMarkdown.match(faqRegex);
   const midIndex = faqMatch ? faqMatch.index : -1;
 
@@ -343,12 +421,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <p className="mt-3 text-base text-slate-600">{post.description}</p>
         ) : null}
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
-          <span className="rounded-md bg-slate-100 px-2 py-1">
+          <time
+            dateTime={post.date}
+            className="rounded-md bg-slate-100 px-2 py-1"
+          >
             {formatYmd(post.date)}
-          </span>
+          </time>
           {post.updated ? (
             <span className="rounded-md bg-slate-100 px-2 py-1">
-              {getBlogTranslation("updated", lang)} {formatYmd(post.updated)}
+              {getBlogTranslation("updated", lang)}{" "}
+              <time dateTime={post.updated}>{formatYmd(post.updated)}</time>
             </span>
           ) : null}
           <span className="rounded-md bg-slate-100 px-2 py-1">
@@ -430,7 +512,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   ) : null}
                 </div>
                 <div className="mt-4 flex items-center justify-between text-[10px] font-semibold text-slate-600">
-                  <span>{formatYmd(p.date)}</span>
+                  <time dateTime={p.date}>{formatYmd(p.date)}</time>
                   <span className="font-bold text-blue-600 group-hover:underline">
                     {getBlogTranslation("read", lang)}
                   </span>

@@ -1,8 +1,8 @@
 ---
-title: "IRCTC Chart Vacancy: How to Check Vacant Berths (2026)"
-description: "Check IRCTC chart vacancy online after chart preparation. View coach-by-coach vacant berths, CURR_AVBL discounts, and book confirmed seats up to 30 mins before."
+title: "IRCTC Vacancy Chart: Check Vacant Berths Online (2026)"
+description: "Check the IRCTC vacancy chart online after chart preparation. View coach-by-coach vacant berths, 10% off CURR_AVBL seats, and book up to 30 mins prior."
 date: "2026-05-15"
-updated: "2026-10-31"
+updated: "2026-12-25"
 tags:
   - chart vacancy
   - irctc chart vacancy
@@ -12,13 +12,13 @@ tags:
   - train booking
 ---
 
-> **Don't leave your seat to chance:** View live vacant berths released after chart preparation coach by coach on [Chart Vacancy](/chart-vacancy), or check historical charting schedules on [Chart Times](/chart-times). Need contiguous split-ticket options? Search guaranteed seats on [Smart Seats Finder](/).
-
-_Disclaimer: LastBerth is an independent railway information and seat discovery platform, not IRCTC and not Indian Railways. Official ticket booking, cancellations, and reservation chart generation are managed solely by Indian Railways and IRCTC through official portals and PRS counters._
-
 ## TL;DR
 
-IRCTC chart vacancy displays all unsold seats and cancelled berths released to the public once the reservation chart is finalized, roughly 8 to 10 hours before departure. These empty seats appear under Current Availability (`CURR_AVBL`) at a 10% base fare discount and remain bookable online until 30 minutes before departure. When the direct route shows waitlist or regret, passengers can spot open berths coach by coach on [Chart Vacancy](/chart-vacancy) or combine station-to-station segments on the same train to travel confirmed.
+IRCTC chart vacancy displays all unsold seats and cancelled berths released to the public once the reservation chart is finalized, roughly 8 to 10 hours before departure. These empty seats appear under Current Availability (`CURR_AVBL`) at a 10% base fare discount and remain bookable online until 30 minutes before departure. When the direct vacancy chart shows waitlist or regret, passengers can spot open berths coach by coach on [Chart Vacancy](/chart-vacancy) or combine station-to-station segments on the same train to travel confirmed.
+
+> **Don't leave your seat to chance:** View live vacant berths released after chart preparation coach by coach on [Chart Vacancy](/chart-vacancy), or check historical charting schedules on [Chart Times](/chart-times). Need contiguous split-ticket options? Search guaranteed seats on [Smart Seats Finder](/).
+>
+> _Disclaimer: LastBerth is an independent railway information and seat discovery platform, not IRCTC and not Indian Railways. Official ticket booking, cancellations, and reservation chart generation are managed solely by Indian Railways and IRCTC through official portals and PRS counters._
 
 ---
 
@@ -298,4 +298,4 @@ Yes. If berths remain unoccupied after charting, the Travelling Ticket Examiner 
 
 Checking IRCTC chart vacancy is one of the most effective ways to secure confirmed train seats when initial searches show waitlist or regret. Once the first chart finalizes approximately 8 to 10 hours before departure, unsold berths enter Current Availability with a 10% base fare discount, bookable online until 30 minutes before train departure.
 
-If the direct vacancy chart shows no end-to-end seats, use [LastBerth Smart Seats](/) to find confirmed split-ticket segments on the same train, or monitor physical coach layouts directly on [Chart Vacancy](/chart-vacancy).
+If the direct vacancy chart shows no end-to-end seats, use [LastBerth Smart Seats](/) to find confirmed split-ticket segments on the same train, monitor physical coach layouts directly on [Chart Vacancy](/chart-vacancy), or compare top discovery platforms in our [best train seat finder in India 2026](/blog/best-train-seat-finder-in-india-2026) guide.

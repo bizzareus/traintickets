@@ -148,14 +148,14 @@ integration('daily failed-delivery refund PostgreSQL contract', () => {
     };
   }
 
-  it('refunds only after both channels are terminally failed', async () =>
+  it('refunds only after email delivery is terminally failed', async () =>
     rollback(async (tx) => {
       const target = await fixture(tx);
       const { service, refunds, notifications } = serviceFor(tx);
       await service.runDailyAudit(500);
       expect(refunds.initiateRefundForJourney).toHaveBeenCalledWith(
         target.journeyRequestId,
-        'notification_delivery_failed_email_and_whatsapp',
+        'notification_delivery_failed_email',
         { allowChartPreparedOnly: true },
       );
       expect(
@@ -177,13 +177,8 @@ integration('daily failed-delivery refund PostgreSQL contract', () => {
 
   it.each([
     ['email succeeded', { emailStatus: 'sent', emailNotifiedAt: new Date() }],
-    [
-      'WhatsApp succeeded',
-      { whatsappStatus: 'sent', whatsappNotifiedAt: new Date() },
-    ],
     ['payment is pending', { paymentStatus: 'PENDING' as const }],
     ['email is missing', { email: null }],
-    ['mobile is missing', { mobile: null }],
     ['another chart is pending', { extraPendingTask: true }],
   ])('ignores the journey when %s', async (_label, options) =>
     rollback(async (tx) => {

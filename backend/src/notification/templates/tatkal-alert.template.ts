@@ -137,17 +137,3 @@ export function renderTatkalAlertEmailHtml(
 </body>
 </html>`;
 }
-
-export function buildTatkalAlertWhatsAppText(params: {
-  trainNumber?: string;
-  trainName?: string;
-  tatkalDate: string;
-  tatkalTime: string;
-  journeyDate: string;
-  freezeWindow: string;
-}): string {
-  const trainText = params.trainNumber
-    ? ` for train ${params.trainName ? `${params.trainName} (${params.trainNumber})` : params.trainNumber}`
-    : '';
-  return `🔔 *LastBerth Tatkal Alert Confirmed*\n\nYour Tatkal booking alert${trainText} is set!\n\n📅 *Tatkal Booking Opens:* ${params.tatkalDate} at *${params.tatkalTime}*\n🧳 *Journey Date:* ${params.journeyDate}\n🔒 *Master List Freeze:* ${params.freezeWindow}\n\n⚡ *Pro Tip:* Save all passenger names in IRCTC Master List before ${params.freezeWindow.split('–')[0].trim()} and use UPI QR for fastest checkout.\n\n🔗 https://lastberth.com/tatkal-planner`;
-}

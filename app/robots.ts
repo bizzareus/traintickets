@@ -15,6 +15,7 @@ const DISALLOW = [
   "/admin",
   "/dashboard",
   "/api",
+  "/auth/",
   "/login",
   "/register",
   "/unsubscribe",
@@ -75,6 +76,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
+        allow: "/",
+        disallow: DISALLOW,
+      },
+      // AdSense site-review crawler — keep explicitly allowed.
+      {
+        userAgent: "Mediapartners-Google",
         allow: "/",
         disallow: DISALLOW,
       },

@@ -13,8 +13,11 @@ export default function ChartTimesLoading() {
       {/* Breadcrumb */}
       <div className="mb-4 h-4 w-48 rounded bg-slate-200" />
 
-      {/* Title */}
-      <div className="mb-3 h-8 w-3/4 max-w-xl rounded bg-slate-200" />
+      {/* Title placeholder — keep out of <h1> so Suspense streaming never emits a duplicate H1 */}
+      <div
+        aria-hidden="true"
+        className="mb-3 h-8 w-3/4 max-w-xl rounded bg-slate-200"
+      />
       <div className="mb-6 h-4 w-2/3 max-w-md rounded bg-slate-100" />
 
       {/* Summary box */}

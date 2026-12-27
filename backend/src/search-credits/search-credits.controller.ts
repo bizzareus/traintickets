@@ -3,19 +3,23 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   Param,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { PRIVATE_NO_STORE_CACHE_CONTROL } from '../common/cache-control';
 import { SearchCreditsService } from './search-credits.service';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
 import {
   AdminGrantCreditsDto,
   AdmitSearchDto,
+  ContactSignInDto,
   CreatePurchaseDto,
   MuzoboxCallbackDto,
 } from './search-credits.dto';
@@ -28,11 +32,14 @@ export class SearchCreditsController {
   ) {}
 
   @Get('balance')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   @Throttle({ global: { limit: 60, ttl: 60_000 } })
   async balance(@Req() req: Request) {
     const balance = await this.credits.getBalance(req);
     return {
+      // Contact/guest browser sessions count as signed in for the wallet UI.
       authenticated: balance.userId != null,
+      guest: balance.guest,
       freeUsed: balance.freeUsed,
       freeRemaining: balance.freeRemaining,
       freeResetsAt: balance.freeResetsAt,
@@ -43,6 +50,19 @@ export class SearchCreditsController {
       adminBypass: balance.adminBypass,
       user: balance.user,
     };
+  }
+
+  @Post('session')
+  @Throttle({ global: { limit: 20, ttl: 60_000 } })
+  async signIn(@Body() body: ContactSignInDto) {
+    return this.credits.signInWithContact(body ?? {});
+  }
+
+  @Post('session/logout')
+  @Throttle({ global: { limit: 30, ttl: 60_000 } })
+  async signOut(@Req() req: Request) {
+    await this.credits.signOutContact(req);
+    return { ok: true as const };
   }
 
   @Post('bonus-notice/dismiss')
@@ -101,7 +121,16 @@ export class SearchCreditsController {
     return this.purchases.createPurchase(req, body ?? {});
   }
 
+  @Get('purchases/:ref/checkout')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
+  @Throttle({ global: { limit: 40, ttl: 60_000 } })
+  async emailCheckout(@Param('ref') ref: string, @Query('t') token?: string) {
+    if (!ref?.trim()) throw new BadRequestException('ref is required');
+    return this.purchases.getEmailCheckout(ref.trim(), token ?? '');
+  }
+
   @Get('purchases/:ref')
+  @Header('Cache-Control', PRIVATE_NO_STORE_CACHE_CONTROL)
   @Throttle({ global: { limit: 30, ttl: 60_000 } })
   async purchaseStatus(@Req() req: Request, @Param('ref') ref: string) {
     if (!ref?.trim()) throw new BadRequestException('ref is required');

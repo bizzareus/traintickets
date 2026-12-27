@@ -1,5 +1,5 @@
 ---
-title: "Central Railway 418 Festival Special Trains 2026: List & Routes"
+title: "Central Railway 418 Festival Special Trains 2026: Routes"
 description: "Full list of 418 Central Railway festival special trains for Diwali, Chhath & Durga Puja 2026 from Mumbai & Pune to UP, Bihar and South India."
 date: "2026-09-27"
 updated: "2026-09-28"

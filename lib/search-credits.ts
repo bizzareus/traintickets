@@ -6,12 +6,12 @@ import { getAccessToken } from "@auth0/nextjs-auth0/client";
 
 export const SEARCH_CREDITS_EXHAUSTED_CODE = "SEARCH_CREDITS_EXHAUSTED";
 export const FREE_SEARCHES_PER_IP = 3;
-export const CREDIT_PACK_PRICE_INR = 100;
-export const CREDIT_PACK_QUANTITY = 100;
+export const CREDIT_PACK_PRICE_INR = 99;
+export const CREDIT_PACK_QUANTITY = 20;
 
 /**
  * PostHog payload flag.
- * `{ "price": 100, "credits": 100, "bonus": 100, "reason": "Diwali Sale" }`.
+ * `{ "price": 99, "credits": 15, "bonus": 5, "reason": "Starter pack" }`.
  */
 export const SEARCH_CREDITS_BONUS_FLAG_KEY = "search-credits-bonus";
 /** Multivariate pricing experiment. Payload matches the bonus flag. */
@@ -26,11 +26,11 @@ export type SearchCreditOffer = {
   reason: string;
 };
 
-const DEFAULT_SEARCH_CREDIT_OFFER: SearchCreditOffer = {
+export const DEFAULT_SEARCH_CREDIT_OFFER: SearchCreditOffer = {
   price: CREDIT_PACK_PRICE_INR,
-  credits: CREDIT_PACK_QUANTITY,
-  bonus: 0,
-  reason: "",
+  credits: 15,
+  bonus: 5,
+  reason: "Starter pack",
 };
 
 const positiveInt = (value: unknown, fallback: number, max: number): number => {
@@ -46,8 +46,8 @@ const positiveInt = (value: unknown, fallback: number, max: number): number => {
 
 /**
  * Pack price, base credits, and optional bonus from the PostHog payload.
- * Missing or invalid price/credits stay at ₹100 for 100 credits.
- * `bonus: 0` adds nothing extra.
+ * Missing or invalid payloads fall back to ₹99 for 15 + 5 bonus (Starter pack).
+ * Valid objects missing `price`/`credits` keep ₹99 / 20 credits, and `bonus: 0` adds nothing extra.
  */
 export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
   let raw = payload;
@@ -83,8 +83,68 @@ export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
   };
 }
 
+const GUEST_CREDIT_TOKEN_KEY = "lastberth_search_credit_guest";
+export const SEARCH_CREDIT_GUEST_HEADER = "x-search-credit-guest";
+
+export function readGuestCreditToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const token = localStorage.getItem(GUEST_CREDIT_TOKEN_KEY)?.trim();
+    return token || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestCreditToken(token: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GUEST_CREDIT_TOKEN_KEY, token);
+  } catch {
+    /* private mode */
+  }
+}
+
+export function clearGuestCreditToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(GUEST_CREDIT_TOKEN_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Unverified email/phone sign-in for the credits wallet. */
+export async function signInWithContact(args: { contact: string }): Promise<{
+  sessionToken: string;
+  user: { id: string; email: string | null; phone: string | null };
+}> {
+  const r = await apiClient.post<{
+    sessionToken: string;
+    user: { id: string; email: string | null; phone: string | null };
+  }>("/api/search-credits/session", { contact: args.contact });
+  saveGuestCreditToken(r.data.sessionToken);
+  notifySearchCreditsUpdated();
+  return r.data;
+}
+
+export async function signOutContactSession(): Promise<void> {
+  try {
+    await apiClient.post(
+      "/api/search-credits/session/logout",
+      {},
+      { headers: await authHeaders(), validateStatus: (s) => s < 500 },
+    );
+  } finally {
+    clearGuestCreditToken();
+    notifySearchCreditsUpdated();
+  }
+}
+
 export type CreditBalance = {
   authenticated: boolean;
+  /** Paid on this browser without Auth0. Credits sit on an unclaimed mobile. */
+  guest?: boolean;
   freeUsed: number;
   freeRemaining: number;
   freeResetsAt?: string | null;
@@ -107,18 +167,38 @@ export type ExhaustionInfo = {
   paidBalance: number;
 };
 
-/** User-facing note about the 24h free refresh, with the next reset time when known. */
-export function describeFreeReset(freeResetsAt?: string | null): string {
-  const base = "Free searches reset every 24 hours";
+const FREE_RESET_FALLBACK = "every Monday at 12:00 am IST";
+
+/** IST date and time of the next weekly refresh, or null when unknown. */
+export function formatFreeResetAt(freeResetsAt?: string | null): string | null {
   const resetsAt = freeResetsAt ? new Date(freeResetsAt) : null;
-  if (!resetsAt || Number.isNaN(resetsAt.getTime())) return `${base}.`;
-  const when = resetsAt.toLocaleString("en-IN", {
+  if (!resetsAt || Number.isNaN(resetsAt.getTime())) return null;
+  return resetsAt.toLocaleString("en-IN", {
+    weekday: "short",
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+    timeZoneName: "short",
   });
-  return `${base}. Next reset: ${when}.`;
+}
+
+/** Wallet note: when the 3 free searches come back. */
+export function describeFreeReset(freeResetsAt?: string | null): string {
+  const when = formatFreeResetAt(freeResetsAt);
+  return when
+    ? `Free searches refresh on ${when}.`
+    : `Free searches refresh ${FREE_RESET_FALLBACK}.`;
+}
+
+/** Paywall line: wait for the weekly refresh, or buy a pack to search now. */
+export function freeSearchRefreshOffer(freeResetsAt?: string | null): string {
+  const when = formatFreeResetAt(freeResetsAt);
+  const refresh = when
+    ? `Your free searches refresh on ${when}`
+    : `Your free searches refresh ${FREE_RESET_FALLBACK}`;
+  return `${refresh}. Buy a credit pack now to search before then.`;
 }
 
 type ExhaustionBody = Partial<ExhaustionInfo> & { code?: string };
@@ -196,7 +276,9 @@ export async function getAccessTokenSafe(): Promise<string | null> {
 
 export async function authHeaders(): Promise<Record<string, string>> {
   const token = await getAccessTokenSafe();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  if (token) return { Authorization: `Bearer ${token}` };
+  const guest = readGuestCreditToken();
+  return guest ? { [SEARCH_CREDIT_GUEST_HEADER]: guest } : {};
 }
 
 export function newSearchRequestId(): string {
@@ -263,7 +345,7 @@ export class ExhaustedError extends Error {
   info: ExhaustionInfo;
   constructor(info: ExhaustionInfo) {
     super(
-      `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
+      `You've used your ${FREE_SEARCHES_PER_IP} free searches. They refresh weekly. Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR}.`,
     );
     this.name = "ExhaustedError";
     this.info = info;
@@ -319,6 +401,8 @@ export async function createCreditPurchase(args: {
   credits: number;
   bonusCredits?: number;
   bonusReason?: string | null;
+  guestToken?: string;
+  needsSignIn?: boolean;
 }> {
   const r = await apiClient.post(
     "/api/search-credits/purchases",
@@ -333,6 +417,20 @@ export async function createCreditPurchase(args: {
         : {}),
     },
     { headers: await authHeaders() },
+  );
+  return r.data;
+}
+
+export type CreditCheckout = PurchaseStatus & { payUrl: string | null };
+
+/** Email checkout. Token authorizes the stored Muzobox link for this purchase. */
+export async function fetchCreditCheckout(
+  purchaseRef: string,
+  token: string,
+): Promise<CreditCheckout> {
+  const r = await apiClient.get<CreditCheckout>(
+    `/api/search-credits/purchases/${encodeURIComponent(purchaseRef)}/checkout`,
+    { params: { t: token } },
   );
   return r.data;
 }
@@ -541,6 +639,44 @@ export type SearchCreditsHistoryResponse = {
   purchases: CreditHistoryPurchase[];
   searches: CreditHistorySearch[];
 };
+
+export type WalletActivityItem =
+  | {
+      kind: "purchase";
+      id: string;
+      createdAt: string;
+      purchase: CreditHistoryPurchase;
+    }
+  | {
+      kind: "search";
+      id: string;
+      createdAt: string;
+      search: CreditHistorySearch;
+    };
+
+/** Merge purchases and searches newest-first for the unified wallet activity feed. */
+export function mergeWalletActivity(
+  purchases: CreditHistoryPurchase[],
+  searches: CreditHistorySearch[],
+): WalletActivityItem[] {
+  const items: WalletActivityItem[] = [
+    ...purchases.map((purchase) => ({
+      kind: "purchase" as const,
+      id: `purchase-${purchase.purchaseRef}`,
+      createdAt: purchase.createdAt,
+      purchase,
+    })),
+    ...searches.map((search) => ({
+      kind: "search" as const,
+      id: `search-${search.requestId}`,
+      createdAt: search.createdAt,
+      search,
+    })),
+  ];
+  return items.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+}
 
 export async function fetchSearchCreditsHistory(): Promise<SearchCreditsHistoryResponse> {
   const r = await apiClient.get<SearchCreditsHistoryResponse>(

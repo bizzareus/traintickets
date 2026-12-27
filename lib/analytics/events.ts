@@ -48,6 +48,7 @@ export type AnalyticsEvent =
         utm_medium?: string;
         utm_source?: string;
         utm_campaign?: string;
+        creative_id?: string;
       };
     }
   | {
@@ -59,6 +60,7 @@ export type AnalyticsEvent =
         utm_medium?: string;
         utm_source?: string;
         utm_campaign?: string;
+        creative_id?: string;
       };
     }
   | {
@@ -538,12 +540,15 @@ export type AnalyticsEvent =
   | {
       name: "refund_request_submitted";
       properties: {
-        train_number: string;
-        journey_date: string;
-        has_txn_id: boolean;
+        kind?: "chart_alert" | "search_credits";
+        train_number?: string;
+        journey_date?: string;
+        has_txn_id?: boolean;
+        has_email?: boolean;
+        has_phone?: boolean;
         duplicate: boolean;
         auto_refunded: boolean;
-        amount: number;
+        amount?: number;
       };
     }
   // Public unsubscribe page events
@@ -737,6 +742,9 @@ export type AnalyticsEvent =
         free_remaining: number;
         paid_balance: number;
         authenticated: boolean;
+        amount?: number;
+        credits?: number;
+        pricing_variant?: string | null;
       };
     }
   | {
@@ -754,15 +762,25 @@ export type AnalyticsEvent =
         has_email: boolean;
         has_mobile: boolean;
         authenticated: boolean;
+        pricing_variant?: string | null;
+        /** True when wallet Claim CTA skipped the pack form. */
+        auto_started?: boolean;
       };
     }
   | {
       name: "search_credits_checkout_completed";
       properties: {
+        /** Prefer server grant events; kept for typed catalogues / legacy. */
         revenue: number;
+        $revenue?: number;
+        amount?: number;
+        currency?: string;
         purchase_ref: string;
         credits: number;
         verification_source: string;
+        bonus_credits?: number;
+        bonus_reason?: string | null;
+        product?: string;
       };
     }
   | {
@@ -773,6 +791,28 @@ export type AnalyticsEvent =
         free_remaining: number;
         paid_balance: number;
       };
+    }
+  | {
+      name: "flight_cheapest_banner_shown";
+      properties: FlightOfferAnalyticsProperties;
+    }
+  | {
+      name: "flight_cheapest_banner_book_clicked";
+      properties: FlightOfferAnalyticsProperties;
+    }
+  | {
+      name: "flight_callback_requested";
+      properties: FlightOfferAnalyticsProperties & { success: boolean };
     };
+
+export type FlightOfferAnalyticsProperties = {
+  from_iata: string;
+  to_iata: string;
+  travel_date: string;
+  fare: number;
+  carrier: string;
+  flight_numbers: string[];
+  stops?: number;
+};
 
 export type AnalyticsEventName = AnalyticsEvent["name"];

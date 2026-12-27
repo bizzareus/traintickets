@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BlogIndexContent } from "@/components/blog/BlogIndexContent";
-import { buildOpenGraph, buildTwitterCard } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedHreflang,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 type BlogIndexPageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
+
+export const dynamic = "force-dynamic";
 
 const BLOG_INDEX_TITLE = "Train Travel Guides & IRCTC Tips";
 const BLOG_INDEX_DESCRIPTION =
@@ -13,13 +21,9 @@ const BLOG_INDEX_DESCRIPTION =
 
 export async function generateMetadata(): Promise<Metadata> {
   const allLangs = ["en", "mr", "hi", "bn", "ta", "te", "ml"];
-  const languages: Record<string, string> = {};
-  for (const l of allLangs) {
-    const url = l === "en" ? "/blog" : `/blog/${l}`;
-    languages[l] = url;
-    languages[`${l}-IN`] = url;
-  }
-  languages["x-default"] = "/blog";
+  const languages = buildLocalizedHreflang(allLangs, (l) =>
+    l === "en" ? "/blog" : `/blog/${l}`,
+  );
 
   return {
     title: BLOG_INDEX_TITLE,
@@ -49,7 +53,7 @@ export default async function BlogIndexPage({
     redirect(`/blog/${lang}`);
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -58,21 +62,14 @@ export default async function BlogIndexPage({
     description:
       "Read practical guides, tips, and insights on finding confirmed train tickets, understanding railway charting preparation, and planning smarter journeys with LastBerth.",
     url: `${siteUrl}/blog`,
+    inLanguage: "en-IN",
     publisher: {
       "@id": `${siteUrl}/#organization`,
     },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Blog",
-          item: `${siteUrl}/blog`,
-        },
-      ],
-    },
+    breadcrumb: buildBreadcrumbJsonLd([
+      { name: "Home", item: `${siteUrl}/` },
+      { name: "Blog", item: `${siteUrl}/blog` },
+    ]),
   };
 
   return (

@@ -12,16 +12,18 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { ChartAlertRefundsService } from '../chart-alert-payments/chart-alert-refunds.service';
 import { ADMIN_PASSWORD_ENV } from '../common/admin-auth';
+import { ChartAlertPhoneCallGate } from './chart-alert-phone-call-gate';
 
 describe('AvailabilityController Admin Endpoints', () => {
   let controller: AvailabilityController;
+  let phoneCallGate: { allowed: jest.Mock };
   let journeyTaskService: Record<
     | 'getAllAlerts'
     | 'getNotificationsAnalytics'
     | 'getRecentCronRuns'
     | 'runTask'
     | 'resendTaskNotification'
-    | 'resendFailedWhatsAppNotifications'
+    | 'resendFailedNotifications'
     | 'validateJourneyForMonitoring'
     | 'queueJourneyMonitoring'
     | 'queueChartPreparedMonitoring'
@@ -70,7 +72,7 @@ describe('AvailabilityController Admin Endpoints', () => {
             getRecentCronRuns: jest.fn().mockResolvedValue([]),
             runTask: jest.fn().mockResolvedValue(undefined),
             resendTaskNotification: jest.fn().mockResolvedValue({ sent: true }),
-            resendFailedWhatsAppNotifications: jest
+            resendFailedNotifications: jest
               .fn()
               .mockResolvedValue({ found: 0, resent: 0, failed: 0 }),
           },
@@ -94,7 +96,6 @@ describe('AvailabilityController Admin Endpoints', () => {
           useValue: {
             sendTatkalAlertConfirmation: jest.fn().mockResolvedValue({
               emailSent: true,
-              whatsappSent: false,
             }),
           },
         },
@@ -102,12 +103,17 @@ describe('AvailabilityController Admin Endpoints', () => {
           provide: ChartAlertRefundsService,
           useValue: {},
         },
+        {
+          provide: ChartAlertPhoneCallGate,
+          useValue: { allowed: jest.fn().mockResolvedValue(false) },
+        },
       ],
     }).compile();
 
     controller = module.get<AvailabilityController>(AvailabilityController);
     journeyTaskService =
       module.get<typeof journeyTaskService>(JourneyTaskService);
+    phoneCallGate = module.get(ChartAlertPhoneCallGate);
   });
 
   afterEach(() => {
@@ -164,10 +170,52 @@ describe('AvailabilityController Admin Endpoints', () => {
             chartTwoTimeLocal: '05:35',
             chartTwoDayOffset: 1,
             trainStartDate: '2026-09-28',
+            phoneCallConsent: false,
           }),
           expect.any(String),
         );
       },
+    );
+  });
+
+  it('rejects phone-call consent without a valid mobile when the rollout is on', async () => {
+    phoneCallGate.allowed.mockResolvedValue(true);
+    await expect(
+      controller.createJourney({
+        trainNumber: '12665',
+        fromStationCode: 'RJY',
+        toStationCode: 'DG',
+        journeyDate: '2026-09-29',
+        classCode: 'SL',
+        email: 'test@example.com',
+        phoneCallConsent: true,
+        trainStartDate: '2026-09-28',
+        chartTimeLocal: '19:08',
+        chartOneDayOffset: 0,
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(journeyTaskService.queueJourneyMonitoring).not.toHaveBeenCalled();
+  });
+
+  it('ignores phone-call consent when the email rollout is off', async () => {
+    await controller.createJourney({
+      trainNumber: '12665',
+      fromStationCode: 'RJY',
+      toStationCode: 'DG',
+      journeyDate: '2026-09-29',
+      classCode: 'SL',
+      email: 'test@example.com',
+      phoneCallConsent: true,
+      trainStartDate: '2026-09-28',
+      chartTimeLocal: '19:08',
+      chartOneDayOffset: 0,
+      chartTwoTimeLocal: '05:35',
+      chartTwoDayOffset: 1,
+    });
+    expect(phoneCallGate.allowed).toHaveBeenCalledWith('test@example.com');
+    expect(journeyTaskService.queueJourneyMonitoring).toHaveBeenCalledWith(
+      expect.objectContaining({ phoneCallConsent: false }),
+      expect.any(String),
     );
   });
 
@@ -419,9 +467,9 @@ describe('AvailabilityController Admin Endpoints', () => {
         mockReq,
       );
       expect(res).toEqual({ found: 0, resent: 0, failed: 0 });
-      expect(
-        journeyTaskService.resendFailedWhatsAppNotifications,
-      ).toHaveBeenCalledWith(24);
+      expect(journeyTaskService.resendFailedNotifications).toHaveBeenCalledWith(
+        24,
+      );
     });
   });
 

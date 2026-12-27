@@ -168,7 +168,7 @@ When you book in parts, add up every leg. Also consider whether different classe
 
 ### Assuming segment availability means certainty
 
-Availability can change, and different ticket types have different travel rules. A segment result is a decision aid, not a promise. If a leg shows Regret, the system may not even accept a booking for that station pair; if a leg shows RAC or WL, check what that status means for your ticket type before relying on it. For detailed regulations on ticket status, consult the [official IRCTC refund and booking rules](https://contents.irctc.co.in/en/Rules_Waitlisted_Passengers.pdf).
+Availability can change, and different ticket types have different travel rules. A segment result is a decision aid, not a promise. If a leg shows Regret, the system may not even accept a booking for that station pair; if a leg shows RAC or WL, check what that status means for your ticket type before relying on it. For detailed regulations on ticket status, consult the [official IRCTC refund and booking rules](https://contents.irctc.co.in/en/Waitlisted_E-Ticket.html).
 
 ---
 

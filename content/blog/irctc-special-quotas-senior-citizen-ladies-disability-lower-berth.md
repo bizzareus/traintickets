@@ -1,6 +1,6 @@
 ---
 title: "Lower Berth Quota for Seniors: How to Book It in 2026"
-description: "How to get a lower berth for elderly parents on Indian Railways: how the senior citizen, ladies (LD) and Divyangjan quotas work, the companion-rule trap, and 3 hacks when they're sold out."
+description: "How to book a lower berth for elderly parents on Indian Railways: Senior Citizen, Ladies (LD) & Divyangjan quotas, companion rules, and sold-out alternatives."
 date: "2026-06-02"
 updated: "2026-08-10"
 tags:

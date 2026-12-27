@@ -2,7 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { cache as reactCache } from "react";
 const cache = (reactCache as <T>(fn: T) => T) || ((fn) => fn);
+import { HOME_LANDING_COPY } from "./landing";
 import { isHomeLang, type HomeStrings } from "./home-langs";
+
+type HomeJson = Omit<HomeStrings, "landing">;
 
 /**
  * Server-side homepage string loader. Translations live in
@@ -17,6 +20,7 @@ export {
   homeHreflang,
 } from "./home-langs";
 export type { HomeLang, HomeFaq, HomeStrings } from "./home-langs";
+export type { HomeLandingCopy } from "./home-landing-types";
 
 const HOME_CONTENT_DIR = path.join(process.cwd(), "content", "home");
 
@@ -68,29 +72,27 @@ function mergeStrings<T>(base: T, over: unknown): T {
 }
 
 /** English strings are the source of truth and must always be present. */
-const getEnglish = cache((): HomeStrings => {
+const getEnglish = cache((): HomeJson => {
   const en = readLangFile("en");
   if (!en) {
     throw new Error("content/home/en.json is missing or invalid");
   }
-  return en as HomeStrings;
+  return en as HomeJson;
 });
 
 /** Strings for a language, with English per-key fallback. Cached per request. */
 export const getHomeStrings = cache((lang: string): HomeStrings => {
   const normalized = isHomeLang(lang) ? lang : "en";
-  if (homeStringsCache.has(normalized)) {
-    return homeStringsCache.get(normalized)!;
-  }
+  const cached = homeStringsCache.get(normalized);
+  if (cached) return cached;
 
   const en = getEnglish();
-  let result: HomeStrings;
-  if (normalized === "en") {
-    result = en;
-  } else {
-    result = mergeStrings(en, readLangFile(normalized));
-  }
-
+  const json =
+    normalized === "en" ? en : mergeStrings(en, readLangFile(normalized));
+  const result: HomeStrings = {
+    ...json,
+    landing: HOME_LANDING_COPY[normalized],
+  };
   homeStringsCache.set(normalized, result);
   return result;
 });

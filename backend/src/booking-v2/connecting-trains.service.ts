@@ -78,8 +78,9 @@ function parseClock(
   };
 }
 
+/** Keep +05:30 so HH:mm / YYYY-MM-DD format in IST on UTC hosts. */
 function parseIstMoment(dateYmd: string, hhmm: string): moment.Moment {
-  return moment(`${dateYmd}T${hhmm}:00+05:30`, 'YYYY-MM-DDTHH:mm:ssZ');
+  return moment.parseZone(`${dateYmd}T${hhmm}:00+05:30`);
 }
 
 function toLegClassOptions(

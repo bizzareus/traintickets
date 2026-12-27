@@ -1,0 +1,51 @@
+{
+  "trainNumber": "00961",
+  "trainName": "VALLEY QUEEN SPL",
+  "originStation": "MJ",
+  "destinationStation": "KBK",
+  "slug": "00961-valley-queen-spl-chart-times",
+  "stations": [
+    {
+      "stationCode": "MJ",
+      "stationName": "MARWAR JN",
+      "arrivalTime": "--",
+      "departureTime": "09:45",
+      "day": null,
+      "distance": "0",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    },
+    {
+      "stationCode": "FLD",
+      "stationName": "PHULAD",
+      "arrivalTime": "11:00",
+      "departureTime": "11:15",
+      "day": null,
+      "distance": "26",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    },
+    {
+      "stationCode": "KBK",
+      "stationName": "KHAMIL GHAT",
+      "arrivalTime": "12:45",
+      "departureTime": "--",
+      "day": null,
+      "distance": "47",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    }
+  ],
+  "summary": "Reservation chart preparation times for VALLEY QUEEN SPL (00961) from MJ to KBK are not published yet — IRCTC prepares the vacancy chart closer to departure. Check back nearer the journey date to see the exact chart time for each of the 3 stations.",
+  "generatedAt": "2026-12-14T12:53:42.865Z",
+  "knownChartCount": 0
+}

@@ -3,7 +3,14 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { getTrains } from "@/lib/trainCatalog";
 import { TrainCatalogListClient } from "@/components/trains/TrainCatalogListClient";
-import { buildFaqPageJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import {
   ChevronRight,
   Train,
@@ -54,47 +61,36 @@ const FAQS = [
 
 export default function GaribRathTrainsPage() {
   const trains = getTrains("garib-rath");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
+  const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
     name: "Garib Rath Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Garib Rath Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
+    trains,
+    baseUrl,
+    familyLabel: "Garib Rath Express",
+  });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Trains", item: `${baseUrl}/trains` },
+    { name: "Garib Rath Express", item: `${baseUrl}/trains/garib-rath` },
+  ]);
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://lastberth.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Garib Rath Express",
-        item: "https://lastberth.com/trains/garib-rath",
-      },
-    ],
-  };
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/garib-rath`,
+    name: "Garib Rath Express Trains 2026",
+    description:
+      "Complete list of Garib Rath Express trains in India with routes, timetables, affordable AC 3-Tier classes, and confirmed seat search.",
+    baseUrl,
+    type: "CollectionPage",
+  });
 
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -117,6 +113,13 @@ export default function GaribRathTrainsPage() {
         >
           <Link href="/" className="transition-colors hover:text-blue-600">
             Home
+          </Link>
+          <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <Link
+            href="/trains"
+            className="transition-colors hover:text-blue-600"
+          >
+            Trains
           </Link>
           <ChevronRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="truncate font-semibold text-slate-900">

@@ -42,8 +42,79 @@ export type AlternatePathDisplayItemCollapsed<
 export type AlternatePathDisplayItem<T extends AlternatePathLegForPartition> =
   AlternatePathDisplayItemSingle<T> | AlternatePathDisplayItemCollapsed<T>;
 
+/** One train's tickets inside a connecting journey, in ride order. */
+export type ConnectingTrainTicketGroup<T extends AlternatePathLegForPartition> =
+  {
+    trainNumber: string;
+    from: string;
+    to: string;
+    /** Stable keys for same-train hops (e.g. HDP-MMR); not shown as A-B labels. */
+    segments: Array<{ key: string; item: AlternatePathDisplayItem<T> }>;
+  };
+
 function normCode(s: string): string {
   return s.trim().toUpperCase();
+}
+
+export function alternatePathItemSpan<T extends AlternatePathLegForPartition>(
+  item: AlternatePathDisplayItem<T>,
+): { from: string; to: string } {
+  return item.kind === "single"
+    ? { from: item.leg.from, to: item.leg.to }
+    : { from: item.from, to: item.to };
+}
+
+export function alternatePathItemTrainNumber<
+  T extends AlternatePathLegForPartition,
+>(item: AlternatePathDisplayItem<T>): string {
+  const raw =
+    item.kind === "single" ? item.leg.trainNumber : item.legs[0]?.trainNumber;
+  return (raw ?? "").trim();
+}
+
+/** Stable segment key from station codes (e.g. HDP-MMR). */
+export function ticketSegmentKey(from: string, to: string): string {
+  return `${normCode(from)}-${normCode(to)}`;
+}
+
+/**
+ * When a result mixes two or more trains, group consecutive same-train
+ * segments into one ticket per train. A single-train alternate path (or any
+ * leg missing a train number) stays ungrouped.
+ */
+export function groupConnectingTrainTickets<
+  T extends AlternatePathLegForPartition,
+>(
+  items: AlternatePathDisplayItem<T>[],
+): ConnectingTrainTicketGroup<T>[] | null {
+  if (items.length < 2) return null;
+  const trainNumbers = items.map(alternatePathItemTrainNumber);
+  if (trainNumbers.some((trainNumber) => !trainNumber)) return null;
+  if (new Set(trainNumbers).size < 2) return null;
+
+  const groups: ConnectingTrainTicketGroup<T>[] = [];
+  items.forEach((item, index) => {
+    const trainNumber = trainNumbers[index];
+    const span = alternatePathItemSpan(item);
+    const segment = {
+      key: ticketSegmentKey(span.from, span.to),
+      item,
+    };
+    const last = groups[groups.length - 1];
+    if (last?.trainNumber === trainNumber) {
+      last.to = span.to;
+      last.segments.push(segment);
+      return;
+    }
+    groups.push({
+      trainNumber,
+      from: span.from,
+      to: span.to,
+      segments: [segment],
+    });
+  });
+
+  return groups;
 }
 
 /**

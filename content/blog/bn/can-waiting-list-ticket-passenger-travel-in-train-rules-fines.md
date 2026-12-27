@@ -176,7 +176,7 @@ Counter Waitlist Passenger Considered Only After RAC Queue Clears
 
 ### 3. লাইভ কোচ ম্যাপ এবং সিট লুকআপ
 
-আপনি যদি ইতিমধ্যেই স্টেশনে থাকেন বা মাঝের স্টেশন থেকে উঠতে চান, তবে [Chart Vacancy](/chart-vacancy)-তে কোচ অনুযায়ী সঠিক খালি বার্থের দূরত্ব দেখুন, অথবা [Seat Status Coach Lookup](/seat-status)-এর মাধ্যমে স্টেশন জুড়ে প্রতিটি বার্থের অবস্থা পরীক্ষা করুন।
+আপনি যদি ইতিমধ্যেই স্টেশনে থাকেন বা মাঝের স্টেশন থেকে উঠতে চান, তবে [Chart Vacancy](/chart-vacancy)-তে কোচ অনুযায়ী সঠিক খালি বার্থের দূরত্ব দেখুন, অথবা [Seat Status Coach Lookup](/chart-vacancy)-এর মাধ্যমে স্টেশন জুড়ে প্রতিটি বার্থের অবস্থা পরীক্ষা করুন।
 
 ### 4. সকালের Tatkal বুকিং উইন্ডো (সকাল 10:00 AM ও 11:00 AM IST)
 

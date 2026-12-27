@@ -336,7 +336,6 @@ export class SplitBookingController {
     @Param('id') id: string,
     @Body()
     body: {
-      channel?: 'email' | 'whatsapp' | 'both';
       message?: string;
       pnrLeg1?: string;
       pnrLeg2?: string;

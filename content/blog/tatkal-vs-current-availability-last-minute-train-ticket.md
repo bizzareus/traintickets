@@ -1,6 +1,6 @@
 ---
-title: "Tatkal vs Current Availability: Which Ticket Confirms Faster? (2026)"
-description: "Compare Tatkal vs Current Availability ticket booking. Learn opening timings, fare differences, cancellation refund rules, and which option gets confirmed seats faster."
+title: "Tatkal vs Current Availability: Which Confirms Faster?"
+description: "Compare Tatkal vs Current Availability train booking: opening timings, fare differences, cancellation refund rules, and which gets confirmed seats faster."
 date: "2026-05-27"
 updated: "2026-08-25"
 tags:
@@ -125,7 +125,7 @@ Last-minute booking works better when you decide your fallback before the pressu
 
 ### Tatkal vs. Current Availability Comparison Table
 
-Both options are extremely useful for last-minute travelers, but they operate under completely different rules. According to the [official IRCTC Tatkal Booking Rules](https://contents.irctc.co.in/en/tatkalBookingRules.html), here are the key differences:
+Both options are extremely useful for last-minute travelers, but they operate under completely different rules. According to the [official IRCTC Tatkal Booking Rules](https://contents.irctc.co.in/en/TatkalBooking.html), here are the key differences:
 
 | Feature                 | Tatkal Quota                                                                                        | Current Availability                                                                                         |
 | :---------------------- | :-------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |

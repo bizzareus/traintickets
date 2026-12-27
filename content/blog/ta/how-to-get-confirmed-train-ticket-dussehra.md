@@ -43,7 +43,6 @@ Howrah Rajdhani, Sealdah Duronto, Poorva Express, Vikramshila Express மற்�
 
 **LastBerth Smart Seats** தானாகவே ஒரு ரயிலின் பாதையில் உள்ள அனைத்து இடைநிலைய停ங்களை ஸ்கேன் செய்கிறது, தொடர்ச்சியான உறுதி செய்யப்பட்ட பகுதிகளை கண்டுபிடிக்கிறது, மற்றும் ஒரே உடல் ரயிலில் 100% உறுதி செய்யப்பட்ட பயணத்தை பதிவு செய்ய அனுமதிக்கிறது!
 
-![Smart Seats Split Booking Example: Dussehra Travel](/images/blog/dussehra-smart-seats-example.png)
 _படம் 1: Durga Puja & Dussehra பயணத்திற்கான உறுதி செய்யப்பட்ட இடங்களை கண்டுபிடிக்கும் LastBerth Smart Seats._
 
 ---
@@ -66,7 +65,6 @@ _படம் 1: Durga Puja & Dussehra பயணத்திற்கான உ�
   - **Leg 2:** Lucknow (LKO) முதல் Patna Junction (PNBE) — **உறுதி**
 - **முடிவு:** நீங்கள் Dussehra க்கு பாட்டனாவிற்கு முழுமையாக உறுதி செய்யப்பட்ட பயணத்தை பெறுகிறீர்கள், காத்திருப்பில் நம்பிக்கை வைக்காமல்.
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/dussehra-smart-seats-delhi-patna.png)
 _படம் 2: LastBerth இல் டெல்லி முதல் பாட்டனாவிற்கான எடுத்துக்காட்டு பகுதி-பதிவு தேடல்._
 
 ### எடுத்துக்காட்டு 3: மும்பை முதல் ஆம்தாபாத் (Navratri & Dussehra பயணம்)
@@ -77,7 +75,6 @@ _படம் 2: LastBerth இல் டெல்லி முதல் பா�
   - **Leg 2:** Surat (ST) முதல் Ahmedabad (ADI) — **உறுதி**
 - **முடிவு:** நீங்கள் Vande Bharat இல் இரண்டு உறுதி செய்யப்பட்ட இருக்கை பகுதிகளை இணைத்து தடையின்றி பயணம் செய்கிறீர்கள்.
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/dussehra-smart-seats-mumbai-ahmedabad.png)
 _படம் 3: மும்பை முதல் ஆம்தாபாத் Dussehra பயணத்திற்கான Smart Seats முடிவு பக்கம்._
 
 ---

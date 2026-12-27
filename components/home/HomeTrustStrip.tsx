@@ -6,6 +6,7 @@ interface HomeTrustStripProps {
   trustBadgeText?: string;
   trustedByText?: string;
   jugaadText?: string;
+  ariaLabel?: string;
 }
 
 /**
@@ -18,6 +19,7 @@ export function HomeTrustStrip({
   trustBadgeText = "Live IRCTC Availability",
   trustedByText = "Trusted by 50K+ Travellers",
   jugaadText = "Train travel jugaad",
+  ariaLabel = "Platform trust credentials",
 }: HomeTrustStripProps) {
   return (
     <div
@@ -25,7 +27,7 @@ export function HomeTrustStrip({
         "shadow-2xs backdrop-blur-xs mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-xl border border-slate-200/80 bg-white/70 px-4 py-2.5 text-xs text-slate-600 sm:mt-3.5 sm:gap-x-6 sm:text-sm",
         className,
       )}
-      aria-label="Platform trust credentials"
+      aria-label={ariaLabel}
     >
       <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
         <ShieldCheck

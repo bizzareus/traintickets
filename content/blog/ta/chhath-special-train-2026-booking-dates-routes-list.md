@@ -1,8 +1,8 @@
 ---
-title: "Chhath Puja Special Train 2026: Timetable, Routes & List"
-description: "Complete Chhath Puja special train 2026 timetable: IRCTC 0-series rakes, Delhi and Mumbai to Bihar routes, unreserved trains, return dates and confirmed seats."
+title: "சத் பூஜை சிறப்பு ரயில் 2026: அட்டவணை மற்றும் வழிகள்"
+description: "சத் பூஜை சிறப்பு ரயில் 2026 அட்டவணை: IRCTC 0-சீரிஸ் ரேக்குகள், டெல்லி மற்றும் மும்பையிலிருந்து பீகார் வழிகள், ரிசர்வ் செய்யப்படாத ரயில்கள், திரும்பும் தேதிகள்."
 date: "2026-09-08"
-updated: "2026-11-05"
+updated: "2026-12-25"
 tags:
   - train booking
   - irctc

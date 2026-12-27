@@ -49,7 +49,7 @@ They're connected, sure, but they aren't the same thing at all.
 
 Your **boarding station** is where the chart expects you to get on the train.
 
-Say you book a ticket from Station A to Station D, but you set B as your boarding point. You're telling the railway that you won't show up until B. This is super important because chart preparation, empty seat releases, and the TTE checking your ticket all depend on where they expect to see you. Don't worry though—under the [official IRCTC Boarding Point Change Rules](https://contents.irctc.co.in/en/BoardingPointChangeRules.html), you can change this online. Just make the change at least 24 hours before the train is scheduled to leave.
+Say you book a ticket from Station A to Station D, but you set B as your boarding point. You're telling the railway that you won't show up until B. This is super important because chart preparation, empty seat releases, and the TTE checking your ticket all depend on where they expect to see you. Don't worry though—under the [official IRCTC Boarding Point Change Rules](https://contents.irctc.co.in/en/boardingPointChange.html), you can change this online. Just make the change at least 24 hours before the train is scheduled to leave.
 
 For last-minute tickets, the practical rule is simple: check availability from the station where you will actually board.
 

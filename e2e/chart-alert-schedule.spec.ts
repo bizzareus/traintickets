@@ -33,21 +33,25 @@ test("12952 shows pricing only in the existing payment popup", async ({
   await expect(page.locator("body")).not.toContainText("₹");
   await expect(page.getByRole("img", { name: /Diwali Sale/i })).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Set Alert", exact: true })
+    .getByRole("button", { name: "Seat Alert", exact: true })
     .first()
     .click();
   const form = page
-    .getByRole("heading", { name: /Chart preparation alert for/ })
-    .locator("..");
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
+  await expect(form).toBeVisible();
   await form.getByLabel(/^Class/).selectOption("3A");
   await form.getByLabel("Email address").fill("test@example.com");
-  await expect(form).not.toContainText("₹");
+  await expect(form.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(
+    form.getByLabel("Receive a phone call when seats are available"),
+  ).toHaveCount(0);
   const submitted = page.waitForRequest(
     (request) =>
       request.method() === "POST" &&
       new URL(request.url()).pathname === "/api/chart-alert-payments/create",
   );
-  await form.getByRole("button", { name: "Set Alert", exact: true }).click();
+  await form.getByRole("button", { name: "Seat Alert", exact: true }).click();
   expect((await submitted).postDataJSON()).toMatchObject({
     trainNumber: "12952",
     classCode: "3A",
@@ -100,13 +104,19 @@ for (const paid of [false, true]) {
         .filter({ hasText: "Rajahmundry" });
       await expect(row).toContainText("7:08 PM");
       await expect(row).toContainText("5:35 AM");
-      await row.getByRole("button", { name: "Set Alert", exact: true }).click();
+      await row
+        .getByRole("button", { name: "Seat Alert", exact: true })
+        .click();
       const dialog = page
         .getByRole("dialog")
-        .filter({ hasText: "Seat Alert from Rajahmundry" });
+        .filter({ hasText: "Confirmed Seats from Rajahmundry" });
       await dialog.getByLabel(/Destination station/).selectOption("DG");
       await dialog.getByLabel(/^Class/).selectOption("SL");
       await dialog.getByLabel("Email address").fill("test@example.com");
+      await expect(dialog.getByLabel("Mobile number")).toHaveCount(0);
+      await expect(
+        dialog.getByLabel("Receive a phone call when seats are available"),
+      ).toHaveCount(0);
       await expect(dialog.getByLabel("Journey date")).toHaveValue("2026-09-29");
       if (changedDate)
         await dialog.getByLabel("Journey date").fill("2026-10-01");
@@ -118,7 +128,7 @@ for (const paid of [false, true]) {
       await expect(dialog).not.toContainText("₹");
       await dialog
         .getByRole("button", {
-          name: "Set Alert",
+          name: "Seat Alert",
           exact: true,
         })
         .click();
@@ -145,3 +155,59 @@ for (const paid of [false, true]) {
     });
   }
 }
+
+test("chart alert hides call consent unless the email rollout is on", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-01T09:00:00Z"));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("findTicketsPopupDismissed:12952", "1"),
+  );
+  await page.route("**/api/trains/12952/classes", (route) =>
+    route.fulfill({ json: { availableClasses: ["1A", "2A", "3A"] } }),
+  );
+  await page.goto(
+    "/chart-times/12952-mmct-tejas-raj-chart-times?date=2026-11-04&payments=on",
+  );
+  await page
+    .getByRole("button", { name: "Seat Alert", exact: true })
+    .first()
+    .click();
+  const form = page
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
+  await form.getByLabel(/^Class/).selectOption("3A");
+  await form.getByLabel("Email address").fill("test@example.com");
+  await expect(form.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(
+    form.getByLabel("Receive a phone call when seats are available"),
+  ).toHaveCount(0);
+});
+
+test("chart alert popup can show the sample seats-found email", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-11-01T09:00:00Z"));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("findTicketsPopupDismissed:12952", "1"),
+  );
+  await page.goto(
+    "/chart-times/12952-mmct-tejas-raj-chart-times?date=2026-11-04&payments=on",
+  );
+  await page
+    .getByRole("button", { name: "Seat Alert", exact: true })
+    .first()
+    .click();
+  const dialog = page
+    .getByRole("dialog")
+    .filter({ hasText: "Confirmed Seats from New Delhi" });
+  await dialog.getByRole("button", { name: "Sample Email" }).click();
+  await expect(dialog).toContainText("Ticket 1");
+  await expect(dialog).toContainText("Ticket 2");
+  await expect(dialog).toContainText("NDLS → BRC");
+  await expect(dialog).toContainText("BRC → MMCT");
+  await expect(dialog).toContainText("AVAILABLE");
+  await expect(
+    dialog.getByRole("button", { name: "Back to alert" }),
+  ).toBeVisible();
+});

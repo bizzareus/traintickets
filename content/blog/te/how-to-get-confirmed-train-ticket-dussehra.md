@@ -43,7 +43,6 @@ tags:
 
 **LastBerth Smart Seats** ఆటోమేటిక్‌గా రైలు మార్గంలో అన్ని మధ్యస్థానాలను స్కాన్ చేస్తుంది, సమాంతర నిర్ధారిత విభాగాలను కనుగొంటుంది, మరియు మీకు అదే భౌతిక రైలుపై 100% నిర్ధారిత ప్రయాణాన్ని బుక్ చేయడానికి అనుమతిస్తుంది!
 
-![Smart Seats Split Booking Example: Dussehra Travel](/images/blog/dussehra-smart-seats-example.png)
 _చిత్రం 1: LastBerth Smart Seats దుర్గా పూజ & దసరా ప్రయాణానికి విభజన నిర్ధారిత బెర్త్ లను కనుగొంటున్నాయి._
 
 ---
@@ -66,7 +65,6 @@ _చిత్రం 1: LastBerth Smart Seats దుర్గా పూజ & ద�
   - **లెగ్ 2:** లక్నో (LKO) నుండి పట్నా జంక్షన్ (PNBE) — **నిర్ధారిత**
 - **ఫలితం:** మీరు వెయిటింగ్ లిస్ట్ పై ఆధారపడకుండా దసరా కోసం పట్నాకు పూర్తిగా నిర్ధారిత ప్రయాణాన్ని పొందుతారు.
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/dussehra-smart-seats-delhi-patna.png)
 _చిత్రం 2: LastBerth పై న్యూఢిల్లీ నుండి పట్నా కోసం ఉదాహరణ విభజన-బుకింగ్ శోధన._
 
 ### ఉదాహరణ 3: ముంబై నుండి అహ్మదాబాద్ (నవరాత్రి & దసరా ప్రయాణం)
@@ -77,7 +75,6 @@ _చిత్రం 2: LastBerth పై న్యూఢిల్లీ నుం
   - **లెగ్ 2:** సురత్ (ST) నుండి అహ్మదాబాద్ (ADI) — **నిర్ధారిత**
 - **ఫలితం:** మీరు రెండు నిర్ధారిత సీటు విభాగాలను కలిపి వందే భారత్ పై సులభంగా ప్రయాణిస్తారు.
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/dussehra-smart-seats-mumbai-ahmedabad.png)
 _చిత్రం 3: ముంబై నుండి అహ్మదాబాద్ దసరా ప్రయాణానికి Smart Seats ఫలిత పేజీ._
 
 ---

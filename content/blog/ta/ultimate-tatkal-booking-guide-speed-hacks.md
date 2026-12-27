@@ -1,8 +1,8 @@
 ---
-title: "Tatkal Booking Speed Hacks 2026: AC & Non-AC Master List Rules"
+title: "தத்கல் முன்பதிவு வேக உத்திகள் 2026: AC, Non-AC விதிகள்"
 description: "Tatkal டிக்கெட்டுகள் சில விநாடிகளில் ஏன் விற்றுவிடுகிறது? உங்கள் இடத்தை உறுதிப்படுத்த, துல்லியமான தொழில்நுட்ப ஹேக்குகள், கட்டண உத்திகள் மற்றும் Tatkal மற்றும் Premium Tatkal இடையே உள்ள வேறுபாடுகளை கற்றுக்கொள்ளுங்கள்."
 date: "2026-06-01"
-updated: "2026-07-27"
+updated: "2026-12-25"
 tags:
   - tatkal hacks
   - premium tatkal

@@ -170,7 +170,7 @@ Reservation charts are finalized at least **4 hours before departure** (or 8:00 
 
 ### 4. Monitor Live Vacant Berths on Chart Vacancy Map
 
-Once the first reservation chart is prepared, unallocated VIP quotas and last-minute cancellations enter the public pool as Current Availability (`CURR_AVBL`) at a 10% discount. Check [Chart Vacancy](/chart-vacancy) to view live coach-by-coach physical vacancies and book confirmed berths online up to 30 minutes before departure. If you need to see intermediate vacant legs on a running train, use [Coach Journey Lookup](/seat-status).
+Once the first reservation chart is prepared, unallocated VIP quotas and last-minute cancellations enter the public pool as Current Availability (`CURR_AVBL`) at a 10% discount. Check [Chart Vacancy](/chart-vacancy) to view live coach-by-coach physical vacancies and book confirmed berths online up to 30 minutes before departure. If you need to see intermediate vacant legs on a running train, use [Coach Journey Lookup](/chart-vacancy).
 
 ---
 

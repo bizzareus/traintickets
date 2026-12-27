@@ -1,20 +1,26 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getRouteData, getTopRoutes } from "@/lib/seo/routes-db";
-import { getRouteTrains } from "@/lib/seo/route-content";
-import { buildTrainSlug } from "@/lib/trainSlug";
+import { RouteTrainTable } from "@/components/routes/RouteTrainTable";
+import { FaqSection } from "@/components/seo/FaqSection";
+import {
+  getIndexedRoute,
+  listCorridorTrains,
+  listIndexedRoutes,
+} from "@/lib/seo/route-timetable";
 import { getBaseUrl } from "@/lib/site-url";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  pickFittingTitle,
+} from "@/lib/seo/metadata";
+import { buildTrainSlug } from "@/lib/trainSlug";
 
 export const dynamicParams = false;
 export const dynamic = "force-static";
 
 export async function generateStaticParams() {
-  const routes = await getTopRoutes();
-  return routes.map((r) => ({
-    slug: `${r.origin}-to-${r.dest}`,
-  }));
+  return listIndexedRoutes().map((route) => ({ slug: route.slug }));
 }
 
 type Props = {
@@ -27,11 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!match) return {};
 
   const [, origin, dest] = match;
-  const data = await getRouteData(origin, dest);
+  const data = getIndexedRoute(origin, dest);
   if (!data) return {};
 
   return buildPageMetadata({
-    title: `Trains from ${data.originCity} to ${data.destinationCity} — Timetables`,
+    title: pickFittingTitle([
+      `Trains from ${data.originCity} to ${data.destinationCity} — Timetables`,
+      `Trains from ${data.originCity} to ${data.destinationCity}`,
+      `${data.originCity} to ${data.destinationCity} Trains`,
+    ]),
     description: `Compare train schedules and boarding stations from ${data.originCity} to ${data.destinationCity}, then search live seat availability for your travel date.`,
     canonical: `/routes/${slug}`,
   });
@@ -43,14 +53,30 @@ export default async function RoutePage({ params }: Props) {
   if (!match) notFound();
 
   const [, originSlug, destSlug] = match;
-  const data = await getRouteData(originSlug, destSlug);
+  const data = getIndexedRoute(originSlug, destSlug);
   if (!data) notFound();
-  const trains = await getRouteTrains(data);
+  const trains = listCorridorTrains(originSlug, destSlug);
   if (trains.length === 0) notFound();
   const firstTrain = trains[0];
 
   const baseUrl = getBaseUrl();
   const canonicalUrl = `${baseUrl}/routes/${slug}`;
+
+  const routeFaqs = [
+    {
+      question: `How many trains run from ${data.originCity} to ${data.destinationCity}?`,
+      answer: `${trains.length} scheduled Indian Railways trains in our timetable stop in ${data.originCity} before ${data.destinationCity}. The earliest listing starts with ${firstTrain.name} (${firstTrain.number}) departing ${firstTrain.from.stationName} (${firstTrain.from.stationCode}) at ${firstTrain.from.departureTime}.`,
+    },
+    {
+      question: `How can I get confirmed ${data.originCity} to ${data.destinationCity} train tickets if direct seats are waitlisted?`,
+      answer: `Use LastBerth Smart Seats to check contiguous split-berth combinations on the same train across intermediate halts, and check Current Availability (CURR_AVBL) after the first reservation chart is prepared roughly 8 hours before origin departure (or 21:00 IST the previous evening for pre-14:00 departures).`,
+    },
+    {
+      question: `When does Tatkal booking open for ${data.originCity} to ${data.destinationCity} trains?`,
+      answer: `Tatkal booking opens one day before the train departs from its originating station: 10:00 AM IST for AC classes (1A excluded) and 11:00 AM IST for Sleeper and Second Sitting (2S) on IRCTC.`,
+    },
+  ];
+  const faqJsonLd = buildFaqPageJsonLd(routeFaqs);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -61,6 +87,8 @@ export default async function RoutePage({ params }: Props) {
         name: `Trains from ${data.originCity} to ${data.destinationCity}`,
         description: `Train schedules and boarding stations between ${data.originCity} and ${data.destinationCity}.`,
         url: canonicalUrl,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${baseUrl}/#website` },
         breadcrumb: {
           "@type": "BreadcrumbList",
           itemListElement: [
@@ -68,7 +96,7 @@ export default async function RoutePage({ params }: Props) {
               "@type": "ListItem",
               position: 1,
               name: "Home",
-              item: baseUrl,
+              item: `${baseUrl}/`,
             },
             {
               "@type": "ListItem",
@@ -96,6 +124,7 @@ export default async function RoutePage({ params }: Props) {
             "@type": "TrainTrip",
             name: t.name,
             trainNumber: t.number,
+            url: `${baseUrl}/trains/${buildTrainSlug(t.number, t.name)}`,
             departureStation: {
               "@type": "TrainStation",
               name: t.from.stationName,
@@ -142,52 +171,17 @@ export default async function RoutePage({ params }: Props) {
           Trains from {data.originCity} to {data.destinationCity}
         </h1>
         <p className="mb-8 mt-2 text-sm text-slate-600 sm:text-base">
-          Compare selected train schedules, their actual boarding stations, and
-          intermediate stops. Check availability for your travel date before
-          booking.
+          {trains.length} trains in the timetable stop in {data.originCity}{" "}
+          before {data.destinationCity}. Times are from the committed schedule.
+          Check live availability for your travel date before booking.
         </p>
 
         <h2 className="mb-4 text-xl font-bold text-slate-900">
-          Selected trains on this route
+          All trains ({trains.length})
         </h2>
-        <ul className="mb-10 grid gap-4 sm:grid-cols-2">
-          {trains.map((train) => (
-            <li
-              key={train.number}
-              className="rounded-xl border border-slate-200 bg-white p-5"
-            >
-              <h3 className="font-bold text-slate-900">
-                {train.name} ({train.number})
-              </h3>
-              <p className="mt-3 text-sm text-slate-700">
-                {train.from.stationName} ({train.from.stationCode})
-                {train.from.departureTime &&
-                  ` · Departs ${train.from.departureTime}`}
-                {" → "}
-                {train.to.stationName} ({train.to.stationCode})
-                {train.to.arrivalTime && ` · Arrives ${train.to.arrivalTime}`}
-                {(train.to.day ?? 1) > (train.from.day ?? 1) &&
-                  ` (Day ${train.to.day})`}
-              </p>
-              <p className="mt-2 text-sm text-slate-600">
-                {train.distanceKm != null && `${train.distanceKm} km · `}
-                {train.listedStops} listed intermediate{" "}
-                {train.listedStops === 1 ? "station" : "stations"}
-              </p>
-              {train.via.length > 0 && (
-                <p className="mt-2 text-sm text-slate-600">
-                  Via {train.via.join(", ")}
-                </p>
-              )}
-              <Link
-                href={`/trains/${buildTrainSlug(train.number, train.name)}`}
-                className="mt-3 inline-block text-sm font-semibold text-blue-700 hover:underline"
-              >
-                View train timetable →
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mb-10">
+          <RouteTrainTable trains={trains} campaign={slug} />
+        </div>
 
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/50 p-6 shadow-sm sm:p-7 md:flex-row md:items-center">
           <div>
@@ -241,8 +235,9 @@ export default async function RoutePage({ params }: Props) {
             >
               train chart preparation times
             </Link>{" "}
-            (typically 4 hours before origin departure) to book Current
-            Availability (CURR_AVBL) berths, or monitor your{" "}
+            (typically 8 hours before origin departure, or 21:00 IST the
+            previous evening for pre-14:00 trains) to book Current Availability
+            (CURR_AVBL) berths, or monitor your{" "}
             <Link
               href="/pnr-status"
               className="font-medium text-blue-700 hover:underline"
@@ -268,9 +263,19 @@ export default async function RoutePage({ params }: Props) {
         </p>
       </div>
 
+      <FaqSection
+        title={`Frequently Asked Questions — ${data.originCity} to ${data.destinationCity} Trains`}
+        faqs={routeFaqs}
+        className="mt-8"
+      />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
     </>
   );

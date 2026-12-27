@@ -1,5 +1,6 @@
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import {
+  BadRequestException,
   ConflictException,
   HttpException,
   Injectable,
@@ -18,6 +19,7 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { isValidEmail, normalizeEmailInput } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import { renderSearchCreditsBonusEmail } from './search-credits-email';
 import { Auth0Service } from './auth0.service';
@@ -25,18 +27,29 @@ import { hashIp, ipDisplay, resolveClientIp } from './ip.util';
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
-  FREE_SEARCH_WINDOW_MS,
   FREE_SEARCHES_PER_IP,
   INFLIGHT_RESERVATION_TTL_MS,
+  SEARCH_CREDIT_GUEST_HEADER,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   SETTLE_BATCH_LIMIT,
 } from './search-credits.constants';
+import {
+  formatFreeRefreshIst,
+  freeWeekStart,
+  nextFreeRefresh,
+} from './free-search-window';
 
 export type SearchIdentity = {
   userId: string | null;
+  /** True when identity came from a contact/guest browser token (no Auth0). */
+  guest: boolean;
   ip: string;
   ipHash: string;
 };
+
+export function hashGuestToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
 
 export type CreditUserProfile = {
   phone: string | null;
@@ -46,7 +59,7 @@ export type CreditUserProfile = {
 export type CreditBalance = SearchIdentity & {
   freeUsed: number;
   freeRemaining: number;
-  /** ISO time the current free window ends; null when no free search is counted. */
+  /** Next Monday 00:00 IST. Null only when admission bypasses the quota. */
   freeResetsAt: string | null;
   paidBalance: number;
   totalPurchased: number;
@@ -109,6 +122,43 @@ export function normalizePhone(raw: unknown): string | null {
 }
 
 /**
+ * Detect whether a single contact string is an email or mobile, then validate.
+ * `@` → email; otherwise phone (Indian 10-digit / E.164).
+ */
+export function parseContact(raw: unknown): {
+  email: string | null;
+  mobile: string | null;
+  error: string | null;
+} {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return {
+      email: null,
+      mobile: null,
+      error: 'Enter a mobile number or email to sign in',
+    };
+  }
+  const contact = raw.trim();
+  if (contact.includes('@')) {
+    const email = normalizeEmailInput(contact).toLowerCase();
+    return isValidEmail(email)
+      ? { email, mobile: null, error: null }
+      : {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        };
+  }
+  const mobile = normalizePhone(contact);
+  return mobile
+    ? { email: null, mobile, error: null }
+    : {
+        email: null,
+        mobile: null,
+        error: 'Enter a valid mobile number',
+      };
+}
+
+/**
  * Credit admission + durable usage ledger. The request path validates
  * settled balances minus active in-flight reservations and persists a PENDING
  * log; balance mutation happens in settlePendingLogs (async worker + immediate settle).
@@ -159,9 +209,14 @@ export class SearchCreditsService {
    * account: lookup is by auth0Sub first, then by verified phone only when that
    * row has no other owner, and email collisions fall back to email=null.
    */
-  async resolveUser(req: Request): Promise<{ userId: string } | null> {
+  async resolveUser(
+    req: Request,
+  ): Promise<{ userId: string; guest: boolean } | null> {
     const token = this.extractBearer(req);
-    if (!token) return null;
+    if (!token) {
+      const guestId = await this.guestUserId(req);
+      return guestId ? { userId: guestId, guest: true } : null;
+    }
     const identity = await this.auth0.verifyAccessToken(token);
     if (!identity) return null;
     const bySub = await this.prisma.user.findUnique({
@@ -172,7 +227,7 @@ export class SearchCreditsService {
       // Lazy profile fill: passwordless-SMS access tokens don't carry the
       // phone claim, so fetch /userinfo once and cache it on the row.
       if (!bySub.phone) void this.fillProfile(token, bySub.id);
-      return { userId: bySub.id };
+      return { userId: bySub.id, guest: false };
     }
     // First sight: verify via /userinfo (Auth0 validates the token) so the
     // phone/email come from the provider, never from client input.
@@ -198,7 +253,7 @@ export class SearchCreditsService {
             ...(safeEmail ? { email: safeEmail } : {}),
           },
         });
-        return { userId: unclaimed[0].id };
+        return { userId: unclaimed[0].id, guest: false };
       }
     }
 
@@ -209,25 +264,26 @@ export class SearchCreditsService {
         phone,
         safeEmail,
       );
-      return { userId: created.id };
+      return { userId: created.id, guest: false };
     } catch (err) {
       if (!isPrismaUniqueViolation(err)) throw err;
       const raced = await this.prisma.user.findUnique({
         where: { auth0Sub: identity.sub },
         select: { id: true },
       });
-      if (raced) return { userId: raced.id };
+      if (raced) return { userId: raced.id, guest: false };
       if (!safeEmail) throw err;
       try {
         const retried = await this.createAuth0User(identity.sub, phone, null);
-        return { userId: retried.id };
+        return { userId: retried.id, guest: false };
       } catch (retryErr) {
         if (!isPrismaUniqueViolation(retryErr)) throw retryErr;
         const racedAfterRetry = await this.prisma.user.findUnique({
           where: { auth0Sub: identity.sub },
           select: { id: true },
         });
-        if (racedAfterRetry) return { userId: racedAfterRetry.id };
+        if (racedAfterRetry)
+          return { userId: racedAfterRetry.id, guest: false };
         throw retryErr;
       }
     }
@@ -262,7 +318,7 @@ export class SearchCreditsService {
     });
     if (existing && existing.id !== excludeUserId) {
       this.logger.warn(
-        `Auth0 email already belongs to another User row (${existing.id}); keeping Auth0 wallet user email null`,
+        `Email already belongs to another User row (${existing.id}); leaving email unset`,
       );
       return null;
     }
@@ -286,10 +342,163 @@ export class SearchCreditsService {
     }
   }
 
+  /**
+   * Who may read or pay for a purchase. Contact/guest tokens stay valid even
+   * when the same mobile later gets an Auth0 link.
+   */
+  async purchaseActor(req: Request): Promise<{ userId: string } | null> {
+    if (this.extractBearer(req)) return this.resolveUser(req);
+    const guestId = await this.guestUserId(req);
+    return guestId ? { userId: guestId } : null;
+  }
+
   async identityFor(req: Request): Promise<SearchIdentity> {
     const ip = resolveClientIp(req);
     const user = await this.resolveUser(req);
-    return { userId: user?.userId ?? null, ip, ipHash: hashIp(ip) };
+    return {
+      userId: user?.userId ?? null,
+      guest: user?.guest === true,
+      ip,
+      ipHash: hashIp(ip),
+    };
+  }
+
+  /**
+   * Sign in with a single contact string (email or mobile) — no OTP.
+   * Issues a browser session token the client stores as `x-search-credit-guest`.
+   */
+  async signInWithContact(input: { contact?: string }): Promise<{
+    sessionToken: string;
+    user: { id: string; email: string | null; phone: string | null };
+  }> {
+    const parsed = parseContact(input.contact);
+    if (parsed.error || (!parsed.email && !parsed.mobile)) {
+      throw new BadRequestException(
+        parsed.error ?? 'Enter a mobile number or email to sign in',
+      );
+    }
+
+    const userId = await this.findOrCreateContactUser(
+      parsed.mobile,
+      parsed.email,
+    );
+    const sessionToken = randomBytes(32).toString('base64url');
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { contactSessionHash: hashGuestToken(sessionToken) },
+    });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, email: true, phone: true },
+    });
+    return { sessionToken, user };
+  }
+
+  async signOutContact(req: Request): Promise<void> {
+    const token = this.headerValue(req, SEARCH_CREDIT_GUEST_HEADER);
+    if (!token || token.length > 128) return;
+    const hash = hashGuestToken(token);
+    await this.prisma.user.updateMany({
+      where: { contactSessionHash: hash },
+      data: { contactSessionHash: null },
+    });
+  }
+
+  private async findOrCreateContactUser(
+    mobile: string | null,
+    email: string | null,
+  ): Promise<string> {
+    if (mobile) {
+      const byPhone = await this.prisma.user.findFirst({
+        where: { phone: mobile },
+        select: { id: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (byPhone) {
+        const safeEmail = email
+          ? await this.assignableEmail(email, byPhone.id)
+          : null;
+        if (safeEmail) {
+          await this.prisma.user.updateMany({
+            where: { id: byPhone.id, email: null },
+            data: { email: safeEmail },
+          });
+        }
+        return byPhone.id;
+      }
+    }
+    if (email) {
+      const byEmail = await this.prisma.user.findUnique({
+        where: { email },
+        select: { id: true, phone: true },
+      });
+      if (byEmail) {
+        if (mobile && !byEmail.phone) {
+          await this.prisma.user.updateMany({
+            where: { id: byEmail.id, phone: null },
+            data: { phone: mobile },
+          });
+        }
+        return byEmail.id;
+      }
+    }
+
+    const safeEmail = email ? await this.assignableEmail(email) : null;
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile ?? email ?? 'Wallet User',
+          phone: mobile,
+          email: safeEmail,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return created.id;
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err)) throw err;
+      if (mobile) {
+        const raced = await this.prisma.user.findFirst({
+          where: { phone: mobile },
+          select: { id: true },
+          orderBy: { createdAt: 'asc' },
+        });
+        if (raced) return raced.id;
+      }
+      if (email) {
+        const raced = await this.prisma.user.findUnique({
+          where: { email },
+          select: { id: true },
+        });
+        if (raced) return raced.id;
+      }
+      throw err;
+    }
+  }
+
+  private headerValue(req: Request, name: string): string {
+    const raw = req.headers[name];
+    return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? '';
+  }
+
+  /**
+   * User id for a contact/guest browser token — purchase-bound or user session.
+   */
+  private async guestUserId(req: Request): Promise<string | null> {
+    const token = this.headerValue(req, SEARCH_CREDIT_GUEST_HEADER);
+    if (!token || token.length > 128) return null;
+    const hash = hashGuestToken(token);
+    const bySession = await this.prisma.user.findUnique({
+      where: { contactSessionHash: hash },
+      select: { id: true },
+    });
+    if (bySession) return bySession.id;
+    const purchase = await this.prisma.searchCreditPurchase.findUnique({
+      where: { guestTokenHash: hash },
+      select: { userId: true },
+    });
+    return purchase?.userId ?? null;
   }
 
   /** `withProfile: false` skips the user-row lookup (admission doesn't need it). */
@@ -299,15 +508,15 @@ export class SearchCreditsService {
   }
 
   /**
-   * Lazy 24h refresh, run on the request that observes an expired window (no cron).
-   * One conditional write per IP per window; the guard makes concurrent resets safe.
+   * Lazy weekly refresh, run on the request that observes a prior IST week (no cron).
+   * One conditional write per IP per week; the guard makes concurrent resets safe.
    */
-  private async refreshExpiredFreeWindow(ipHash: string): Promise<void> {
+  private async refreshExpiredFreeWindow(
+    ipHash: string,
+    weekStart: Date,
+  ): Promise<void> {
     await this.prisma.searchIpQuota.updateMany({
-      where: {
-        ipHash,
-        windowStartedAt: { lte: new Date(Date.now() - FREE_SEARCH_WINDOW_MS) },
-      },
+      where: { ipHash, windowStartedAt: { lt: weekStart } },
       data: { freeUsed: 0, windowStartedAt: null },
     });
   }
@@ -369,15 +578,13 @@ export class SearchCreditsService {
           : 0,
       ]);
 
+    const now = new Date();
+    const weekStart = freeWeekStart(now);
     let settledFreeUsed = quota?.freeUsed ?? 0;
-    let windowStartedAt = quota?.windowStartedAt ?? null;
-    if (
-      windowStartedAt &&
-      Date.now() - windowStartedAt.getTime() >= FREE_SEARCH_WINDOW_MS
-    ) {
-      await this.refreshExpiredFreeWindow(identity.ipHash);
+    const windowStartedAt = quota?.windowStartedAt ?? null;
+    if (windowStartedAt && windowStartedAt < weekStart) {
+      await this.refreshExpiredFreeWindow(identity.ipHash, weekStart);
       settledFreeUsed = 0;
-      windowStartedAt = null;
     }
 
     const effectiveFreeUsed = settledFreeUsed + inflightFree;
@@ -386,11 +593,7 @@ export class SearchCreditsService {
       ...identity,
       freeUsed: Math.min(FREE_SEARCHES_PER_IP, effectiveFreeUsed),
       freeRemaining: Math.max(0, FREE_SEARCHES_PER_IP - effectiveFreeUsed),
-      freeResetsAt: windowStartedAt
-        ? new Date(
-            windowStartedAt.getTime() + FREE_SEARCH_WINDOW_MS,
-          ).toISOString()
-        : null,
+      freeResetsAt: nextFreeRefresh(now).toISOString(),
       paidBalance,
       totalPurchased: wallet?.totalPurchased ?? 0,
       pendingBonusCredits: wallet?.pendingBonusCredits ?? 0,
@@ -423,6 +626,7 @@ export class SearchCreditsService {
       const ip = resolveClientIp(input.req);
       return {
         userId: null,
+        guest: false,
         ip,
         ipHash: hashIp(ip),
         freeUsed: 0,
@@ -468,11 +672,12 @@ export class SearchCreditsService {
           ? 'PAID'
           : null;
     if (!source) {
+      const refreshAt = new Date(balance.freeResetsAt ?? nextFreeRefresh());
       throw new HttpException(
         {
           statusCode: 402,
           code: SEARCH_CREDITS_EXHAUSTED_CODE,
-          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR} — credits never expire.`,
+          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches. They refresh on ${formatFreeRefreshIst(refreshAt)}. Buy a credit pack now — ${CREDIT_PACK_QUANTITY} credits for ₹${CREDIT_PACK_PRICE_INR}, and they never expire.`,
           freeRemaining: 0,
           freeResetsAt: balance.freeResetsAt,
           paidBalance: balance.paidBalance,
@@ -510,8 +715,8 @@ export class SearchCreditsService {
       if (raced) return raced;
       throw err;
     }
-    // Off the hot path: record the IP label once, until its first window opens.
-    if (!balance.freeResetsAt) void this.ensureQuotaRow(balance);
+    // Off the hot path: record the IP label on the first search of a fresh week.
+    if (balance.freeUsed === 0) void this.ensureQuotaRow(balance);
     return {
       ...balance,
       requestId,
@@ -861,7 +1066,7 @@ export class SearchCreditsService {
       if (updated.count === 0) return 'SKIPPED';
       const now = new Date();
       await this.incrementFreeUsed(log.ipHash, now);
-      // Open the 24h window on the first settled search only.
+      // Open this IST week on the first settled search only.
       await this.prisma.searchIpQuota.updateMany({
         where: { ipHash: log.ipHash, windowStartedAt: null },
         data: { windowStartedAt: now },

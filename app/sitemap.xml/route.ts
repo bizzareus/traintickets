@@ -18,10 +18,8 @@ const baseUrl = getBaseUrl();
 export const dynamic = "force-static";
 
 export async function GET(): Promise<Response> {
-  const lastmod = new Date().toISOString();
   const entries = SITEMAP_BUCKETS.map(
-    (id) =>
-      `<sitemap><loc>${baseUrl}/sitemaps/${id}.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`,
+    (id) => `<sitemap><loc>${baseUrl}/sitemaps/${id}.xml</loc></sitemap>`,
   ).join("");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</sitemapindex>\n`;

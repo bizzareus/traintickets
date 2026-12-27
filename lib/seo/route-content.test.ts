@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getRouteData, getTopRoutes } from "./routes-db";
+import { getRouteData, getTopRoutes, listCuratedRouteSlugs } from "./routes-db";
 import { getRouteTrains } from "./route-content";
+import { getIndexedRoute, listIndexedRoutes } from "./route-timetable";
 
 test("route guides use actual stations and exclude trains missing the corridor", async () => {
   const route = await getRouteData("chennai", "bengaluru");
@@ -29,6 +30,21 @@ test("every published route has matching timetable data", async () => {
       assert.ok(train.distanceKm === null || train.distanceKm > 0);
     }
   }
+});
+
+test("route pages list every timetable train, not only the curated sample", async () => {
+  const route = await getRouteData("delhi", "mumbai");
+  assert.ok(route);
+  const trains = await getRouteTrains(route);
+  assert.ok(trains.length > route.trainNumbers.length);
+  assert.ok(trains.some((train) => train.number === "12952"));
+  assert.ok(trains.every((train) => train.durationMinutes > 0));
+
+  const indexed = listIndexedRoutes();
+  assert.ok(indexed.length > listCuratedRouteSlugs().length);
+  const surat = getIndexedRoute("vadodara", "surat");
+  assert.ok(surat && surat.trainCount >= 50);
+  assert.equal(getIndexedRoute("puri", "goa"), null);
 });
 
 test("route distance is measured between boarding and destination stations", async () => {

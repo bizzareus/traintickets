@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import {
   BadRequestException,
   Injectable,
@@ -11,22 +11,31 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { isURL } from 'class-validator';
+import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { PostHogAnalyticsService } from '../common/posthog-analytics.service';
+import { posthog } from '../instrument';
+import { METRIC } from '../common/metric-names';
 import {
   createMuzoboxClient,
   muzoboxAuthHeaders,
   type MuzoboxPaymentLink,
   type MuzoboxPaymentStatus,
 } from '../common/muzobox-client';
+import { isValidEmail, normalizeEmailInput } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
-import { SearchCreditsService, normalizePhone } from './search-credits.service';
+import {
+  SearchCreditsService,
+  hashGuestToken,
+  normalizePhone,
+} from './search-credits.service';
 import { hashIp, resolveClientIp } from './ip.util';
 import { renderSearchCreditsPurchaseEmail } from './search-credits-email';
 import {
   parseSearchCreditBonus,
   type SearchCreditOffer,
 } from './search-credits-bonus';
+import { verifyCreditCheckoutToken } from './credit-checkout-link';
 import {
   CREDIT_PACK_CURRENCY,
   CREDIT_PACK_PRICE_INR,
@@ -41,7 +50,7 @@ const newPurchaseRef = (): string =>
   `SC-${Date.now().toString(36).toUpperCase()}${randomUUID().slice(0, 4).toUpperCase()}`;
 
 /**
- * ₹100 / 100-credit pack checkout via the shared Muzobox proxy.
+ * ₹99 / 20-credit default pack checkout via the shared Muzobox proxy.
  * Browser callbacks/redirects are verification hints only; credits are
  * granted after server-to-server verification, atomically, exactly once.
  */
@@ -60,12 +69,6 @@ export class SearchCreditPurchasesService {
     this.muzobox = createMuzoboxClient(config);
   }
 
-  private async requireUserId(req: Request): Promise<string> {
-    const user = await this.credits.resolveUser(req);
-    if (!user) throw new UnauthorizedException('Sign in is required');
-    return user.userId;
-  }
-
   async createPurchase(
     req: Request,
     input: {
@@ -75,11 +78,28 @@ export class SearchCreditPurchasesService {
       posthogAnonDistinctId?: string;
     },
   ) {
-    const userId = await this.requireUserId(req);
-    const email = input.contactEmail?.trim() || null;
+    const emailRaw = input.contactEmail?.trim() || null;
+    const email = emailRaw ? normalizeEmailInput(emailRaw).toLowerCase() : null;
     const mobile = normalizePhone(input.contactMobile) || null;
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !isValidEmail(email)) {
       throw new BadRequestException('Enter a valid email address');
+    }
+    if (input.contactMobile?.trim() && !mobile) {
+      throw new BadRequestException('Enter a valid mobile number');
+    }
+    // Signed-in and returning guest browsers keep the account they already
+    // have. A new visitor must give a mobile so the credits have an owner.
+    const actor = await this.credits.resolveUser(req);
+    const holder = actor
+      ? { userId: actor.userId, needsSignIn: false }
+      : await this.ensureGuestHolder(mobile, email);
+    const guestToken = actor ? null : randomBytes(32).toString('base64url');
+    const userId = holder.userId;
+    if (guestToken) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { contactSessionHash: hashGuestToken(guestToken) },
+      });
     }
     const browserId = input.posthogDistinctId?.trim() || '';
     const { offer, variant } = await this.resolveOffer(
@@ -101,32 +121,103 @@ export class SearchCreditPurchasesService {
       orderBy: { createdAt: 'desc' },
     });
     if (recent?.payUrl) {
-      return this.toResponse({
-        payUrl: recent.payUrl,
-        purchaseRef: recent.purchaseRef,
-        amount: recent.amount,
-        creditQuantity: recent.creditQuantity,
-        bonusCredits: recent.bonusCredits,
-        bonusReason: recent.bonusReason,
-      });
+      if (guestToken) {
+        await this.prisma.searchCreditPurchase.update({
+          where: { id: recent.id },
+          data: { guestTokenHash: hashGuestToken(guestToken) },
+        });
+      }
+      return {
+        ...this.toResponse({
+          payUrl: recent.payUrl,
+          purchaseRef: recent.purchaseRef,
+          amount: recent.amount,
+          creditQuantity: recent.creditQuantity,
+          bonusCredits: recent.bonusCredits,
+          bonusReason: recent.bonusReason,
+        }),
+        ...(guestToken ? { guestToken, needsSignIn: holder.needsSignIn } : {}),
+      };
     }
 
-    return this.toResponse(
-      await this.startCheckout({
-        userId,
-        originIpHash: hashIp(resolveClientIp(req)),
-        email,
-        mobile,
-        offer,
-        posthogDistinctId: browserId || null,
-        pricingVariant: variant,
-      }),
-    );
+    const started = await this.startCheckout({
+      userId,
+      originIpHash: hashIp(resolveClientIp(req)),
+      email,
+      mobile,
+      offer,
+      posthogDistinctId: browserId || null,
+      pricingVariant: variant,
+      guestTokenHash: guestToken ? hashGuestToken(guestToken) : null,
+    });
+    return {
+      ...this.toResponse(started),
+      ...(guestToken ? { guestToken, needsSignIn: holder.needsSignIn } : {}),
+    };
   }
 
   /**
-   * Prices the experiment from the browser that saw the paywall.
-   * Without that id, the shared sale flag applies.
+   * New mobiles get a wallet user the browser can spend immediately via the
+   * guest/contact session token (no OTP). Email-only checkout is not enough —
+   * payment still needs a mobile for Muzobox.
+   */
+  private async ensureGuestHolder(
+    mobile: string | null,
+    email: string | null,
+  ): Promise<{ userId: string; needsSignIn: boolean }> {
+    if (!mobile) {
+      throw new BadRequestException('Enter a mobile number to pay');
+    }
+    const existing = await this.prisma.user.findFirst({
+      where: { phone: mobile },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (existing) return { userId: existing.id, needsSignIn: false };
+
+    const safeEmail = await this.unusedEmail(email);
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile,
+          phone: mobile,
+          email: safeEmail,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return { userId: created.id, needsSignIn: false };
+    } catch (err) {
+      if (!isPrismaUniqueViolation(err) || !safeEmail) throw err;
+      const created = await this.prisma.user.create({
+        data: {
+          name: mobile,
+          phone: mobile,
+          email: null,
+          passwordHash: null,
+          auth0Sub: null,
+        },
+        select: { id: true },
+      });
+      return { userId: created.id, needsSignIn: false };
+    }
+  }
+
+  private async unusedEmail(email: string | null): Promise<string | null> {
+    if (!email) return null;
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    return existing ? null : email;
+  }
+
+  /**
+   * Prices the multivariate experiment from the browser that saw the paywall.
+   * While that experiment is live, never fall through to `search-credits-bonus`
+   * (currently the ₹200 Year End pack) — that collapse makes every missed
+   * assignment look like control and wrecks experiment results.
    */
   private async resolveOffer(
     distinctId: string,
@@ -144,7 +235,20 @@ export class SearchCreditPurchasesService {
           variant: pricing.variant,
         };
       }
+      // Browser was in the experiment funnel but flag eval missed — catalog
+      // default, not the shared sale price.
+      return { offer: parseSearchCreditBonus(null), variant: null };
     }
+
+    const pricingLive = await this.analytics?.isFeatureFlagEnabled(
+      SEARCH_CREDITS_PRICING_FLAG_KEY,
+    );
+    // Only the shared sale applies when the experiment is explicitly off.
+    // `true` or unknown (PostHog blip) must not collapse onto the ₹200 sale.
+    if (pricingLive !== false) {
+      return { offer: parseSearchCreditBonus(null), variant: null };
+    }
+
     return {
       offer: parseSearchCreditBonus(
         await this.analytics?.getFeatureFlagPayload(
@@ -165,6 +269,7 @@ export class SearchCreditPurchasesService {
     creditQuantity: number;
     bonusCredits: number;
     bonusReason: string | null;
+    posthogDistinctId?: string | null;
   }) {
     return this.startCheckout({
       userId: anchor.userId,
@@ -177,6 +282,7 @@ export class SearchCreditPurchasesService {
         bonus: anchor.bonusCredits,
         reason: anchor.bonusReason ?? '',
       },
+      posthogDistinctId: anchor.posthogDistinctId ?? null,
     });
   }
 
@@ -188,6 +294,7 @@ export class SearchCreditPurchasesService {
     offer: SearchCreditOffer;
     posthogDistinctId?: string | null;
     pricingVariant?: string | null;
+    guestTokenHash?: string | null;
   }) {
     const { userId, email, mobile, offer } = input;
     const credits = offer.credits + offer.bonus;
@@ -207,6 +314,7 @@ export class SearchCreditPurchasesService {
         contactMobile: mobile,
         posthogDistinctId: input.posthogDistinctId || null,
         pricingVariant: input.pricingVariant || null,
+        guestTokenHash: input.guestTokenHash || null,
       },
     });
 
@@ -280,22 +388,32 @@ export class SearchCreditPurchasesService {
     }
   }
 
+  /**
+   * Email checkout. The link is a LastBerth URL; the Muzobox pay URL is
+   * returned only to the holder of the signed token, and only while pending.
+   */
+  async getEmailCheckout(purchaseRef: string, token: string) {
+    if (!verifyCreditCheckoutToken(purchaseRef, token)) {
+      throw new UnauthorizedException('Invalid payment link');
+    }
+    const purchase = await this.findPurchase(purchaseRef);
+    const status = await this.resolveStatus(purchase);
+    return {
+      ...status,
+      payUrl: status.status === 'PENDING' ? (purchase.payUrl ?? null) : null,
+    };
+  }
+
   async getStatus(purchaseRef: string, req?: Request) {
     const purchase = await this.findPurchase(purchaseRef);
     if (req) await this.assertOwner(purchase.userId, req);
-    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
-      return this.reverify(purchase);
-    }
-    return this.toStatus(purchase);
+    return this.resolveStatus(purchase);
   }
 
   async verify(purchaseRef: string, req: Request) {
     const purchase = await this.findPurchase(purchaseRef);
     await this.assertOwner(purchase.userId, req);
-    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
-      return this.reverify(purchase);
-    }
-    return this.toStatus(purchase);
+    return this.resolveStatus(purchase);
   }
 
   /** Provider callbacks are hints: re-read the stored payment server-side. */
@@ -339,6 +457,15 @@ export class SearchCreditPurchasesService {
     return { checked: pending.length, granted, failed };
   }
 
+  private resolveStatus(
+    purchase: Awaited<ReturnType<typeof this.findPurchase>>,
+  ) {
+    if (purchase.status === 'PENDING' && purchase.muzoboxPaymentId) {
+      return this.reverify(purchase);
+    }
+    return this.toStatus(purchase);
+  }
+
   private async findPurchase(purchaseRef: string) {
     const purchase = await this.prisma.searchCreditPurchase.findUnique({
       where: { purchaseRef },
@@ -348,7 +475,7 @@ export class SearchCreditPurchasesService {
   }
 
   private async assertOwner(ownerUserId: string, req: Request) {
-    const caller = await this.credits.resolveUser(req);
+    const caller = await this.credits.purchaseActor(req);
     if (!caller || caller.userId !== ownerUserId) {
       throw new UnauthorizedException(
         'This purchase belongs to another account',
@@ -445,30 +572,60 @@ export class SearchCreditPurchasesService {
     });
 
     if (!result.already) {
-      this.analytics?.capture(
-        'search_credits_purchase_completed',
-        {
-          purchase_ref: result.purchase.purchaseRef,
-          revenue: result.purchase.amount,
-          amount: result.purchase.amount,
-          currency: result.purchase.currency,
-          credits: result.purchase.creditQuantity,
-          bonus_credits: result.purchase.bonusCredits,
-          bonus_reason: result.purchase.bonusReason,
-          product: 'search_credits_pack',
-          ...(result.purchase.pricingVariant
-            ? {
-                $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
-                $feature_flag_response: result.purchase.pricingVariant,
-              }
-            : {}),
-        },
-        result.purchase.posthogDistinctId || result.purchase.userId,
-      );
+      this.capturePurchaseConversion(result.purchase);
+      posthog?.metrics.count(METRIC.SEARCH_CREDIT_PURCHASES);
       await this.sendPurchaseEmail(result.purchase);
     }
 
     return this.toStatus(result.purchase);
+  }
+
+  /**
+   * Attribute conversion + revenue to the browser person who saw the
+   * experiment. Falls back to the Auth0 user id only when the checkout
+   * request never sent a PostHog id (legacy / broken clients).
+   */
+  private capturePurchaseConversion(purchase: {
+    purchaseRef: string;
+    userId: string;
+    amount: number;
+    currency: string;
+    creditQuantity: number;
+    bonusCredits: number;
+    bonusReason: string | null;
+    posthogDistinctId: string | null;
+    pricingVariant: string | null;
+  }): void {
+    const distinctId = purchase.posthogDistinctId?.trim() || purchase.userId;
+    const properties = {
+      purchase_ref: purchase.purchaseRef,
+      $revenue: purchase.amount,
+      revenue: purchase.amount,
+      amount: purchase.amount,
+      currency: purchase.currency,
+      credits: purchase.creditQuantity,
+      bonus_credits: purchase.bonusCredits,
+      bonus_reason: purchase.bonusReason,
+      product: 'search_credits_pack',
+      verification_source: 'server_grant',
+      ...(purchase.pricingVariant
+        ? {
+            $feature_flag: SEARCH_CREDITS_PRICING_FLAG_KEY,
+            $feature_flag_response: purchase.pricingVariant,
+          }
+        : {}),
+    };
+    // Funnel metrics use checkout_completed; revenue dashboards use purchase_completed.
+    this.analytics?.capture(
+      'search_credits_checkout_completed',
+      properties,
+      distinctId,
+    );
+    this.analytics?.capture(
+      'search_credits_purchase_completed',
+      properties,
+      distinctId,
+    );
   }
 
   private async sendPurchaseEmail(

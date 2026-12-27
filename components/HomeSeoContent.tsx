@@ -9,10 +9,17 @@ import type { HomeStrings } from "@/lib/home/home-langs";
  * rich results. Internal links sit in a "See also" line so they stay consistent
  * across languages.
  */
-export function HomeSeoContent({ t }: { t: HomeStrings["seo"] }) {
+export function HomeSeoContent({
+  t,
+  lang = "en",
+}: {
+  t: HomeStrings["seo"];
+  lang?: string;
+}) {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    inLanguage: lang === "en" ? "en-IN" : `${lang}-IN`,
     mainEntity: t.faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
@@ -48,8 +55,15 @@ export function HomeSeoContent({ t }: { t: HomeStrings["seo"] }) {
             {t.linkChartTimes}
           </Link>
           {", "}
-          <Link href="/chart-vacancy" className="text-blue-600 hover:underline">
+          <Link
+            href={t.chartVacancyHref ?? "/chart-vacancy"}
+            className="text-blue-600 hover:underline"
+          >
             {t.linkChartVacancy}
+          </Link>
+          {", "}
+          <Link href="/routes" className="text-blue-600 hover:underline">
+            {t.linkRoutes}
           </Link>
           {", "}
           <Link href="/glossary" className="text-blue-600 hover:underline">

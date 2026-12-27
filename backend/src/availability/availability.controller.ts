@@ -29,6 +29,7 @@ import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
 import { ChartAlertRefundsService } from '../chart-alert-payments/chart-alert-refunds.service';
 import { Throttle } from '@nestjs/throttler';
 import { JourneyRequestDto } from './journey.dto';
+import { ChartAlertPhoneCallGate } from './chart-alert-phone-call-gate';
 
 type NormalizedJourneyCreate = {
   trainNumber: string;
@@ -40,6 +41,7 @@ type NormalizedJourneyCreate = {
   stationCodesToMonitor?: string[];
   email?: string;
   mobile?: string;
+  phoneCallConsent?: boolean;
   trainStartDate?: string;
   /** Frontend snapshot; required and validated by the subscription endpoint. */
   chartTimeLocal?: string;
@@ -58,6 +60,7 @@ function normalizeJourneyCreateParams(
   stationCodesToMonitor?: string[],
   email?: string,
   mobile?: string,
+  phoneCallConsent?: boolean,
   trainStartDate?: string,
   chartTimeLocal?: string,
   chartOneDayOffset?: number,
@@ -83,6 +86,7 @@ function normalizeJourneyCreateParams(
         : undefined,
     email: email ? String(email).trim() : undefined,
     mobile: mobile ? String(mobile).trim() : undefined,
+    phoneCallConsent: Boolean(phoneCallConsent),
     trainStartDate: trainStartDate ? String(trainStartDate).trim() : undefined,
     chartTimeLocal,
     chartOneDayOffset,
@@ -101,6 +105,7 @@ export class AvailabilityController {
     private config: ConfigService,
     @Optional() private notification?: NotificationService,
     @Optional() private refunds?: ChartAlertRefundsService,
+    @Optional() private phoneCalls?: ChartAlertPhoneCallGate,
   ) {}
 
   /**
@@ -312,6 +317,7 @@ export class AvailabilityController {
       stationCodesToMonitor,
       undefined,
       undefined,
+      undefined,
       trainStartDate,
     );
     if (
@@ -370,6 +376,7 @@ export class AvailabilityController {
       stationCodesToMonitor,
       email,
       mobile,
+      phoneCallConsent,
       trainStartDate,
       paymentRef,
       chartTimeLocal,
@@ -387,6 +394,7 @@ export class AvailabilityController {
       stationCodesToMonitor,
       email,
       mobile,
+      phoneCallConsent,
       trainStartDate,
       chartTimeLocal,
       chartOneDayOffset,
@@ -447,11 +455,24 @@ export class AvailabilityController {
         message: 'email format is invalid',
       });
     }
+    if (!(await this.phoneCalls?.allowed(normalized.email))) {
+      normalized.phoneCallConsent = false;
+    }
     if (normalized.mobile && !isValidIndianMobile(normalized.mobile)) {
       errors.push({
         code: 'INVALID_MOBILE',
         message:
           'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9',
+      });
+    }
+    if (
+      normalized.phoneCallConsent &&
+      !isValidIndianMobile(normalized.mobile)
+    ) {
+      errors.push({
+        code: 'PHONE_CALL_CONSENT_REQUIRES_MOBILE',
+        message:
+          'A valid 10-digit Indian mobile number is required to receive a phone call',
       });
     }
     if (errors.length > 0) {
@@ -776,7 +797,7 @@ export class AvailabilityController {
   ) {
     assertAdminAuth({ headerPw: pw, req });
     const hoursNum = hours ? Number.parseInt(hours, 10) : 24;
-    return this.journeyTask.resendFailedWhatsAppNotifications(hoursNum);
+    return this.journeyTask.resendFailedNotifications(hoursNum);
   }
 
   @Post('tatkal-alert')
@@ -851,7 +872,7 @@ export class AvailabilityController {
       displayTatkalDate = targetDate.toISOString().slice(0, 10);
     }
 
-    let notificationResult = { emailSent: false, whatsappSent: false };
+    let notificationResult = { emailSent: false };
     if (this.notification) {
       notificationResult = await this.notification.sendTatkalAlertConfirmation({
         email: em,

@@ -1,6 +1,6 @@
 ---
 title: "Tejas Express: India's Private Train — Fares & Booking"
-description: "Tejas Express is India's first IRCTC-run 'private' train, with dynamic fares and no Tatkal or concession quota. Full guide to timings, routes, fares, and booking rules."
+description: "Tejas Express is India's IRCTC-run train with dynamic fares and no Tatkal or concession quota. Full guide to 2026 timings, routes, fares & booking rules."
 date: "2026-07-02"
 updated: "2026-07-17"
 tags:

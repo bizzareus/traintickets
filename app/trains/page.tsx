@@ -3,14 +3,47 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { getTrains, type TrainCatalogType } from "@/lib/trainCatalog";
 import {
+  TRAIN_FAMILY_HUBS,
+  listTrainFamilyRows,
+} from "@/lib/seo/train-family-hubs";
+import {
   getTopTrainSlugs,
   getTrainIndex,
   parseTrainNumberFromParam,
 } from "@/lib/trainSlug";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
+import { chunkArray } from "@/lib/utils";
 
 export const dynamic = "force-static";
+
+const NAMED_EXPRESS_GUIDES = [
+  {
+    href: "/blog/sachkhand-express-route-timings-booking-rules",
+    title: "Sachkhand Express",
+    detail: "12715/12716 · Nanded to Amritsar",
+  },
+  {
+    href: "/blog/mandovi-express-route-timings-booking-rules",
+    title: "Mandovi Express",
+    detail: "10103/10104 · Mumbai to Madgaon",
+  },
+  {
+    href: "/blog/netaji-express-route-timings-booking-rules",
+    title: "Netaji Express",
+    detail: "12311/12312 · Howrah to Kalka",
+  },
+  {
+    href: "/blog/amritha-express-route-timings-booking-rules",
+    title: "Amritha Express",
+    detail: "16343/16344 · Trivandrum to Rameswaram",
+  },
+  {
+    href: "/blog/chetak-express-chart-route-timings",
+    title: "Chetak Express chart",
+    detail: "20473/20474 · Delhi to Udaipur",
+  },
+] as const;
 
 const CATEGORIES: ReadonlyArray<{
   type: TrainCatalogType;
@@ -51,12 +84,16 @@ const CATEGORIES: ReadonlyArray<{
 export const metadata: Metadata = buildPageMetadata({
   title: "Indian Railways Trains Directory & Schedules",
   description:
-    "Browse Indian Railways trains by category including Vande Bharat, Rajdhani, Shatabdi, Garib Rath, and festival specials with timetables and chart times.",
+    "Browse Vande Bharat, Rajdhani, Shatabdi, Humsafar, Duronto, Tejas, and Amrit Bharat trains with timetables and chart times.",
   canonical: "/trains",
 });
 
 export default function TrainsDirectoryPage() {
   const baseUrl = getBaseUrl();
+  const familyCards = TRAIN_FAMILY_HUBS.map((hub) => ({
+    hub,
+    count: listTrainFamilyRows(hub.slug).length,
+  }));
   const canonicalUrl = `${baseUrl}/trains`;
   const trainIndex = getTrainIndex();
   const topTrains = getTopTrainSlugs(36)
@@ -80,6 +117,8 @@ export default function TrainsDirectoryPage() {
     description:
       "Directory of Indian Railways train categories, timetables, station halts, and chart preparation times.",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: CATEGORIES.length,
@@ -151,6 +190,50 @@ export default function TrainsDirectoryPage() {
             })}
           </div>
 
+          <h2 className="mt-8 text-lg font-bold text-slate-900">
+            More train families
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {familyCards.map(({ hub, count }) => (
+              <Link
+                key={hub.slug}
+                href={`/trains/${hub.slug}`}
+                className="group rounded-xl border border-slate-200 bg-slate-50/70 p-5 transition hover:border-blue-300 hover:bg-white hover:shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-700">
+                    {hub.name}
+                  </h3>
+                  <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                    {count} trains
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-slate-600">{hub.description}</p>
+              </Link>
+            ))}
+          </div>
+
+          <h2 className="mt-8 text-lg font-bold text-slate-900">
+            Named express guides
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {NAMED_EXPRESS_GUIDES.map((guide) => (
+              <li key={guide.href}>
+                <Link
+                  href={guide.href}
+                  className="block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-blue-300"
+                >
+                  <span className="font-semibold text-slate-900">
+                    {guide.title}
+                  </span>
+                  <span className="mt-1 block text-sm text-slate-500">
+                    {guide.detail}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
           <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-5 text-sm font-semibold">
             <Link
               href="/special-trains"
@@ -181,25 +264,32 @@ export default function TrainsDirectoryPage() {
             Select a train to view its full route, station stops, and chart
             preparation schedule.
           </p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {topTrains.map((train) => (
-              <li key={train.slug}>
-                <Link
-                  href={`/trains/${train.slug}`}
-                  className="block rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-blue-300 hover:bg-white"
-                >
-                  <div className="text-sm font-bold text-slate-900">
-                    {train.trainName} ({train.trainNumber})
-                  </div>
-                  {train.originStation && train.destinationStation ? (
-                    <div className="mt-1 text-xs text-slate-600">
-                      {train.originStation} → {train.destinationStation}
-                    </div>
-                  ) : null}
-                </Link>
-              </li>
+          <div className="mt-5 space-y-3">
+            {chunkArray(topTrains, 30).map((chunk, chunkIdx) => (
+              <ul
+                key={chunk[0]?.trainNumber ?? chunkIdx}
+                className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                {chunk.map((train) => (
+                  <li key={train.slug}>
+                    <Link
+                      href={`/trains/${train.slug}`}
+                      className="block rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-blue-300 hover:bg-white"
+                    >
+                      <div className="text-sm font-bold text-slate-900">
+                        {train.trainName} ({train.trainNumber})
+                      </div>
+                      {train.originStation && train.destinationStation ? (
+                        <div className="mt-1 text-xs text-slate-600">
+                          {train.originStation} → {train.destinationStation}
+                        </div>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </section>
       </div>
     </div>

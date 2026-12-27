@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { cache as reactCache } from "react";
 import { clearQualityCaches } from "./blog-quality";
+import { prepareBlogMarkdown, resolveBlogSources } from "./blog-seo";
 const cache =
   reactCache || (<T extends (...args: unknown[]) => unknown>(fn: T): T => fn);
 
@@ -29,16 +30,28 @@ export type FaqEntry = {
 };
 
 /**
+ * Matches FAQ section H2 headings across English and supported regional
+ * editions (hi, mr, bn, ta, te, ml) for both FAQPage JSON-LD extraction and
+ * mid-article CTA placement.
+ */
+export const FAQ_HEADING_PATTERN =
+  /faq|common.*question|frequently asked questions|booking questions, answered|अक्सर पूछे जाने वाले|वारंवार विचारले जाणारे|সাধারণ জিজ্ঞাস|அடிக்கடி கேட்கப்படும்|తరచుగా అడిగే|സാധാരണയായി ചോദിക്കുന്ന|प्रश्नों के उत्तर|प्रश्न, उत्तरले|প্রশ্নের উত্তর|கேள்விகள்|ప్రశ్నలు|ചോദ്യങ്ങൾ/i;
+
+export function isFaqHeadingLine(line: string): boolean {
+  const trimmed = line.trim();
+  return /^##\s+/.test(trimmed) && FAQ_HEADING_PATTERN.test(trimmed);
+}
+
+/**
  * Extracts FAQ question/answer pairs from blog markdown content.
- * Looks for H3 headings (### ) within an FAQ section (identified by an H2
- * containing "FAQ" or "Common Booking Questions"). Each H3 is treated as a
- * question, and all text until the next heading or section break is the answer.
+ * Looks for H3 headings (### ) within an FAQ section (identified via
+ * `isFaqHeadingLine`). Each H3 is treated as a question, and all text until
+ * the next heading or section break is the answer.
  */
 export function parseFaqFromMarkdown(markdown: string): FaqEntry[] {
   const lines = markdown.split("\n");
   const entries: FaqEntry[] = [];
 
-  // Find the FAQ section start (H2 containing "FAQ" or "Common Booking Questions")
   let inFaqSection = false;
   let currentQuestion: string | null = null;
   let currentAnswerLines: string[] = [];
@@ -58,15 +71,15 @@ export function parseFaqFromMarkdown(markdown: string): FaqEntry[] {
     const trimmed = line.trim();
 
     // Detect FAQ section start
-    if (/^## /.test(trimmed) && /faq|common.*question/i.test(trimmed)) {
+    if (isFaqHeadingLine(trimmed)) {
       inFaqSection = true;
       continue;
     }
 
     if (!inFaqSection) continue;
 
-    // End of FAQ section (another H2 or horizontal rule followed by H2)
-    if (/^## /.test(trimmed) && !/faq|common.*question/i.test(trimmed)) {
+    // End of FAQ section (another H2)
+    if (/^##\s+/.test(trimmed) && !FAQ_HEADING_PATTERN.test(trimmed)) {
       flushEntry();
       break;
     }
@@ -128,15 +141,19 @@ function normalizeTags(raw: unknown): string[] {
   return out;
 }
 
-function estimateReadingTimeMinutes(markdown: string): number {
+export function countMarkdownWords(markdown: string): number {
   const text = markdown
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`[^`]*`/g, " ")
-    .replace(/[#>*_[\](){}/\\|~-]/g, " ")
+    .replace(/[#>*_[\](){}/\\|~`-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  if (!text) return 1;
-  const words = text.split(" ").filter(Boolean).length;
+  if (!text) return 0;
+  return text.split(" ").filter(Boolean).length;
+}
+
+function estimateReadingTimeMinutes(markdown: string): number {
+  const words = countMarkdownWords(markdown);
   return Math.max(1, Math.round(words / 200));
 }
 
@@ -156,7 +173,9 @@ function parseMetaFromMatter(
   const date = ymdOrNull(data.date) ?? "1970-01-01";
   const updated = ymdOrNull(data.updated);
   const tags = normalizeTags(data.tags);
-  const sources = Array.isArray(data.sources) ? data.sources.map(String) : [];
+  const sources = resolveBlogSources(
+    Array.isArray(data.sources) ? data.sources.map(String) : [],
+  );
   const readingTimeMinutes = estimateReadingTimeMinutes(content);
   return {
     slug,
@@ -266,7 +285,7 @@ export const getBlogPost = cache(
       data as Record<string, unknown>,
       content,
     );
-    const post: BlogPost = { ...meta, content };
+    const post: BlogPost = { ...meta, content: prepareBlogMarkdown(content) };
     postCache.set(key, post);
     return post;
   },

@@ -1,15 +1,15 @@
 # Booking regression checks
 
-## Before pushing
+## Run on demand
 
 ```sh
 npm --prefix backend run test:booking && npm run test:booking:unit
 ```
 
-The pre-push hook runs these fast suites after the existing backend build:
-backend booking and logging tests, the real Nest HTTP contract tests, and
-frontend selection/sorting tests. Browser E2E does **not** run locally anymore;
-to run it on demand use:
+Overall test commands and the pre-push hook skip booking checks. Run the
+dedicated booking scripts when you want them: backend booking and logging
+tests, the real Nest HTTP contract tests, and frontend selection/sorting
+tests. Browser E2E does **not** run locally anymore; to run it on demand use:
 
 ```sh
 npm run test:booking:e2e
@@ -81,8 +81,7 @@ payment callbacks from posting twice; ntfy's sequence ID groups HTTP retries
 into the same notification. Failed deliveries can retry on subsequent payment
 callbacks or status checks.
 
-Customer booking payment/confirmation WhatsApp messages are paused. The admin
-customer-notification form sends email only.
+The admin customer-notification form sends email only.
 
 ## PostgreSQL integration
 

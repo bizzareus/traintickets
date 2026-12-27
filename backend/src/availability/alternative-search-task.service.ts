@@ -120,7 +120,7 @@ export class AlternativeSearchTaskService {
    * 1. Search candidate trains via BookingV2Service.findBestTrainCandidates
    * 2. Exclude original trainNumber
    * 3. Filter candidates to full-journey confirmed paths
-   * 4. Send follow-up WhatsApp & Email alerts if matching alternatives are found
+   * 4. Send follow-up email alerts if matching alternatives are found
    */
   async processTask(taskId: string): Promise<boolean> {
     const task = await this.prisma.alternativeSearchTask.findUnique({
@@ -207,8 +207,7 @@ export class AlternativeSearchTaskService {
         status: 'completed',
         processedAt: new Date(),
         lockedAt: null,
-        notificationSent:
-          notificationResult.whatsappSent || notificationResult.emailSent,
+        notificationSent: notificationResult.emailSent,
         resultPayload: {
           candidatesEvaluated: candidates.length,
           matches: matchingAlternatives.length,

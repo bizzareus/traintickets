@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  alternatePathConnectingTrains,
   alternatePathLongRealtimeChain,
   alternatePathMiddleChainUnavailable,
   alternatePathMultiClassConfirmed,
@@ -160,6 +161,67 @@ test.describe("booking v2 (mocked API)", () => {
     // Two Book buttons — one per class option
     const bookLinks = dialog.getByRole("link", { name: /Book/ });
     await expect(bookLinks).toHaveCount(2);
+  });
+
+  test("alternate path: connecting trains group each train's segments into one ticket", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await installBookingV2Mocks(page, {
+      trains: [
+        {
+          ...DEFAULT_TRAIN,
+          availabilityCache: {
+            SL: {
+              availabilityDisplayName: "WL 15",
+              railDataStatus: "WL 15",
+              fare: "1200",
+            },
+            "3A": {
+              availabilityDisplayName: "WL 20",
+              railDataStatus: "WL 20",
+              fare: "2800",
+            },
+          },
+        },
+      ],
+      alternatePaths: () => alternatePathConnectingTrains(),
+    });
+    await page.goto("/");
+    // The station field is controlled. Wait until hydration accepts input so
+    // the first fill is not reset before the suggest request fires.
+    const from = page.getByLabel("From", { exact: true });
+    await expect(async () => {
+      await from.fill("x");
+      await expect(from).toHaveValue("x", { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+    await from.fill("");
+    await selectDefaultRoute(page);
+    await page.getByRole("button", { name: "Search trains" }).click();
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByText("Combined ticket", { exact: true }),
+    ).toHaveCount(0);
+    for (const label of ["A-B", "B-C", "C-D", "D-E"]) {
+      await expect(dialog.getByText(label, { exact: true })).toHaveCount(0);
+    }
+    await expect(dialog.getByText("BNRS AMRITBHARAT")).toBeVisible();
+    await expect(dialog.getByText("KARNATAKA EXP")).toBeVisible();
+    await expect(dialog.getByText("22590")).toBeVisible();
+    await expect(dialog.getByText("12627")).toBeVisible();
+    await expect(dialog.getByText("2 tickets on this train")).toHaveCount(2);
+    await expect(dialog.getByText("HDP → BSL", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("BSL → NGP", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("HDP → MMR", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("MMR → BSL", { exact: true })).toBeVisible();
+    await expect(
+      dialog.getByText("Layover: 2h at BSL", { exact: true }),
+    ).toBeVisible();
+    await expect(dialog.getByText(/Leg \d+ of \d+/i)).toHaveCount(0);
+    await expect(dialog.getByRole("link", { name: /Book/ })).toHaveCount(2);
+    await expect(dialog.getByText("Not Available")).toHaveCount(2);
   });
 
   test("alternate path: two confirmed segments (short positive)", async ({

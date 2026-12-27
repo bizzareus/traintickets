@@ -124,6 +124,14 @@ describe('chart subscription persistence', () => {
       ),
     );
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(prisma.journeyMonitorContact.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        journeyRequestId: 'journey-rjy',
+        email: 'test@example.com',
+        phoneCallConsent: false,
+        phoneCallConsentAt: null,
+      }),
+    });
     expect(
       chartTime.getChartTimesWithSecondChartForTrain,
     ).not.toHaveBeenCalled();

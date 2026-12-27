@@ -1,11 +1,10 @@
 import type { BestTrainCandidateResult } from '../../booking-v2/booking-v2.service';
 import {
-  buildRefundWhatsappLine,
   escapeHtml,
   buildIrctcUrl,
+  buildRefundRequestUrl,
   renderRefundBannerHtml,
-  formatJourneyDateReadable,
-  to12HourTime,
+  renderRefundRequestHtml,
   type RefundInfo,
 } from '../notification.helpers';
 
@@ -22,6 +21,9 @@ export function renderNoSeatsEmailHtml(params: {
   unsubscribeUrl?: string;
   refundInfo?: RefundInfo | null;
   chartPreparationText?: string;
+  trainNumber?: string;
+  email?: string | null;
+  paymentRef?: string | null;
 }): string {
   const {
     trainLabel,
@@ -113,6 +115,20 @@ export function renderNoSeatsEmailHtml(params: {
   const searchHref =
     params.searchUrl ||
     `https://lastberth.com/search?from=${encodeURIComponent(fromCode)}&to=${encodeURIComponent(toCode)}&date=${encodeURIComponent(date)}`;
+  const refundAlreadyHandled =
+    params.refundInfo?.outcome === 'succeeded' ||
+    params.refundInfo?.outcome === 'pending';
+  const refundRequestHtml =
+    !refundAlreadyHandled && params.trainNumber
+      ? renderRefundRequestHtml(
+          buildRefundRequestUrl({
+            trainNumber: params.trainNumber,
+            journeyDate: date,
+            email: params.email,
+            paymentRef: params.paymentRef,
+          }),
+        )
+      : '';
 
   return `<!DOCTYPE html>
 <html>
@@ -127,6 +143,7 @@ export function renderNoSeatsEmailHtml(params: {
     ${alternativesHtml}
     <p style="margin:16px 0 16px 0;">Look for alternate trains available for your journey:</p>
     <a href="${searchHref}" style="display:inline-block;padding:10px 20px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:8px;font-weight:500;">Find Alternate Trains</a>
+    ${refundRequestHtml}
   </div>
   <p style="margin:24px 0 0 0; font-size:11px; color:#94a3b8; text-align:center;">You received this because you asked LastBerth to monitor seat availability.${
     params.unsubscribeUrl
@@ -247,129 +264,4 @@ export function renderAlternativeTrainsEmailHtml(params: {
   }</p>
 </body>
 </html>`;
-}
-
-export function buildNoSeatsWhatsAppText(params: {
-  trainLabel: string;
-  routeDisplay?: string;
-  journeyDateReadable?: string;
-  alternativeTrains?: BestTrainCandidateResult[];
-  fromCode: string;
-  toCode: string;
-  date: string;
-  searchUrl?: string;
-  refundInfo?: RefundInfo | null;
-  chartTime?: string;
-}): string {
-  const {
-    trainLabel,
-    journeyDateReadable,
-    fromCode,
-    toCode,
-    date,
-    searchUrl,
-    refundInfo,
-    chartTime,
-  } = params;
-
-  const targetSearchUrl =
-    searchUrl ||
-    `https://lastberth.com/search?from=${encodeURIComponent(fromCode)}&to=${encodeURIComponent(toCode)}&date=${encodeURIComponent(date)}`;
-
-  const formattedChartTime = to12HourTime(chartTime);
-  const headerLine = formattedChartTime
-    ? `*${trainLabel} Chart Alert : ${formattedChartTime}* 🔔`
-    : `*${trainLabel} Chart Alert* 🔔`;
-
-  const fromStation = (fromCode ?? '').trim().toUpperCase();
-  const toStation = (toCode ?? '').trim().toUpperCase();
-  const journeyDateText =
-    journeyDateReadable || (date ? formatJourneyDateReadable(date) : '');
-
-  const refundLine = buildRefundWhatsappLine(refundInfo);
-
-  const lines: string[] = [
-    headerLine,
-    '',
-    `No Tickets Found from ${fromStation} > ${toStation}`,
-    `Date: ${journeyDateText}`,
-  ];
-
-  if (refundLine) {
-    lines.push(refundLine);
-  }
-
-  lines.push('');
-  lines.push('Look for other trains which have confirmed tickets - ');
-  lines.push(targetSearchUrl);
-
-  return lines.join('\n').trim();
-}
-
-export function buildAlternativeTrainsWhatsAppText(params: {
-  originalTrainLabel: string;
-  routeDisplay: string;
-  journeyDateReadable: string;
-  journeyDateStr: string;
-  fromStationCode: string;
-  toStationCode: string;
-  alternativeTrains: BestTrainCandidateResult[];
-  stationNameMap: Map<string, string>;
-}): string {
-  const {
-    originalTrainLabel,
-    routeDisplay,
-    journeyDateReadable,
-    alternativeTrains,
-    stationNameMap,
-  } = params;
-
-  const lines: string[] = [
-    '*LastBerth Alternative Train Alert* 🔔',
-    `Full-journey confirmed tickets are available on another train for your route:`,
-    '',
-    `Requested Train: ${originalTrainLabel}`,
-    `Route: ${routeDisplay}`,
-    `Date: ${journeyDateReadable}`,
-    '',
-  ];
-
-  alternativeTrains.slice(0, 5).forEach((alt, idx) => {
-    const train = alt.train;
-    const trainLabel = [train.trainNumber, train.trainName]
-      .filter(Boolean)
-      .join(' ');
-    lines.push(`Option ${idx + 1}: ${trainLabel}`);
-
-    const confirmedLegs = alt.alternatePath.legs.filter(
-      (l) => l.segmentKind === 'confirmed',
-    );
-    for (const leg of confirmedLegs) {
-      const segFrom = leg.from;
-      const segTo = leg.to;
-      const fromName = stationNameMap.get(segFrom.toUpperCase()) ?? segFrom;
-      const toName = stationNameMap.get(segTo.toUpperCase()) ?? segTo;
-      const legRoute = `${segFrom} - ${fromName} → ${leg.to} - ${toName}`;
-      const classTag = leg.travelClass ?? '3A';
-      const availTag =
-        leg.availabilityDisplayName || leg.railDataStatus || 'Available';
-      const priceStr = leg.fare != null ? `approx ₹${leg.fare}` : '';
-      const segBookUrl = buildIrctcUrl({
-        fromStationCode: segFrom,
-        toStationCode: segTo,
-        trainNumber: train.trainNumber,
-        classCode: classTag,
-      });
-
-      lines.push(`Ticket [${classTag}] | ${availTag}`);
-      lines.push(legRoute);
-      if (priceStr) lines.push(priceStr);
-      lines.push(`Book on IRCTC: ${segBookUrl}`);
-    }
-    lines.push('');
-  });
-
-  lines.push('Track live seat updates anytime on LastBerth! 🚄');
-
-  return lines.join('\n').trim();
 }

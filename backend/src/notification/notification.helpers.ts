@@ -50,6 +50,28 @@ export type RefundInfo = {
   refundId?: string;
 };
 
+/** Prefill the public refund form so customers don't retype train, date, email, or txn. */
+export function buildRefundRequestUrl(params: {
+  trainNumber: string;
+  journeyDate: string;
+  email?: string | null;
+  paymentRef?: string | null;
+}): string {
+  const refundQuery = new URLSearchParams({
+    train: params.trainNumber,
+    date: params.journeyDate.slice(0, 10),
+  });
+  if (params.email?.trim()) refundQuery.set('email', params.email.trim());
+  if (params.paymentRef?.trim()) {
+    refundQuery.set('txn', params.paymentRef.trim());
+  }
+  return `https://lastberth.com/refund?${refundQuery.toString()}`;
+}
+
+export function renderRefundRequestHtml(refundUrl: string): string {
+  return `<p style="margin:16px 0 0 0;font-size:14px;line-height:1.6;color:#0f172a;">If you want to raise a refund request, you can do this via <a href="${escapeHtml(refundUrl)}" style="color:#2563eb;">${escapeHtml(refundUrl)}</a>.</p>`;
+}
+
 /** True only when every leg from→to is covered by a ticket (no gaps). */
 export function isEndToEndJourneyConfirmed(params: {
   fromStationCode: string;
@@ -84,17 +106,6 @@ export function renderRefundBannerHtml(refund?: RefundInfo | null): string {
   </div>`;
 }
 
-/** Shared refund line for WhatsApp text (empty when no refund). */
-export function buildRefundWhatsappLine(refund?: RefundInfo | null): string {
-  if (!refund?.attempted || refund.outcome === 'skipped') return '';
-  const amount = refund.amount != null ? `₹${refund.amount}` : '₹5';
-  if (refund.outcome === 'succeeded')
-    return `✅ Refund issued: ${amount}${refund.refundId ? ` (ID ${refund.refundId})` : ''}. Reflects in 5-7 business days.`;
-  if (refund.outcome === 'pending')
-    return `Refund initiated: ${amount} — confirmation shortly.`;
-  return `Refund attempted but failed — we’ll retry automatically.`;
-}
-
 /**
  * Normalize mobile numbers to Indian E.164 format (e.g. +91 92053 69633).
  * Handles:
@@ -121,18 +132,6 @@ export function normalizeE164Mobile(phone: string): string {
     return digits;
   }
   return digits;
-}
-
-/**
- * Extract the short code from a `https://lastberth.com/s/<code>` short URL,
- * for MSG91 templates that embed the `/s/` prefix and take only the code as
- * a body variable. Passes anything else through unchanged.
- */
-export function toShortLinkCode(url: string | null | undefined): string {
-  const trimmed = String(url ?? '').trim();
-  if (!trimmed) return 'N/A';
-  const match = /\/s\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/.exec(trimmed);
-  return match?.[1] ?? trimmed;
 }
 
 export function ordinalEnglish(day: number): string {
@@ -231,18 +230,23 @@ export function to12HourTime(input?: string | null): string {
 /**
  * Clean up availability text (e.g. CURR_AVL 26, AVAILABLE-0004) to user-friendly seat count like "4 Seats" or "26 Seats".
  */
-export function formatAvailabilitySeats(raw?: string): string {
-  if (!raw) return '';
+export function parseAvailabilitySeatCount(raw?: string): number | null {
+  if (!raw) return null;
   const trimmed = raw.trim();
   const match =
-    trimmed.match(/(?:AVAILABLE|CURR_AVBL|CURR_AVL|AVBL)[-\s]*0*(\d+)/i) ||
+    trimmed.match(/(?:AVAILABLE|CURR_AVBL|CURR_AVL|AVBL|AVL)[-\s]*0*(\d+)/i) ||
     trimmed.match(/^(\d+)\s*seats?/i) ||
     trimmed.match(/^(\d+)$/);
-  if (match) {
-    const count = Number(match[1]);
-    return `${count} ${count === 1 ? 'Seat' : 'Seats'}`;
-  }
-  return trimmed;
+  if (!match) return null;
+  const count = Number(match[1]);
+  return Number.isFinite(count) ? count : null;
+}
+
+export function formatAvailabilitySeats(raw?: string): string {
+  if (!raw) return '';
+  const count = parseAvailabilitySeatCount(raw);
+  if (count == null) return raw.trim();
+  return `${count} ${count === 1 ? 'Seat' : 'Seats'}`;
 }
 
 export function normalizeIrctcTimeDisplay(t: unknown): string {

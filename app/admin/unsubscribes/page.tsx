@@ -149,9 +149,9 @@ export default function AdminUnsubscribesPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Unsubscribes</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Users who have opted out of all email and WhatsApp notifications.
-            The chart-notification cron JOINs against this list, so contacts
-            here will never have their tasks picked up.
+            Users who have opted out of email notifications. The
+            chart-notification cron JOINs against this list, so contacts here
+            will never have their tasks picked up.
           </p>
         </div>
         <button
