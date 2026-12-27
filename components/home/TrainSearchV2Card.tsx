@@ -893,15 +893,15 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
       <li
         ref={cardRef}
         onClick={handleCardClick}
-        className="group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:p-5"
+        className="group relative cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2.5 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:px-3.5 sm:py-3"
       >
-        <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-2.5 sm:gap-3 md:flex-row md:items-center">
           {/* Left Section: Train Info, Train Schedule CTA, Timing, Route Stations */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pb-1">
               <h2
                 ref={trainTitleRef}
-                className="min-w-0 flex-1 basis-0 truncate text-sm font-semibold leading-tight text-slate-900 transition-colors group-hover:text-blue-600 sm:text-lg sm:font-bold"
+                className="min-w-0 flex-1 basis-0 truncate text-sm font-semibold leading-tight text-slate-900 transition-colors group-hover:text-blue-600 sm:text-[15px] sm:font-bold"
               >
                 {trainTitle}
               </h2>
@@ -933,10 +933,10 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
             </div>
 
             {/* Timing & Route Row (Skyscanner Style: Departure -> Duration -> Arrival) */}
-            <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
+            <div className="mt-1 flex items-center justify-between gap-2 text-slate-700 sm:gap-4">
               {/* Departure */}
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                <span className="text-sm font-bold leading-tight text-slate-900 sm:text-base">
                   {formatTimeAmPm(train.departureTime) ?? "—"}
                 </span>
                 <span
@@ -958,7 +958,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <span className="text-[11px] font-medium text-slate-400 sm:text-xs">
                   {formatDurationMinutes(train.duration)}
                 </span>
-                <div className="relative my-1 flex w-16 items-center justify-center sm:w-28">
+                <div className="relative my-0.5 flex w-16 items-center justify-center sm:w-24">
                   <div className="h-0.5 w-full bg-slate-200" />
                   <span className="absolute bg-white px-1 text-[10px] text-slate-400">
                     {copy.direct}
@@ -968,7 +968,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
 
               {/* Arrival */}
               <div className="flex min-w-0 flex-1 flex-col items-end text-right">
-                <span className="text-base font-bold leading-tight text-slate-900 sm:text-xl">
+                <span className="text-sm font-bold leading-tight text-slate-900 sm:text-base">
                   {formatTimeAmPm(train.arrivalTime) ?? "—"}
                 </span>
                 <span
@@ -988,7 +988,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
 
             {/* Live percentage of completion bar */}
             {loading && (
-              <div className="mt-3 w-full max-w-md">
+              <div className="mt-2 w-full max-w-md">
                 <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-700">
                   <span className="flex items-center gap-1.5 text-blue-700">
                     <div className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
@@ -1009,13 +1009,13 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
           </div>
 
           {/* Right Section: Price, Live Scanner / Found Count, CTA Action (Skyscanner Style) */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 pt-2 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-4 md:pt-0">
             {/* Direct Confirmed State */}
             {isDirectAvailable && (
               <>
                 <div className="min-w-0 text-left md:text-right">
                   {lowestAvailableDirectFare != null && (
-                    <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                    <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                       ₹{lowestAvailableDirectFare}
                     </p>
                   )}
@@ -1033,7 +1033,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                         e.stopPropagation();
                         openDirectBooking();
                       }}
-                      className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+                      className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
                     >
                       {copy.bookNow}
                     </button>
@@ -1055,7 +1055,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                           },
                         });
                       }}
-                      className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 sm:px-4 sm:text-sm"
+                      className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
                     >
                       {copy.bookIrctc}
                     </a>
@@ -1069,13 +1069,13 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
               <>
                 <div className="min-w-0 text-left md:text-right">
                   {lowestDiscoveredFare != null ? (
-                    <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                    <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                       {fillTemplate(copy.fromFare, {
                         fare: lowestDiscoveredFare,
                       })}
                     </p>
                   ) : lowestStartingFare != null ? (
-                    <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                    <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                       {fillTemplate(copy.fromFare, {
                         fare: lowestStartingFare,
                       })}
@@ -1090,7 +1090,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-600 sm:px-4 sm:text-sm"
+                  className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600"
                 >
                   {copy.select}
                 </button>
@@ -1104,7 +1104,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                   <>
                     <div className="min-w-0 text-left md:text-right">
                       {lowestDiscoveredFare != null && (
-                        <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                        <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                           {fillTemplate(copy.fromFare, {
                             fare: lowestDiscoveredFare,
                           })}
@@ -1125,7 +1125,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                         e.stopPropagation();
                         void handleCardClick();
                       }}
-                      className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+                      className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
                     >
                       {copy.select}
                     </button>
@@ -1145,7 +1145,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                         hasInitiatedRef.current = false;
                         void executeScan();
                       }}
-                      className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       {copy.rescan}
                     </button>
@@ -1159,7 +1159,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
               <>
                 {lowestStartingFare != null && (
                   <div className="min-w-0 text-left md:text-right">
-                    <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                    <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                       {fillTemplate(copy.fromFare, {
                         fare: lowestStartingFare,
                       })}
@@ -1173,7 +1173,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                     e.stopPropagation();
                     void executeScan();
                   }}
-                  className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+                  className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
                 >
                   {copy.findTickets}
                 </button>
@@ -1193,7 +1193,7 @@ export const TrainSearchV2Card = memo(function TrainSearchV2Card({
                     hasInitiatedRef.current = false;
                     void executeScan();
                   }}
-                  className="flex min-h-[38px] items-center text-xs font-bold text-blue-600 underline"
+                  className="flex min-h-[32px] items-center text-xs font-bold text-blue-600 underline"
                 >
                   {copy.retry}
                 </button>
