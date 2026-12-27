@@ -315,7 +315,7 @@ export const mlLanding: HomeLandingCopy = {
     nonstop: "നോൺസ്റ്റോപ്പ്",
     oneStop: "1 സ്റ്റോപ്പ്",
     stopsMany: "{count} സ്റ്റോപ്പുകൾ",
-    requestBooking: "ബുക്ക് ചെയ്യുക",
+    requestBooking: "ബുക്കിങ് അഭ്യർത്ഥിക്കുക",
     callbackEyebrow: "ഫ്ലൈറ്റ് ബുക്കിങ്",
     callbackTitle: "ഞങ്ങൾ നിങ്ങളെ വിളിക്കും",
     callbackBody:

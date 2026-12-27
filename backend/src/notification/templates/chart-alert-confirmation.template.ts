@@ -1,5 +1,9 @@
 import { DateTime } from 'luxon';
-import { escapeHtml, formatJourneyDateReadable } from '../notification.helpers';
+import {
+  buildRefundRequestUrl,
+  escapeHtml,
+  formatJourneyDateReadable,
+} from '../notification.helpers';
 
 export interface ChartTimeScheduleItem {
   label?: string; // e.g. "Chart 1", "Chart 2"
@@ -68,15 +72,12 @@ export function renderChartAlertConfirmationEmailHtml(
   const readableDate = formatJourneyDateReadable(journeyDate);
   const normalizedClass = (classCode || 'All Classes').trim().toUpperCase();
 
-  // Prefill the refund form (train, date, email, txn id) so customers
-  // arriving from this email don't have to retype their details.
-  const refundQuery = new URLSearchParams({
-    train: trainNumber,
-    date: journeyDate.slice(0, 10),
+  const refundUrl = buildRefundRequestUrl({
+    trainNumber,
+    journeyDate,
+    email: params.email,
+    paymentRef,
   });
-  if (params.email?.trim()) refundQuery.set('email', params.email.trim());
-  if (paymentRef) refundQuery.set('txn', paymentRef);
-  const refundUrl = `https://lastberth.com/refund?${refundQuery.toString()}`;
 
   const formattedSchedule = (chartTimes || [])
     .map((item, idx) => {

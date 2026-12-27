@@ -91,9 +91,9 @@
       "scheduled_for": "2026-12-31T08:00:00",
       "scheduled_for_display": "12/31/2026, 08:00",
       "sorank_status": "Scheduled",
-      "writer_status": "pending",
-      "slug": null,
-      "written_at": null
+      "writer_status": "done",
+      "slug": "02456-train-running-status",
+      "written_at": "2026-12-27"
     },
     {
       "id": 8,

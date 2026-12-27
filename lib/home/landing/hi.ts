@@ -308,7 +308,7 @@ export const hiLanding: HomeLandingCopy = {
     nonstop: "नॉनस्टॉप",
     oneStop: "1 स्टॉप",
     stopsMany: "{count} स्टॉप",
-    requestBooking: "बुक करें",
+    requestBooking: "बुकिंग का अनुरोध करें",
     callbackEyebrow: "फ्लाइट बुकिंग",
     callbackTitle: "हम आपको कॉल करेंगे",
     callbackBody:

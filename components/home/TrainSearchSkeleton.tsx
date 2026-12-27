@@ -30,7 +30,7 @@ export function TrainSearchSkeleton({
 
   return (
     <div
-      className="space-y-5"
+      className="space-y-2.5"
       role="status"
       aria-label={chrome.searchingAria}
       aria-busy="true"
@@ -58,55 +58,49 @@ export function TrainSearchSkeleton({
       </div>
 
       {/* Skeleton Card List */}
-      <ul className="space-y-5" role="list">
+      <ul className="space-y-2.5" role="list">
         {Array.from({ length: count }).map((_, i) => (
           <li
             key={`train-skeleton-${i}`}
-            className="shadow-xs rounded-xl border border-slate-200 bg-white p-5"
+            className="shadow-xs rounded-lg border border-slate-200 bg-white px-3 py-2.5 sm:px-3.5 sm:py-3"
           >
-            <div className="flex animate-pulse flex-col justify-between gap-5 md:flex-row md:items-center">
+            <div className="flex animate-pulse flex-col justify-between gap-2.5 md:flex-row md:items-center">
               {/* Left Section: Train Info, Timing & Route Placeholders */}
               <div className="min-w-0 flex-1">
                 {/* Train Name & Schedule Pill */}
-                <div className="flex flex-wrap items-center gap-2.5 pb-2">
-                  <div className="h-5 w-44 rounded-md bg-slate-200 sm:w-56" />
-                  <div className="h-5 w-24 rounded-md bg-slate-100" />
+                <div className="flex flex-wrap items-center gap-2 pb-1">
+                  <div className="h-4 w-44 rounded-md bg-slate-200 sm:w-56" />
+                  <div className="h-4 w-24 rounded-md bg-slate-100" />
                 </div>
 
                 {/* Timing & Route Row */}
-                <div className="mt-3 flex flex-wrap items-center gap-4 sm:gap-6">
+                <div className="mt-1 flex flex-wrap items-center gap-3 sm:gap-4">
                   {/* Departure */}
-                  <div className="flex flex-col gap-1.5">
-                    <div className="h-6 w-16 rounded bg-slate-200" />
-                    <div className="h-3.5 w-24 rounded bg-slate-100" />
+                  <div className="flex flex-col gap-1">
+                    <div className="h-4 w-16 rounded bg-slate-200" />
+                    <div className="h-3 w-24 rounded bg-slate-100" />
                   </div>
 
                   {/* Duration visual divider */}
-                  <div className="flex flex-col items-center gap-1.5 px-1">
+                  <div className="flex flex-col items-center gap-1 px-1">
                     <div className="h-3 w-12 rounded bg-slate-100" />
-                    <div className="h-0.5 w-20 bg-slate-200 sm:w-28" />
+                    <div className="h-0.5 w-16 bg-slate-200 sm:w-24" />
                   </div>
 
                   {/* Arrival */}
-                  <div className="flex flex-col gap-1.5">
-                    <div className="h-6 w-16 rounded bg-slate-200" />
-                    <div className="h-3.5 w-24 rounded bg-slate-100" />
+                  <div className="flex flex-col gap-1">
+                    <div className="h-4 w-16 rounded bg-slate-200" />
+                    <div className="h-3 w-24 rounded bg-slate-100" />
                   </div>
-                </div>
-
-                {/* Live scanning / status chip placeholder */}
-                <div className="mt-4 flex items-center gap-2">
-                  <div className="h-6 w-56 rounded-lg bg-slate-100 sm:w-72" />
                 </div>
               </div>
 
               {/* Right Section: Price & Booking Action Placeholders */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
-                <div className="flex flex-col gap-1.5 md:items-end">
-                  <div className="h-5 w-16 rounded bg-slate-200" />
-                  <div className="h-3.5 w-24 rounded bg-slate-100" />
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 pt-2 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-4 md:pt-0">
+                <div className="flex flex-col gap-1 md:items-end">
+                  <div className="h-4 w-16 rounded bg-slate-200" />
                 </div>
-                <div className="h-9 w-28 rounded-lg bg-slate-200" />
+                <div className="h-8 w-24 rounded-md bg-slate-200" />
               </div>
             </div>
           </li>

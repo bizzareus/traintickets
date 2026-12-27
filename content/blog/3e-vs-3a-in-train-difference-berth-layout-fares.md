@@ -1,8 +1,8 @@
 ---
-title: "3E vs 3A Difference in Train: Fares, Space & Which to Book"
-description: "Comparing 3E (M-coach) vs 3A (B-coach) in Indian trains? See why tall travelers avoid 3E's Side Middle berth, exact fare savings, free linen & waitlist odds."
+title: "Difference Between 3E and 3A in Train: 83 vs 72 & Fares"
+description: "Difference between 3E (M-coach, 83 berths) and 3A (B-coach, 72 berths) in train: 6–8% fare savings, Side Middle rule, free linen, and which class to book."
 date: "2026-08-29"
-updated: "2026-12-06"
+updated: "2026-12-27"
 tags:
   - difference between 3e and 3a in train
   - difference between 3e and 3a

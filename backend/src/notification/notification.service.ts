@@ -1353,6 +1353,8 @@ export class NotificationService {
               searchUrl: emailSearchUrl,
               unsubscribeUrl: emailFooterUrl,
               refundInfo,
+              trainNumber: task.trainNumber,
+              email,
             });
           }
 

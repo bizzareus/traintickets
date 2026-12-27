@@ -1,9 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Plane } from "lucide-react";
 import moment from "moment";
+import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { fillTemplate } from "@/lib/home/fill-template";
-import type { CheapestFlightOffer } from "@/lib/flights";
+import {
+  flightOfferAnalyticsProperties,
+  type CheapestFlightOffer,
+} from "@/lib/flights";
 import type { HomeFlightCopy } from "@/lib/home/home-landing-types";
 
 type FlightCheapestBannerProps = {
@@ -32,6 +37,17 @@ export function FlightCheapestBanner({
   const fare = `₹${offer.fare.toLocaleString("en-IN")}`;
   const times = `${offer.departureTime} → ${offer.arrivalTime}`;
   const meta = `${offer.fromIata} → ${offer.toIata} · ${offer.duration} · ${stopLabel(offer.stops, copy)} · ${formatOfferDate(offer.date)}`;
+  const impressionKey = `${offer.fromIata}-${offer.toIata}-${offer.date}-${flights}-${offer.fare}`;
+  const trackedImpressionKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (trackedImpressionKey.current === impressionKey) return;
+    trackedImpressionKey.current = impressionKey;
+    trackAnalyticsEvent({
+      name: "flight_cheapest_banner_shown",
+      properties: flightOfferAnalyticsProperties(offer),
+    });
+  }, [impressionKey, offer]);
 
   return (
     <div className="shadow-xs mb-4 flex w-full flex-col gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 sm:px-4 sm:py-3">
@@ -52,7 +68,9 @@ export function FlightCheapestBanner({
             <span className="text-sm font-semibold text-slate-900">
               {offer.carrier} {flights}
             </span>
-            <span className="text-sm font-semibold text-slate-800">{times}</span>
+            <span className="text-sm font-semibold text-slate-800">
+              {times}
+            </span>
           </span>
           <span className="mt-0.5 block text-xs leading-snug text-slate-600">
             {meta}
@@ -61,7 +79,13 @@ export function FlightCheapestBanner({
       </div>
       <button
         type="button"
-        onClick={onClick}
+        onClick={() => {
+          trackAnalyticsEvent({
+            name: "flight_cheapest_banner_book_clicked",
+            properties: flightOfferAnalyticsProperties(offer),
+          });
+          onClick();
+        }}
         className="inline-flex min-h-[38px] w-full shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:ml-auto sm:w-auto sm:px-4 sm:text-sm"
       >
         {copy.requestBooking}

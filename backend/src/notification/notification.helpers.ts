@@ -50,6 +50,28 @@ export type RefundInfo = {
   refundId?: string;
 };
 
+/** Prefill the public refund form so customers don't retype train, date, email, or txn. */
+export function buildRefundRequestUrl(params: {
+  trainNumber: string;
+  journeyDate: string;
+  email?: string | null;
+  paymentRef?: string | null;
+}): string {
+  const refundQuery = new URLSearchParams({
+    train: params.trainNumber,
+    date: params.journeyDate.slice(0, 10),
+  });
+  if (params.email?.trim()) refundQuery.set('email', params.email.trim());
+  if (params.paymentRef?.trim()) {
+    refundQuery.set('txn', params.paymentRef.trim());
+  }
+  return `https://lastberth.com/refund?${refundQuery.toString()}`;
+}
+
+export function renderRefundRequestHtml(refundUrl: string): string {
+  return `<p style="margin:16px 0 0 0;font-size:14px;line-height:1.6;color:#0f172a;">If you want to raise a refund request, you can do this via <a href="${escapeHtml(refundUrl)}" style="color:#2563eb;">${escapeHtml(refundUrl)}</a>.</p>`;
+}
+
 /** True only when every leg from→to is covered by a ticket (no gaps). */
 export function isEndToEndJourneyConfirmed(params: {
   fromStationCode: string;

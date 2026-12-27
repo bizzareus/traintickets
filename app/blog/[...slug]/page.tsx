@@ -329,6 +329,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       "@type": "WebPage",
       "@id": canonicalUrl,
     },
+    isPartOf: {
+      "@id": `${baseUrl}${lang === "en" ? "/blog" : `/blog/${lang}`}#blog`,
+    },
     author: {
       "@type": "Person",
       "@id": `${baseUrl}/#person-kartik-arora`,
@@ -418,12 +421,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <p className="mt-3 text-base text-slate-600">{post.description}</p>
         ) : null}
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
-          <span className="rounded-md bg-slate-100 px-2 py-1">
+          <time
+            dateTime={post.date}
+            className="rounded-md bg-slate-100 px-2 py-1"
+          >
             {formatYmd(post.date)}
-          </span>
+          </time>
           {post.updated ? (
             <span className="rounded-md bg-slate-100 px-2 py-1">
-              {getBlogTranslation("updated", lang)} {formatYmd(post.updated)}
+              {getBlogTranslation("updated", lang)}{" "}
+              <time dateTime={post.updated}>{formatYmd(post.updated)}</time>
             </span>
           ) : null}
           <span className="rounded-md bg-slate-100 px-2 py-1">
@@ -505,7 +512,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   ) : null}
                 </div>
                 <div className="mt-4 flex items-center justify-between text-[10px] font-semibold text-slate-600">
-                  <span>{formatYmd(p.date)}</span>
+                  <time dateTime={p.date}>{formatYmd(p.date)}</time>
                   <span className="font-bold text-blue-600 group-hover:underline">
                     {getBlogTranslation("read", lang)}
                   </span>

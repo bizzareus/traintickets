@@ -791,6 +791,28 @@ export type AnalyticsEvent =
         free_remaining: number;
         paid_balance: number;
       };
+    }
+  | {
+      name: "flight_cheapest_banner_shown";
+      properties: FlightOfferAnalyticsProperties;
+    }
+  | {
+      name: "flight_cheapest_banner_book_clicked";
+      properties: FlightOfferAnalyticsProperties;
+    }
+  | {
+      name: "flight_callback_requested";
+      properties: FlightOfferAnalyticsProperties & { success: boolean };
     };
+
+export type FlightOfferAnalyticsProperties = {
+  from_iata: string;
+  to_iata: string;
+  travel_date: string;
+  fare: number;
+  carrier: string;
+  flight_numbers: string[];
+  stops?: number;
+};
 
 export type AnalyticsEventName = AnalyticsEvent["name"];

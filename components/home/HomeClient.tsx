@@ -1960,7 +1960,7 @@ function BookingV2PageContent({
                 <ul
                   hidden={!stopFilters.direct}
                   ref={v2TrainListAnimateRef}
-                  className="space-y-3.5 sm:space-y-5"
+                  className="space-y-2 sm:space-y-2.5"
                   role="list"
                   aria-label={chrome.directResults}
                 >
@@ -2079,7 +2079,7 @@ function BookingV2PageContent({
                       </div>
                     ) : connectingJourneys.length > 0 ? (
                       <ul
-                        className="space-y-3.5 sm:space-y-5"
+                        className="space-y-2 sm:space-y-2.5"
                         role="list"
                         aria-label={chrome.connectingResults}
                       >

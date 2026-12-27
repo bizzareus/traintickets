@@ -198,6 +198,12 @@ describe('NotificationService', () => {
       'Look for alternate trains available for your journey:',
     );
     expect(html).toContain('Find Alternate Trains');
+    expect(html).toContain(
+      'If you want to raise a refund request, you can do this via',
+    );
+    expect(html).toContain(
+      'https://lastberth.com/refund?train=12951&amp;date=2026-04-03&amp;email=a%40example.com',
+    );
   });
 
   it('sends email with readable journey date, schedule times, and availability count in HTML', async () => {

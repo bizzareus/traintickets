@@ -1,8 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { getApiErrorMessage } from "@/lib/api";
-import { submitFlightLead, type FlightLeadQuote } from "@/lib/flights";
+import {
+  flightOfferAnalyticsProperties,
+  submitFlightLead,
+  type FlightLeadQuote,
+} from "@/lib/flights";
 import type { HomeFlightCopy } from "@/lib/home/home-landing-types";
 import { isValidIndianMobile } from "@/lib/validation";
 
@@ -59,10 +64,19 @@ export function FlightCallbackDialog({
     }
     setBusy(true);
     setError(null);
+    const properties = flightOfferAnalyticsProperties(quote);
     try {
       await submitFlightLead(mobile.trim(), quote);
+      trackAnalyticsEvent({
+        name: "flight_callback_requested",
+        properties: { ...properties, success: true },
+      });
       setDone(true);
     } catch (err) {
+      trackAnalyticsEvent({
+        name: "flight_callback_requested",
+        properties: { ...properties, success: false },
+      });
       setError(getApiErrorMessage(err, copy.submitFailed));
     } finally {
       setBusy(false);

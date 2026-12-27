@@ -5,13 +5,12 @@ import Script from "next/script";
 
 const ADSENSE_SRC =
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2619716052518481";
-const EMERALD_SRC = "https://emrld.ltd/NjEzNDkx.js?t=613491";
 
 /**
- * Loads AdSense + Emerald after the page is idle so their main-thread work
- * does not compete with LCP/hydration. CDP CPU profiles on /trains and
- * /chart-times showed emrld.ltd + pagead2 among the top non-first-party
- * sample hosts during load when these tags were in <head> as async scripts.
+ * Loads AdSense after the page is idle so its main-thread work does not
+ * compete with LCP/hydration. CDP CPU profiles on /trains and /chart-times
+ * showed pagead2 among the top non-first-party sample hosts during load
+ * when this tag was in <head> as an async script.
  */
 export function DeferredMonetizationScripts() {
   const [ready, setReady] = useState(false);
@@ -52,19 +51,11 @@ export function DeferredMonetizationScripts() {
   if (!ready) return null;
 
   return (
-    <>
-      <Script
-        id="adsense-deferred"
-        src={ADSENSE_SRC}
-        strategy="afterInteractive"
-        crossOrigin="anonymous"
-      />
-      <Script
-        id="emerald-deferred"
-        src={EMERALD_SRC}
-        strategy="afterInteractive"
-        data-cmp-ab="2"
-      />
-    </>
+    <Script
+      id="adsense-deferred"
+      src={ADSENSE_SRC}
+      strategy="afterInteractive"
+      crossOrigin="anonymous"
+    />
   );
 }
