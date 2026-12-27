@@ -161,12 +161,8 @@ export function connectionLayoverMinutes(
         .add(1, "day")
         .format("YYYY-MM-DD");
     }
-    const start = moment.parseZone(
-      `${arrivalDate}T${arrivalPad}:00+05:30`,
-    );
-    const end = moment.parseZone(
-      `${departureBoard}T${departurePad}:00+05:30`,
-    );
+    const start = moment.parseZone(`${arrivalDate}T${arrivalPad}:00+05:30`);
+    const end = moment.parseZone(`${departureBoard}T${departurePad}:00+05:30`);
     if (!start.isValid() || !end.isValid()) return null;
     const mins = end.diff(start, "minutes");
     return mins >= 0 ? mins : null;

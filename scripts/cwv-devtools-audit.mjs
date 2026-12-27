@@ -19,7 +19,8 @@ const URLS = [
   {
     name: "trains",
     url: "https://lastberth.com/trains/12816-nandankanan-exp",
-    click: 'button:has-text("Timeline"), [role="tab"]:has-text("Timeline"), button:has-text("Schedule")',
+    click:
+      'button:has-text("Timeline"), [role="tab"]:has-text("Timeline"), button:has-text("Schedule")',
   },
   {
     name: "chart-times",
@@ -169,9 +170,7 @@ function summarizeCoverage(entries) {
     totalKb: Math.round(totalBytes / 1024),
     usedKb: Math.round(usedBytes / 1024),
     unusedKb: Math.round((totalBytes - usedBytes) / 1024),
-    unusedPct: totalBytes
-      ? Math.round((1 - usedBytes / totalBytes) * 100)
-      : 0,
+    unusedPct: totalBytes ? Math.round((1 - usedBytes / totalBytes) * 100) : 0,
     origins: origins.slice(0, 15),
   };
 }
@@ -328,10 +327,15 @@ async function auditPage(browser, spec) {
     await startJsCoverage(client);
 
     const navStart = Date.now();
-    await page.goto(spec.url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.goto(spec.url, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
     // CPU profile overlapping load + hydration
     const cpuPromise = recordCpuProfile(client, 4000);
-    await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
+    await page
+      .waitForLoadState("networkidle", { timeout: 30000 })
+      .catch(() => {});
     await sleep(1500);
     const cpuProfile = await cpuPromise;
 
@@ -406,7 +410,9 @@ async function auditPage(browser, spec) {
     );
 
     // Reload once and compare heap (detached growth)
-    await page.reload({ waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+    await page
+      .reload({ waitUntil: "networkidle", timeout: 60000 })
+      .catch(() => {});
     await sleep(2000);
     await forceGc(client);
     summary.heapAfterReloadGc = await takeHeapSnapshot(
@@ -474,9 +480,7 @@ async function auditPage(browser, spec) {
       evaluateScriptsTop: evaluateScripts.slice(0, 15),
       functionCallsTop: functionCalls.slice(0, 15),
       longTaskCount: longTasks.length,
-      longTaskTotalMs: Math.round(
-        longTasks.reduce((s, t) => s + t.durMs, 0),
-      ),
+      longTaskTotalMs: Math.round(longTasks.reduce((s, t) => s + t.durMs, 0)),
     };
     // write compressed trace (can be large)
     await gzipJson(
