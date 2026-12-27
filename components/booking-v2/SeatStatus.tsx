@@ -190,6 +190,7 @@ function TrainAutocomplete({
   return (
     <div ref={wrapRef} className="relative">
       <label
+        id={`${inputId}-label`}
         htmlFor={inputId}
         className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500"
       >
@@ -200,6 +201,7 @@ function TrainAutocomplete({
         type="text"
         autoComplete="off"
         role="combobox"
+        aria-labelledby={`${inputId}-label`}
         aria-expanded={showList}
         aria-controls={listboxId}
         aria-autocomplete="list"
@@ -353,6 +355,7 @@ function StationField({
   return (
     <div ref={wrapRef} className="relative">
       <label
+        id={`${inputId}-label`}
         htmlFor={inputId}
         className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-500"
       >
@@ -363,6 +366,7 @@ function StationField({
         type="text"
         autoComplete="off"
         role="combobox"
+        aria-labelledby={`${inputId}-label`}
         aria-expanded={showList}
         aria-controls={listboxId}
         aria-autocomplete="list"

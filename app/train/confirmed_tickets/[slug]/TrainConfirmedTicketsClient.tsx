@@ -393,11 +393,14 @@ export default function TrainConfirmedTicketsClient({
           <div className="divide-y divide-slate-100">
             {faqEntries.map((faq, i) => {
               const isOpen = openFaqIndex === i;
+              const answerId = `confirmed-tickets-faq-answer-${i}`;
               return (
                 <div key={faq.q} className="py-3.5">
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
                     className="flex w-full items-center justify-between gap-4 text-left font-semibold text-slate-900 transition-colors hover:text-blue-600"
                   >
                     <span className="text-sm sm:text-base">{faq.q}</span>
@@ -407,11 +410,16 @@ export default function TrainConfirmedTicketsClient({
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <p className="mt-2.5 pr-6 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                      {faq.a}
-                    </p>
-                  )}
+                  <p
+                    id={answerId}
+                    className={
+                      isOpen
+                        ? "mt-2.5 pr-6 text-xs leading-relaxed text-slate-600 sm:text-sm"
+                        : "hidden"
+                    }
+                  >
+                    {faq.a}
+                  </p>
                 </div>
               );
             })}

@@ -164,6 +164,7 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
     url: canonicalUrl,
     inLanguage: "en-IN",
     isPartOf: { "@id": `${siteUrl}/#website` },
+    mainEntity: { "@id": `${canonicalUrl}#table` },
     keywords: buildChartTimesKeywords(data).join(", "),
     breadcrumb: {
       "@type": "BreadcrumbList",

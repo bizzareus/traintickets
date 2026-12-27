@@ -115,16 +115,21 @@ export function SpecialTrainsListClient({
       <div className="shadow-xs space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <Search
+            className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${festivalTitle} trains by number, name, or station (e.g. Patna, Darbhanga, Gorakhpur)...`}
+            aria-label={`Search ${festivalTitle} trains`}
             className="focus:outline-hidden w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-11 pr-16 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 sm:text-base"
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             >
@@ -145,6 +150,8 @@ export function SpecialTrainsListClient({
               return (
                 <button
                   key={cls}
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedClass(cls)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                     active
@@ -169,6 +176,7 @@ export function SpecialTrainsListClient({
             </span>
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={resetFilters}
                 className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-700 hover:underline"
               >

@@ -168,6 +168,7 @@ export default function TatkalPlannerClient() {
       <div className="grid gap-5 md:grid-cols-3">
         <div>
           <label
+            id="journey-date-label"
             htmlFor="journey-date"
             className="text-xs font-semibold uppercase tracking-wide text-slate-500"
           >
@@ -177,6 +178,7 @@ export default function TatkalPlannerClient() {
             <input
               id="journey-date"
               type="date"
+              aria-labelledby="journey-date-label"
               value={journeyDate}
               onChange={(event) => setJourneyDate(event.target.value)}
               className={`${fieldClassName} pr-11`}
@@ -357,13 +359,18 @@ export default function TatkalPlannerClient() {
                     onSubmit={handleSubscribeAlert}
                     className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]"
                   >
-                    <label className="sr-only" htmlFor="alert-email">
+                    <label
+                      id="alert-email-label"
+                      className="sr-only"
+                      htmlFor="alert-email"
+                    >
                       Email address
                     </label>
                     <div className="relative">
                       <input
                         id="alert-email"
                         type="email"
+                        aria-labelledby="alert-email-label"
                         value={emailInput}
                         onChange={(event) => setEmailInput(event.target.value)}
                         placeholder="Email address"
