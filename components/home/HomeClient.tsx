@@ -1489,8 +1489,8 @@ function BookingV2PageContent({
       {/* ── Compact search bar (desktop only after search; mobile uses the summary pill + sheet) ── */}
       {isCompact && (
         <div className="sticky top-[49px] z-[19] hidden border-b border-gray-200 bg-white/95 backdrop-blur-sm transition-all sm:block">
-          <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:max-w-4xl">
-            <div className="flex h-14 min-w-0 flex-1 items-stretch rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
+          <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 sm:gap-2 sm:px-6 lg:max-w-4xl lg:gap-3">
+            <div className="flex h-14 min-w-0 flex-1 items-stretch rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-2 lg:px-3">
               <StationFieldSimple
                 compact
                 label={t.form.from}
@@ -1544,7 +1544,7 @@ function BookingV2PageContent({
                 className="border-0"
               />
             </div>
-            <div className="flex h-14 min-w-0 shrink-0 flex-col justify-center rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
+            <div className="flex h-14 min-w-0 shrink-0 flex-col justify-center rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-2 lg:px-3">
               <label
                 htmlFor={`compact-${journeyDateInputId}`}
                 className="block text-[9px] font-bold uppercase tracking-wide text-gray-500"
@@ -1557,10 +1557,10 @@ function BookingV2PageContent({
                 restrictToBookingWindow
                 value={journeyDate}
                 onChange={handleJourneyDateChange}
-                inputClassName="h-6 w-[92px] cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-slate-700 focus:ring-0 sm:w-[120px] sm:text-sm"
+                inputClassName="h-6 w-[108px] cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-slate-700 focus:ring-0 sm:w-[112px] sm:text-xs lg:w-[120px] lg:text-sm"
               />
             </div>
-            <div className="flex h-14 min-w-0 shrink-0 flex-col justify-center rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-3">
+            <div className="flex h-14 min-w-0 shrink-0 flex-col justify-center rounded-lg border border-gray-200 bg-gray-50 px-2 sm:px-2 lg:px-3">
               <span className="block text-[9px] font-bold uppercase tracking-wide text-gray-500">
                 {chrome.classLabel}
               </span>
@@ -1577,7 +1577,7 @@ function BookingV2PageContent({
                 if (!searchLoading) void runSearch();
               }}
               disabled={searchLoading}
-              className="inline-flex shrink-0 touch-manipulation items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/35 disabled:opacity-60 sm:px-5 sm:text-sm"
+              className="inline-flex shrink-0 touch-manipulation items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/35 disabled:opacity-60 sm:px-3 sm:text-xs lg:px-5 lg:text-sm"
             >
               {searchLoading ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -1755,8 +1755,8 @@ function BookingV2PageContent({
                           onOpenChange={openTo}
                           suggestError={toSuggestError}
                         />
-                        <div className="z-10 min-w-0 flex-1 overflow-visible border-t border-gray-200 bg-white px-3 py-2.5 sm:flex-[1.5] sm:border-r sm:border-t-0 sm:py-2">
-                          <div className="flex items-end gap-2">
+                        <div className="z-10 min-w-0 flex-1 overflow-visible border-t border-gray-200 bg-white px-3 py-2.5 sm:flex-[1.35] sm:border-r sm:border-t-0 sm:px-2 sm:py-2 lg:flex-[1.5] lg:px-3">
+                          <div className="flex items-end gap-2 sm:gap-1.5 lg:gap-2">
                             <div className="min-w-0 flex-1">
                               <label
                                 htmlFor={journeyDateInputId}
@@ -1787,10 +1787,10 @@ function BookingV2PageContent({
                                 restrictToBookingWindow
                                 value={journeyDate}
                                 onChange={handleJourneyDateChange}
-                                inputClassName="block w-full cursor-pointer truncate rounded-md border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-2 text-base font-semibold text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-4"
+                                inputClassName="block w-full cursor-pointer truncate rounded-md border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-2 text-base font-semibold text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-2.5 sm:pl-2 sm:pr-1 sm:text-sm lg:py-4 lg:pl-3 lg:pr-2 lg:text-base"
                               />
                             </div>
-                            <div className="w-[96px] shrink-0 sm:w-[104px]">
+                            <div className="w-[96px] shrink-0 sm:w-[76px] lg:w-[104px]">
                               <span className="mb-1 block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                                 {chrome.classLabel}
                               </span>
@@ -1806,7 +1806,7 @@ function BookingV2PageContent({
                           <button
                             type="submit"
                             disabled={searchLoading}
-                            className="inline-flex w-full touch-manipulation items-center justify-center rounded-b-xl bg-blue-600 px-4 py-4 text-center text-sm font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/35 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:min-w-[128px] sm:rounded-b-none sm:rounded-r-xl sm:px-5 sm:py-0 sm:text-base"
+                            className="inline-flex w-full touch-manipulation items-center justify-center rounded-b-xl bg-blue-600 px-4 py-4 text-center text-sm font-bold uppercase tracking-wide text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/35 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:min-w-[108px] sm:rounded-b-none sm:rounded-r-xl sm:px-3 sm:py-0 sm:text-xs lg:min-w-[128px] lg:px-5 lg:text-base"
                           >
                             {searchLoading ? (
                               <span className="inline-flex items-center gap-2">

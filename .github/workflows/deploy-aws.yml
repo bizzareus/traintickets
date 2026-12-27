@@ -173,35 +173,6 @@ jobs:
             chmod 600 ~/.ssh/config
           fi
 
-      - name: Sync Auth0 env into .env.frontend (when configured)
-        env:
-          TARGET_HOST: ${{ secrets.FRONTEND_EC2_HOST || '13.202.107.176' }}
-          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
-          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
-          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
-          AUTH0_SECRET: ${{ secrets.AUTH0_SECRET }}
-          APP_BASE_URL: ${{ secrets.APP_BASE_URL || 'https://lastberth.com' }}
-        run: |
-          # Auth0 sign-in (/auth/login) only exists when the frontend has
-          # AUTH0_* env vars; without them the route 404s. Do not allow a
-          # production deploy to silently leave sign-in disabled.
-          if [ -z "$AUTH0_DOMAIN" ] || [ -z "$AUTH0_CLIENT_ID" ] || [ -z "$AUTH0_CLIENT_SECRET" ] || [ -z "$AUTH0_SECRET" ]; then
-            echo "ERROR: AUTH0_* repo secrets are incomplete; refusing to deploy a frontend with sign-in disabled."
-            exit 1
-          fi
-          umask 077
-          {
-            printf 'AUTH0_DOMAIN=%s\n' "$AUTH0_DOMAIN"
-            printf 'AUTH0_CLIENT_ID=%s\n' "$AUTH0_CLIENT_ID"
-            printf 'AUTH0_CLIENT_SECRET=%s\n' "$AUTH0_CLIENT_SECRET"
-            printf 'AUTH0_SECRET=%s\n' "$AUTH0_SECRET"
-            printf 'APP_BASE_URL=%s\n' "$APP_BASE_URL"
-          } > "$RUNNER_TEMP/frontend.auth0.env"
-          ssh ubuntu@$TARGET_HOST "mkdir -p /home/ubuntu/app && touch /home/ubuntu/app/.env.frontend"
-          scp "$RUNNER_TEMP/frontend.auth0.env" ubuntu@$TARGET_HOST:/tmp/frontend.auth0.env
-          ssh ubuntu@$TARGET_HOST "chmod 600 /tmp/frontend.auth0.env; cd /home/ubuntu/app && grep -vE '^(AUTH0_DOMAIN|AUTH0_CLIENT_ID|AUTH0_CLIENT_SECRET|AUTH0_SECRET|APP_BASE_URL)=' .env.frontend > .env.frontend.next || true; cat /tmp/frontend.auth0.env >> .env.frontend.next; chmod 600 .env.frontend.next; mv .env.frontend.next .env.frontend; rm -f /tmp/frontend.auth0.env"
-          echo "Auth0 env synced to $TARGET_HOST:/home/ubuntu/app/.env.frontend"
-
       - name: Pull & Deploy Frontend on EC2
         env:
           TARGET_HOST: ${{ secrets.FRONTEND_EC2_HOST || '13.202.107.176' }}

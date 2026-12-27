@@ -540,12 +540,15 @@ export type AnalyticsEvent =
   | {
       name: "refund_request_submitted";
       properties: {
-        train_number: string;
-        journey_date: string;
-        has_txn_id: boolean;
+        kind?: "chart_alert" | "search_credits";
+        train_number?: string;
+        journey_date?: string;
+        has_txn_id?: boolean;
+        has_email?: boolean;
+        has_phone?: boolean;
         duplicate: boolean;
         auto_refunded: boolean;
-        amount: number;
+        amount?: number;
       };
     }
   // Public unsubscribe page events

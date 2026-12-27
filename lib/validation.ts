@@ -62,3 +62,37 @@ export function isValidEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   return EMAIL_REGEX.test(normalizeEmailInput(email));
 }
+
+/** One field that accepts either an email or an Indian mobile number. */
+export function parseEmailOrPhone(raw: string): {
+  email: string | null;
+  phone: string | null;
+  error: string | null;
+} {
+  const value = raw.trim();
+  if (!value) {
+    return {
+      email: null,
+      phone: null,
+      error: "Enter your email or phone number.",
+    };
+  }
+  if (value.includes("@")) {
+    const email = normalizeEmailInput(value).toLowerCase();
+    return isValidEmail(email)
+      ? { email, phone: null, error: null }
+      : {
+          email: null,
+          phone: null,
+          error: "Please enter a valid email address.",
+        };
+  }
+  const phone = extract10DigitIndianMobile(value);
+  return phone
+    ? { email: null, phone, error: null }
+    : {
+        email: null,
+        phone: null,
+        error: "Please enter a valid email or 10-digit Indian mobile number.",
+      };
+}
