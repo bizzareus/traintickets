@@ -316,7 +316,7 @@ export const taLanding: HomeLandingCopy = {
     nonstop: "நேரடி",
     oneStop: "1 நிறுத்தம்",
     stopsMany: "{count} நிறுத்தங்கள்",
-    requestBooking: "முன்பதிவு கோருங்கள்",
+    requestBooking: "பதிவு செய்",
     callbackEyebrow: "விமான முன்பதிவு",
     callbackTitle: "நாங்கள் உங்களை அழைப்போம்",
     callbackBody:
