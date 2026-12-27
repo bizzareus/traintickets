@@ -37,12 +37,12 @@ tags:
 
 **For ordinary Mail/Express, Superfast, Rajdhani, Shatabdi, and most daytime Vande Bharat chair-car tickets, confirmed cancellations use the classic 48 / 12 / 4 hour slabs published on IRCTC: flat clerkage beyond 48 hours, 25% from 48 to 12 hours, 50% from 12 to 4 hours, and no refund inside 4 hours.**
 
-| Departure cancellation window | Deduction | What you typically get back |
-| :---------------------------- | :-------- | :-------------------------- |
-| **More than 48 hours** | Flat class fee per passenger | Fare minus flat clerkage (+ GST on AC where applicable) |
-| **48 hours to 12 hours** | **25%** of fare (min flat fee) | About 75% of fare |
-| **12 hours to 4 hours** | **50%** of fare (min flat fee) | About 50% of fare |
-| **Less than 4 hours** | **100%** | **₹0** on voluntary confirmed cancel |
+| Departure cancellation window | Deduction                      | What you typically get back                             |
+| :---------------------------- | :----------------------------- | :------------------------------------------------------ |
+| **More than 48 hours**        | Flat class fee per passenger   | Fare minus flat clerkage (+ GST on AC where applicable) |
+| **48 hours to 12 hours**      | **25%** of fare (min flat fee) | About 75% of fare                                       |
+| **12 hours to 4 hours**       | **50%** of fare (min flat fee) | About 50% of fare                                       |
+| **Less than 4 hours**         | **100%**                       | **₹0** on voluntary confirmed cancel                    |
 
 Flat fees when cancelling more than 48 hours out (per passenger):
 
@@ -60,11 +60,11 @@ Do **not** apply the 72-hour sleeper rule to every train. That stricter schedule
 
 **Yes. Under G.S.R. 41(E) / Commercial Circular guidance effective 16 January 2026, confirmed Vande Bharat Sleeper tickets (and reserved Amrit Bharat II tickets governed by the same norms) deduct 25% if cancelled more than 72 hours before departure, 50% between 72 and 8 hours, and grant no refund inside 8 hours.**
 
-| Vande Bharat Sleeper / Amrit Bharat II (reserved) window | Cancellation charge | Refund |
-| :------------------------------------------------------- | :------------------ | :----- |
-| **More than 72 hours** | **25%** of fare | **75%** |
-| **72 hours to 8 hours** | **50%** of fare | **50%** |
-| **Less than 8 hours** | **100%** | **₹0** |
+| Vande Bharat Sleeper / Amrit Bharat II (reserved) window | Cancellation charge | Refund  |
+| :------------------------------------------------------- | :------------------ | :------ |
+| **More than 72 hours**                                   | **25%** of fare     | **75%** |
+| **72 hours to 8 hours**                                  | **50%** of fare     | **50%** |
+| **Less than 8 hours**                                    | **100%**            | **₹0**  |
 
 Also file any eligible online TDR for these trains **at least 8 hours** before scheduled departure when the rule requires it. Daytime Vande Bharat Chair Car / Executive Class services continue under the general 48/12/4 framework unless IRCTC’s live cancel screen shows a train-specific exception. See the [Vande Bharat Sleeper routes guide](/blog/vande-bharat-sleeper-train-routes-fare-booking-guide) for berth and catering context.
 
@@ -98,11 +98,11 @@ Practical implications:
 
 **Confirmed Tatkal tickets remain 100% non-refundable on voluntary cancellation. Waitlisted Tatkal (TQWL) can usually be cancelled up to 30 minutes before departure for clerkage, and chart-time TQWL e-tickets auto-cancel with the same clerkage treatment. Full Tatkal refunds still exist through TDR when Railways cancel the train, delay it more than 3 hours and you do not travel, or other listed contingency reasons apply.**
 
-| Tatkal status | Voluntary cancel outcome |
-| :------------ | :----------------------- |
-| **Confirmed Tatkal** | **No refund** |
-| **TQWL before chart / up to cutoff** | Fare minus clerkage (commonly ₹60 + GST on AC) |
-| **Still TQWL at charting (e-ticket)** | Auto-cancel + clerkage refund path |
+| Tatkal status                                   | Voluntary cancel outcome                                |
+| :---------------------------------------------- | :------------------------------------------------------ |
+| **Confirmed Tatkal**                            | **No refund**                                           |
+| **TQWL before chart / up to cutoff**            | Fare minus clerkage (commonly ₹60 + GST on AC)          |
+| **Still TQWL at charting (e-ticket)**           | Auto-cancel + clerkage refund path                      |
 | **Train cancelled / 3+ hour delay (no travel)** | **100%** via eligible TDR / published contingency rules |
 
 ---
@@ -117,13 +117,13 @@ Practical implications:
 4. Select passengers and the precise reason (train late more than 3 hours, AC failure, coach detachment, diversion, and so on).
 5. Submit and save the acknowledgement.
 
-| Common TDR reason | Typical refund | Filing cue |
-| :---------------- | :------------- | :--------- |
-| Train delayed **>3 hours**, passenger did not travel | 100% fare | Before actual departure from boarding station |
-| Train cancelled by Railways | 100% fare | Follow IRCTC auto-refund / backup TDR window |
-| AC failure | Class-difference slab | Within published hours with TTE certificate |
-| Coach detached / lower class provided | As per certificate | Within the short departure/arrival windows IRCTC lists |
-| Partial WL on mixed PNR | WL passenger fare less clerkage | Up to the on-screen cutoff before departure |
+| Common TDR reason                                    | Typical refund                  | Filing cue                                             |
+| :--------------------------------------------------- | :------------------------------ | :----------------------------------------------------- |
+| Train delayed **>3 hours**, passenger did not travel | 100% fare                       | Before actual departure from boarding station          |
+| Train cancelled by Railways                          | 100% fare                       | Follow IRCTC auto-refund / backup TDR window           |
+| AC failure                                           | Class-difference slab           | Within published hours with TTE certificate            |
+| Coach detached / lower class provided                | As per certificate              | Within the short departure/arrival windows IRCTC lists |
+| Partial WL on mixed PNR                              | WL passenger fare less clerkage | Up to the on-screen cutoff before departure            |
 
 ---
 

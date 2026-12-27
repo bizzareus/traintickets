@@ -125,15 +125,15 @@ rules that can make existing guides factually wrong overnight:
 
 **Canonical policy → slug map (extend when adding pillars):**
 
-| Policy domain | Canonical slug |
-| --- | --- |
+| Policy domain                                  | Canonical slug                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Vande Bharat food / compulsory meals / opt-out | `vande-bharat-food-booking-opt-out-refund-rules` (+ brief note on `vande-bharat-train-rules-booking-routes`) |
-| Vande Bharat booking / chart / Tatkal | `vande-bharat-train-rules-booking-routes` |
-| Chart preparation general | `irctc-chart-preparation-guide` |
-| Current availability | `irctc-current-availability-explained` |
-| Waiting-list travel / fines | `can-waiting-list-ticket-passenger-travel-in-train-rules-fines` |
-| Rajdhani meals / chart | `rajdhani-express-timings-routes-booking-rules` |
-| Premium / Sleeper Tatkal | `irctc-premium-tatkal-booking-rules-fares` / `sleeper-tatkal-timing-booking-rules-charges` |
+| Vande Bharat booking / chart / Tatkal          | `vande-bharat-train-rules-booking-routes`                                                                    |
+| Chart preparation general                      | `irctc-chart-preparation-guide`                                                                              |
+| Current availability                           | `irctc-current-availability-explained`                                                                       |
+| Waiting-list travel / fines                    | `can-waiting-list-ticket-passenger-travel-in-train-rules-fines`                                              |
+| Rajdhani meals / chart                         | `rajdhani-express-timings-routes-booking-rules`                                                              |
+| Premium / Sleeper Tatkal                       | `irctc-premium-tatkal-booking-rules-fares` / `sleeper-tatkal-timing-booking-rules-charges`                   |
 
 **Every run summary MUST include a "News scan" line** listing the top 1–3 stories checked and
 whether each was Playbook F / deferred / ignored (with reason). "No actionable policy news"
