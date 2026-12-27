@@ -2,7 +2,9 @@ import type { BestTrainCandidateResult } from '../../booking-v2/booking-v2.servi
 import {
   escapeHtml,
   buildIrctcUrl,
+  buildRefundRequestUrl,
   renderRefundBannerHtml,
+  renderRefundRequestHtml,
   type RefundInfo,
 } from '../notification.helpers';
 
@@ -19,6 +21,9 @@ export function renderNoSeatsEmailHtml(params: {
   unsubscribeUrl?: string;
   refundInfo?: RefundInfo | null;
   chartPreparationText?: string;
+  trainNumber?: string;
+  email?: string | null;
+  paymentRef?: string | null;
 }): string {
   const {
     trainLabel,
@@ -110,6 +115,20 @@ export function renderNoSeatsEmailHtml(params: {
   const searchHref =
     params.searchUrl ||
     `https://lastberth.com/search?from=${encodeURIComponent(fromCode)}&to=${encodeURIComponent(toCode)}&date=${encodeURIComponent(date)}`;
+  const refundAlreadyHandled =
+    params.refundInfo?.outcome === 'succeeded' ||
+    params.refundInfo?.outcome === 'pending';
+  const refundRequestHtml =
+    !refundAlreadyHandled && params.trainNumber
+      ? renderRefundRequestHtml(
+          buildRefundRequestUrl({
+            trainNumber: params.trainNumber,
+            journeyDate: date,
+            email: params.email,
+            paymentRef: params.paymentRef,
+          }),
+        )
+      : '';
 
   return `<!DOCTYPE html>
 <html>
@@ -124,6 +143,7 @@ export function renderNoSeatsEmailHtml(params: {
     ${alternativesHtml}
     <p style="margin:16px 0 16px 0;">Look for alternate trains available for your journey:</p>
     <a href="${searchHref}" style="display:inline-block;padding:10px 20px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:8px;font-weight:500;">Find Alternate Trains</a>
+    ${refundRequestHtml}
   </div>
   <p style="margin:24px 0 0 0; font-size:11px; color:#94a3b8; text-align:center;">You received this because you asked LastBerth to monitor seat availability.${
     params.unsubscribeUrl

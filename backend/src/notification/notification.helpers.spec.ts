@@ -1,5 +1,6 @@
 import type { ScheduleStation } from '../irctc/irctc.service';
 import {
+  buildRefundRequestUrl,
   departureTimeAtStation,
   formatJourneyDateReadable,
   formatLegBoardingDestinationTimes,
@@ -153,6 +154,21 @@ describe('notification.helpers', () => {
         'Departure: 9:15 AM',
       );
       expect(formatLegBoardingDestinationTimes(null, null)).toBe('');
+    });
+  });
+
+  describe('buildRefundRequestUrl', () => {
+    it('prefills train, date, email, and txn', () => {
+      expect(
+        buildRefundRequestUrl({
+          trainNumber: '11014',
+          journeyDate: '2026-12-27',
+          email: 'a@example.com',
+          paymentRef: 'pay_123',
+        }),
+      ).toBe(
+        'https://lastberth.com/refund?train=11014&date=2026-12-27&email=a%40example.com&txn=pay_123',
+      );
     });
   });
 

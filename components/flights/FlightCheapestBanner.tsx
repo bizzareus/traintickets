@@ -1,9 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Plane } from "lucide-react";
 import moment from "moment";
+import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { fillTemplate } from "@/lib/home/fill-template";
-import type { CheapestFlightOffer } from "@/lib/flights";
+import {
+  flightOfferAnalyticsProperties,
+  type CheapestFlightOffer,
+} from "@/lib/flights";
 import type { HomeFlightCopy } from "@/lib/home/home-landing-types";
 
 type FlightCheapestBannerProps = {
@@ -29,6 +34,18 @@ export function FlightCheapestBanner({
   onClick,
 }: FlightCheapestBannerProps) {
   const flights = offer.flightNumbers.join(", ");
+  const impressionKey = `${offer.fromIata}-${offer.toIata}-${offer.date}-${flights}-${offer.fare}`;
+  const trackedImpressionKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (trackedImpressionKey.current === impressionKey) return;
+    trackedImpressionKey.current = impressionKey;
+    trackAnalyticsEvent({
+      name: "flight_cheapest_banner_shown",
+      properties: flightOfferAnalyticsProperties(offer),
+    });
+  }, [impressionKey, offer]);
+
   return (
     <div className="shadow-xs mb-4 flex w-full items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
@@ -49,7 +66,13 @@ export function FlightCheapestBanner({
           </span>
           <button
             type="button"
-            onClick={onClick}
+            onClick={() => {
+              trackAnalyticsEvent({
+                name: "flight_cheapest_banner_book_clicked",
+                properties: flightOfferAnalyticsProperties(offer),
+              });
+              onClick();
+            }}
             className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
           >
             {copy.requestBooking}

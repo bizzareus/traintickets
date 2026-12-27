@@ -24,6 +24,30 @@ export type FlightLeadQuote = {
   flightNumbers: string[];
 };
 
+export function flightOfferAnalyticsProperties(
+  offer: CheapestFlightOffer | FlightLeadQuote,
+) {
+  if ("fromIata" in offer) {
+    return {
+      from_iata: offer.fromIata,
+      to_iata: offer.toIata,
+      travel_date: offer.date,
+      fare: offer.fare,
+      carrier: offer.carrier,
+      flight_numbers: offer.flightNumbers,
+      stops: offer.stops,
+    };
+  }
+  return {
+    from_iata: offer.originAirportIata,
+    to_iata: offer.destinationAirportIata,
+    travel_date: offer.travelDate,
+    fare: offer.quotedFare,
+    carrier: offer.airline,
+    flight_numbers: offer.flightNumbers,
+  };
+}
+
 function isCheapestFlightOffer(value: unknown): value is CheapestFlightOffer {
   if (!value || typeof value !== "object") return false;
   const offer = value as CheapestFlightOffer;
