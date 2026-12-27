@@ -51,7 +51,7 @@ describe('FailedDeliveryRefundService', () => {
     });
     expect(refunds.initiateRefundForJourney).toHaveBeenCalledWith(
       'journey-1',
-      'notification_delivery_failed_email_and_whatsapp',
+      'notification_delivery_failed_email',
       { allowChartPreparedOnly: true },
     );
     expect(

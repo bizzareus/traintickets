@@ -5,24 +5,17 @@ import {
   getAllGlossaryTerms,
   listAvailableGlossaryLangs,
 } from "@/lib/seo/glossary-db";
-import { getTopRoutes } from "@/lib/seo/routes-db";
+import { listIndexedRoutes } from "@/lib/seo/route-timetable";
 import { listChartTimesIndex } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
 import { listStandardMenuSlugs } from "@/lib/standardMenu";
 import { HOME_LANGS } from "@/lib/home/home-langs";
 import { buildLocalizedHreflang } from "@/lib/seo/metadata";
 import type { SitemapBucket } from "@/lib/seo/sitemap-buckets";
+import { getBaseUrl } from "@/lib/site-url";
+import { listSorankArticles } from "@/lib/sorank";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://lastberth.com");
-
-export const SITEMAP_BASE_URL =
-  typeof siteUrl === "string" && siteUrl.startsWith("http")
-    ? siteUrl
-    : "https://lastberth.com";
+export const SITEMAP_BASE_URL = getBaseUrl();
 
 function url(pathname: string): string {
   const p = pathname.startsWith("/") ? pathname : `/${pathname}`;
@@ -45,7 +38,10 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   // would tell Google to index redirect/duplicate URLs.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: url("/chart-times") },
-    { url: url("/chart-vacancy") },
+    { url: url("/chart-times/rajdhani-express") },
+    { url: url("/chart-times/shatabdi-express") },
+    { url: url("/chart-times/garib-rath") },
+    { url: url("/chart-times/vande-bharat") },
     { url: url("/pnr-status") },
     { url: url("/tatkal-planner") },
     { url: url("/special-trains") },
@@ -58,6 +54,10 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     { url: url("/trains/shatabdi") },
     { url: url("/trains/rajdhani") },
     { url: url("/trains/garib-rath") },
+    { url: url("/trains/humsafar") },
+    { url: url("/trains/duronto") },
+    { url: url("/trains/tejas") },
+    { url: url("/trains/amrit-bharat") },
     { url: url("/routes") },
     { url: url("/refund") },
     { url: url("/cancel-booking") },
@@ -76,6 +76,19 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     url: lang === "en" ? url("/") : url(`/${lang}`),
     alternates: { languages: homeAlternates },
   }));
+
+  // Localized chart-vacancy pages (/chart-vacancy and /hi/chart-vacancy).
+  const chartVacancyLangs = ["en", "hi"] as const;
+  const chartVacancyAlternates = buildLocalizedHreflang(
+    chartVacancyLangs,
+    (l) => (l === "hi" ? url("/hi/chart-vacancy") : url("/chart-vacancy")),
+  );
+  const chartVacancyRoutes: MetadataRoute.Sitemap = chartVacancyLangs.map(
+    (lang) => ({
+      url: lang === "hi" ? url("/hi/chart-vacancy") : url("/chart-vacancy"),
+      alternates: { languages: chartVacancyAlternates },
+    }),
+  );
 
   // Glossary: index + term pages, per language that has a translation file.
   const glossaryTerms = getAllGlossaryTerms();
@@ -106,9 +119,9 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Train route pages.
-  const routes = await getTopRoutes();
+  const routes = listIndexedRoutes();
   const trainRouteRoutes: MetadataRoute.Sitemap = routes.map((r) => ({
-    url: url(`/routes/${r.origin}-to-${r.dest}`),
+    url: url(`/routes/${r.slug}`),
   }));
 
   // Localized blog index routes (e.g. /blog, /blog/hi, etc.)
@@ -143,13 +156,21 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  const sorankPosts = await listSorankArticles();
+  const sorankRoutes: MetadataRoute.Sitemap = sorankPosts.map((article) => ({
+    url: article.canonicalUrl,
+    lastModified: new Date(article.updatedAt),
+  }));
+
   return [
     ...homeRoutes,
+    ...chartVacancyRoutes,
     ...staticRoutes,
     ...glossaryRoutes,
     ...trainRouteRoutes,
     ...blogIndexRoutes,
     ...postRoutes,
+    ...sorankRoutes,
   ];
 }
 

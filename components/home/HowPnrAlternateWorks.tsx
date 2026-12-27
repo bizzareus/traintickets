@@ -12,9 +12,12 @@ import {
   Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomePnrHowCopy } from "@/lib/home/home-landing-types";
 
 interface HowPnrAlternateWorksProps {
   className?: string;
+  copy: HomePnrHowCopy;
 }
 
 /**
@@ -22,7 +25,10 @@ interface HowPnrAlternateWorksProps {
  * intermediate seats on the exact same train if the passenger is waitlisted.
  * Displayed on the homepage when the "Search PNR" tab is active.
  */
-export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
+export function HowPnrAlternateWorks({
+  className,
+  copy,
+}: HowPnrAlternateWorksProps) {
   const [activeTab, setActiveTab] = useState<"visual" | "why">("visual");
 
   return (
@@ -42,7 +48,7 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                 className="h-3.5 w-3.5 text-blue-600"
                 aria-hidden="true"
               />
-              How LastBerth PNR Seat Finder Works
+              {copy.badge}
             </span>
             <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium text-slate-600">
               <button
@@ -55,7 +61,7 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                     : "hover:text-slate-900",
                 )}
               >
-                Visual Example
+                {copy.tabExample}
               </button>
               <button
                 type="button"
@@ -67,7 +73,7 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                     : "hover:text-slate-900",
                 )}
               >
-                Why It Works
+                {copy.tabWhy}
               </button>
             </div>
           </div>
@@ -76,16 +82,14 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
             id="pnr-alternate-heading"
             className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
           >
-            Waitlisted PNR? How We Find You Confirmed Seats
+            {copy.title}
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-            When you enter your 10-digit PNR, we inspect live IRCTC passenger
-            status. If your ticket is waitlisted, our engine automatically
-            searches intermediate quotas on your{" "}
+            {copy.subtitleBefore}
             <span className="font-semibold text-slate-800">
-              exact same train
-            </span>{" "}
-            to find you the most available confirmed seat options.
+              {copy.subtitleEm}
+            </span>
+            {copy.subtitleAfter}
           </p>
         </div>
 
@@ -97,14 +101,14 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
               <div className="flex items-center gap-2 font-medium">
                 <Train className="h-4 w-4 text-blue-600" aria-hidden="true" />
                 <span>
-                  Real PNR Scenario:{" "}
+                  {copy.examplePrefix}{" "}
                   <strong className="font-semibold text-slate-900">
-                    Delhi to Mumbai (Train 12952 Tejas Rajdhani)
+                    {copy.exampleRoute}
                   </strong>
                 </span>
               </div>
               <span className="inline-flex items-center rounded-md bg-blue-100/60 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
-                Same Train · Guaranteed Travel
+                {copy.sameTrain}
               </span>
             </div>
 
@@ -115,24 +119,24 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                      Standard PNR Check
+                      {copy.directTitle}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                       <XCircle
                         className="h-3.5 w-3.5 text-rose-600"
                         aria-hidden="true"
                       />
-                      WL 38
+                      {copy.wlStatus}
                     </span>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between text-sm">
                     <div>
                       <div className="text-xs font-bold text-slate-400">
-                        ORIGIN
+                        {copy.origin}
                       </div>
                       <div className="text-base font-bold text-slate-900">
-                        New Delhi
+                        {copy.newDelhi}
                       </div>
                       <div className="text-xs text-slate-500">NDLS</div>
                     </div>
@@ -140,16 +144,16 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                       <div className="relative flex items-center justify-center">
                         <div className="w-full border-t-2 border-dashed border-rose-300" />
                         <span className="absolute bg-rose-50 px-2 text-[10px] font-bold text-rose-600">
-                          Waiting List
+                          {copy.waitingList}
                         </span>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-slate-400">
-                        DESTINATION
+                        {copy.destination}
                       </div>
                       <div className="text-base font-bold text-slate-900">
-                        Mumbai Central
+                        {copy.mumbai}
                       </div>
                       <div className="text-xs text-slate-500">MMCT</div>
                     </div>
@@ -157,48 +161,44 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
 
                   <div className="mt-4 rounded-lg border border-rose-100 bg-white/80 p-3 text-xs text-rose-900/90">
                     <p className="font-semibold text-rose-900">
-                      What standard apps tell you:
+                      {copy.standardTitle}
                     </p>
-                    <p className="mt-0.5 text-slate-600">
-                      You are waitlisted (WL 38). Standard apps only show your
-                      queue position. If it stays WL at chart preparation, your
-                      e-ticket is auto-cancelled and you cannot board.
-                    </p>
+                    <p className="mt-0.5 text-slate-600">{copy.standardBody}</p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-1.5 border-t border-rose-200/60 pt-3 text-[11px] text-slate-500">
                   <span className="h-2 w-2 rounded-full bg-rose-400" />
-                  Leaves you uncertain until chart preparation
+                  {copy.standardFoot}
                 </div>
               </div>
 
               {/* Card B: LastBerth PNR alternate seat solution */}
               <div className="relative flex flex-col justify-between rounded-xl border border-emerald-300 bg-emerald-50/40 p-4 ring-1 ring-emerald-500/10 sm:p-5">
                 <div className="shadow-xs absolute -top-3 right-4 rounded-full bg-emerald-600 px-3 py-0.5 text-[11px] font-bold text-white">
-                  LastBerth Solution
+                  {copy.solution}
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                      Same-Train Quota Discovery
+                      {copy.splitTitle}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                       <CheckCircle2
                         className="h-3.5 w-3.5 text-emerald-600"
                         aria-hidden="true"
                       />
-                      100% Confirmed
+                      {copy.confirmed}
                     </span>
                   </div>
 
                   <div className="mt-3 text-xs text-slate-600">
-                    We discover{" "}
+                    {copy.discoverBefore}
                     <strong className="font-semibold text-slate-900">
-                      contiguous confirmed seats
-                    </strong>{" "}
-                    on intermediate station quotas of the same train:
+                      {copy.discoverEm}
+                    </strong>
+                    {copy.discoverAfter}
                   </div>
 
                   {/* Visual segments list */}
@@ -207,19 +207,19 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                     <div className="shadow-2xs flex items-center justify-between rounded-lg border border-emerald-200 bg-white p-2.5">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <span>New Delhi (NDLS)</span>
+                          <span>{copy.newDelhi} (NDLS)</span>
                           <ArrowRight
                             className="h-3 w-3 text-slate-400"
                             aria-hidden="true"
                           />
-                          <span>Kota (KOTA)</span>
+                          <span>{copy.kota} (KOTA)</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Seat Leg 1 of 2
+                          {fillTemplate(copy.legOf, { n: 1 })}
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        AVAILABLE 12
+                        {fillTemplate(copy.available, { n: 12 })}
                       </span>
                     </div>
 
@@ -227,19 +227,19 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                     <div className="shadow-2xs flex items-center justify-between rounded-lg border border-emerald-200 bg-white p-2.5">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <span>Kota (KOTA)</span>
+                          <span>{copy.kota} (KOTA)</span>
                           <ArrowRight
                             className="h-3 w-3 text-slate-400"
                             aria-hidden="true"
                           />
-                          <span>Mumbai Central (MMCT)</span>
+                          <span>{copy.mumbai} (MMCT)</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Seat Leg 2 of 2
+                          {fillTemplate(copy.legOf, { n: 2 })}
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                        AVAILABLE 7
+                        {fillTemplate(copy.available, { n: 7 })}
                       </span>
                     </div>
                   </div>
@@ -250,10 +250,7 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                     className="h-3.5 w-3.5 shrink-0 text-emerald-600"
                     aria-hidden="true"
                   />
-                  <span>
-                    You board at Delhi and travel all the way to Mumbai with
-                    confirmed berths!
-                  </span>
+                  <span>{copy.stayOnBoard}</span>
                 </div>
               </div>
             </div>
@@ -267,12 +264,10 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                   <Search className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  Hidden Quota Availability
+                  {copy.hiddenTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Indian Railways divides train berths across multiple
-                  intermediate quotas. When end-to-end direct berths are sold
-                  out, intermediate segments frequently remain vacant.
+                  {copy.hiddenBody}
                 </p>
               </div>
 
@@ -281,12 +276,10 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  100% Legal IRCTC Booking
+                  {copy.legalTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Booking consecutive segments for the same passenger on the
-                  same train is completely permitted under official Indian
-                  Railways ticketing guidelines.
+                  {copy.legalBody}
                 </p>
               </div>
 
@@ -295,12 +288,10 @@ export function HowPnrAlternateWorks({ className }: HowPnrAlternateWorksProps) {
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  Zero Train Changing
+                  {copy.noChangeTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  You board at your originating station and disembark at your
-                  destination. You never switch trains or wait on platforms
-                  between stations.
+                  {copy.noChangeBody}
                 </p>
               </div>
             </div>

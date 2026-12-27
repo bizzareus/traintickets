@@ -129,7 +129,7 @@ Yes, most IRCTC Executive Lounges feature private shower cubicles with hot water
 
 ### Can you sleep overnight in an IRCTC Executive Lounge?
 
-You can stay overnight by paying the cumulative hourly stay charges, but lounges are designed with armchairs and recliners rather than full beds. For dedicated overnight sleeping with flat beds, consider booking an [IRCTC Retiring Room or Dormitory](/irctc-retiring-room-booking-rules-dormitory) on the station premises.
+You can stay overnight by paying the cumulative hourly stay charges, but lounges are designed with armchairs and recliners rather than full beds. For dedicated overnight sleeping with flat beds, consider booking an [IRCTC Retiring Room or Dormitory](/blog/irctc-retiring-room-booking-rules-dormitory) on the station premises.
 
 ### What documents are required to enter the Executive Lounge?
 

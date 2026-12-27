@@ -7,6 +7,8 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -61,35 +63,36 @@ const FAQS = [
 
 export default function ShatabdiTrainsPage() {
   const trains = getTrains("shatabdi");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Shatabdi Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Shatabdi Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
-
   const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
+    name: "Shatabdi Express Trains List 2026",
+    trains,
+    baseUrl,
+    familyLabel: "Shatabdi Express",
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },
     { name: "Shatabdi Express", item: `${baseUrl}/trains/shatabdi` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/shatabdi`,
+    name: "Shatabdi Express Trains 2026",
+    description:
+      "Complete list of Shatabdi & Jan Shatabdi Express trains in India with routes, timetables, Chair Car & Executive classes.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

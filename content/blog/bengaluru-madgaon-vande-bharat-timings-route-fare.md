@@ -2,7 +2,7 @@
 title: "Bengaluru Madgaon Vande Bharat: Timings & Fare (2026)"
 description: "Yesvantpur–Madgaon Vande Bharat (26655/26656): Dec 4 revised timings, Mangaluru–Goa stops, CC/EC fares from ₹2,200, booking rules & Christmas travel tips."
 date: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -40,10 +40,10 @@ The **Yesvantpur–Madgaon Vande Bharat Express (26655/26656)** is the daytime B
 
 South Western Railway (SWR) operates the 16-coach AC Chair Car and Executive Class rake over the ghat and Konkan coastal alignment. Origin and destination clocks did not change in the December revision; only selected intermediate station times moved.
 
-| Train | Direction | Departure | Arrival | Duration | Weekly Off |
-| :---- | :-------- | :-------- | :------ | :------- | :--------- |
+| Train     | Direction                            | Departure     | Arrival       | Duration    | Weekly Off    |
+| :-------- | :----------------------------------- | :------------ | :------------ | :---------- | :------------ |
 | **26655** | Yesvantpur (`YPR`) ➔ Madgaon (`MAO`) | **07:35 IST** | **20:55 IST** | **13h 20m** | **Wednesday** |
-| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday** |
+| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday**  |
 
 Book early for Christmas and New Year Goa travel, because CC and EC fill quickly once the 60-day ARP window opens at 08:00 AM IST.
 
@@ -55,22 +55,22 @@ Book early for Christmas and New Year Goa travel, because CC and EC fill quickly
 
 Use the post-**4 December 2026** intermediate times below for early stations on 26655. Always re-check NTES on travel day, because operational speed restrictions on the ghat can still shift later coastal halts by a few minutes.
 
-| Station | Code | 26655 Arr / Dep (revised early stops) | Why passengers board here |
-| :------ | :--- | :------------------------------------ | :------------------------ |
-| **Yesvantpur Jn** | `YPR` | Origin / **07:35** | North Bengaluru terminal (not SBC / SMVB) |
-| **Shravanabelagola** | `SBGA` | **09:08 / 09:10** | Jain pilgrimage halt |
-| **Hassan Jn** | `HAS` | **09:43 / 09:45** | Malnad / temple tourism hub |
-| **Sakleshpur** | `SKLR` | **10:28 / 10:30** | Ghat entry |
-| **Subrahmanya Road** | `SBHR` | **12:53 / 12:55** | Kukke Subrahmanya access |
-| **Kabaka Puttur** | `KBPR` | **13:43 / 13:45** | Puttur / Dakshina Kannada |
-| **Mangaluru Jn** | `MAJN` | ~15:05 / 15:15 | Coastal Karnataka hub |
-| **Udupi** | `UD` | ~16:20 / 16:22 | Temple town |
-| **Kundapura** | `KUDA` | ~16:38 / 16:40 | Coastal stop |
-| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22 | Kollur / beach access |
-| **Murdeshwar** | `MRDW` | ~18:00 / 18:02 | Temple & beach |
-| **Gokarna Road** | `GOK` | ~19:00 / 19:02 | Beach town |
-| **Karwar** | `KAWR` | ~19:45 / 19:47 | North Karnataka coast |
-| **Madgaon Jn** | `MAO` | **20:55** / Terminus | South Goa rail hub |
+| Station                   | Code   | 26655 Arr / Dep (revised early stops) | Why passengers board here                 |
+| :------------------------ | :----- | :------------------------------------ | :---------------------------------------- |
+| **Yesvantpur Jn**         | `YPR`  | Origin / **07:35**                    | North Bengaluru terminal (not SBC / SMVB) |
+| **Shravanabelagola**      | `SBGA` | **09:08 / 09:10**                     | Jain pilgrimage halt                      |
+| **Hassan Jn**             | `HAS`  | **09:43 / 09:45**                     | Malnad / temple tourism hub               |
+| **Sakleshpur**            | `SKLR` | **10:28 / 10:30**                     | Ghat entry                                |
+| **Subrahmanya Road**      | `SBHR` | **12:53 / 12:55**                     | Kukke Subrahmanya access                  |
+| **Kabaka Puttur**         | `KBPR` | **13:43 / 13:45**                     | Puttur / Dakshina Kannada                 |
+| **Mangaluru Jn**          | `MAJN` | ~15:05 / 15:15                        | Coastal Karnataka hub                     |
+| **Udupi**                 | `UD`   | ~16:20 / 16:22                        | Temple town                               |
+| **Kundapura**             | `KUDA` | ~16:38 / 16:40                        | Coastal stop                              |
+| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22                        | Kollur / beach access                     |
+| **Murdeshwar**            | `MRDW` | ~18:00 / 18:02                        | Temple & beach                            |
+| **Gokarna Road**          | `GOK`  | ~19:00 / 19:02                        | Beach town                                |
+| **Karwar**                | `KAWR` | ~19:45 / 19:47                        | North Karnataka coast                     |
+| **Madgaon Jn**            | `MAO`  | **20:55** / Terminus                  | South Goa rail hub                        |
 
 ### Terminal Gotcha (`YPR` vs `SBC` / `SMVB`, and `MAO` vs `VSG`)
 
@@ -83,34 +83,34 @@ Use the post-**4 December 2026** intermediate times below for early stations on 
 
 **Published end-to-end fares between Yesvantpur and Madgaon are about ₹2,200 in AC Chair Car (CC) and ₹3,865 in Executive Class (EC), inclusive of reservation, superfast, GST, and default prepaid catering where IRCTC attaches meal slots. Intermediate fares scale by distance; Mangaluru Junction from Yesvantpur is roughly ₹1,315 CC / ₹2,305 EC.**
 
-| Journey segment (from Yesvantpur) | CC (₹) | EC (₹) |
-| :-------------------------------- | -----: | -----: |
-| Shravanabelagola | 615 | 1,115 |
-| Hassan | 685 | 1,255 |
-| Sakleshpur | 765 | 1,410 |
-| Subrahmanya Road | 1,170 | 2,020 |
-| Kabaka Puttur | 1,235 | 2,140 |
-| Mangaluru Junction | 1,315 | 2,305 |
-| Udupi | 1,510 | 2,660 |
-| Kundapura | 1,590 | 2,850 |
-| Byndoor | 1,665 | 2,995 |
-| Murdeshwar | 1,720 | 3,100 |
-| Karwar | 2,120 | 3,720 |
-| **Madgaon (full run)** | **2,200** | **3,865** |
+| Journey segment (from Yesvantpur) |    CC (₹) |    EC (₹) |
+| :-------------------------------- | --------: | --------: |
+| Shravanabelagola                  |       615 |     1,115 |
+| Hassan                            |       685 |     1,255 |
+| Sakleshpur                        |       765 |     1,410 |
+| Subrahmanya Road                  |     1,170 |     2,020 |
+| Kabaka Puttur                     |     1,235 |     2,140 |
+| Mangaluru Junction                |     1,315 |     2,305 |
+| Udupi                             |     1,510 |     2,660 |
+| Kundapura                         |     1,590 |     2,850 |
+| Byndoor                           |     1,665 |     2,995 |
+| Murdeshwar                        |     1,720 |     3,100 |
+| Karwar                            |     2,120 |     3,720 |
+| **Madgaon (full run)**            | **2,200** | **3,865** |
 
-Fares move with IRCTC live pricing. Confirm the fare breakup before payment, and read the [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) if you want to know whether **"No Food"** is still available on your date.
+Fares move with IRCTC live pricing. Confirm the fare breakup before payment, and read the [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for how to select **"No Food"** (opt-out preserved per IRCTC's December 9, 2026 rollback).
 
 ---
 
 ## How Do You Book 26655/26656 and What Rules Apply?
 
-**Book on the IRCTC website, Rail Connect, or RailOne under the 60-day ARP, or at a PRS counter with original ID. Daytime Vande Bharat services use CC and EC only (no RAC category), Tatkal for AC opens at 10:00 AM IST one day before the originating-station journey date, and first charts usually finalize about 8 to 10 hours before departure.**
+**Book on the IRCTC website, Rail Connect, or RailOne under the 60-day ARP, or at a PRS counter with original ID. Daytime Vande Bharat services use CC and EC only (no RAC category), Tatkal for AC opens at 10:00 AM IST one day before the originating-station journey date, and first charts usually finalize about 8 hours before departure (21:00 IST the previous evening for pre-14:00 departures).**
 
 Practical booking rules for this corridor:
 
 1. **ARP & Aadhaar:** ARP is 60 days excluding the journey date. Aadhaar-linked accounts get Day-1 priority and the higher monthly ticket cap.
 2. **Tatkal:** AC Tatkal opens at **10:00 AM IST** one day before originating departure. Confirmed Tatkal is non-refundable on voluntary cancel.
-3. **Charting:** Expect first chart around **~8–10 hours** prior (often 20:00–21:00 IST the previous evening for pre-14:00 trains) and a second chart **30–45 minutes** before departure.
+3. **Charting:** Expect first chart around **~8 hours** prior (**21:00 IST / 9:00 PM** the previous evening for pre-14:00 trains) and a second chart **30–45 minutes** before departure.
 4. **No WL boarding:** Section 138 (Jan Vishwas Act 2026) keeps a **₹500** minimum penalty for boarding reserved coaches without a valid ticket.
 5. **Maintenance blackout:** Avoid booking between **11:45 PM and 12:20 AM IST**.
 
@@ -150,7 +150,7 @@ No. Unconfirmed online waitlist e-tickets are auto-cancelled after charting. Boa
 
 ### Is food included on 26655/26656?
 
-Daytime Vande Bharat tickets usually add prepaid catering by journey meal slot. Check whether **"No Food"** still appears on your booking screen, and read the [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) for the 39-train default meal pilot context.
+Daytime Vande Bharat tickets add prepaid catering by journey meal slot by default, but the **"No Food"** opt-out option remains available before payment—IRCTC rolled back its proposed 39-train compulsory meal trial on December 9, 2026 (see our [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules)).
 
 ---
 

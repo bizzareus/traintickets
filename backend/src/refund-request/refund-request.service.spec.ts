@@ -240,6 +240,7 @@ describe('RefundRequestService', () => {
       });
       expect(prisma.refundRequest.create).toHaveBeenCalledWith({
         data: {
+          kind: 'CHART_ALERT',
           email: 'passenger@example.com',
           trainNumber: '12951',
           journeyDate: new Date('2026-10-01'),
@@ -366,6 +367,89 @@ describe('RefundRequestService', () => {
       ).rejects.toThrow(BadRequestException);
       expect(prisma.refundRequest.create).not.toHaveBeenCalled();
     });
+
+    it('stores a search-credits refund from email only', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(null);
+      prisma.refundRequest.create.mockResolvedValue({
+        id: 'rr-credits-email',
+        kind: 'SEARCH_CREDITS',
+        email: 'rider@example.com',
+        phone: null,
+        trainNumber: null,
+        journeyDate: null,
+        txnId: null,
+        createdAt: new Date(),
+      });
+      notifications.sendRefundRequestAdminEmail.mockResolvedValue(true);
+
+      const out = await service.create({
+        kind: 'SEARCH_CREDITS',
+        email: 'Rider@Example.com',
+      });
+
+      expect(out).toEqual({
+        id: 'rr-credits-email',
+        duplicate: false,
+        autoRefunded: false,
+      });
+      expect(prisma.refundRequest.create).toHaveBeenCalledWith({
+        data: {
+          kind: 'SEARCH_CREDITS',
+          email: 'rider@example.com',
+          phone: null,
+        },
+      });
+      expect(mockMuzoboxClient.post).not.toHaveBeenCalled();
+      await Promise.resolve();
+      expect(notifications.sendRefundRequestAdminEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'rr-credits-email',
+          kind: 'SEARCH_CREDITS',
+          email: 'rider@example.com',
+          duplicate: false,
+        }),
+      );
+    });
+
+    it('stores a search-credits refund from phone only', async () => {
+      prisma.refundRequest.findFirst.mockResolvedValue(null);
+      prisma.refundRequest.create.mockResolvedValue({
+        id: 'rr-credits-phone',
+        kind: 'SEARCH_CREDITS',
+        email: null,
+        phone: '+919876543210',
+        trainNumber: null,
+        journeyDate: null,
+        txnId: null,
+        createdAt: new Date(),
+      });
+      notifications.sendRefundRequestAdminEmail.mockResolvedValue(true);
+
+      const out = await service.create({
+        kind: 'SEARCH_CREDITS',
+        phone: '98765 43210',
+      });
+
+      expect(out).toEqual({
+        id: 'rr-credits-phone',
+        duplicate: false,
+        autoRefunded: false,
+      });
+      expect(prisma.refundRequest.create).toHaveBeenCalledWith({
+        data: {
+          kind: 'SEARCH_CREDITS',
+          email: null,
+          phone: '+919876543210',
+        },
+      });
+    });
+
+    it('rejects a search-credits refund with neither email nor phone', async () => {
+      await expect(service.create({ kind: 'SEARCH_CREDITS' })).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(prisma.refundRequest.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('setStatus', () => {
@@ -380,6 +464,27 @@ describe('RefundRequestService', () => {
       await expect(
         service.setStatus('rr-nonexistent', 'REJECTED'),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('marks a search-credits request resolved without a chart-alert refund', async () => {
+      prisma.refundRequest.findUnique.mockResolvedValue({
+        id: 'rr-credits-1',
+        kind: 'SEARCH_CREDITS',
+        email: 'rider@example.com',
+        phone: null,
+        status: 'PENDING',
+      });
+      prisma.refundRequest.update.mockResolvedValue({});
+
+      const res = await service.setStatus('rr-credits-1', 'RESOLVED');
+
+      expect(res).toEqual({ ok: true, status: 'RESOLVED' });
+      expect(prisma.chartAlertPayment.findUnique).not.toHaveBeenCalled();
+      expect(mockMuzoboxClient.post).not.toHaveBeenCalled();
+      expect(prisma.refundRequest.update).toHaveBeenCalledWith({
+        where: { id: 'rr-credits-1' },
+        data: { status: 'RESOLVED' },
+      });
     });
 
     it('updates status to REJECTED without processing refund', async () => {

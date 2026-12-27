@@ -1,8 +1,8 @@
 ---
-title: "IRCTC Divyangjan Concession: UDID Card & Booking Rules 2026"
+title: "IRCTC திவ்யாங்ஜன் சலுகை: UDID அட்டை முன்பதிவு விதிகள்"
 description: "IRCTC Divyangjan மாற்றுத்திறனாளிகள் சலுகைகள் (25%–75%), UDID கார்டு விதிகள், DRM புகைப்பட அடையாளக் கார்டு பதிவு, எஸ்கோர்ட் முன்பதிவு மற்றும் 2026 இல் குறைந்த படுக்கை quota பற்றிய வழிகாட்டி."
 date: "2026-09-05"
-updated: "2026-09-05"
+updated: "2026-12-25"
 tags:
   - divyangjan concession
   - irctc

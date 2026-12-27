@@ -159,58 +159,58 @@ LastBerth ഈ സമയത്തിന്റെ വിൻഡോയെ ഒരു 
 
 0-ൽ ആരംഭിക്കുന്ന നമ്പറുകൾ ഉത്സവവും പ്രഖ്യാപന സ്പെഷ്യലുകളും താൽക്കാലിക നമ്പറുകളുള്ളവയാണ്, അതിനാൽ അവ സ്ഥിരമായ ടൈംടേബിളുകളിൽ അല്ലെങ്കിൽ LastBerth ഷെഡ്യൂൾ പേജുകളിൽ ഇപ്പോൾ കാണുന്നില്ല. അവയെ ഔദ്യോഗിക [NTES പോർട്ടൽ](https://enquiry.indianrail.gov.in/mntes) വഴി ലൈവായി ട്രാക്ക് ചെയ്യുക, ബുക്കിംഗ് വിശദാംശങ്ങൾക്കായി ഞങ്ങളുടെ [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains) പരിശോധിക്കുക.
 
-| ട്രെയിൻ                                                      | റൂട്ടുകൾ                                                                  |
-| :----------------------------------------------------------- | :------------------------------------------------------------------------ |
-| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)   | ഇൻഡോർ ➔ ത്രിവൻദ്രം നോർത്ത്                                                |
-| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)       | സെക്കുണ്ടറാബാദ് ➔ ഹിസാർ                                                   |
-| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)   | ഭുവനേശ്വർ ➔ SMVT ബംഗളൂരു                                                  |
-| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)   | ത്രിവൻദ്രം നോർത്ത് ➔ അമൃത്സർ                                              |
-| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)   | മുംബൈ LTT ➔ ഭുവനേശ്വർ                                                     |
-| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)           | സെക്കുണ്ടറാബാദ് ➔ മുംബൈ LTT                                               |
-| **09324** (0-സീരീസ് സ്പെഷ്യൽ)                                | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
-| [**22104 Ltt Express**](/trains/22104-ltt-express)           | അയ്യോധ്യ കാന്റ് ➔ മുംബൈ LTT                                               |
-| **09011** (0-സീരീസ് സ്പെഷ്യൽ)                                | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
-| **09426** (0-സീരീസ് സ്പെഷ്യൽ)                                | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
-| **08610** (0-സീരീസ് സ്പെഷ്യൽ)                                | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
-| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)   | കാക്കിനാട പോർട്ട് ➔ മുംബൈ LTT                                             |
-| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)       | യേശ്വന്ത്പൂർ ➔ കൊർബ                                                       |
-| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)   | H സാബ് നാന്ദേദ് ➔ അംബ് ആൻഡൗറ                                              |
-| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)         | ഭുവനേശ്വർ ന്യൂ ➔ ചാർലാപ്പള്ളി                                             |
-| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)     | രാജേന്ദ്ര നഗർ ➔ ന്യൂ ഡെൽഹി                                                |
-| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)     | സുറത് ➔ ബാന്ദ്ര ടർമിനസ്                                                   |
-| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)           | മൈസൂർ ➔ കാക്കിനാട ടൗൺ                                                     |
-| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)     | ഹൗറാ ➔ ചെന്നൈ സെൻട്രൽ                                                     |
-| **13038**                                                    | [NTES-ൽ ലൈവായി ട്രാക്ക് ചെയ്യുക](https://enquiry.indianrail.gov.in/mntes) |
-| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)       | ഹൗറാ ➔ SMVT ബംഗളൂരു                                                       |
-| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)       | ഹരിദ്വാർ ➔ മുംബൈ LTT                                                      |
-| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp) | ഹൗറാ ➔ SMVT ബംഗളൂരു                                                       |
-| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)   | മുംബൈ LTT ➔ ത്രിവൻദ്രം നോർത്ത്                                            |
-| [**12842 Coromandel Exp**](/trains/12842-coromandal-exp)     | ചെന്നൈ സെൻട്രൽ ➔ ഹൗറാ                                                     |
-| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)     | ചെന്നൈ സെൻട്രൽ ➔ മംഗലൂരു                                                  |
-| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)         | ത്രിവൻദ്രം ➔ ഹസ്രത് നിസാമുദ്ദീൻ                                           |
-| [**22955 Kutch Express**](/trains/22955-kutch-express)       | ബാന്ദ്ര ടർമിനസ് ➔ ഭുജ്                                                    |
-| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)           | മഡ്ഗാവ് ➔ ചണ്ഡീഗഢ്                                                        |
-| **13201**                                                    | [NTES-ൽ ലൈവായി ട്രാക്ക് ചെയ്യുക](https://enquiry.indianrail.gov.in/mntes) |
-| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)   | SMVT ബംഗളൂരു ➔ ഹൗറാ                                                       |
-| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)           | ജയ്നഗർ ➔ മുംബൈ LTT                                                        |
-| [**12919 Malwa Express**](/trains/12919-malwa-express)       | ഡോ. അംബേദ്കർ നഗർ ➔ ശ്രീ മാതാ വൈഷ്ണോ ദേവി കാത്ര                            |
-| [**17016 Visakha Exp**](/trains/17016-visakha-exp)           | സെക്കുണ്ടറാബാദ് ➔ ഭുവനേശ്വർ ന്യൂ                                          |
-| **02564** (0-സീരീസ് സ്പെഷ്യൽ)                                | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
-| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)       | ബാന്ദ്ര ടർമിനസ് ➔ ഡെൽഹി സറായ് റോഹില്ല                                     |
-| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)   | വിശാഖപട്ടണം ➔ മുംബൈ LTT                                                   |
-| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)           | വാസ്കോ ഡാ ഗാമ ➔ യേശ്വന്ത്പൂർ                                              |
-| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)   | KSR ബംഗളൂരു ➔ കanyakumari                                                 |
-| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-exp)   | ചെന്നൈ സെൻട്രൽ ➔ ന്യൂ ഡെൽഹി                                               |
-| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)     | മുംബൈ CSMT ➔ ഹൗറാ                                                         |
-| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp) | മംഗലൂരു ➔ താനെ                                                            |
-| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)   | വിശാഖപട്ടണം ➔ ലിംഗംപള്ളി                                                  |
-| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)   | അമൃത്സർ ➔ ബിലാസ്പൂർ                                                       |
-| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)   | ലഖ്നൗ ➔ ന്യൂ ഡെൽഹി                                                        |
-| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)     | ജബൽപൂർ ➔ ഹൗറാ                                                             |
-| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)   | ലിംഗംപള്ളി ➔ കാക്കിനാട ടൗൺ                                                |
-| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)           | ഹരിദ്വാർ ➔ ബാന്ദ്ര ടർമിനസ്                                                |
-| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)     | മുംബൈ സെൻട്രൽ ➔ ജയ്പൂർ                                                    |
-| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)     | ലിംഗംപള്ളി ➔ വിശാഖപട്ടണം                                                  |
+| ട്രെയിൻ                                                        | റൂട്ടുകൾ                                                                  |
+| :------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)     | ഇൻഡോർ ➔ ത്രിവൻദ്രം നോർത്ത്                                                |
+| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)         | സെക്കുണ്ടറാബാദ് ➔ ഹിസാർ                                                   |
+| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)     | ഭുവനേശ്വർ ➔ SMVT ബംഗളൂരു                                                  |
+| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)     | ത്രിവൻദ്രം നോർത്ത് ➔ അമൃത്സർ                                              |
+| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)     | മുംബൈ LTT ➔ ഭുവനേശ്വർ                                                     |
+| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)             | സെക്കുണ്ടറാബാദ് ➔ മുംബൈ LTT                                               |
+| **09324** (0-സീരീസ് സ്പെഷ്യൽ)                                  | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
+| [**22104 Ltt Express**](/trains/22104-ltt-express)             | അയ്യോധ്യ കാന്റ് ➔ മുംബൈ LTT                                               |
+| **09011** (0-സീരീസ് സ്പെഷ്യൽ)                                  | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
+| **09426** (0-സീരീസ് സ്പെഷ്യൽ)                                  | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
+| **08610** (0-സീരീസ് സ്പെഷ്യൽ)                                  | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
+| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)     | കാക്കിനാട പോർട്ട് ➔ മുംബൈ LTT                                             |
+| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)         | യേശ്വന്ത്പൂർ ➔ കൊർബ                                                       |
+| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)     | H സാബ് നാന്ദേദ് ➔ അംബ് ആൻഡൗറ                                              |
+| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)           | ഭുവനേശ്വർ ന്യൂ ➔ ചാർലാപ്പള്ളി                                             |
+| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)       | രാജേന്ദ്ര നഗർ ➔ ന്യൂ ഡെൽഹി                                                |
+| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)       | സുറത് ➔ ബാന്ദ്ര ടർമിനസ്                                                   |
+| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)             | മൈസൂർ ➔ കാക്കിനാട ടൗൺ                                                     |
+| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)       | ഹൗറാ ➔ ചെന്നൈ സെൻട്രൽ                                                     |
+| **13038**                                                      | [NTES-ൽ ലൈവായി ട്രാക്ക് ചെയ്യുക](https://enquiry.indianrail.gov.in/mntes) |
+| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)         | ഹൗറാ ➔ SMVT ബംഗളൂരു                                                       |
+| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)         | ഹരിദ്വാർ ➔ മുംബൈ LTT                                                      |
+| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp)   | ഹൗറാ ➔ SMVT ബംഗളൂരു                                                       |
+| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)     | മുംബൈ LTT ➔ ത്രിവൻദ്രം നോർത്ത്                                            |
+| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)       | ചെന്നൈ സെൻട്രൽ ➔ ഹൗറാ                                                     |
+| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)       | ചെന്നൈ സെൻട്രൽ ➔ മംഗലൂരു                                                  |
+| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)           | ത്രിവൻദ്രം ➔ ഹസ്രത് നിസാമുദ്ദീൻ                                           |
+| [**22955 Kutch Express**](/trains/22955-kutch-express)         | ബാന്ദ്ര ടർമിനസ് ➔ ഭുജ്                                                    |
+| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)             | മഡ്ഗാവ് ➔ ചണ്ഡീഗഢ്                                                        |
+| **13201**                                                      | [NTES-ൽ ലൈവായി ട്രാക്ക് ചെയ്യുക](https://enquiry.indianrail.gov.in/mntes) |
+| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)     | SMVT ബംഗളൂരു ➔ ഹൗറാ                                                       |
+| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)             | ജയ്നഗർ ➔ മുംബൈ LTT                                                        |
+| [**12919 Malwa Express**](/trains/12919-malwa-express)         | ഡോ. അംബേദ്കർ നഗർ ➔ ശ്രീ മാതാ വൈഷ്ണോ ദേവി കാത്ര                            |
+| [**17016 Visakha Exp**](/trains/17016-visakha-exp)             | സെക്കുണ്ടറാബാദ് ➔ ഭുവനേശ്വർ ന്യൂ                                          |
+| **02564** (0-സീരീസ് സ്പെഷ്യൽ)                                  | [ഉത്സവ സ്പെഷ്യലുകളുടെ പട്ടിക](/special-trains)                            |
+| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)         | ബാന്ദ്ര ടർമിനസ് ➔ ഡെൽഹി സറായ് റോഹില്ല                                     |
+| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)     | വിശാഖപട്ടണം ➔ മുംബൈ LTT                                                   |
+| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)             | വാസ്കോ ഡാ ഗാമ ➔ യേശ്വന്ത്പൂർ                                              |
+| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)     | KSR ബംഗളൂരു ➔ കanyakumari                                                 |
+| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-express) | ചെന്നൈ സെൻട്രൽ ➔ ന്യൂ ഡെൽഹി                                               |
+| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)       | മുംബൈ CSMT ➔ ഹൗറാ                                                         |
+| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp)   | മംഗലൂരു ➔ താനെ                                                            |
+| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)     | വിശാഖപട്ടണം ➔ ലിംഗംപള്ളി                                                  |
+| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)     | അമൃത്സർ ➔ ബിലാസ്പൂർ                                                       |
+| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)     | ലഖ്നൗ ➔ ന്യൂ ഡെൽഹി                                                        |
+| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)       | ജബൽപൂർ ➔ ഹൗറാ                                                             |
+| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)     | ലിംഗംപള്ളി ➔ കാക്കിനാട ടൗൺ                                                |
+| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)             | ഹരിദ്വാർ ➔ ബാന്ദ്ര ടർമിനസ്                                                |
+| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)       | മുംബൈ സെൻട്രൽ ➔ ജയ്പൂർ                                                    |
+| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)       | ലിംഗംപള്ളി ➔ വിശാഖപട്ടണം                                                  |
 
 ---
 

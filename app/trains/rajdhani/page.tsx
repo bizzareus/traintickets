@@ -7,6 +7,8 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -38,6 +40,11 @@ const POPULAR_CORRIDORS = [
 
 const FAQS = [
   {
+    question: "When is Rajdhani Express chart preparation time?",
+    answer:
+      "Rajdhani Express first reservation charts are prepared about 8 hours before origin departure (or around 21:00 IST the previous evening for morning starts before 14:00). The second chart closes 30–45 minutes before departure. See the full per-train table on Rajdhani Express Chart Preparation Time.",
+  },
+  {
     question: "What classes are available on Rajdhani Express?",
     answer:
       "Rajdhani Express trains offer First AC (1A), AC 2-Tier (2A), and AC 3-Tier (3A) berths. All classes are fully air-conditioned with complimentary IRCTC meals included in the fare.",
@@ -61,35 +68,36 @@ const FAQS = [
 
 export default function RajdhaniTrainsPage() {
   const trains = getTrains("rajdhani");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Rajdhani Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Rajdhani Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
-
   const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
+    name: "Rajdhani Express Trains List 2026",
+    trains,
+    baseUrl,
+    familyLabel: "Rajdhani Express",
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },
     { name: "Rajdhani Express", item: `${baseUrl}/trains/rajdhani` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/rajdhani`,
+    name: "Rajdhani Express Trains 2026",
+    description:
+      "Complete list of Rajdhani Express trains in India with routes, timetables, 1A/2A/3A AC classes, and confirmed seat search.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -140,7 +148,14 @@ export default function RajdhaniTrainsPage() {
               India&apos;s premium overnight capital-to-capital express trains.
               Fully AC with priority path, complimentary dining, and highest
               punctuality standards. Browse all {trains.length} Rajdhani trains
-              and book confirmed tickets.
+              and book confirmed tickets. Need charting windows? Open{" "}
+              <Link
+                href="/chart-times/rajdhani-express"
+                className="font-semibold text-red-200 underline decoration-red-400/60 underline-offset-2 hover:text-white"
+              >
+                Rajdhani Express chart preparation time
+              </Link>
+              .
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-medium text-slate-300">
               <span className="inline-flex items-center gap-1.5">

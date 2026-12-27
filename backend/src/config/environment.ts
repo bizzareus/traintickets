@@ -42,19 +42,12 @@ const environmentSchema = z
     SPLIT_BOOKING_ENABLED: booleanString.optional().default('true'),
     SPLIT_BOOKING_MODE: z.enum(['manual', 'disabled']).default('manual'),
     SPLIT_BOOKING_ADMIN_EMAIL: z.string().trim().email().optional(),
-    SPLIT_BOOKING_ADMIN_WHATSAPP: z
-      .string()
-      .trim()
-      .regex(/^\+\d{10,15}$/)
-      .optional(),
     CHART_TASK_CONCURRENCY: integerString(1, 10).optional(),
     CHART_TASK_DEADLINE_SECONDS: integerString(30, 900).optional(),
     ALTERNATIVE_SEARCH_CONCURRENCY: integerString(1, 10).optional(),
     IRCTC_CHART_MAX_ATTEMPTS: integerString(1, 10).optional(),
     BROWSER_USE_API_KEY: optionalTrimmedString,
     BROWSER_USE_WEBHOOK_SECRET: optionalSecret,
-    WHATSAPP_PROVIDER: optionalTrimmedString,
-    WASENDER_WEBHOOK_SECRET: optionalSecret,
     RAZORPAY_KEY_ID: optionalTrimmedString,
     RAZORPAY_KEY_SECRET: optionalSecret,
     RAZORPAY_WEBHOOK_SECRET: optionalSecret,
@@ -62,6 +55,10 @@ const environmentSchema = z
     AUTH0_AUDIENCE: optionalTrimmedString,
     SEARCH_CREDITS_ENABLED: booleanString.optional(),
     SEARCH_CREDITS_IP_SALT: optionalSecret,
+    FLIGHT_TOKEN_WEBHOOK_SECRET: optionalSecret,
+    TRIP_MANAGEMENT_FLIGHT_SEARCH_URL: optionalTrimmedString.default(
+      'https://tripmanagement.in/Flight/Search',
+    ),
     TICKET_PDF_S3_BUCKET: optionalTrimmedString.default(
       'lastberth-ticket-storage',
     ),
@@ -84,17 +81,6 @@ const environmentSchema = z
         code: 'custom',
         path: ['JWT_SECRET'],
         message: 'JWT_SECRET must contain at least 32 characters in production',
-      });
-    }
-    if (
-      env.WHATSAPP_PROVIDER &&
-      !['msg91', 'wasender', 'none'].includes(env.WHATSAPP_PROVIDER)
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['WHATSAPP_PROVIDER'],
-        message:
-          'WHATSAPP_PROVIDER must be msg91, wasender, or none in production',
       });
     }
     if (Boolean(env.RAZORPAY_KEY_ID) !== Boolean(env.RAZORPAY_KEY_SECRET)) {

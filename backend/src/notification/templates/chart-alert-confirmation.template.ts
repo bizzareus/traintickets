@@ -1,5 +1,9 @@
 import { DateTime } from 'luxon';
-import { escapeHtml, formatJourneyDateReadable } from '../notification.helpers';
+import {
+  buildRefundRequestUrl,
+  escapeHtml,
+  formatJourneyDateReadable,
+} from '../notification.helpers';
 
 export interface ChartTimeScheduleItem {
   label?: string; // e.g. "Chart 1", "Chart 2"
@@ -19,6 +23,8 @@ export interface ChartAlertConfirmationParams {
   amount?: number;
   paymentRef?: string;
   chartTimes?: ChartTimeScheduleItem[];
+  phoneCallConsent?: boolean;
+  phoneCallNotice?: string;
 }
 
 export function formatChartAtDateTime(chartAt: Date | string): string {
@@ -28,6 +34,20 @@ export function formatChartAtDateTime(chartAt: Date | string): string {
       : DateTime.fromISO(String(chartAt), { zone: 'Asia/Kolkata' });
   if (!dt.isValid) return String(chartAt);
   return dt.toFormat('d LLL yyyy, h:mm a');
+}
+
+export function chartScheduleTimesWithIst(
+  chartTimes?: ChartTimeScheduleItem[],
+): string[] {
+  return (chartTimes || [])
+    .map((item) => {
+      const timeStr =
+        item.formattedDateTime ||
+        (item.chartAt ? formatChartAtDateTime(item.chartAt) : '');
+      if (!timeStr) return '';
+      return /\bIST\b/i.test(timeStr) ? timeStr : `${timeStr} IST`;
+    })
+    .filter(Boolean);
 }
 
 export function renderChartAlertConfirmationEmailHtml(
@@ -43,6 +63,7 @@ export function renderChartAlertConfirmationEmailHtml(
     amount,
     paymentRef,
     chartTimes,
+    phoneCallNotice,
   } = params;
 
   const trainLabel = trainName
@@ -50,19 +71,13 @@ export function renderChartAlertConfirmationEmailHtml(
     : `Train ${trainNumber}`;
   const readableDate = formatJourneyDateReadable(journeyDate);
   const normalizedClass = (classCode || 'All Classes').trim().toUpperCase();
-  const notificationChannels = params.mobile?.trim()
-    ? 'email and WhatsApp'
-    : 'email';
 
-  // Prefill the refund form (train, date, email, txn id) so customers
-  // arriving from this email don't have to retype their details.
-  const refundQuery = new URLSearchParams({
-    train: trainNumber,
-    date: journeyDate.slice(0, 10),
+  const refundUrl = buildRefundRequestUrl({
+    trainNumber,
+    journeyDate,
+    email: params.email,
+    paymentRef,
   });
-  if (params.email?.trim()) refundQuery.set('email', params.email.trim());
-  if (paymentRef) refundQuery.set('txn', paymentRef);
-  const refundUrl = `https://lastberth.com/refund?${refundQuery.toString()}`;
 
   const formattedSchedule = (chartTimes || [])
     .map((item, idx) => {
@@ -157,9 +172,14 @@ export function renderChartAlertConfirmationEmailHtml(
                 </tr>
                 <tr>
                   <td width="28" style="vertical-align:top; font-weight:600; color:#2563eb;">02</td>
-                  <td><strong style="color:#0f172a;">You get notified</strong><br>If seats are found, we’ll send you booking links by ${notificationChannels}.</td>
+                  <td><strong style="color:#0f172a;">You get notified</strong><br>If seats are found, we’ll send you booking links by email.</td>
                 </tr>
               </table>
+              ${
+                phoneCallNotice
+                  ? `<p style="margin:16px 0 0; padding:12px 14px; border-radius:10px; background:#eff6ff; font-size:14px; line-height:1.6; color:#1e3a8a;">${escapeHtml(phoneCallNotice)}</p>`
+                  : ''
+              }
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">
                 <tr>
                   <td align="center" bgcolor="#2563eb" style="border-radius:8px; mso-padding-alt:14px 24px;">
@@ -180,74 +200,4 @@ export function renderChartAlertConfirmationEmailHtml(
   </table>
 </body>
 </html>`;
-}
-
-export function buildChartAlertConfirmationWhatsAppText(
-  params: ChartAlertConfirmationParams,
-): string {
-  const {
-    trainNumber,
-    trainName,
-    fromStationCode,
-    toStationCode,
-    journeyDate,
-    classCode,
-    amount,
-    paymentRef,
-    chartTimes,
-  } = params;
-
-  const trainLabel = trainName
-    ? `${trainName} (${trainNumber})`
-    : `Train ${trainNumber}`;
-  const routeLabel = toStationCode
-    ? `${fromStationCode} ➔ ${toStationCode}`
-    : `${fromStationCode} (Boarding Station)`;
-  const readableDate = formatJourneyDateReadable(journeyDate);
-  const normalizedClass = (classCode || 'All Classes').trim().toUpperCase();
-  const paymentLine =
-    amount || paymentRef
-      ? `\n💳 *Payment:* ${amount ? `₹${amount} (Confirmed)` : 'Confirmed'}${paymentRef ? `\n🧾 *Payment ID:* ${paymentRef}` : ''}`
-      : '';
-
-  const formattedSchedule = (chartTimes || [])
-    .map((item, idx) => {
-      const label =
-        item.label ||
-        (chartTimes && chartTimes.length > 1 ? `Chart ${idx + 1}` : 'Chart 1');
-      const timeStr =
-        item.formattedDateTime ||
-        (item.chartAt ? formatChartAtDateTime(item.chartAt) : '');
-      return { label, timeStr };
-    })
-    .filter((s) => Boolean(s.timeStr));
-
-  let scheduleWhatsapp = '';
-  if (formattedSchedule.length >= 2) {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation Schedule (2 Times):*\n` +
-      `The chart for this train is prepared 2 times:\n` +
-      formattedSchedule.map((s) => `• *${s.label}:* ${s.timeStr}`).join('\n');
-  } else if (formattedSchedule.length === 1) {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation Schedule:*\n` +
-      `• *${formattedSchedule[0].label}:* ${formattedSchedule[0].timeStr}`;
-  } else {
-    scheduleWhatsapp =
-      `⏰ *Chart Preparation:*\n` +
-      `IRCTC typically prepares charts 4 to 8 hours before departure.`;
-  }
-
-  return (
-    `🔔 *LastBerth Chart Alert Active*\n\n` +
-    `Your chart alert is now active! We will monitor chart preparation and find you tickets at the time of chart prepare.\n\n` +
-    `🚆 *Train:* ${trainLabel}\n` +
-    `📍 *Route:* ${routeLabel}\n` +
-    `📅 *Journey Date:* ${readableDate}\n` +
-    `🎫 *Class:* ${normalizedClass}${paymentLine}\n\n` +
-    `${scheduleWhatsapp}\n\n` +
-    `⚡ *What happens next?*\n` +
-    `We will automatically monitor seat availability and find you tickets at the time of chart prepare. As soon as the chart is prepared and vacant seats are released, you'll receive an instant alert right here with direct booking links!\n\n` +
-    `🔗 https://lastberth.com`
-  );
 }

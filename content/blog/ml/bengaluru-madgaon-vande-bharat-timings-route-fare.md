@@ -2,7 +2,7 @@
 title: "ബെംഗളൂരു മഡ്ഗാവ് വന്ദേ ഭാരത്: സമയവും നിരക്കും (2026)"
 description: "യശ്വന്ത്പൂർ–മഡ്ഗാവ് വന്ദേ ഭാരത് (26655/26656): ഡിസം 4 പുതുക്കിയ സമയം, മംഗളൂരു–ഗോവ സ്റ്റോപ്പുകൾ, CC/EC നിരക്ക് ₹2,200 മുതൽ, ബുക്കിംഗ് നിയമങ്ങളും ക്രിസ്മസ് യാത്ര ടിപ്പുകളും."
 date: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -40,10 +40,10 @@ tags:
 
 South Western Railway (SWR) ഘാട്ട്, കൊങ്കൺ തീര അലൈൻമെന്റിൽ 16-കോച്ച് AC Chair Car, Executive Class റേക്ക് നടത്തുന്നു. ഡിസംബർ പുതുക്കലിൽ ഉത്ഭവ, ലക്ഷ്യസ്ഥാന ക്ലോക്കുകൾ മാറിയില്ല; തിരഞ്ഞെടുത്ത ഇടയ്ക്കുള്ള സ്റ്റേഷൻ സമയങ്ങൾ മാത്രം നീങ്ങി.
 
-| Train | Direction | Departure | Arrival | Duration | Weekly Off |
-| :---- | :-------- | :-------- | :------ | :------- | :--------- |
+| Train     | Direction                            | Departure     | Arrival       | Duration    | Weekly Off    |
+| :-------- | :----------------------------------- | :------------ | :------------ | :---------- | :------------ |
 | **26655** | Yesvantpur (`YPR`) ➔ Madgaon (`MAO`) | **07:35 IST** | **20:55 IST** | **13h 20m** | **Wednesday** |
-| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday** |
+| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday**  |
 
 ക്രിസ്മസ്, പുതുവത്സര ഗോവ യാത്രയ്ക്ക് നേരത്തെ ബുക്ക് ചെയ്യുക, കാരണം 60-ദിവസ ARP വിൻഡോ 08:00 AM IST-ന് തുറക്കുമ്പോൾ തന്നെ CC, EC വേഗം നിറയും.
 
@@ -55,22 +55,22 @@ South Western Railway (SWR) ഘാട്ട്, കൊങ്കൺ തീര അ
 
 26655-ന്റെ ആദ്യ സ്റ്റേഷനുകൾക്ക് താഴെ **4 December 2026**-ന് ശേഷമുള്ള ഇടയ്ക്കുള്ള സമയങ്ങൾ ഉപയോഗിക്കുക. യാത്രാദിനത്തിൽ എപ്പോഴും NTES വീണ്ടും പരിശോധിക്കുക, കാരണം ഘാട്ടിലെ സ്പീഡ് റെസ്ട്രിക്ഷനുകൾ പിന്നീടുള്ള തീര ഹാൾട്ടുകൾ കുറച്ച് മിനിറ്റ് മാറ്റാം.
 
-| Station | Code | 26655 Arr / Dep (revised early stops) | Why passengers board here |
-| :------ | :--- | :------------------------------------ | :------------------------ |
-| **Yesvantpur Jn** | `YPR` | Origin / **07:35** | North Bengaluru terminal (not SBC / SMVB) |
-| **Shravanabelagola** | `SBGA` | **09:08 / 09:10** | Jain pilgrimage halt |
-| **Hassan Jn** | `HAS` | **09:43 / 09:45** | Malnad / temple tourism hub |
-| **Sakleshpur** | `SKLR` | **10:28 / 10:30** | Ghat entry |
-| **Subrahmanya Road** | `SBHR` | **12:53 / 12:55** | Kukke Subrahmanya access |
-| **Kabaka Puttur** | `KBPR` | **13:43 / 13:45** | Puttur / Dakshina Kannada |
-| **Mangaluru Jn** | `MAJN` | ~15:05 / 15:15 | Coastal Karnataka hub |
-| **Udupi** | `UD` | ~16:20 / 16:22 | Temple town |
-| **Kundapura** | `KUDA` | ~16:38 / 16:40 | Coastal stop |
-| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22 | Kollur / beach access |
-| **Murdeshwar** | `MRDW` | ~18:00 / 18:02 | Temple & beach |
-| **Gokarna Road** | `GOK` | ~19:00 / 19:02 | Beach town |
-| **Karwar** | `KAWR` | ~19:45 / 19:47 | North Karnataka coast |
-| **Madgaon Jn** | `MAO` | **20:55** / Terminus | South Goa rail hub |
+| Station                   | Code   | 26655 Arr / Dep (revised early stops) | Why passengers board here                 |
+| :------------------------ | :----- | :------------------------------------ | :---------------------------------------- |
+| **Yesvantpur Jn**         | `YPR`  | Origin / **07:35**                    | North Bengaluru terminal (not SBC / SMVB) |
+| **Shravanabelagola**      | `SBGA` | **09:08 / 09:10**                     | Jain pilgrimage halt                      |
+| **Hassan Jn**             | `HAS`  | **09:43 / 09:45**                     | Malnad / temple tourism hub               |
+| **Sakleshpur**            | `SKLR` | **10:28 / 10:30**                     | Ghat entry                                |
+| **Subrahmanya Road**      | `SBHR` | **12:53 / 12:55**                     | Kukke Subrahmanya access                  |
+| **Kabaka Puttur**         | `KBPR` | **13:43 / 13:45**                     | Puttur / Dakshina Kannada                 |
+| **Mangaluru Jn**          | `MAJN` | ~15:05 / 15:15                        | Coastal Karnataka hub                     |
+| **Udupi**                 | `UD`   | ~16:20 / 16:22                        | Temple town                               |
+| **Kundapura**             | `KUDA` | ~16:38 / 16:40                        | Coastal stop                              |
+| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22                        | Kollur / beach access                     |
+| **Murdeshwar**            | `MRDW` | ~18:00 / 18:02                        | Temple & beach                            |
+| **Gokarna Road**          | `GOK`  | ~19:00 / 19:02                        | Beach town                                |
+| **Karwar**                | `KAWR` | ~19:45 / 19:47                        | North Karnataka coast                     |
+| **Madgaon Jn**            | `MAO`  | **20:55** / Terminus                  | South Goa rail hub                        |
 
 ### ടെർമിനൽ ജാഗ്രത (`YPR` vs `SBC` / `SMVB`, ഉം `MAO` vs `VSG`)
 
@@ -83,34 +83,34 @@ South Western Railway (SWR) ഘാട്ട്, കൊങ്കൺ തീര അ
 
 **യശ്വന്ത്പൂരും മഡ്ഗാവും ഇടയിൽ പ്രസിദ്ധീകരിച്ച എൻഡ്-ടു-എൻഡ് നിരക്ക് ഏകദേശം ₹2,200 AC Chair Car (CC) ഉം ₹3,865 Executive Class (EC) ഉം ആണ്; ഇതിൽ റിസർവേഷൻ, സൂപ്പർഫാസ്റ്റ്, GST, IRCTC മീൽ സ്ലോട്ട് ചേർക്കുന്നിടത്ത് ഡിഫോൾട്ട് പ്രീപെയ്ഡ് കാറ്ററിംഗും ഉൾപ്പെടുന്നു. ഇടയ്ക്കുള്ള നിരക്ക് ദൂരമനുസരിച്ച് വർധിക്കും; യശ്വന്ത്പൂരിൽ നിന്ന് മംഗളൂരു ജംഗ്ഷൻ ഏകദേശം ₹1,315 CC / ₹2,305 EC.**
 
-| Journey segment (from Yesvantpur) | CC (₹) | EC (₹) |
-| :-------------------------------- | -----: | -----: |
-| Shravanabelagola | 615 | 1,115 |
-| Hassan | 685 | 1,255 |
-| Sakleshpur | 765 | 1,410 |
-| Subrahmanya Road | 1,170 | 2,020 |
-| Kabaka Puttur | 1,235 | 2,140 |
-| Mangaluru Junction | 1,315 | 2,305 |
-| Udupi | 1,510 | 2,660 |
-| Kundapura | 1,590 | 2,850 |
-| Byndoor | 1,665 | 2,995 |
-| Murdeshwar | 1,720 | 3,100 |
-| Karwar | 2,120 | 3,720 |
-| **Madgaon (full run)** | **2,200** | **3,865** |
+| Journey segment (from Yesvantpur) |    CC (₹) |    EC (₹) |
+| :-------------------------------- | --------: | --------: |
+| Shravanabelagola                  |       615 |     1,115 |
+| Hassan                            |       685 |     1,255 |
+| Sakleshpur                        |       765 |     1,410 |
+| Subrahmanya Road                  |     1,170 |     2,020 |
+| Kabaka Puttur                     |     1,235 |     2,140 |
+| Mangaluru Junction                |     1,315 |     2,305 |
+| Udupi                             |     1,510 |     2,660 |
+| Kundapura                         |     1,590 |     2,850 |
+| Byndoor                           |     1,665 |     2,995 |
+| Murdeshwar                        |     1,720 |     3,100 |
+| Karwar                            |     2,120 |     3,720 |
+| **Madgaon (full run)**            | **2,200** | **3,865** |
 
-നിരക്ക് IRCTC ലൈവ് പ്രൈസിംഗിനൊപ്പം മാറുന്നു. പേയ്മെന്റിന് മുൻപ് ഫെയർ ബ്രേക്കപ്പ് കൺഫേം ചെയ്യുക, നിങ്ങളുടെ തീയതിയിൽ **"No Food"** ഇപ്പോഴും ലഭ്യമാണോ എന്നറിയാൻ [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) വായിക്കുക.
+നിരക്ക് IRCTC ലൈവ് പ്രൈസിംഗിനൊപ്പം മാറുന്നു. പേയ്മെന്റിന് മുൻപ് ഫെയർ ബ്രേക്കപ്പ് കൺഫേം ചെയ്യുക, **"No Food"** എങ്ങനെ തിരഞ്ഞെടുക്കാമെന്ന് അറിയാൻ [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) വായിക്കുക (2026 ഡിസംബർ 9-ലെ IRCTC പിൻവലിക്കൽ പ്രകാരം opt-out നിലനിൽക്കുന്നു).
 
 ---
 
 ## 26655/26656 എങ്ങനെ ബുക്ക് ചെയ്യാം, ഏത് നിയമങ്ങൾ ബാധകം?
 
-**IRCTC വെബ്സൈറ്റ്, Rail Connect, അല്ലെങ്കിൽ RailOne-ൽ 60-ദിവസ ARP കീഴിൽ ബുക്ക് ചെയ്യുക, അല്ലെങ്കിൽ ഒറിജിനൽ IDയോടെ PRS കൗണ്ടറിൽ. പകൽസമയ വന്ദേ ഭാരത് സർവീസുകൾ CC, EC മാത്രം ഉപയോഗിക്കുന്നു (RAC വിഭാഗമില്ല), AC-യ്ക്കുള്ള Tatkal ഉത്ഭവ സ്റ്റേഷൻ യാത്രാതീയതിക്ക് ഒരു ദിവസം മുൻപ് 10:00 AM IST-ന് തുറക്കും, ആദ്യ ചാർട്ട് സാധാരണയായി പുറപ്പെടലിന് ഏകദേശം 8 മുതൽ 10 മണിക്കൂർ മുൻപ് ഫൈനലൈസ് ചെയ്യും.**
+**IRCTC വെബ്സൈറ്റ്, Rail Connect, അല്ലെങ്കിൽ RailOne-ൽ 60-ദിവസ ARP കീഴിൽ ബുക്ക് ചെയ്യുക, അല്ലെങ്കിൽ ഒറിജിനൽ IDയോടെ PRS കൗണ്ടറിൽ. പകൽസമയ വന്ദേ ഭാരത് സർവീസുകൾ CC, EC മാത്രം ഉപയോഗിക്കുന്നു (RAC വിഭാഗമില്ല), AC-യ്ക്കുള്ള Tatkal ഉത്ഭവ സ്റ്റേഷൻ യാത്രാതീയതിക്ക് ഒരു ദിവസം മുൻപ് 10:00 AM IST-ന് തുറക്കും, ആദ്യ ചാർട്ട് സാധാരണയായി പുറപ്പെടലിന് ഏകദേശം 8 മണിക്കൂർ മുൻപ് (14:00-ന് മുൻപുള്ള ട്രെയിനുകൾക്ക് തലേന്ന് വൈകുന്നേരം 21:00 IST-ന്) ഫൈനലൈസ് ചെയ്യും.**
 
 ഈ കോറിഡോറിനുള്ള പ്രായോഗിക ബുക്കിംഗ് നിയമങ്ങൾ:
 
 1. **ARP & Aadhaar:** ARP യാത്രാതീയതി ഒഴിവാക്കി 60 ദിവസം. Aadhaar-ലിങ്ക്ഡ് അക്കൗണ്ടുകൾക്ക് Day-1 മുൻഗണനയും ഉയർന്ന മാസിക ടിക്കറ്റ് ക്യാപ്പും ലഭിക്കും.
 2. **Tatkal:** AC Tatkal ഉത്ഭവ പുറപ്പെടലിന് ഒരു ദിവസം മുൻപ് **10:00 AM IST**-ന് തുറക്കും. കൺഫേംഡ് Tatkal സ്വമേധയാ റദ്ദാക്കിയാൽ നോൺ-റീഫണ്ടബിൾ.
-3. **Charting:** ആദ്യ ചാർട്ട് ഏകദേശം **~8–10 മണിക്കൂർ** മുൻപ് പ്രതീക്ഷിക്കുക (pre-14:00 ട്രെയിനുകൾക്ക് പലപ്പോഴും മുൻ ദിവസം വൈകുന്നേരം 20:00–21:00 IST) ഉം രണ്ടാം ചാർട്ട് പുറപ്പെടലിന് **30–45 മിനിറ്റ്** മുൻപും.
+3. **Charting:** ആദ്യ ചാർട്ട് ഏകദേശം **~8 മണിക്കൂർ** മുൻപ് പ്രതീക്ഷിക്കുക (pre-14:00 ട്രെയിനുകൾക്ക് തലേന്ന് വൈകുന്നേരം **21:00 IST / 9:00 PM**) ഉം രണ്ടാം ചാർട്ട് പുറപ്പെടലിന് **30–45 മിനിറ്റ്** മുൻപും.
 4. **No WL boarding:** Section 138 (Jan Vishwas Act 2026) സാധുവായ ടിക്കറ്റില്ലാതെ റിസർവ്ഡ് കോച്ചിൽ കയറാൻ കുറഞ്ഞത് **₹500** പിഴ വയ്ക്കുന്നു.
 5. **Maintenance blackout:** **11:45 PM മുതൽ 12:20 AM IST** വരെ ബുക്കിംഗ് ഒഴിവാക്കുക.
 
@@ -150,7 +150,7 @@ South Western Railway (SWR) ഘാട്ട്, കൊങ്കൺ തീര അ
 
 ### 26655/26656-ൽ ഭക്ഷണം ഉൾപ്പെടുന്നുണ്ടോ?
 
-പകൽസമയ വന്ദേ ഭാരത് ടിക്കറ്റുകൾ സാധാരണയായി യാത്രാ മീൽ സ്ലോട്ട് അനുസരിച്ച് പ്രീപെയ്ഡ് കാറ്ററിംഗ് ചേർക്കും. നിങ്ങളുടെ ബുക്കിംഗ് സ്ക്രീനിൽ **"No Food"** ഇപ്പോഴും കാണുന്നുണ്ടോ എന്ന് പരിശോധിച്ച്, 39-ട്രെയിൻ ഡിഫോൾട്ട് മീൽ പൈലറ്റ് സന്ദർഭത്തിന് [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) വായിക്കുക.
+പകൽസമയ വന്ദേ ഭാരത് ടിക്കറ്റുകൾ സാധാരണയായി യാത്രാ മീൽ സ്ലോട്ട് അനുസരിച്ച് പ്രീപെയ്ഡ് കാറ്ററിംഗ് ചേർക്കും. എന്നാൽ പേയ്‌മെന്റിന് മുൻപ് **"No Food"** opt-out ഓപ്ഷൻ ലഭ്യമാണ്—IRCTC 2026 ഡിസംബർ 9-ന് 39-ട്രെയിൻ നിർബന്ധിത മീൽ പരീക്ഷണം പിൻവലിച്ചു ([food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) കാണുക).
 
 ---
 

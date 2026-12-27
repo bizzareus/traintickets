@@ -19,9 +19,8 @@ const CACHE_SWEEP_CRON_NAME = 'cache-sweep';
 
 const hasFailure = (r: RunDueTaskResult) =>
   r.status === 'failed' ||
-  [r.emailStatus, r.whatsappStatus].some(
-    (status) => status === 'pending_retry' || status === 'unsend',
-  );
+  r.emailStatus === 'pending_retry' ||
+  r.emailStatus === 'unsend';
 
 @Injectable()
 export class ChartCronService {
@@ -156,7 +155,7 @@ export class ChartCronService {
         monitorCron(
           this.monitoring,
           RESEND_CRON_NAME,
-          () => this.journeyTask.resendFailedWhatsAppNotifications(24),
+          () => this.journeyTask.resendFailedNotifications(24),
           (stats) => ({ count: stats.found, errorCount: stats.failed }),
         ),
       );

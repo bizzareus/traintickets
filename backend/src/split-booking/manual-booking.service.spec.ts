@@ -1,13 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import type { SplitTicketBooking } from '@prisma/client';
 import type { NotificationService } from '../notification/notification.service';
-import type { WasenderProvider } from '../notification/whatsapp-providers/wasender.provider';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ManualBookingService } from './manual-booking.service';
 
 describe('Manual booking owner notifications', () => {
   const sendEmail = jest.fn();
-  const sendWhatsApp = jest.fn();
   const update = jest.fn();
   let booking: SplitTicketBooking;
   let service: ManualBookingService;
@@ -15,12 +13,10 @@ describe('Manual booking owner notifications', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     sendEmail.mockResolvedValue(true);
-    sendWhatsApp.mockResolvedValue(true);
     update.mockResolvedValue({});
     service = new ManualBookingService(
-      new ConfigService({ WHATSAPP_PROVIDER: 'msg91' }),
+      new ConfigService(),
       { sendEmail } as unknown as NotificationService,
-      { sendWhatsApp } as unknown as WasenderProvider,
       { splitTicketBooking: { update } } as unknown as PrismaService,
     );
     booking = {
@@ -92,22 +88,17 @@ describe('Manual booking owner notifications', () => {
     };
   });
 
-  it('emails all customer details and uses Wasender directly for the owner number', async () => {
+  it('emails all customer details to the owner', async () => {
     await expect(service.notify(booking)).resolves.toEqual({
       emailSent: true,
-      whatsappSent: true,
     });
     const [to, subject, html] = sendEmail.mock.calls[0] as [
       string,
       string,
       string,
     ];
-    const [whatsapp] = sendWhatsApp.mock.calls[0] as [
-      { mobile: string; text: string },
-    ];
     expect(to).toBe('me@kartikarora.in');
     expect(subject).toContain('LB-SB-MANUAL');
-    expect(whatsapp.mobile).toBe('+919205369633');
     for (const detail of [
       '12216',
       'DEE GARIBRATH',
@@ -141,33 +132,19 @@ describe('Manual booking owner notifications', () => {
       'Availability: AVAILABLE 4',
     ]) {
       expect(html).toContain(detail);
-      expect(whatsapp.text).toContain(detail);
     }
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
-    expect(update).toHaveBeenCalledTimes(2);
-    const updates = update.mock.calls as [
-      { where: { id: string }; data: Partial<SplitTicketBooking> },
-    ][];
-    expect(updates.every(([call]) => call.where.id === booking.id)).toBe(true);
-    expect(
-      updates.find(([call]) => call.data.manualEmailSentAt)?.[0].data
-        .manualEmailSentAt,
-    ).toBeInstanceOf(Date);
-    expect(
-      updates.find(([call]) => call.data.manualWhatsappSentAt)?.[0].data
-        .manualWhatsappSentAt,
-    ).toBeInstanceOf(Date);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.calls[0][0].data.manualEmailSentAt).toBeInstanceOf(Date);
   });
 
-  it('still attempts WhatsApp if email throws and persists only successful delivery', async () => {
+  it('does not persist delivery when email throws', async () => {
     sendEmail.mockRejectedValue(new Error('Email unavailable'));
     await expect(service.notify(booking)).resolves.toEqual({
       emailSent: false,
-      whatsappSent: true,
     });
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('includes every leg and a single fee in the manual handoff', async () => {
@@ -199,7 +176,6 @@ describe('Manual booking owner notifications', () => {
     booking.totalFare = 1110;
     await service.notify(booking);
     const [, , html] = sendEmail.mock.calls[0] as [string, string, string];
-    const [whatsapp] = sendWhatsApp.mock.calls[0] as [{ text: string }];
     for (const detail of [
       '1. DEE → AWR',
       '2. AWR → JP',
@@ -209,36 +185,23 @@ describe('Manual booking owner notifications', () => {
       'Total collected: INR 1160',
     ]) {
       expect(html).toContain(detail);
-      expect(whatsapp.text).toContain(detail);
     }
   });
 
   it('does not report provider rejection as a successful handoff', async () => {
     sendEmail.mockResolvedValue(false);
-    sendWhatsApp.mockResolvedValue(false);
     await expect(service.notify(booking)).resolves.toEqual({
       emailSent: false,
-      whatsappSent: false,
     });
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('retries only the missing channel', async () => {
+  it('skips sending when the email receipt already exists', async () => {
     booking.manualEmailSentAt = new Date();
     await expect(service.notify(booking)).resolves.toEqual({
       emailSent: true,
-      whatsappSent: true,
     });
     expect(sendEmail).not.toHaveBeenCalled();
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-  });
-
-  it('sends nothing when both channel receipts already exist', async () => {
-    booking.manualEmailSentAt = new Date();
-    booking.manualWhatsappSentAt = new Date();
-    await service.notify(booking);
-    expect(sendEmail).not.toHaveBeenCalled();
-    expect(sendWhatsApp).not.toHaveBeenCalled();
   });
 
   it('requires payment before sending passenger data to the owner', async () => {
@@ -247,6 +210,5 @@ describe('Manual booking owner notifications', () => {
       'paid manual booking',
     );
     expect(sendEmail).not.toHaveBeenCalled();
-    expect(sendWhatsApp).not.toHaveBeenCalled();
   });
 });

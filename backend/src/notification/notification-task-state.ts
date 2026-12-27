@@ -16,11 +16,8 @@ export function notificationTerminalStatuses(isPaid: boolean): string[] {
 
 /** Provider acceptance and intentional suppression are distinct terminal outcomes. */
 export function notificationTaskUpdate(
-  task: Pick<
-    ChartTimeAvailabilityTask,
-    'emailRetryCount' | 'whatsappRetryCount'
-  >,
-  contact: { email?: string | null; mobile?: string | null },
+  task: Pick<ChartTimeAvailabilityTask, 'emailRetryCount'>,
+  contact: { email?: string | null },
   result: NotificationResult,
   now = new Date(),
   maxAttempts = MAX_NOTIFICATION_ATTEMPTS,
@@ -50,20 +47,6 @@ export function notificationTaskUpdate(
             ? { emailNotifiedAt: now }
             : !result.emailSuppressed
               ? { emailRetryCount: { increment: 1 } }
-              : {}),
-        }
-      : {}),
-    ...(contact.mobile?.trim()
-      ? {
-          whatsappStatus: state(
-            result.whatsappSent,
-            result.whatsappSuppressed,
-            task.whatsappRetryCount ?? 0,
-          ),
-          ...(result.whatsappSent
-            ? { whatsappNotifiedAt: now }
-            : !result.whatsappSuppressed
-              ? { whatsappRetryCount: { increment: 1 } }
               : {}),
         }
       : {}),

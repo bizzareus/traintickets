@@ -1,5 +1,5 @@
 ---
-title: "Transporting Your Bike with Indian Railways: Rules & Costs Explained"
+title: "Bike Transport in Indian Railways: Parcel Rules & Costs"
 description: "Need to move your bike? Discover the step-by-step guide, rules, documents, and charges for bike transport via Indian Railways."
 date: "2026-06-28"
 updated: "2026-07-14"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { signInWithContact } from "@/lib/search-credits";
+import { isValidEmail, normalizeEmailInput } from "@/lib/validation";
 
 type ContactSignInDialogProps = {
   open: boolean;
@@ -13,6 +14,7 @@ type ContactSignInDialogProps = {
 
 /**
  * Unverified email/phone sign-in for search credits — no OTP, no Auth0 redirect.
+ * One field; the backend detects mobile vs email.
  */
 export function ContactSignInDialog({
   open,
@@ -21,12 +23,10 @@ export function ContactSignInDialog({
   source,
 }: ContactSignInDialogProps) {
   const titleId = useId();
-  const mobileId = useId();
-  const emailId = useId();
+  const contactId = useId();
   const errorId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const [mobile, setMobile] = useState("");
-  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,14 +49,20 @@ export function ContactSignInDialog({
   const handleClose = useCallback(() => {
     setBusy(false);
     setError(null);
+    setContact("");
     onClose();
   }, [onClose]);
 
   const submit = useCallback(async () => {
-    const contactMobile = mobile.trim();
-    const contactEmail = email.trim();
-    if (!contactMobile && !contactEmail) {
+    const value = contact.includes("@")
+      ? normalizeEmailInput(contact).toLowerCase()
+      : contact.trim();
+    if (!value) {
       setError("Enter a mobile number or email to sign in.");
+      return;
+    }
+    if (value.includes("@") && !isValidEmail(value)) {
+      setError("Enter a valid email address.");
       return;
     }
     setBusy(true);
@@ -72,10 +78,7 @@ export function ContactSignInDialog({
       },
     });
     try {
-      await signInWithContact({
-        ...(contactMobile ? { contactMobile } : {}),
-        ...(contactEmail ? { contactEmail } : {}),
-      });
+      await signInWithContact({ contact: value });
       onSignedIn?.();
       handleClose();
     } catch (err) {
@@ -83,7 +86,7 @@ export function ContactSignInDialog({
     } finally {
       setBusy(false);
     }
-  }, [email, handleClose, mobile, onSignedIn, source]);
+  }, [contact, handleClose, onSignedIn, source]);
 
   return (
     <dialog
@@ -127,44 +130,24 @@ export function ContactSignInDialog({
             verification code — we keep the wallet on this contact.
           </p>
 
-          <div className="mt-4 space-y-3">
-            <div>
-              <label
-                htmlFor={mobileId}
-                className="block text-xs font-medium text-slate-700"
-              >
-                Mobile number
-              </label>
-              <input
-                id={mobileId}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                placeholder="9876543210"
-                aria-describedby={error ? errorId : undefined}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400/60 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={emailId}
-                className="block text-xs font-medium text-slate-700"
-              >
-                Email
-              </label>
-              <input
-                id={emailId}
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                aria-describedby={error ? errorId : undefined}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400/60 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-              />
-            </div>
+          <div className="mt-4">
+            <label
+              htmlFor={contactId}
+              className="block text-xs font-medium text-slate-700"
+            >
+              Mobile or email
+            </label>
+            <input
+              id={contactId}
+              type="text"
+              autoComplete="username"
+              inputMode="email"
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder="9876543210 or you@example.com"
+              aria-describedby={error ? errorId : undefined}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:font-normal placeholder:text-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
           </div>
 
           {error && (

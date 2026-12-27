@@ -1,8 +1,13 @@
 import { ConflictException, HttpException } from '@nestjs/common';
 import type { Request } from 'express';
-import { SearchCreditsService, normalizePhone } from './search-credits.service';
+import {
+  SearchCreditsService,
+  normalizePhone,
+  parseContact,
+} from './search-credits.service';
 import { hashIp } from './ip.util';
 import { SEARCH_CREDITS_EXHAUSTED_CODE } from './search-credits.constants';
+import { freeWeekStart, nextFreeRefresh } from './free-search-window';
 
 const authedReq = (_sub = 'sms|xyz', ip = '1.2.3.4'): Request =>
   ({
@@ -134,11 +139,9 @@ describe('SearchCreditsService', () => {
       expect(prisma.searchUsageLog.create).not.toHaveBeenCalled();
     });
 
-    describe('24h free window', () => {
-      const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
-
-      it('keeps rejecting inside the window and reports when it resets', async () => {
-        const windowStartedAt = hoursAgo(23);
+    describe('weekly free window', () => {
+      it('keeps rejecting inside the IST week and reports the next Monday', async () => {
+        const windowStartedAt = new Date(freeWeekStart().getTime() + 60_000);
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 3,
           windowStartedAt,
@@ -150,17 +153,17 @@ describe('SearchCreditsService', () => {
 
         expect((err as HttpException).getStatus()).toBe(402);
         expect((err as HttpException).getResponse()).toMatchObject({
-          freeResetsAt: new Date(
-            windowStartedAt.getTime() + 24 * 3_600_000,
-          ).toISOString(),
+          freeResetsAt: nextFreeRefresh().toISOString(),
+          message: expect.stringContaining('Buy a credit pack now'),
         });
         expect(prisma.searchIpQuota.updateMany).not.toHaveBeenCalled();
       });
 
-      it('refreshes the limit on the request after 24h and admits as FREE', async () => {
+      it('refreshes the limit on the first request of a new IST week', async () => {
+        const weekStart = freeWeekStart();
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 3,
-          windowStartedAt: hoursAgo(25),
+          windowStartedAt: new Date(weekStart.getTime() - 60_000),
         });
 
         const admission = await service.admitSearch({
@@ -170,20 +173,20 @@ describe('SearchCreditsService', () => {
 
         expect(admission.source).toBe('FREE');
         expect(admission.freeRemaining).toBe(3);
-        expect(admission.freeResetsAt).toBeNull();
+        expect(admission.freeResetsAt).toBe(nextFreeRefresh().toISOString());
         expect(prisma.searchIpQuota.updateMany).toHaveBeenCalledWith({
           where: {
             ipHash: hashIp('1.2.3.4'),
-            windowStartedAt: { lte: expect.any(Date) },
+            windowStartedAt: { lt: weekStart },
           },
           data: { freeUsed: 0, windowStartedAt: null },
         });
       });
 
-      it('does not write when the window is still open on a balance read', async () => {
+      it('does not write when the week is still open on a balance read', async () => {
         prisma.searchIpQuota.findUnique.mockResolvedValue({
           freeUsed: 1,
-          windowStartedAt: hoursAgo(1),
+          windowStartedAt: new Date(freeWeekStart().getTime() + 60_000),
         });
 
         const balance = await service.getBalance(anonReq());
@@ -539,7 +542,7 @@ describe('SearchCreditsService', () => {
       });
 
       const result = await service.signInWithContact({
-        contactMobile: '9876543210',
+        contact: '9876543210',
       });
 
       expect(result.sessionToken).toEqual(expect.any(String));
@@ -567,7 +570,7 @@ describe('SearchCreditsService', () => {
       });
 
       const result = await service.signInWithContact({
-        contactEmail: 'rider@example.com',
+        contact: 'rider@example.com',
       });
 
       expect(result.user.id).toBe('u-email');
@@ -586,6 +589,71 @@ describe('SearchCreditsService', () => {
       await expect(service.signInWithContact({})).rejects.toBeInstanceOf(
         HttpException,
       );
+    });
+
+    it('rejects invalid email and invalid mobile', async () => {
+      await expect(
+        service.signInWithContact({ contact: 'not-an-email@' }),
+      ).rejects.toBeInstanceOf(HttpException);
+      await expect(
+        service.signInWithContact({ contact: '12345' }),
+      ).rejects.toBeInstanceOf(HttpException);
+    });
+
+    it('strips mailto: and registers the real email', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({ id: 'u-mailto' });
+      prisma.user.update.mockResolvedValue({ id: 'u-mailto' });
+      prisma.user.findUniqueOrThrow.mockResolvedValue({
+        id: 'u-mailto',
+        email: 'mrpranavjha@gmail.com',
+        phone: null,
+      });
+
+      const result = await service.signInWithContact({
+        contact: 'mailto:mrpranavjha@gmail.com',
+      });
+
+      expect(result.user.email).toBe('mrpranavjha@gmail.com');
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: 'mrpranavjha@gmail.com',
+          }),
+        }),
+      );
+    });
+  });
+
+  describe('parseContact', () => {
+    it.each([
+      ['9876543210', { email: null, mobile: '+919876543210', error: null }],
+      [
+        'rider@example.com',
+        { email: 'rider@example.com', mobile: null, error: null },
+      ],
+      [
+        '  Rider@Example.COM ',
+        { email: 'rider@example.com', mobile: null, error: null },
+      ],
+      [
+        'mailto:mrpranavjha@gmail.com',
+        {
+          email: 'mrpranavjha@gmail.com',
+          mobile: null,
+          error: null,
+        },
+      ],
+      [
+        'not-an-email@',
+        {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        },
+      ],
+    ])('parses %s', (input, expected) => {
+      expect(parseContact(input)).toEqual(expected);
     });
   });
 

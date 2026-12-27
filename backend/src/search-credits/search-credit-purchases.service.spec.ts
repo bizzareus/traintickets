@@ -5,8 +5,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { signCreditCheckoutToken } from './credit-checkout-link';
 import { SearchCreditPurchasesService } from './search-credit-purchases.service';
-import { parseSearchCreditBonus } from './search-credits-bonus';
+import {
+  DEFAULT_SEARCH_CREDIT_OFFER,
+  parseSearchCreditBonus,
+} from './search-credits-bonus';
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
@@ -128,12 +132,7 @@ describe('parseSearchCreditBonus', () => {
       bonus: 25,
       reason: 'Black Friday Sale',
     });
-    expect(parseSearchCreditBonus(null)).toEqual({
-      price: CREDIT_PACK_PRICE_INR,
-      credits: CREDIT_PACK_QUANTITY,
-      bonus: 0,
-      reason: '',
-    });
+    expect(parseSearchCreditBonus(null)).toEqual(DEFAULT_SEARCH_CREDIT_OFFER);
   });
 });
 
@@ -145,7 +144,8 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/reuse',
       amount: CREDIT_PACK_PRICE_INR,
       creditQuantity: CREDIT_PACK_QUANTITY,
-      bonusCredits: 0,
+      bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+      bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
     });
 
     const res = await service.createPurchase(mockReq(), {
@@ -156,8 +156,8 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/reuse',
       amount: CREDIT_PACK_PRICE_INR,
       credits: CREDIT_PACK_QUANTITY,
-      bonusCredits: 0,
-      bonusReason: null,
+      bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+      bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
       currency: 'INR',
     });
     expect(muzobox.post).not.toHaveBeenCalled();
@@ -252,7 +252,9 @@ describe('SearchCreditPurchasesService', () => {
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'guest-1' },
-        data: expect.objectContaining({ contactSessionHash: expect.any(String) }),
+        data: expect.objectContaining({
+          contactSessionHash: expect.any(String),
+        }),
       }),
     );
 
@@ -345,7 +347,8 @@ describe('SearchCreditPurchasesService', () => {
           data: expect.objectContaining({
             amount: CREDIT_PACK_PRICE_INR,
             creditQuantity: CREDIT_PACK_QUANTITY,
-            bonusCredits: 0,
+            bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+            bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
             pricingVariant: null,
           }),
         }),
@@ -381,7 +384,8 @@ describe('SearchCreditPurchasesService', () => {
         data: expect.objectContaining({
           amount: CREDIT_PACK_PRICE_INR,
           creditQuantity: CREDIT_PACK_QUANTITY,
-          bonusCredits: 0,
+          bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+          bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
           posthogDistinctId: 'browser-miss',
           pricingVariant: null,
         }),
@@ -465,7 +469,8 @@ describe('SearchCreditPurchasesService', () => {
         data: expect.objectContaining({
           amount: CREDIT_PACK_PRICE_INR,
           creditQuantity: CREDIT_PACK_QUANTITY,
-          bonusCredits: 0,
+          bonusCredits: DEFAULT_SEARCH_CREDIT_OFFER.bonus,
+          bonusReason: DEFAULT_SEARCH_CREDIT_OFFER.reason,
         }),
       }),
     );
@@ -492,7 +497,7 @@ describe('SearchCreditPurchasesService', () => {
       originIpHash: 'ip-hash',
       contactEmail: null,
       contactMobile: null,
-      amount: CREDIT_PACK_PRICE_INR,
+      amount: 100,
       creditQuantity: 200,
       bonusCredits: 100,
       bonusReason: 'Diwali Sale',
@@ -697,5 +702,49 @@ describe('SearchCreditPurchasesService', () => {
 
     const out = await service.reconcilePendingPurchases(10);
     expect(out).toEqual({ checked: 1, granted: 1, failed: 0 });
+  });
+
+  it('returns the Muzobox link for a signed email checkout and hides it once paid', async () => {
+    const { prisma, service } = makeDeps();
+    const pending = {
+      purchaseRef: 'SC-MAIL',
+      userId: 'u1',
+      amount: 199,
+      creditQuantity: 50,
+      bonusCredits: 0,
+      bonusReason: null,
+      status: 'PENDING',
+      payUrl: 'https://muzobox.test/pay/mail?order=1',
+      muzoboxPaymentId: null,
+      paidAt: null,
+    };
+    prisma.searchCreditPurchase.findUnique.mockResolvedValue(pending);
+    prisma.searchCreditWallet.findUnique.mockResolvedValue({
+      balance: 0,
+      totalPurchased: 0,
+    });
+
+    const open = await service.getEmailCheckout(
+      'SC-MAIL',
+      signCreditCheckoutToken('SC-MAIL'),
+    );
+    expect(open.payUrl).toBe('https://muzobox.test/pay/mail?order=1');
+    expect(open.amount).toBe(199);
+
+    await expect(
+      service.getEmailCheckout('SC-MAIL', 'nope'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    prisma.searchCreditPurchase.findUnique.mockResolvedValue({
+      ...pending,
+      status: 'PAID',
+      paidAt: new Date('2026-12-12T12:00:00.000Z'),
+    });
+    const paid = await service.getEmailCheckout(
+      'SC-MAIL',
+      signCreditCheckoutToken('SC-MAIL'),
+    );
+    expect(paid.status).toBe('PAID');
+    expect(paid.payUrl).toBeNull();
   });
 });

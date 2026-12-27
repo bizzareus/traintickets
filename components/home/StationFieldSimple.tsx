@@ -78,7 +78,7 @@ export function StationFieldSimple(props: {
       className={cn(
         compact
           ? "relative flex h-full min-w-0 flex-1 flex-col justify-center px-1 py-0"
-          : "relative min-w-0 flex-1 border-b border-gray-200 px-3 py-2.5 sm:border-b-0 sm:border-r sm:py-2",
+          : "relative min-w-0 flex-1 border-b border-gray-200 px-3 py-2.5 sm:border-b-0 sm:border-r sm:px-2 sm:py-2 lg:px-3",
         showList && "z-[55]",
         className,
       )}
@@ -132,9 +132,9 @@ export function StationFieldSimple(props: {
           aria-label={label}
           type="text"
           className={cn(
-            "block w-full touch-manipulation rounded-md border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-8 text-lg font-medium text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-4 sm:pl-4",
+            "block w-full touch-manipulation rounded-md border border-gray-300 bg-gray-50 py-3.5 pl-3 pr-8 text-lg font-medium text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/25 sm:py-2.5 sm:pl-2.5 sm:pr-7 sm:text-sm lg:py-4 lg:pl-4 lg:pr-8 lg:text-lg",
             compact &&
-              "h-6 border-0 bg-transparent py-0 pl-0 pr-4 text-sm focus:border-0 focus:ring-0 sm:py-0 sm:pl-0",
+              "h-6 border-0 bg-transparent py-0 pl-0 pr-4 text-sm focus:border-0 focus:ring-0 sm:py-0 sm:pl-0 sm:pr-4 sm:text-sm lg:py-0 lg:pl-0 lg:pr-4 lg:text-sm",
           )}
           placeholder={placeholder}
           value={displayText}
@@ -150,7 +150,7 @@ export function StationFieldSimple(props: {
           onFocus={() => onOpenChange(true)}
         />
         <span
-          className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-center text-gray-400"
+          className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-center text-gray-400 sm:w-7 lg:w-8"
           aria-hidden
         >
           <svg

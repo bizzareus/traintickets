@@ -12,11 +12,11 @@
       "departureTime": "16:00",
       "day": 1,
       "distance": "0.0",
-      "chartTimeLocal": "16:57",
-      "chartOneDayOffset": -1,
-      "chartTwoTimeLocal": "15:36",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "HWH"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "KGP",
@@ -25,11 +25,11 @@
       "departureTime": "17:40",
       "day": 1,
       "distance": "116.0",
-      "chartTimeLocal": "16:57",
-      "chartOneDayOffset": -1,
-      "chartTwoTimeLocal": "15:36",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "HWH"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "BLS",
@@ -38,11 +38,11 @@
       "departureTime": "19:02",
       "day": 1,
       "distance": "234.0",
-      "chartTimeLocal": "16:57",
-      "chartOneDayOffset": -1,
-      "chartTwoTimeLocal": "15:36",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "HWH"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "BHC",
@@ -51,11 +51,11 @@
       "departureTime": "19:52",
       "day": 1,
       "distance": "296.0",
-      "chartTimeLocal": "16:57",
-      "chartOneDayOffset": -1,
-      "chartTwoTimeLocal": "15:36",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "HWH"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "CTC",
@@ -64,11 +64,11 @@
       "departureTime": "21:50",
       "day": 1,
       "distance": "412.0",
-      "chartTimeLocal": "16:57",
-      "chartOneDayOffset": -1,
-      "chartTwoTimeLocal": "15:36",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "HWH"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "BBS",
@@ -77,11 +77,11 @@
       "departureTime": "22:20",
       "day": 1,
       "distance": "439.0",
-      "chartTimeLocal": "12:03",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "22:05",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "BBS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "KUR",
@@ -90,11 +90,11 @@
       "departureTime": "22:50",
       "day": 1,
       "distance": "458.0",
-      "chartTimeLocal": "12:03",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "22:05",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "BBS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "BAM",
@@ -103,11 +103,11 @@
       "departureTime": "00:30",
       "day": 2,
       "distance": "605.0",
-      "chartTimeLocal": "12:01",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "22:05",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "BBS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "VSKP",
@@ -116,11 +116,11 @@
       "departureTime": "05:50",
       "day": 2,
       "distance": "882.0",
-      "chartTimeLocal": "19:08",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "05:35",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "VSKP"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "RJY",
@@ -129,11 +129,11 @@
       "departureTime": "08:40",
       "day": 2,
       "distance": "1083.0",
-      "chartTimeLocal": "19:08",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "05:35",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "VSKP"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "EE",
@@ -142,11 +142,11 @@
       "departureTime": "10:05",
       "day": 2,
       "distance": "1172.0",
-      "chartTimeLocal": "19:08",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "05:35",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "VSKP"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "BZA",
@@ -155,11 +155,11 @@
       "departureTime": "12:00",
       "day": 2,
       "distance": "1232.0",
-      "chartTimeLocal": "20:15",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "11:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "BZA"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "OGL",
@@ -168,11 +168,11 @@
       "departureTime": "14:00",
       "day": 2,
       "distance": "1370.0",
-      "chartTimeLocal": "20:15",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "11:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "BZA"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "NLR",
@@ -181,11 +181,11 @@
       "departureTime": "15:35",
       "day": 2,
       "distance": "1486.0",
-      "chartTimeLocal": "20:15",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "11:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "BZA"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "MS",
@@ -194,11 +194,11 @@
       "departureTime": "20:00",
       "day": 2,
       "distance": "1666.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "TBM",
@@ -207,11 +207,11 @@
       "departureTime": "20:30",
       "day": 2,
       "distance": "1691.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "CGL",
@@ -220,11 +220,11 @@
       "departureTime": "21:00",
       "day": 2,
       "distance": "1722.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "MLMR",
@@ -233,11 +233,11 @@
       "departureTime": "21:30",
       "day": 2,
       "distance": "1757.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "VM",
@@ -246,11 +246,11 @@
       "departureTime": "23:52",
       "day": 2,
       "distance": "1825.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "VRI",
@@ -259,11 +259,11 @@
       "departureTime": "00:36",
       "day": 3,
       "distance": "1879.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "TPJ",
@@ -272,11 +272,11 @@
       "departureTime": "02:30",
       "day": 3,
       "distance": "2002.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "DG",
@@ -285,11 +285,11 @@
       "departureTime": "03:40",
       "day": 3,
       "distance": "2097.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "KQN",
@@ -298,11 +298,11 @@
       "departureTime": "03:58",
       "day": 3,
       "distance": "2122.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "MDU",
@@ -311,11 +311,11 @@
       "departureTime": "04:45",
       "day": 3,
       "distance": "2162.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "VPT",
@@ -324,11 +324,11 @@
       "departureTime": "05:20",
       "day": 3,
       "distance": "2206.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "SRT",
@@ -337,11 +337,11 @@
       "departureTime": "05:40",
       "day": 3,
       "distance": "2232.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "CVP",
@@ -350,11 +350,11 @@
       "departureTime": "06:00",
       "day": 3,
       "distance": "2254.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "TEN",
@@ -363,11 +363,11 @@
       "departureTime": "07:20",
       "day": 3,
       "distance": "2319.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "NCJ",
@@ -376,11 +376,11 @@
       "departureTime": "08:50",
       "day": 3,
       "distance": "2392.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "CAPE",
@@ -389,14 +389,14 @@
       "departureTime": "",
       "day": 3,
       "distance": "2408.0",
-      "chartTimeLocal": "10:01",
-      "chartOneDayOffset": 1,
-      "chartTwoTimeLocal": "19:45",
-      "chartTwoDayOffset": 1,
-      "chartRemoteStation": "MS"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     }
   ],
-  "summary": "The first reservation chart for Hwh Cape Sf Exp (12665) is prepared at Howrah Jn (HWH) around 4:57 PM, with a second (vacancy) chart around 3:36 PM. 30 of 30 stations on the HWH to CAPE route have published chart preparation times, listed station-by-station below.",
-  "generatedAt": "2026-08-24T21:46:58.278Z",
-  "knownChartCount": 30
+  "summary": "Reservation chart preparation times for Hwh Cape Sf Exp (12665) from HWH to CAPE are not published yet — IRCTC prepares the vacancy chart closer to departure. Check back nearer the journey date to see the exact chart time for each of the 30 stations.",
+  "generatedAt": "2026-12-22T14:59:32.517Z",
+  "knownChartCount": 0
 }

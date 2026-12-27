@@ -2,8 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Play, RefreshCw } from "lucide-react";
 import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
+  Play,
+  RefreshCw,
+} from "lucide-react";
+import {
+  createCreditRetargetingDiscountLink,
   fetchCreditRetargetingConfig,
   fetchCreditRetargetingOverview,
   runCreditRetargetingNow,
@@ -52,6 +60,8 @@ export default function AdminCreditRetargetingPage() {
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [generatingId, setGeneratingId] = useState<string | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -113,6 +123,34 @@ export default function AdminCreditRetargetingPage() {
       setError(errorMessage(err, "Run failed."));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const copyUrl = (url: string) => {
+    void navigator.clipboard?.writeText(url);
+    setCopiedUrl(url);
+    setTimeout(() => setCopiedUrl((cur) => (cur === url ? null : cur)), 2000);
+  };
+
+  const generateDiscountLink = async (journeyId: string) => {
+    setGeneratingId(journeyId);
+    setError(null);
+    try {
+      const link = await createCreditRetargetingDiscountLink(journeyId);
+      setOverview((prev) =>
+        prev
+          ? {
+              ...prev,
+              journeys: prev.journeys.map((j) =>
+                j.id === journeyId ? { ...j, ...link } : j,
+              ),
+            }
+          : prev,
+      );
+    } catch (err) {
+      setError(errorMessage(err, "Failed to generate discount payment link."));
+    } finally {
+      setGeneratingId(null);
     }
   };
 
@@ -240,6 +278,7 @@ export default function AdminCreditRetargetingPage() {
               <th className="px-4 py-3">Reminder</th>
               <th className="px-4 py-3">Trial extended</th>
               <th className="px-4 py-3">20% offer</th>
+              <th className="px-4 py-3">Discount link</th>
               <th className="px-4 py-3">Outcome</th>
             </tr>
           </thead>
@@ -270,6 +309,59 @@ export default function AdminCreditRetargetingPage() {
                     </span>
                   )}
                 </td>
+                <td className="px-4 py-3 text-xs">
+                  {journey.offerPayUrl ? (
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={journey.offerPayUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 font-bold text-blue-600 hover:bg-blue-50"
+                          title="Open discount payment link"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Pay link
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => copyUrl(journey.offerPayUrl!)}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 font-semibold text-slate-600 hover:bg-slate-50"
+                          title="Copy discount payment link"
+                        >
+                          {copiedUrl === journey.offerPayUrl ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-600" />
+                              Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              Copy
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      {journey.offerRef && (
+                        <span className="font-mono text-[11px] text-slate-400">
+                          {journey.offerRef}
+                        </span>
+                      )}
+                    </div>
+                  ) : !journey.converted ? (
+                    <button
+                      type="button"
+                      disabled={generatingId === journey.id}
+                      onClick={() => generateDiscountLink(journey.id)}
+                      className="inline-flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {generatingId === journey.id
+                        ? "Generating…"
+                        : "Generate link"}
+                    </button>
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -286,7 +378,7 @@ export default function AdminCreditRetargetingPage() {
             {overview && overview.journeys.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-4 py-8 text-center text-sm text-slate-500"
                 >
                   No users have entered the sequence yet.

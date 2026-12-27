@@ -64,6 +64,7 @@ export function trackAdvertImpression(params: {
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }): void {
   trackAnalyticsEvent({
     name: "advert_impression",
@@ -76,6 +77,7 @@ export function trackAdvertImpression(params: {
       utm_medium: params.utmMedium,
       utm_source: params.utmSource,
       utm_campaign: params.utmCampaign,
+      creative_id: params.creativeId,
     },
   });
 }
@@ -91,6 +93,7 @@ export function trackAdvertClicked(params: {
   utmMedium?: string;
   utmSource?: string;
   utmCampaign?: string;
+  creativeId?: string;
 }): void {
   trackAnalyticsEvent({
     name: "advert_clicked",
@@ -103,6 +106,7 @@ export function trackAdvertClicked(params: {
       utm_medium: params.utmMedium,
       utm_source: params.utmSource,
       utm_campaign: params.utmCampaign,
+      creative_id: params.creativeId,
     },
   });
 }
@@ -112,6 +116,45 @@ export function trackAdvertClicked(params: {
  * Sets person properties so all subsequent and previous session events are attributed to this user.
  * Browser-only and admin-suppressed; never throws. Dispatched asynchronously to preserve fast INP.
  */
+export function identifySignedInUser(profile: {
+  sub?: string;
+  email?: string;
+  name?: string;
+}): void {
+  const distinctId = profile.sub?.trim();
+  const email = profile.email?.trim().toLowerCase();
+  if (!distinctId || !email) return;
+  identifyUser(distinctId, {
+    email,
+    signed_in: "true",
+    ...(profile.name?.trim() ? { name: profile.name.trim() } : {}),
+  });
+  setEmailPersonPropertiesForFlags(email);
+}
+
+/** Apply the chart-alert email to PostHog flag evaluation. */
+export function setEmailPersonPropertiesForFlags(email?: string): void {
+  const normalized = email?.trim().toLowerCase();
+  if (!normalized || typeof window === "undefined" || !isAnalyticsEnabled()) {
+    return;
+  }
+  try {
+    posthog.setPersonPropertiesForFlags({ email: normalized });
+    posthog.reloadFeatureFlags();
+  } catch {
+    /* ignore */
+  }
+}
+
+export function resetAnalyticsIdentity(): void {
+  if (typeof window === "undefined" || !isAnalyticsEnabled()) return;
+  try {
+    if (posthog.get_property("signed_in") === "true") posthog.reset();
+  } catch {
+    /* ignore */
+  }
+}
+
 export function identifyUser(
   distinctId: string,
   properties?: Record<string, unknown>,
@@ -157,6 +200,21 @@ export function identifyFromContact(params: {
   }
   if (params.name?.trim()) {
     personProperties.name = params.name.trim();
+  }
+
+  try {
+    if (
+      posthog._isIdentified() &&
+      posthog.get_property("signed_in") === "true"
+    ) {
+      posthog.setPersonProperties({
+        ...(mobile ? { phone: mobile, mobile } : {}),
+        ...(params.name?.trim() ? { name: params.name.trim() } : {}),
+      });
+      return;
+    }
+  } catch {
+    /* fall through to contact identify */
   }
 
   identifyUser(distinctId, personProperties);

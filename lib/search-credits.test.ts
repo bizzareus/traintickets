@@ -1,11 +1,16 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  CREDIT_PACK_PRICE_INR,
+  CREDIT_PACK_QUANTITY,
+  DEFAULT_SEARCH_CREDIT_OFFER,
   ExhaustedError,
   describeFreeReset,
+  freeSearchRefreshOffer,
   parseSearchCreditBonus,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   consumePendingCreditResume,
+  mergeWalletActivity,
   normalizeCreditsError,
   peekLastReturnToUrl,
   peekPendingCreditResume,
@@ -52,32 +57,31 @@ describe("search-credits client helpers", () => {
     assert.deepEqual(
       parseSearchCreditBonus({ bonus: 0, reason: "Diwali Sale" }),
       {
-        price: 100,
-        credits: 100,
+        price: CREDIT_PACK_PRICE_INR,
+        credits: CREDIT_PACK_QUANTITY,
         bonus: 0,
         reason: "",
       },
     );
-    assert.deepEqual(parseSearchCreditBonus(null), {
-      price: 100,
-      credits: 100,
-      bonus: 0,
-      reason: "",
-    });
+    assert.deepEqual(parseSearchCreditBonus(null), DEFAULT_SEARCH_CREDIT_OFFER);
   });
 
-  test("free reset note always mentions 24 hours and adds the next reset when known", () => {
+  test("free reset note names Monday and the IST refresh when known", () => {
     assert.equal(
       describeFreeReset(null),
-      "Free searches reset every 24 hours.",
+      "Free searches refresh every Monday at 12:00 am IST.",
     );
     assert.equal(
       describeFreeReset("not-a-date"),
-      "Free searches reset every 24 hours.",
+      "Free searches refresh every Monday at 12:00 am IST.",
     );
-    assert.match(
-      describeFreeReset("2026-12-02T10:00:00.000Z"),
-      /^Free searches reset every 24 hours\. Next reset: .+\.$/,
+    assert.equal(
+      describeFreeReset("2026-12-13T18:30:00.000Z"),
+      "Free searches refresh on Mon, 14 Dec, 12:00 am IST.",
+    );
+    assert.equal(
+      freeSearchRefreshOffer("2026-12-13T18:30:00.000Z"),
+      "Your free searches refresh on Mon, 14 Dec, 12:00 am IST. Buy a credit pack now to search before then.",
     );
   });
 
@@ -182,5 +186,49 @@ describe("search-credits client helpers", () => {
 
     saveLastReturnToUrl("/?from=NDLS&to=MMCT");
     assert.equal(peekLastReturnToUrl(), "/?from=NDLS&to=MMCT");
+  });
+
+  test("mergeWalletActivity sorts purchases and searches newest-first", () => {
+    const merged = mergeWalletActivity(
+      [
+        {
+          purchaseRef: "SC-1",
+          amount: 199,
+          creditQuantity: 15,
+          currency: "INR",
+          status: "PAID",
+          paidAt: "2026-12-01T10:00:00.000Z",
+          createdAt: "2026-12-01T10:00:00.000Z",
+        },
+      ],
+      [
+        {
+          requestId: "req-old",
+          trainNumber: "12951",
+          fromStation: "NDLS",
+          toStation: "MMCT",
+          journeyDate: "2026-12-05",
+          source: "FREE",
+          outcome: "SUCCESS",
+          debitStatus: "SETTLED",
+          createdAt: "2026-11-30T09:00:00.000Z",
+        },
+        {
+          requestId: "req-new",
+          trainNumber: "12952",
+          fromStation: "NDLS",
+          toStation: "MMCT",
+          journeyDate: "2026-12-06",
+          source: "PAID",
+          outcome: "SUCCESS",
+          debitStatus: "SETTLED",
+          createdAt: "2026-12-02T08:00:00.000Z",
+        },
+      ],
+    );
+    assert.deepEqual(
+      merged.map((m) => m.id),
+      ["search-req-new", "purchase-SC-1", "search-req-old"],
+    );
   });
 });

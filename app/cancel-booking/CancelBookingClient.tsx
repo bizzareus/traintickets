@@ -168,8 +168,7 @@ export function CancelBookingClient() {
                 className="focus:outline-hidden w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm uppercase focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
               />
               <span className="mt-1 block text-[11px] text-slate-500">
-                Provided in your booking confirmation popup, email, and WhatsApp
-                message.
+                Provided in your booking confirmation popup and email.
               </span>
             </div>
 
@@ -493,8 +492,8 @@ export function CancelBookingClient() {
 
           <p className="mx-auto max-w-md text-xs text-slate-500">
             Our team has been notified and will process the cancellation on
-            IRCTC. You will receive confirmation via Email and WhatsApp once the
-            refund has been credited.
+            IRCTC. You will receive confirmation via email once the refund has
+            been credited.
           </p>
 
           <div className="flex flex-col justify-center gap-3 pt-4 sm:flex-row">

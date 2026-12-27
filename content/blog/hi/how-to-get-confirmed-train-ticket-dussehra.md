@@ -43,7 +43,6 @@ tags:
 
 **LastBerth Smart Seats** स्वचालित रूप से ट्रेन के मार्ग के साथ सभी मध्यवर्ती स्टॉप को स्कैन करता है, लगातार पुष्टि किए गए खंडों को खोजता है, और आपको उसी भौतिक ट्रेन पर 100% पुष्टि की गई यात्रा बुक करने की अनुमति देता है!
 
-![Smart Seats Split Booking Example: Dussehra Travel](/images/blog/dussehra-smart-seats-example.png)
 _चित्र 1: LastBerth Smart Seats दुर्गा पूजा और दशहरा यात्रा के लिए विभाजित-खंड पुष्टि बर्थ खोज रहा है।_
 
 ---
@@ -66,7 +65,6 @@ _चित्र 1: LastBerth Smart Seats दुर्गा पूजा और
   - **खंड 2:** लखनऊ (LKO) से पटना जंक्शन (PNBE) — **पुष्टि की गई**
 - **परिणाम:** आप दशहरा के लिए पटना की पूरी पुष्टि की गई यात्रा सुरक्षित करते हैं बिना वेटलिस्ट पर निर्भर हुए।
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/dussehra-smart-seats-delhi-patna.png)
 _चित्र 2: LastBerth पर दिल्ली से पटना के लिए विभाजित-बुकिंग खोज का उदाहरण।_
 
 ### उदाहरण 3: मुंबई से अहमदाबाद (नवरात्रि और दशहरा यात्रा)
@@ -77,7 +75,6 @@ _चित्र 2: LastBerth पर दिल्ली से पटना क�
   - **खंड 2:** सूरत (ST) से अहमदाबाद (ADI) — **पुष्टि की गई**
 - **परिणाम:** आप वंदे भारत पर दो पुष्टि किए गए सीट खंडों को मिलाकर निर्बाध यात्रा करते हैं।
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/dussehra-smart-seats-mumbai-ahmedabad.png)
 _चित्र 3: मुंबई से अहमदाबाद दशहरा यात्रा के लिए स्मार्ट सीट परिणाम पृष्ठ।_
 
 ---

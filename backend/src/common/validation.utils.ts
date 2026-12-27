@@ -46,9 +46,19 @@ export function extract10DigitIndianMobile(
   return null;
 }
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * Practical email shape (HTML-ish). Rejects junk local parts that the older
+ * `/^[^\s@]+@…/` pattern wrongly accepted (e.g. unsanitized `mailto:` paste).
+ */
+export const EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+/** Strip accidental `mailto:` paste prefixes before validation/storage. */
+export function normalizeEmailInput(email: string): string {
+  return email.trim().replace(/^mailto:/i, '');
+}
 
 export function isValidEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return EMAIL_REGEX.test(email.trim());
+  return EMAIL_REGEX.test(normalizeEmailInput(email));
 }

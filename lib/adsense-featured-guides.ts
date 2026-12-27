@@ -1,4 +1,12 @@
 import { getBlogPost, type BlogPostMeta } from "@/lib/blog";
+import { isLowQualityTranslation } from "@/lib/blog-quality";
+import { isHomeLang } from "@/lib/home/home-langs";
+
+export type FeaturedGuide = BlogPostMeta & { href: string };
+
+function guideHref(slug: string, lang: string): string {
+  return lang === "en" ? `/blog/${slug}` : `/blog/${lang}/${slug}`;
+}
 
 /**
  * Evergreen IRCTC/travel guides surfaced on the homepage so AdSense reviewers
@@ -17,14 +25,26 @@ export const FEATURED_GUIDE_SLUGS = [
   "irctc-vikalp-scheme-explained",
 ] as const;
 
-/** Resolve featured guide metadata for homepage rendering (English source posts). */
+/**
+ * Featured guide cards for the homepage. Uses the page language when a
+ * translation exists and passes the quality gate; otherwise the English post.
+ */
 export function listFeaturedGuides(
+  langOrSlugs: string | readonly string[] = "en",
   slugs: readonly string[] = FEATURED_GUIDE_SLUGS,
-): BlogPostMeta[] {
-  const guides: BlogPostMeta[] = [];
-  for (const slug of slugs) {
-    const post = getBlogPost(slug, "en");
+): FeaturedGuide[] {
+  const lang = typeof langOrSlugs === "string" ? langOrSlugs : "en";
+  const list = typeof langOrSlugs === "string" ? slugs : langOrSlugs;
+  const locale = isHomeLang(lang) ? lang : "en";
+  const guides: FeaturedGuide[] = [];
+  for (const slug of list) {
+    const localized =
+      locale === "en" || isLowQualityTranslation(slug, locale)
+        ? null
+        : getBlogPost(slug, locale);
+    const post = localized ?? getBlogPost(slug, "en");
     if (!post) continue;
+    const hrefLang = localized ? locale : "en";
     guides.push({
       slug: post.slug,
       title: post.title,
@@ -34,6 +54,7 @@ export function listFeaturedGuides(
       tags: post.tags,
       readingTimeMinutes: post.readingTimeMinutes,
       sources: post.sources,
+      href: guideHref(post.slug, hrefLang),
     });
   }
   return guides;

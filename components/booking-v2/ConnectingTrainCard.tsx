@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect, useRef, memo } from "react";
-import { ChevronDown, ChevronUp, Clock, Train } from "lucide-react";
 import { formatTimeAmPm } from "./alternatePathHelpers";
 import {
   formatDuration,
@@ -20,6 +19,9 @@ import {
 import { useSplitBookingFeatureFlag } from "@/lib/hooks/useSplitBookingFeatureFlag";
 import { hasAtLeastOneAcLeg } from "@/lib/splitBookingSelection";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeConnectingCopy } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
 import type {
   AlternateLeg,
   AlternatePathProgressEvent,
@@ -36,6 +38,7 @@ interface ConnectingTrainCardProps {
   selectedClasses?: string[];
   acOnly?: boolean;
   autoScanEnabled?: boolean;
+  copy?: HomeConnectingCopy;
   onOpenFullResultModal?: (args: {
     trainNumber: string;
     trainName?: string | null;
@@ -75,13 +78,13 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
   acOnly = false,
   autoScanEnabled = false,
   onOpenFullResultModal,
+  copy = enLanding.connecting,
 }: ConnectingTrainCardProps) {
   const isSplitBookingEnabled = useSplitBookingFeatureFlag();
   const [bookingRequest, setBookingRequest] =
     useState<SplitTicketBookingFlowProps | null>(null);
 
   const selectedClass = journey.preferredClass;
-  const [isExpanded, setIsExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [foundSeats, setFoundSeats] = useState<FoundSeatNotice[]>([]);
@@ -95,8 +98,15 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
   const leg1 = journey.legs[0];
   const leg2 = journey.legs[1];
 
-  const fromCode = (journey.from || searchFrom || "").trim().toUpperCase();
-  const toCode = (journey.to || searchTo || "").trim().toUpperCase();
+  // Prefer actual boarding/alighting stations (e.g. NZM), not search codes (NDLS).
+  const searchFromCode = (searchFrom || "").trim().toUpperCase();
+  const searchToCode = (searchTo || "").trim().toUpperCase();
+  const fromCode = (leg1.from || journey.from || searchFromCode)
+    .trim()
+    .toUpperCase();
+  const toCode = (leg2.to || journey.to || searchToCode).trim().toUpperCase();
+  const displayFromName = fromCode === searchFromCode ? fromName : undefined;
+  const displayToName = toCode === searchToCode ? toName : undefined;
 
   // Extract available common classes across both legs
   const commonClasses = useMemo(() => {
@@ -344,13 +354,22 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
 
         let summary = "";
         if (bothConfirmed) {
-          summary = `Confirmed seats found on Train 1 (${leg1.trainNumber}) and Train 2 (${leg2.trainNumber})!`;
+          summary = fillTemplate(copy.summaryBoth, {
+            t1: leg1.trainNumber,
+            t2: leg2.trainNumber,
+          });
         } else if (hasLeg1Seats && !hasLeg2Seats) {
-          summary = `Train 1 (${leg1.trainNumber}): Seats found • Train 2 (${leg2.trainNumber}): Waitlisted`;
+          summary = fillTemplate(copy.summaryFirst, {
+            t1: leg1.trainNumber,
+            t2: leg2.trainNumber,
+          });
         } else if (!hasLeg1Seats && hasLeg2Seats) {
-          summary = `Train 1 (${leg1.trainNumber}): Waitlisted • Train 2 (${leg2.trainNumber}): Seats found`;
+          summary = fillTemplate(copy.summarySecond, {
+            t1: leg1.trainNumber,
+            t2: leg2.trainNumber,
+          });
         } else {
-          summary = "All classes waitlisted on connecting trains";
+          summary = copy.summaryNone;
         }
 
         setCombinedResult({
@@ -391,9 +410,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
         }
       } catch (err: unknown) {
         if ((err as Error)?.name !== "AbortError") {
-          setError(
-            err instanceof Error ? err.message : "Search failed. Please retry.",
-          );
+          setError(err instanceof Error ? err.message : copy.searchFailed);
         }
       } finally {
         setLoading(false);
@@ -412,6 +429,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
       loading,
       onOpenFullResultModal,
       selectedClass,
+      copy,
       streamSingleLeg,
       targetClasses,
       toName,
@@ -565,8 +583,6 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
       handleOpenPopupOrBooking();
     } else if (!loading) {
       void executeScan();
-    } else {
-      setIsExpanded((prev) => !prev);
     }
   };
 
@@ -574,73 +590,43 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
     <>
       <li
         onClick={handleCardClick}
-        className="group relative cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:p-5"
+        className="group relative cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2.5 transition-all duration-200 focus-within:ring-2 focus-within:ring-blue-500/20 hover:border-slate-300 sm:px-3.5 sm:py-3"
       >
-        <div className="flex flex-col justify-between gap-4 sm:gap-5 md:flex-row md:items-center">
-          {/* Left Section: Train Info, Stopover Badges, Timing, Route Stations */}
+        <div className="flex flex-col justify-between gap-2.5 sm:gap-3 md:flex-row md:items-center">
+          {/* Left Section: Train Info, Timing, Route Stations */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-1.5 pb-2 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
-              <h2 className="w-full min-w-0 truncate whitespace-nowrap text-sm font-bold text-slate-900 transition-colors group-hover:text-blue-600 sm:flex-1 sm:text-lg">
-                <span className="font-mono text-slate-800">
-                  {leg1.trainNumber}
-                </span>{" "}
-                <span className="font-semibold text-slate-700">
-                  {leg1.trainName}
-                </span>
-                <span className="mx-2 text-slate-400">➔</span>
-                <span className="font-mono text-slate-800">
-                  {leg2.trainNumber}
-                </span>{" "}
-                <span className="font-semibold text-slate-700">
-                  {leg2.trainName}
-                </span>
-              </h2>
-
-              <div className="flex w-full shrink-0 items-center gap-1.5 sm:w-auto">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsExpanded((prev) => !prev);
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600 sm:text-xs"
-                >
-                  <span>{isExpanded ? "Hide" : "Route"} Details</span>
-                  {isExpanded ? (
-                    <ChevronUp className="h-3 w-3" />
-                  ) : (
-                    <ChevronDown className="h-3 w-3" />
-                  )}
-                </button>
-
-                {isBothConfirmed ? (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 sm:text-xs">
-                    Both Confirmed
-                  </span>
-                ) : (
-                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 sm:text-xs">
-                    1 Stop · via {journey.intermediateStation}
-                  </span>
-                )}
-              </div>
-            </div>
+            <h2 className="pb-1 text-[11px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-600 sm:text-xs">
+              <span className="font-mono text-slate-800">
+                {leg1.trainNumber}
+              </span>{" "}
+              <span className="font-semibold text-slate-700">
+                {leg1.trainName}
+              </span>
+              <span className="mx-1.5 text-slate-400 sm:mx-2">➔</span>
+              <span className="font-mono text-slate-800">
+                {leg2.trainNumber}
+              </span>{" "}
+              <span className="font-semibold text-slate-700">
+                {leg2.trainName}
+              </span>
+            </h2>
 
             {/* Timing & Route Row (Flight Style: Departure -> 1 Stop Duration -> Arrival) */}
-            <div className="mt-2 flex items-center justify-between gap-2 text-slate-700 sm:gap-6">
+            <div className="mt-1 flex items-center justify-between gap-2 text-slate-700 sm:gap-4">
               {/* Departure */}
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-bold leading-tight text-slate-900 sm:text-xl">
+                <span className="text-sm font-bold leading-tight text-slate-900 sm:text-base">
                   {formatTimeAmPm(journey.departureTime) ?? "—"}
                 </span>
                 <span
                   className="mt-0.5 truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
-                  title={`${fromCode}${fromName ? ` - ${fromName}` : ""}`}
+                  title={`${fromCode}${displayFromName ? ` - ${displayFromName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{fromCode}</span>
-                  {fromName && (
+                  {displayFromName && (
                     <span className="font-normal text-slate-500">
                       {" "}
-                      - {fromName}
+                      - {displayFromName}
                     </span>
                   )}
                 </span>
@@ -651,7 +637,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 <span className="text-[11px] font-medium text-slate-400 sm:text-xs">
                   {formatDuration(journey.totalDurationMinutes)}
                 </span>
-                <div className="relative my-1 flex w-20 items-center justify-center sm:w-32">
+                <div className="relative my-0.5 flex w-20 items-center justify-center sm:w-28">
                   <div className="h-0.5 w-full bg-slate-200" />
                   <span
                     className="absolute h-2 w-2 rounded-full border-2 border-amber-500 bg-white"
@@ -659,15 +645,17 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                   />
                 </div>
                 <span className="text-[10px] font-bold text-amber-700 sm:text-[11px]">
-                  1 stop ({formatLayover(journey.layoverMinutes)}{" "}
-                  {journey.intermediateStation})
+                  {fillTemplate(copy.oneStopDuration, {
+                    time: formatLayover(journey.layoverMinutes),
+                    station: journey.intermediateStation,
+                  })}
                 </span>
               </div>
 
               {/* Arrival */}
               <div className="flex min-w-0 flex-1 flex-col items-end text-right">
                 <div className="flex items-center gap-1">
-                  <span className="text-sm font-bold leading-tight text-slate-900 sm:text-xl">
+                  <span className="text-sm font-bold leading-tight text-slate-900 sm:text-base">
                     {formatTimeAmPm(journey.arrivalTime) ?? "—"}
                   </span>
                   {arrivalDayOffset > 0 && (
@@ -678,13 +666,13 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </div>
                 <span
                   className="mt-0.5 max-w-full truncate text-[11px] font-semibold text-slate-600 sm:text-xs"
-                  title={`${toCode}${toName ? ` - ${toName}` : ""}`}
+                  title={`${toCode}${displayToName ? ` - ${displayToName}` : ""}`}
                 >
                   <span className="font-bold text-slate-800">{toCode}</span>
-                  {toName && (
+                  {displayToName && (
                     <span className="font-normal text-slate-500">
                       {" "}
-                      - {toName}
+                      - {displayToName}
                     </span>
                   )}
                 </span>
@@ -693,11 +681,11 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
 
             {/* Live percentage of completion bar and discovered seat badges */}
             {loading && (
-              <div className="mt-3 w-full max-w-md">
+              <div className="mt-2 w-full max-w-md">
                 <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-slate-700">
                   <span className="flex items-center gap-1.5 text-blue-700">
                     <div className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-                    <span>Searching tickets...</span>
+                    <span>{copy.searching}</span>
                   </span>
                   <span className="font-mono text-xs font-extrabold text-blue-600">
                     {scanProgress}%
@@ -732,7 +720,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
 
             {/* Scan completed summary banner */}
             {!loading && combinedResult && (
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-2 flex items-center gap-2">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold sm:px-3 ${
                     combinedResult.isBothConfirmed
@@ -747,79 +735,21 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 </span>
               </div>
             )}
-
-            {/* Expandable Route Details Drawer */}
-            {isExpanded && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="mt-4 rounded-xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4"
-              >
-                <div className="space-y-2.5">
-                  {/* Leg 1 Summary */}
-                  <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200/60 bg-white p-2.5 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Train className="h-4 w-4 shrink-0 text-blue-600" />
-                      <span className="font-bold text-slate-900">
-                        {leg1.trainNumber} {leg1.trainName}
-                      </span>
-                      <span className="text-slate-500">
-                        ({leg1.from} {leg1.departureTime} ➔ {leg1.to}{" "}
-                        {leg1.arrivalTime})
-                      </span>
-                    </div>
-                    {baseFare1 > 0 && (
-                      <span className="text-right text-xs text-slate-500">
-                        ₹{baseFare1}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Transfer Layover Indicator */}
-                  <div className="flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-amber-800">
-                    <Clock className="h-3.5 w-3.5 text-amber-600" />
-                    <span>
-                      {formatLayover(journey.layoverMinutes)} Layover at{" "}
-                      {journey.intermediateStationName} (
-                      {journey.intermediateStation})
-                    </span>
-                  </div>
-
-                  {/* Leg 2 Summary */}
-                  <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200/60 bg-white p-2.5 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Train className="h-4 w-4 shrink-0 text-indigo-600" />
-                      <span className="font-bold text-slate-900">
-                        {leg2.trainNumber} {leg2.trainName}
-                      </span>
-                      <span className="text-slate-500">
-                        ({leg2.from} {leg2.departureTime} ➔ {leg2.to}{" "}
-                        {leg2.arrivalTime})
-                      </span>
-                    </div>
-                    {baseFare2 > 0 && (
-                      <span className="text-right text-xs text-slate-500">
-                        ₹{baseFare2}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Right Section: Price, Status, CTA Action (Skyscanner Style) */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 pt-2 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-4 md:pt-0">
             {/* Both Confirmed State (either initially or via scan) */}
             {isBothConfirmed && !loading && (
               <>
                 <div className="min-w-0 text-left md:text-right">
-                  <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+                  <p className="text-sm font-extrabold text-slate-900 sm:text-base">
                     ₹{displayFare}
                   </p>
                   <p className="max-w-[160px] truncate text-xs font-semibold text-emerald-600 sm:max-w-none">
                     {combinedResult?.confirmedCount
-                      ? `🎉 ${combinedResult.confirmedCount} Seats Confirmed`
-                      : `Both Legs Confirmed (${selectedClass})`}
+                      ? `🎉 ${fillTemplate(copy.seatsConfirmed, { n: combinedResult.confirmedCount })}`
+                      : fillTemplate(copy.bothLegs, { cls: selectedClass })}
                   </p>
                 </div>
 
@@ -829,9 +759,9 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                     e.stopPropagation();
                     handleOpenPopupOrBooking();
                   }}
-                  className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+                  className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
                 >
-                  Book Now
+                  {copy.bookNow}
                 </button>
               </>
             )}
@@ -840,8 +770,8 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
             {loading && (
               <>
                 <div className="min-w-0 text-left md:text-right">
-                  <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    From ₹{displayFare}
+                  <p className="text-sm font-extrabold text-slate-900 sm:text-base">
+                    {fillTemplate(copy.fromFare, { fare: displayFare })}
                   </p>
                   <div className="mt-0.5 flex items-center justify-start gap-1 md:justify-end">
                     <span className="font-mono text-xs font-bold text-blue-600">
@@ -853,7 +783,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-600 sm:px-4 sm:text-sm"
+                  className="inline-flex min-h-[32px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-600"
                 >
                   <div className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
                   <span>{scanProgress}%</span>
@@ -865,8 +795,8 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
             {!isBothConfirmed && !loading && combinedResult && (
               <>
                 <div className="min-w-0 text-left md:text-right">
-                  <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    From ₹{displayFare}
+                  <p className="text-sm font-extrabold text-slate-900 sm:text-base">
+                    {fillTemplate(copy.fromFare, { fare: displayFare })}
                   </p>
                 </div>
 
@@ -877,9 +807,9 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                       e.stopPropagation();
                       void executeScan();
                     }}
-                    className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    Re-scan
+                    {copy.rescan}
                   </button>
 
                   <button
@@ -888,9 +818,9 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                       e.stopPropagation();
                       handleOpenPopupOrBooking();
                     }}
-                    className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+                    className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
                   >
-                    Book
+                    {copy.book}
                   </button>
                 </div>
               </>
@@ -900,11 +830,11 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
             {!isBothConfirmed && !loading && !combinedResult && (
               <>
                 <div className="min-w-0 text-left md:text-right">
-                  <p className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    From ₹{displayFare}
+                  <p className="text-sm font-extrabold text-slate-900 sm:text-base">
+                    {fillTemplate(copy.fromFare, { fare: displayFare })}
                   </p>
                   <p className="max-w-[160px] truncate text-[11px] font-medium text-slate-500 sm:max-w-none">
-                    Class {selectedClass}
+                    {fillTemplate(copy.classLabel, { cls: selectedClass })}
                   </p>
                 </div>
 
@@ -914,9 +844,9 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                     e.stopPropagation();
                     void executeScan();
                   }}
-                  className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:px-4 sm:text-sm"
+                  className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
                 >
-                  Find Tickets
+                  {copy.findTickets}
                 </button>
               </>
             )}
@@ -933,7 +863,7 @@ export const ConnectingTrainCard = memo(function ConnectingTrainCard({
                   }}
                   className="font-bold underline"
                 >
-                  Retry
+                  {copy.retry}
                 </button>
               </div>
             )}

@@ -13,14 +13,10 @@ function mockStationCache(): StationCacheService {
   } as unknown as StationCacheService;
 }
 
-function mockConfig(overrides?: {
-  resendKey?: string;
-  wasenderKey?: string;
-}): ConfigService {
+function mockConfig(overrides?: { resendKey?: string }): ConfigService {
   return {
     get: jest.fn((k: string) => {
       if (k === 'RESEND_API_KEY') return overrides?.resendKey ?? 'rk_test';
-      if (k === 'WASENDER_API_KEY') return overrides?.wasenderKey;
       if (k === 'MONITORING_ADMIN_EMAIL') return '';
       return undefined;
     }),
@@ -44,7 +40,7 @@ describe('NotificationService', () => {
       'passenger@example.com',
       'Automatic refund issued - Train 12665',
       expect.stringContaining(
-        'Due to a railway systems error, we could not process your chart alert',
+        'Due to a railway systems error, we could not deliver your chart alert email',
       ),
     );
     expect(sendEmail.mock.calls[0][2]).toContain('automatically refunded ₹10');
@@ -134,11 +130,11 @@ describe('NotificationService', () => {
   };
 
   it.each([
-    [1, '2026-09-28T13:38:00Z', '7:08 PM', '1st'],
-    [2, '2026-09-29T00:05:00Z', '5:35 AM', '2nd'],
+    [1, '2026-09-28T13:38:00Z', '7:08 PM'],
+    [2, '2026-09-29T00:05:00Z', '5:35 AM'],
   ] as const)(
-    'uses saved chart %s time and number despite changed cache data',
-    async (chartNumber, chartAt, clock, label) => {
+    'uses saved chart %s time despite changed cache data',
+    async (chartNumber, chartAt, clock) => {
       const cache = {
         getChartMetaForTrainStation: jest.fn().mockResolvedValue({
           chartOne: { time: '13:41', dayOffset: 0 },
@@ -151,7 +147,6 @@ describe('NotificationService', () => {
         cache as never,
       );
       const email = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const whatsapp = jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
       await svc.notifyUser({
         email: 'test@example.com',
         mobile: '919999999999',
@@ -163,49 +158,28 @@ describe('NotificationService', () => {
         },
         result: successWithTickets,
       });
-      expect(whatsapp.mock.calls[0][1]).toContain(`${label} Chart Alert`);
-      expect(whatsapp.mock.calls[0][1]).toContain(`prepared at ${clock}`);
       expect(email.mock.calls[0][2]).toContain(`${clock} IST`);
       expect(cache.getChartMetaForTrainStation).not.toHaveBeenCalled();
     },
   );
 
-  it('does not invent a first-chart label for legacy tasks with no saved chart number', async () => {
-    const svc = new NotificationService(mockConfig(), mockStationCache());
-    const send = jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
-    await svc.notifyUser({
-      mobile: '919999999999',
-      task: { ...task, chartAt: new Date('2026-09-29T00:05:00Z') },
-      result: successWithTickets,
-    });
-    expect(send.mock.calls[0][1]).toContain('🔔 Chart Alert:');
-    expect(send.mock.calls[0][1]).not.toContain('1st Chart');
-    expect(send.mock.calls[0][1]).not.toContain('2nd Chart');
-  });
-
   it('reports a failed check honestly rather than announcing no seats', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const email = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    const whatsapp = jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
     const out = await svc.notifyCheckFailed({
       email: 'test@example.com',
       mobile: '919999999999',
       task: { ...task, chartAt: new Date('2026-09-29T00:05:00Z') },
     });
-    expect(out).toEqual({ emailSent: true, whatsappSent: true });
+    expect(out).toEqual({ emailSent: true });
     expect(email.mock.calls[0][2]).toContain(
       'Seat availability is unconfirmed',
     );
-    expect(whatsapp.mock.calls[0][1]).toContain('5:35 AM IST');
-    expect(whatsapp.mock.calls[0][1]).not.toContain('No Tickets Found');
   });
 
-  it('sends "No Tickets Found" email and WhatsApp when status is success but no bookable plan', async () => {
+  it('sends "No Tickets Found" email when status is success but no bookable plan', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
 
     const out = await svc.notifyUser({
       email: 'a@example.com',
@@ -215,8 +189,7 @@ describe('NotificationService', () => {
     });
 
     expect(sendEmail).toHaveBeenCalledTimes(1);
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    expect(out).toEqual({ emailSent: true, whatsappSent: true });
+    expect(out).toEqual({ emailSent: true });
 
     const [, subject, html] = sendEmail.mock.calls[0];
     expect(subject).toContain('No Tickets Found');
@@ -225,41 +198,17 @@ describe('NotificationService', () => {
       'Look for alternate trains available for your journey:',
     );
     expect(html).toContain('Find Alternate Trains');
-
-    const [, whatsAppText] = sendWhatsApp.mock.calls[0];
-    expect(whatsAppText).toContain('No Tickets Found from');
-    expect(whatsAppText).toContain(
-      'Look for other trains which have confirmed tickets -',
+    expect(html).toContain(
+      'If you want to raise a refund request, you can do this via',
     );
-    expect(whatsAppText).not.toContain('Unsubscribe:');
-    expect(whatsAppText).not.toContain('Claim Refund');
-  });
-
-  it('does not append a Claim Refund link to WhatsApp notification even when isPaid is true', async () => {
-    const svc = new NotificationService(mockConfig(), mockStationCache());
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
-
-    await svc.notifyUser({
-      email: undefined,
-      mobile: '919876543210',
-      task,
-      result: successEmptyPlan,
-      isPaid: true,
-    });
-
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    const [, whatsAppText] = sendWhatsApp.mock.calls[0];
-    expect(whatsAppText).not.toContain('Claim Refund');
-    expect(whatsAppText).not.toContain('/refund');
-    expect(whatsAppText).not.toContain('Unsubscribe:');
+    expect(html).toContain(
+      'https://lastberth.com/refund?train=12951&amp;date=2026-04-03&amp;email=a%40example.com',
+    );
   });
 
   it('sends email with readable journey date, schedule times, and availability count in HTML', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(false);
 
     const resultWithAvailability: Service2CheckResult = {
       ...successWithTickets,
@@ -327,85 +276,6 @@ describe('NotificationService', () => {
     ]);
   });
 
-  it('formats WhatsApp message with "No tickets available" and chart opening time for missing leg', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
-
-    const partialResult: Service2CheckResult = {
-      status: 'success',
-      vacantBerth: { vbd: [], error: null },
-      bookingPlan: [
-        {
-          instruction: 'PUNE - CCH - CC',
-          approx_price: 270,
-          availability: 'CURR_AVL 26',
-        },
-        {},
-      ],
-      totalPrice: 270,
-      chartPreparationDetails: {
-        chartingStationCode: 'PUNE',
-        firstChartCreationTime: '05:50',
-        storedInDb: true,
-      },
-      trainSchedule: {
-        trainNumber: '11010',
-        trainName: 'Sinhagad Exp',
-        stationFrom: 'PUNE',
-        stationTo: 'CSMT',
-        stationList: [
-          {
-            stationCode: 'PUNE',
-            stationName: 'Pune Jn',
-            departureTime: '0605',
-          },
-          { stationCode: 'CCH', stationName: 'Chinchvad', arrivalTime: '0634' },
-          {
-            stationCode: 'CSMT',
-            stationName: 'C Shivaji Mah T',
-            arrivalTime: '0955',
-          },
-        ],
-      },
-    };
-
-    await svc.notifyUser({
-      mobile: '919876543210',
-      task: {
-        trainNumber: '11010',
-        trainName: 'Sinhagad Exp',
-        fromStationCode: 'PUNE',
-        toStationCode: 'CSMT',
-        journeyDate: new Date('2026-08-10T00:00:00.000Z'),
-      },
-      result: partialResult,
-    });
-
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    const [, text] = sendWhatsApp.mock.calls[0];
-
-    expect(text).toContain(
-      '🔔 1st Chart Alert: 11010 Sinhagad Exp prepared at 5:50 AM',
-    );
-    expect(text).toContain('Route: PUNE → CSMT | Date: Mon, 10 Aug');
-    expect(text).toContain(
-      '🟢 Leg 1: PUNE → CCH (26 Seats in CC) Price: ~₹270 🔗 Book Now:',
-    );
-    expect(text).toContain(
-      'https://www.irctc.co.in/nget/redirect?from=PUNE&to=CCH&trainNo=11010&class=CC&page=train-chart',
-    );
-    expect(text).toContain('🔴 Leg 2: CCH → CSMT (No Seats)');
-    expect(text).toContain(
-      '🚄 Track live seat updates anytime on LastBerth.com!',
-    );
-    expect(text).not.toContain('Total approx. fare');
-  });
-
   it('uses the uncovered leg boarding date in its alert short link', async () => {
     const createAlertShortLink = jest
       .fn()
@@ -422,9 +292,10 @@ describe('NotificationService', () => {
       undefined,
       shortLinkService,
     );
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
+    jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
 
     await svc.notifyUser({
+      email: 'user@example.com',
       mobile: '919500420793',
       task: {
         trainNumber: '11014',
@@ -474,9 +345,6 @@ describe('NotificationService', () => {
   it('omits chart open time label when no chart preparation info is available', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
 
     const partialResultNoChartInfo = {
       status: 'success' as const,
@@ -534,20 +402,11 @@ describe('NotificationService', () => {
     expect(emailHtml).toContain(
       'No tickets available | Buy ticket from TTE in train',
     );
-
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    const [, whatsappText] = sendWhatsApp.mock.calls[0];
-    expect(whatsappText).not.toContain(
-      'New tickets open around chart preparation time',
-    );
   });
 
-  it('includes one-line chart preparation trigger message in email and whatsapp when chartPreparationDetails is present', async () => {
+  it('includes one-line chart preparation trigger message in email when chartPreparationDetails is present', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
 
     const resultWithChartPrep: Service2CheckResult = {
       ...successWithTickets,
@@ -593,21 +452,13 @@ describe('NotificationService', () => {
     const [, , emailHtml] = sendEmail.mock.calls[0];
     expect(emailHtml).toContain('Chart was prepared for Shahjehanpur on');
     expect(emailHtml).toContain('and we found some tickets.');
-
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-    const [, whatsappText] = sendWhatsApp.mock.calls[0];
-    expect(whatsappText).toContain(
-      '🔔 1st Chart Alert: 12237 Begumpura Exp prepared at 3:43 AM',
-    );
-    expect(whatsappText).toContain('Route: SPN → JAT | Date: Sun, 30 Aug');
   });
 
-  it('triggers sendAlertFailureReport to me@kartikarora.in when Email sending fails, but not for WhatsApp failures', async () => {
+  it('triggers sendAlertFailureReport when email sending fails', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
     const failureReportSpy = jest
       .spyOn(svc, 'sendAlertFailureReport')
       .mockResolvedValue(true);
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(false);
     jest.spyOn(svc, 'sendEmail').mockResolvedValue(false);
 
     const out = await svc.notifyUser({
@@ -617,21 +468,17 @@ describe('NotificationService', () => {
       result: successWithTickets,
     });
 
-    expect(out).toEqual({ emailSent: false, whatsappSent: false });
+    expect(out).toEqual({ emailSent: false });
     expect(failureReportSpy).toHaveBeenCalled();
-    const calls = failureReportSpy.mock.calls;
-    expect(calls.some(([arg]) => arg.alertType.includes('WhatsApp'))).toBe(
-      false,
-    );
-    expect(calls.some(([arg]) => arg.alertType.includes('Email'))).toBe(true);
+    expect(
+      failureReportSpy.mock.calls.some(([arg]) =>
+        arg.alertType.includes('Email'),
+      ),
+    ).toBe(true);
   });
 
   it('suppresses notification when isFollowUpLeg is true and no tickets are found', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
-    const sendWhatsApp = jest.spyOn(svc, 'sendWhatsApp');
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail');
 
     const noTicketsResult: Service2CheckResult = {
@@ -663,22 +510,13 @@ describe('NotificationService', () => {
 
     expect(out).toEqual({
       emailSent: false,
-      whatsappSent: false,
       emailSuppressed: true,
-      whatsappSuppressed: true,
     });
-    expect(sendWhatsApp).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it('suppresses notification when isFollowUpLeg is true even when tickets are found', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
+    const svc = new NotificationService(mockConfig(), mockStationCache());
 
     const followUpResult: Service2CheckResult = {
       status: 'success',
@@ -704,6 +542,7 @@ describe('NotificationService', () => {
     };
 
     const out = await svc.notifyUser({
+      email: 'user@example.com',
       mobile: '919876543210',
       task: {
         trainNumber: '22603',
@@ -718,21 +557,12 @@ describe('NotificationService', () => {
 
     expect(out).toEqual({
       emailSent: false,
-      whatsappSent: false,
       emailSuppressed: true,
-      whatsappSuppressed: true,
     });
-    expect(sendWhatsApp).not.toHaveBeenCalled();
   });
 
   it('safely handles empty objects in bookingPlan without crashing (JBP -> BGP regression test)', async () => {
-    const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
-      mockStationCache(),
-    );
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
+    const svc = new NotificationService(mockConfig(), mockStationCache());
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
 
     const sparsePlanResult: Service2CheckResult = {
@@ -773,17 +603,12 @@ describe('NotificationService', () => {
       result: sparsePlanResult,
     });
 
-    expect(out).toEqual({ emailSent: true, whatsappSent: true });
-    expect(sendWhatsApp).toHaveBeenCalledTimes(1);
+    expect(out).toEqual({ emailSent: true });
     expect(sendEmail).toHaveBeenCalledTimes(1);
-    const [, whatsAppText] = sendWhatsApp.mock.calls[0];
-    expect(whatsAppText).toContain('🟢 Leg 2: PNBE → BKP');
-    expect(whatsAppText).toContain('🟢 Leg 4: KIUL → BGP');
   });
 
   it('renders partial journey notice and TTE ticket message in email when journey is partially covered', async () => {
     const svc = new NotificationService(mockConfig(), mockStationCache());
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
 
     const partialPlanResult: Service2CheckResult = {
@@ -821,7 +646,7 @@ describe('NotificationService', () => {
       result: partialPlanResult,
     });
 
-    expect(out).toEqual({ emailSent: true, whatsappSent: true });
+    expect(out).toEqual({ emailSent: true });
     expect(sendEmail).toHaveBeenCalledTimes(1);
     const [, , html] = sendEmail.mock.calls[0];
     expect(html).toContain(
@@ -857,11 +682,9 @@ describe('NotificationService', () => {
       undefined,
       undefined,
       undefined,
-      undefined,
       trainCompositionService as never,
     );
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(false);
 
     const splitResult: Service2CheckResult = {
       status: 'success',
@@ -966,7 +789,6 @@ describe('NotificationService', () => {
       undefined,
       undefined,
       undefined,
-      undefined,
       trainCompositionService as never,
     );
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
@@ -1049,17 +871,13 @@ describe('NotificationService', () => {
     } as unknown as NotificationDeduplicationService;
 
     const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
+      mockConfig(),
       mockStationCache(),
-      undefined,
       undefined,
       undefined,
       mockDedup,
     );
     const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    const sendWhatsApp = jest
-      .spyOn(svc, 'sendWhatsApp')
-      .mockResolvedValue(true);
 
     const out = await svc.notifyUser({
       email: 'dup@example.com',
@@ -1068,15 +886,12 @@ describe('NotificationService', () => {
       result: successEmptyPlan,
     });
 
-    expect(shouldSendNotificationMock).toHaveBeenCalledTimes(2);
+    expect(shouldSendNotificationMock).toHaveBeenCalledTimes(1);
     expect(sendEmail).not.toHaveBeenCalled();
-    expect(sendWhatsApp).not.toHaveBeenCalled();
     expect(recordNotificationSentMock).not.toHaveBeenCalled();
     expect(out).toEqual({
       emailSent: false,
-      whatsappSent: false,
       emailSuppressed: true,
-      whatsappSuppressed: true,
     });
   });
 
@@ -1089,15 +904,13 @@ describe('NotificationService', () => {
     } as unknown as NotificationDeduplicationService;
 
     const svc = new NotificationService(
-      mockConfig({ wasenderKey: 'ws_test' }),
+      mockConfig(),
       mockStationCache(),
-      undefined,
       undefined,
       undefined,
       mockDedup,
     );
     jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-    jest.spyOn(svc, 'sendWhatsApp').mockResolvedValue(true);
 
     const out = await svc.notifyUser({
       email: 'dup@example.com',
@@ -1106,19 +919,12 @@ describe('NotificationService', () => {
       result: successEmptyPlan,
     });
 
-    expect(out).toEqual({ emailSent: true, whatsappSent: true });
-    expect(recordNotificationSentMock).toHaveBeenCalledTimes(2);
+    expect(out).toEqual({ emailSent: true });
+    expect(recordNotificationSentMock).toHaveBeenCalledTimes(1);
     expect(recordNotificationSentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         recipient: 'dup@example.com',
         channel: 'email',
-        notificationType: 'no_seats',
-      }),
-    );
-    expect(recordNotificationSentMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recipient: '919876543210',
-        channel: 'whatsapp',
         notificationType: 'no_seats',
       }),
     );
@@ -1178,9 +984,8 @@ describe('NotificationService', () => {
 
     it('False Case 1: Prevents sending 4 duplicate emails when multiple tasks execute for the same user, train and date (jaip6433@gmail.com scenario)', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
-        undefined,
         undefined,
         undefined,
         dedupService,
@@ -1235,9 +1040,8 @@ describe('NotificationService', () => {
 
     it('False Case 2: Prevents sending 3 duplicate alternative train emails when multiple alerts fire for same train (connectkumar17@gmail.com scenario)', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
-        undefined,
         undefined,
         undefined,
         dedupService,
@@ -1305,9 +1109,8 @@ describe('NotificationService', () => {
 
     it('False Case 3: Does NOT falsely suppress emails for different train numbers or different dates', async () => {
       const svc = new NotificationService(
-        mockConfig({ wasenderKey: 'ws_test' }),
+        mockConfig(),
         mockStationCache(),
-        undefined,
         undefined,
         undefined,
         dedupService,
@@ -1390,12 +1193,9 @@ describe('NotificationService', () => {
   });
 
   describe('sendChartAlertConfirmation', () => {
-    it('sends confirmation email and whatsapp when both are provided', async () => {
+    it('sends confirmation email when contact email is provided', async () => {
       const svc = new NotificationService(mockConfig(), mockStationCache());
       const sendEmailSpy = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const sendWhatsAppSpy = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
 
       const result = await svc.sendChartAlertConfirmation({
         email: 'passenger@example.com',
@@ -1415,7 +1215,6 @@ describe('NotificationService', () => {
       });
 
       expect(result.emailSent).toBe(true);
-      expect(result.whatsappSent).toBe(true);
       expect(sendEmailSpy).toHaveBeenCalledTimes(1);
       expect(sendEmailSpy).toHaveBeenCalledWith(
         'passenger@example.com',
@@ -1427,30 +1226,36 @@ describe('NotificationService', () => {
       expect(emailHtml).toContain('Chart 1');
       expect(emailHtml).toContain('Chart 2');
       expect(emailHtml).toContain('We check for seats');
-      expect(emailHtml).toContain('email and WhatsApp');
+      expect(emailHtml).toContain('by email');
+      expect(emailHtml).not.toContain('You will get a call from');
+    });
 
-      expect(sendWhatsAppSpy).toHaveBeenCalledTimes(1);
-      expect(sendWhatsAppSpy).toHaveBeenCalledWith(
-        '9876543210',
-        expect.stringContaining('LastBerth Chart Alert Active'),
-        expect.objectContaining({ templateName: 'chart_alert_confirmed' }),
-      );
-      const whatsappText = sendWhatsAppSpy.mock.calls[0][1];
-      expect(whatsappText).toContain('Chart Preparation Schedule (2 Times)');
-      expect(whatsappText).toContain('• *Chart 1:*');
-      expect(whatsappText).toContain('• *Chart 2:*');
-      expect(whatsappText).toContain('Payment ID:* ref_123');
-      expect(whatsappText).toContain(
-        'find you tickets at the time of chart prepare',
+    it('mentions the caller ID and chart times when the user opted in for a call', async () => {
+      const svc = new NotificationService(mockConfig(), mockStationCache());
+      const sendEmailSpy = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
+
+      await svc.sendChartAlertConfirmation({
+        email: 'passenger@example.com',
+        trainNumber: '12951',
+        fromStationCode: 'MMCT',
+        journeyDate: '2026-10-01',
+        classCode: '3A',
+        phoneCallConsent: true,
+        chartTimes: [
+          { label: 'Chart 1', chartAt: '2026-09-30T15:15:00.000Z' },
+          { label: 'Chart 2', chartAt: '2026-10-01T05:30:00.000Z' },
+        ],
+      });
+
+      const emailHtml = sendEmailSpy.mock.calls[0][2];
+      expect(emailHtml).toContain(
+        'You will get a call from +918064276144 at 30 Sep 2026, 8:45 PM IST and 1 Oct 2026, 11:00 AM IST.',
       );
     });
 
-    it('sends only email when mobile is omitted', async () => {
+    it('sends confirmation email when mobile is omitted', async () => {
       const svc = new NotificationService(mockConfig(), mockStationCache());
       const sendEmailSpy = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const sendWhatsAppSpy = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
 
       const result = await svc.sendChartAlertConfirmation({
         email: 'passenger@example.com',
@@ -1461,30 +1266,7 @@ describe('NotificationService', () => {
       });
 
       expect(result.emailSent).toBe(true);
-      expect(result.whatsappSent).toBe(false);
       expect(sendEmailSpy).toHaveBeenCalledTimes(1);
-      expect(sendWhatsAppSpy).not.toHaveBeenCalled();
-    });
-
-    it('sends only whatsapp when email is omitted', async () => {
-      const svc = new NotificationService(mockConfig(), mockStationCache());
-      const sendEmailSpy = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const sendWhatsAppSpy = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
-
-      const result = await svc.sendChartAlertConfirmation({
-        mobile: '9876543210',
-        trainNumber: '12951',
-        fromStationCode: 'MMCT',
-        journeyDate: '2026-10-01',
-        classCode: 'SL',
-      });
-
-      expect(result.emailSent).toBe(false);
-      expect(result.whatsappSent).toBe(true);
-      expect(sendEmailSpy).not.toHaveBeenCalled();
-      expect(sendWhatsAppSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1498,7 +1280,7 @@ describe('NotificationService', () => {
       chartPreparationText: 'Chart for 12310 was prepared at 16:30 IST.',
     };
 
-    it('sends the chart-prepared email and WhatsApp with a check-tickets shortlink', async () => {
+    it('sends the chart-prepared email with a check-tickets shortlink', async () => {
       const svc = new NotificationService(
         mockConfig(),
         mockStationCache(),
@@ -1517,15 +1299,11 @@ describe('NotificationService', () => {
         } as never,
       );
       const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const sendWhatsApp = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
 
       const out = await svc.notifyChartPrepared(chartPreparedParams);
 
-      expect(out).toEqual({ emailSent: true, whatsappSent: true });
+      expect(out).toEqual({ emailSent: true });
       expect(sendEmail).toHaveBeenCalledTimes(1);
-      expect(sendWhatsApp).toHaveBeenCalledTimes(1);
 
       const [, subject, html] = sendEmail.mock.calls[0];
       expect(subject).toContain('Chart prepared for 12310 RJPB TEJAS RAJ');
@@ -1534,31 +1312,22 @@ describe('NotificationService', () => {
       );
       expect(html).toContain('Check for available tickets on');
       expect(html).toContain('https://lastberth.com/s/abc123');
-
-      const [, whatsAppText] = sendWhatsApp.mock.calls[0];
-      expect(whatsAppText).toContain(
-        'The chart has been prepared for train 12310 RJPB TEJAS RAJ at Chart for 12310 was prepared at 16:30 IST.',
-      );
-      expect(whatsAppText).toContain(
-        'Check for available tickets on https://lastberth.com/s/abc123',
-      );
     });
 
-    it('returns both flags false when no contact is provided', async () => {
+    it('returns emailSent false when no contact is provided', async () => {
       const svc = new NotificationService(mockConfig(), mockStationCache());
       const out = await svc.notifyChartPrepared({
         ...chartPreparedParams,
         email: undefined,
         mobile: undefined,
       });
-      expect(out).toEqual({ emailSent: false, whatsappSent: false });
+      expect(out).toEqual({ emailSent: false });
     });
 
-    it('returns both flags false when the recipient has unsubscribed', async () => {
+    it('returns emailSent false when the recipient has unsubscribed', async () => {
       const svc = new NotificationService(
         mockConfig(),
         mockStationCache(),
-        undefined,
         undefined,
         undefined,
         undefined,
@@ -1570,65 +1339,189 @@ describe('NotificationService', () => {
       const out = await svc.notifyChartPrepared(chartPreparedParams);
       expect(out).toEqual({
         emailSent: false,
-        whatsappSent: false,
         emailSuppressed: true,
-        whatsappSuppressed: true,
       });
       expect(sendEmail).not.toHaveBeenCalled();
     });
+  });
 
-    it('sends only WhatsApp when no email is provided', async () => {
+  describe('seats-found phone calls', () => {
+    const consentedPrisma = {
+      journeyMonitorContact: {
+        findUnique: jest.fn(),
+      },
+      user: {
+        findFirst: jest.fn().mockResolvedValue({ name: 'Asha' }),
+      },
+    };
+
+    function callService(opts?: {
+      consent?: boolean;
+      queued?: boolean;
+      apiKey?: string;
+      shouldCall?: boolean;
+      unsubscribed?: boolean;
+    }) {
+      consentedPrisma.journeyMonitorContact.findUnique.mockResolvedValue({
+        phoneCallConsent: opts?.consent ?? true,
+        mobile: '919876543210',
+      });
+      const bolna = {
+        apiKey: () => opts?.apiKey ?? 'bolna-key',
+        placeCall: jest.fn().mockResolvedValue({
+          queued: opts?.queued ?? true,
+          executionId: 'exec-1',
+        }),
+      };
+      const dedup = {
+        shouldSendNotification: jest.fn((params: { channel: string }) =>
+          Promise.resolve(
+            params.channel === 'call' ? (opts?.shouldCall ?? true) : true,
+          ),
+        ),
+        recordNotificationSent: jest.fn().mockResolvedValue(undefined),
+      };
       const svc = new NotificationService(
         mockConfig(),
         mockStationCache(),
         undefined,
-        {
-          createShortLink: jest
-            .fn()
-            .mockResolvedValue('https://lastberth.com/s/abc'),
-        } as never,
+        undefined,
+        dedup as never,
+        opts?.unsubscribed
+          ? ({ isUnsubscribed: jest.fn().mockResolvedValue(true) } as never)
+          : undefined,
+        consentedPrisma as never,
+        undefined,
+        bolna as never,
       );
-      const sendEmail = jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
-      const sendWhatsApp = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
+      jest.spyOn(svc, 'sendEmail').mockResolvedValue(true);
+      return { svc, bolna, dedup };
+    }
 
-      const out = await svc.notifyChartPrepared({
-        ...chartPreparedParams,
-        email: undefined,
+    const callTask = {
+      ...task,
+      journeyRequestId: 'jid-call',
+      classCode: '3A',
+    };
+
+    it('mentions the caller ID and chart time in the seats-found email when consent is stored', async () => {
+      const { svc } = callService();
+      const sendEmail = jest.spyOn(svc, 'sendEmail');
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: {
+          ...callTask,
+          chartAt: new Date('2026-04-03T14:00:00.000Z'),
+        },
+        result: successWithTickets,
       });
-
-      expect(out).toEqual({ emailSent: false, whatsappSent: true });
-      expect(sendEmail).not.toHaveBeenCalled();
-      expect(sendWhatsApp).toHaveBeenCalledTimes(1);
+      expect(sendEmail).toHaveBeenCalledWith(
+        'asha@example.com',
+        expect.any(String),
+        expect.stringContaining(
+          'You will get a call from +918064276144 at 3 Apr 2026, 7:30 PM IST.',
+        ),
+        expect.anything(),
+      );
     });
 
-    it('does not append a Claim Refund link when the chart-prepared alert is paid', async () => {
-      const svc = new NotificationService(
-        mockConfig(),
-        mockStationCache(),
-        undefined,
-        {
-          createShortLink: jest
-            .fn()
-            .mockResolvedValue('https://lastberth.com/s/abc123'),
-        } as never,
-      );
-      const sendWhatsApp = jest
-        .spyOn(svc, 'sendWhatsApp')
-        .mockResolvedValue(true);
-
-      await svc.notifyChartPrepared({
-        ...chartPreparedParams,
-        email: undefined,
-        isPaid: true,
+    it('omits the call notice from the seats-found email when consent is missing', async () => {
+      const { svc } = callService({ consent: false });
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
       });
+      expect((svc.sendEmail as jest.Mock).mock.calls[0][2]).not.toContain(
+        'You will get a call from',
+      );
+    });
 
-      expect(sendWhatsApp).toHaveBeenCalledTimes(1);
-      const [, whatsAppText] = sendWhatsApp.mock.calls[0];
-      expect(whatsAppText).not.toContain('Claim Refund');
-      expect(whatsAppText).not.toContain('/refund');
-      expect(whatsAppText).not.toContain('Unsubscribe:');
+    it('places a Bolna call when seats are found and consent is stored', async () => {
+      const { svc, bolna, dedup } = callService();
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).toHaveBeenCalledWith({
+        recipientPhone: '9876543210',
+        userData: expect.objectContaining({
+          user_name: 'Asha',
+          train_number: task.trainNumber,
+          boarding_station: 'New Delhi',
+          travel_class: '3A',
+        }),
+      });
+      expect(dedup.recordNotificationSent).toHaveBeenCalledWith(
+        expect.objectContaining({ channel: 'call' }),
+      );
+    });
+
+    it('does not call when consent is missing', async () => {
+      const { svc, bolna } = callService({ consent: false });
+      await svc.notifyUser({
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).not.toHaveBeenCalled();
+    });
+
+    it('still sends email when the Bolna call fails', async () => {
+      const { svc, bolna } = callService({ queued: false });
+      const out = await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).toHaveBeenCalled();
+      expect(out.emailSent).toBe(true);
+    });
+
+    it('skips the call when seats are not found, the key is missing, or the call was already logged', async () => {
+      const noSeats = callService();
+      await noSeats.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successEmptyPlan,
+      });
+      expect(noSeats.bolna.placeCall).not.toHaveBeenCalled();
+
+      const noKey = callService({ apiKey: '' });
+      await noKey.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(noKey.bolna.placeCall).not.toHaveBeenCalled();
+
+      const duplicate = callService({ shouldCall: false });
+      const out = await duplicate.svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(duplicate.bolna.placeCall).not.toHaveBeenCalled();
+      expect(out.emailSent).toBe(true);
+    });
+
+    it('does not call an unsubscribed mobile', async () => {
+      const { svc, bolna } = callService({ unsubscribed: true });
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: callTask,
+        result: successWithTickets,
+      });
+      expect(bolna.placeCall).not.toHaveBeenCalled();
     });
   });
 });

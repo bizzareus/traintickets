@@ -1,8 +1,8 @@
 ---
-title: "ट्रेन में Curr Available (CURR_AVBL): समय, 10% छूट और नियम"
-description: "Curr Available (CURR_AVBL) का मतलब प्रस्थान से ~8 घंटे पहले 10% बेस किराए छूट पर मिलने वाली कन्फर्म बर्थ है। सटीक समय, CUR BKG और नियम जानें।"
+title: "CUR BKG ENABLED और CURR_AVBL का अर्थ: नियम, समय और 10% छूट"
+description: "CUR BKG ENABLED का मतलब Current Booking चालू है (CURR_AVBL): प्रस्थान से ~8 घंटे पहले 10% बेस किराए छूट पर 100% कन्फर्म बर्थ। समय, कटऑफ और नियम जानें।"
 date: "2026-06-11"
-updated: "2026-12-01"
+updated: "2026-12-26"
 tags:
   - ट्रेन बुकिंग
   - IRCTC
@@ -28,7 +28,7 @@ tags:
 > - [बेंगलुरु ➔ चेन्नई ट्रेनें खोजें](/?from=SBC&to=MAS&fromName=KSR%20Bengaluru&toName=MGR%20Chennai%20Central&src=blog_curr_avbl)
 > - [दिल्ली ➔ मुंबई कन्फर्म सीटें खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_curr_avbl) | [दिल्ली से मुंबई ट्रेनें](/routes/delhi-to-mumbai)
 > - [हावड़ा ➔ पुरी हॉलिडे ट्रेनें खोजें](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_curr_avbl)
-> - [Chart Vacancy](/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें या [Chart Times](/chart-times) पर लाइव चार्टिंग विंडो ट्रैक करें।
+> - [चार्ट वेकेंसी](/hi/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें या [Chart Times](/chart-times) पर लाइव चार्टिंग विंडो ट्रैक करें। [Humsafar](/trains/humsafar) और [Delhi to Agra](/routes/delhi-to-agra) जैसे रूट भी देखें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र ट्रेन सीट सर्च और डिस्कवरी प्लेटफॉर्म है। यह IRCTC या भारतीय रेलवे से संबद्ध नहीं है, और सभी टिकट बुकिंग अधिकृत IRCTC पोर्टल या रेलवे काउंटर के माध्यम से ही पूरी की जानी चाहिए।_
 
@@ -198,7 +198,7 @@ $$\text{WL (Waiting List)} \longrightarrow \text{RAC (Shared Seat)} \longrightar
 
 1. **Smart Seats पर लगातार स्प्लिट बर्थ खोजें:** जब स्टेशन A से स्टेशन C तक की सीधी बर्थ खत्म हो जाती है, तो [Smart Seats](/) ठीक उसी ट्रेन में दो कन्फर्म लेग्स (स्टेशन A से B एक बर्थ में, स्टेशन B से C दूसरी बर्थ में) को जोड़ता है ताकि आपको ट्रेन से उतरना न पड़े।
 2. **Chart Vacancy पर लाइव कोच मैप स्कैन करें:** पहला चार्ट अंतिम रूप से तैयार होने के तुरंत बाद [Chart Vacancy Map](/chart-vacancy) खोलें ताकि बीच के स्टेशनों के बीच कोच-दर-कोच सटीक खाली बर्थ दिख सकें।
-3. **Seat Status पर लाइव बर्थ लेग्स जांचें:** TTE से ऑनबोर्ड अपग्रेड का अनुरोध करने से पहले [Seat Status](/seat-status) के माध्यम से स्टेशन-दर-स्टेशन ऑक्यूपेंसी देखें कि आपके रूट पर बैठे यात्री कहां उतर रहे हैं।
+3. **Seat Status पर लाइव बर्थ लेग्स जांचें:** TTE से ऑनबोर्ड अपग्रेड का अनुरोध करने से पहले [Seat Status](/chart-vacancy) के माध्यम से स्टेशन-दर-स्टेशन ऑक्यूपेंसी देखें कि आपके रूट पर बैठे यात्री कहां उतर रहे हैं।
 4. **कॉरिडोर विकल्प देखें:** [दिल्ली से पटना ट्रेनें](/routes/delhi-to-patna) और [मुंबई से दानापुर ट्रेनें](/routes/mumbai-to-danapur) पर समानांतर ट्रेनों और कनेक्टिंग रूटों की तुलना करें।
 
 ---

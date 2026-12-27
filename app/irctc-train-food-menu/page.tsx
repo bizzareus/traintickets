@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
-import { buildOpenGraph, buildTwitterCard } from "@/lib/seo/metadata";
+import { listTrainFoodMenuSearchRows } from "@/lib/trainFoodMenu";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 import { FoodMenuList } from "./FoodMenuList";
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const SITE_URL = getBaseUrl();
 
 const FOOD_INDEX_TITLE = "IRCTC Train Food Menu & Prices: Is Food Free?";
 const FOOD_INDEX_DESCRIPTION =
@@ -48,41 +54,34 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export default function TrainFoodMenuIndexPage() {
-  const rows = listTrainFoodMenuIndex().map((r) => ({
-    slug: r.slug,
-    trainNumber: r.trainNumber,
-    trainNumberPair: r.trainNumberPair,
-    trainName: r.trainName,
-    route: r.route,
-    trainType: r.trainType,
-  }));
+  const rows = listTrainFoodMenuSearchRows();
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
+  const faqJsonLd = buildFaqPageJsonLd(
+    FAQS.map((f) => ({ question: f.q, answer: f.a })),
+  );
 
-  const breadcrumbJsonLd = {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Train Food Menu", item: `${SITE_URL}/irctc-train-food-menu` },
+  ]);
+
+  const webPageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Train Food Menu",
-        item: `${SITE_URL}/irctc-train-food-menu`,
-      },
-    ],
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/irctc-train-food-menu#webpage`,
+    name: FOOD_INDEX_TITLE,
+    description: FOOD_INDEX_DESCRIPTION,
+    url: `${SITE_URL}/irctc-train-food-menu`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
   };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -104,26 +103,12 @@ export default function TrainFoodMenuIndexPage() {
         </p>
       </header>
 
-      <section className="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="mb-1 text-base font-bold text-slate-900">
-          Vande Bharat: opted out of catering?
-        </h2>
-        <p className="text-sm leading-relaxed text-slate-600">
-          Current-booking and opt-out passengers on Vande Bharat trains can get
-          a ready-to-eat (cup/tub pack) meal at the same tariff, inclusive of
-          GST: in Chair Car, breakfast ₹122, lunch/dinner ₹222 (veg or chicken)
-          and evening tea ₹66; in Executive Chair Car, ₹155 / ₹244 / ₹105. Meals
-          include RTE items such as Rava Upma/Pongal/Poha, jeera rice with
-          rajma/dal, veg or chicken biryani, soup and a beverage.
-        </p>
-      </section>
-
       {rows.length > 0 ? (
         <section aria-label="Search individual trains">
           <h2 className="mb-3 text-lg font-bold text-slate-900">
             Find Food Menu by Train
           </h2>
-          <FoodMenuList rows={rows} />
+          <FoodMenuList initialRows={rows.slice(0, 60)} />
         </section>
       ) : (
         <p className="text-slate-600">

@@ -29,6 +29,7 @@ export type CreditRetargetingJourney = {
   discountOfferedAt: string | null;
   offerRef: string | null;
   offerAmount: number | null;
+  offerPayUrl: string | null;
   converted: boolean;
 };
 
@@ -66,6 +67,21 @@ export async function updateCreditRetargetingEnabled(enabled: boolean) {
   const r = await apiClient.put<{ enabled: boolean }>(
     `${BASE_PATH}/config`,
     { enabled },
+    adminRequest(),
+  );
+  return r.data;
+}
+
+export type CreditRetargetingDiscountLink = {
+  offerRef: string;
+  offerAmount: number;
+  offerPayUrl: string | null;
+};
+
+export async function createCreditRetargetingDiscountLink(journeyId: string) {
+  const r = await apiClient.post<CreditRetargetingDiscountLink>(
+    `${BASE_PATH}/journeys/${encodeURIComponent(journeyId)}/discount-link`,
+    {},
     adminRequest(),
   );
   return r.data;

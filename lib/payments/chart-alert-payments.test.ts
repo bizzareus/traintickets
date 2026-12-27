@@ -5,6 +5,9 @@ import {
   chartAlertListPriceForClass,
   chartAlertPriceForClass,
   getChartAlertErrorMessage,
+  isMobilePaymentDevice,
+  isUsableUpiIntent,
+  launchUpiIntentWithFallback,
   parseChartAlertPriceOverrides,
 } from "../chart-alert-payments";
 
@@ -121,4 +124,121 @@ test("chart alert pricing handles all common PNR travel classes", () => {
   // Case & whitespace insensitive
   assert.equal(chartAlertPriceForClass(" 3a "), 100);
   assert.equal(chartAlertPriceForClass(" sl "), 100);
+});
+
+test("isMobilePaymentDevice detects mobile user agents and client hints", () => {
+  assert.equal(isMobilePaymentDevice(undefined), false);
+  assert.equal(
+    isMobilePaymentDevice({
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+      userAgentData: { mobile: true },
+    }),
+    true,
+  );
+  assert.equal(
+    isMobilePaymentDevice({
+      userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8)",
+      userAgentData: { mobile: false },
+    }),
+    false,
+  );
+  assert.equal(
+    isMobilePaymentDevice({
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X)",
+    }),
+    true,
+  );
+  assert.equal(
+    isMobilePaymentDevice({
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    }),
+    false,
+  );
+});
+
+test("isUsableUpiIntent accepts real UPI intents and rejects placeholder VPAs", () => {
+  assert.equal(
+    isUsableUpiIntent(
+      "upi://pay?pa=merchant@okaxis&pn=LastBerth&am=49&tn=ref1&cu=INR",
+    ),
+    true,
+  );
+  assert.equal(
+    isUsableUpiIntent(
+      "upi://pay?pa=pay@lastberth&pn=LastBerth&am=49&tn=cmxxdwc8f&cu=INR",
+    ),
+    false,
+  );
+  assert.equal(
+    isUsableUpiIntent("upi://pay?pa=PAY@LASTBERTH&am=49&cu=INR"),
+    false,
+  );
+  assert.equal(isUsableUpiIntent("upi://pay?am=49&cu=INR"), false);
+  assert.equal(isUsableUpiIntent("https://muzobox.com/pay/123"), false);
+  assert.equal(isUsableUpiIntent(undefined), false);
+});
+
+test("launchUpiIntentWithFallback calls onFallback when app does not open and onOpened when hidden", async () => {
+  const winTarget = new EventTarget();
+  const docTarget = new EventTarget() as EventTarget & {
+    visibilityState: string;
+  };
+  docTarget.visibilityState = "visible";
+
+  const origWindow = globalThis.window;
+  const origDocument = globalThis.document;
+  (globalThis as Record<string, unknown>).window = winTarget;
+  (globalThis as Record<string, unknown>).document = docTarget;
+
+  try {
+    // 1. Falls back after timeout if page stays visible
+    let opened = 0;
+    let fallback = 0;
+    const navigated: string[] = [];
+    const cleanup1 = launchUpiIntentWithFallback("upi://pay?pa=ok@upi&am=49", {
+      timeoutMs: 25,
+      navigate: (u) => navigated.push(u),
+      onOpened: () => opened++,
+      onFallback: () => fallback++,
+    });
+    assert.deepEqual(navigated, ["upi://pay?pa=ok@upi&am=49"]);
+    await new Promise((r) => setTimeout(r, 50));
+    cleanup1();
+    assert.equal(opened, 0);
+    assert.equal(fallback, 1);
+
+    // 2. Marks opened and skips fallback when visibility flips to hidden
+    opened = 0;
+    fallback = 0;
+    const cleanup2 = launchUpiIntentWithFallback("upi://pay?pa=ok@upi&am=49", {
+      timeoutMs: 40,
+      navigate: () => {},
+      onOpened: () => opened++,
+      onFallback: () => fallback++,
+    });
+    docTarget.visibilityState = "hidden";
+    docTarget.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((r) => setTimeout(r, 60));
+    cleanup2();
+    assert.equal(opened, 1);
+    assert.equal(fallback, 0);
+
+    // 3. Falls back immediately when navigate throws synchronously
+    opened = 0;
+    fallback = 0;
+    const cleanup3 = launchUpiIntentWithFallback("upi://pay?pa=ok@upi&am=49", {
+      timeoutMs: 1000,
+      navigate: () => {
+        throw new Error("blocked");
+      },
+      onOpened: () => opened++,
+      onFallback: () => fallback++,
+    });
+    cleanup3();
+    assert.equal(opened, 0);
+    assert.equal(fallback, 1);
+  } finally {
+    (globalThis as Record<string, unknown>).window = origWindow;
+    (globalThis as Record<string, unknown>).document = origDocument;
+  }
 });

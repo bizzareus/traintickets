@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -10,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { normalizeEmailInput } from '../common/validation.utils';
 
 export class AdmitSearchDto {
   @IsOptional()
@@ -52,6 +54,9 @@ export class AdmitSearchDto {
 
 export class CreatePurchaseDto {
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? normalizeEmailInput(value) : value,
+  )
   @IsEmail()
   @MaxLength(255)
   contactEmail?: string;
@@ -74,17 +79,11 @@ export class CreatePurchaseDto {
   posthogAnonDistinctId?: string;
 }
 
-/** Unverified email and/or mobile sign-in for the credits wallet. */
+/** Unverified email or mobile sign-in for the credits wallet. */
 export class ContactSignInDto {
-  @IsOptional()
-  @IsEmail()
-  @MaxLength(255)
-  contactEmail?: string;
-
-  @IsOptional()
   @IsString()
-  @MaxLength(20)
-  contactMobile?: string;
+  @MaxLength(255)
+  contact!: string;
 }
 
 export class MuzoboxCallbackDto {

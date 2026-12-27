@@ -19,6 +19,7 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
 import { ADMIN_PASSWORD_HEADER, assertAdminAuth } from '../common/admin-auth';
+import { isValidEmail, normalizeEmailInput } from '../common/validation.utils';
 import { NotificationService } from '../notification/notification.service';
 import { renderSearchCreditsBonusEmail } from './search-credits-email';
 import { Auth0Service } from './auth0.service';
@@ -26,13 +27,17 @@ import { hashIp, ipDisplay, resolveClientIp } from './ip.util';
 import {
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
-  FREE_SEARCH_WINDOW_MS,
   FREE_SEARCHES_PER_IP,
   INFLIGHT_RESERVATION_TTL_MS,
   SEARCH_CREDIT_GUEST_HEADER,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   SETTLE_BATCH_LIMIT,
 } from './search-credits.constants';
+import {
+  formatFreeRefreshIst,
+  freeWeekStart,
+  nextFreeRefresh,
+} from './free-search-window';
 
 export type SearchIdentity = {
   userId: string | null;
@@ -54,7 +59,7 @@ export type CreditUserProfile = {
 export type CreditBalance = SearchIdentity & {
   freeUsed: number;
   freeRemaining: number;
-  /** ISO time the current free window ends; null when no free search is counted. */
+  /** Next Monday 00:00 IST. Null only when admission bypasses the quota. */
   freeResetsAt: string | null;
   paidBalance: number;
   totalPurchased: number;
@@ -114,6 +119,43 @@ export function normalizePhone(raw: unknown): string | null {
   if (/^\d{10}$/.test(v)) return `+91${v}`;
   if (/^91\d{10}$/.test(v)) return `+${v}`;
   return null;
+}
+
+/**
+ * Detect whether a single contact string is an email or mobile, then validate.
+ * `@` → email; otherwise phone (Indian 10-digit / E.164).
+ */
+export function parseContact(raw: unknown): {
+  email: string | null;
+  mobile: string | null;
+  error: string | null;
+} {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return {
+      email: null,
+      mobile: null,
+      error: 'Enter a mobile number or email to sign in',
+    };
+  }
+  const contact = raw.trim();
+  if (contact.includes('@')) {
+    const email = normalizeEmailInput(contact).toLowerCase();
+    return isValidEmail(email)
+      ? { email, mobile: null, error: null }
+      : {
+          email: null,
+          mobile: null,
+          error: 'Enter a valid email address',
+        };
+  }
+  const mobile = normalizePhone(contact);
+  return mobile
+    ? { email: null, mobile, error: null }
+    : {
+        email: null,
+        mobile: null,
+        error: 'Enter a valid mobile number',
+      };
 }
 
 /**
@@ -322,31 +364,24 @@ export class SearchCreditsService {
   }
 
   /**
-   * Sign in with email and/or mobile — no OTP. Issues a browser session token
-   * the client stores and sends as `x-search-credit-guest`.
+   * Sign in with a single contact string (email or mobile) — no OTP.
+   * Issues a browser session token the client stores as `x-search-credit-guest`.
    */
-  async signInWithContact(input: {
-    contactEmail?: string;
-    contactMobile?: string;
-  }): Promise<{
+  async signInWithContact(input: { contact?: string }): Promise<{
     sessionToken: string;
     user: { id: string; email: string | null; phone: string | null };
   }> {
-    const email = input.contactEmail?.trim().toLowerCase() || null;
-    const mobile = normalizePhone(input.contactMobile) || null;
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new BadRequestException('Enter a valid email address');
-    }
-    if (input.contactMobile?.trim() && !mobile) {
-      throw new BadRequestException('Enter a valid mobile number');
-    }
-    if (!email && !mobile) {
+    const parsed = parseContact(input.contact);
+    if (parsed.error || (!parsed.email && !parsed.mobile)) {
       throw new BadRequestException(
-        'Enter a mobile number or email to sign in',
+        parsed.error ?? 'Enter a mobile number or email to sign in',
       );
     }
 
-    const userId = await this.findOrCreateContactUser(mobile, email);
+    const userId = await this.findOrCreateContactUser(
+      parsed.mobile,
+      parsed.email,
+    );
     const sessionToken = randomBytes(32).toString('base64url');
     await this.prisma.user.update({
       where: { id: userId },
@@ -473,15 +508,15 @@ export class SearchCreditsService {
   }
 
   /**
-   * Lazy 24h refresh, run on the request that observes an expired window (no cron).
-   * One conditional write per IP per window; the guard makes concurrent resets safe.
+   * Lazy weekly refresh, run on the request that observes a prior IST week (no cron).
+   * One conditional write per IP per week; the guard makes concurrent resets safe.
    */
-  private async refreshExpiredFreeWindow(ipHash: string): Promise<void> {
+  private async refreshExpiredFreeWindow(
+    ipHash: string,
+    weekStart: Date,
+  ): Promise<void> {
     await this.prisma.searchIpQuota.updateMany({
-      where: {
-        ipHash,
-        windowStartedAt: { lte: new Date(Date.now() - FREE_SEARCH_WINDOW_MS) },
-      },
+      where: { ipHash, windowStartedAt: { lt: weekStart } },
       data: { freeUsed: 0, windowStartedAt: null },
     });
   }
@@ -543,15 +578,13 @@ export class SearchCreditsService {
           : 0,
       ]);
 
+    const now = new Date();
+    const weekStart = freeWeekStart(now);
     let settledFreeUsed = quota?.freeUsed ?? 0;
-    let windowStartedAt = quota?.windowStartedAt ?? null;
-    if (
-      windowStartedAt &&
-      Date.now() - windowStartedAt.getTime() >= FREE_SEARCH_WINDOW_MS
-    ) {
-      await this.refreshExpiredFreeWindow(identity.ipHash);
+    const windowStartedAt = quota?.windowStartedAt ?? null;
+    if (windowStartedAt && windowStartedAt < weekStart) {
+      await this.refreshExpiredFreeWindow(identity.ipHash, weekStart);
       settledFreeUsed = 0;
-      windowStartedAt = null;
     }
 
     const effectiveFreeUsed = settledFreeUsed + inflightFree;
@@ -560,11 +593,7 @@ export class SearchCreditsService {
       ...identity,
       freeUsed: Math.min(FREE_SEARCHES_PER_IP, effectiveFreeUsed),
       freeRemaining: Math.max(0, FREE_SEARCHES_PER_IP - effectiveFreeUsed),
-      freeResetsAt: windowStartedAt
-        ? new Date(
-            windowStartedAt.getTime() + FREE_SEARCH_WINDOW_MS,
-          ).toISOString()
-        : null,
+      freeResetsAt: nextFreeRefresh(now).toISOString(),
       paidBalance,
       totalPurchased: wallet?.totalPurchased ?? 0,
       pendingBonusCredits: wallet?.pendingBonusCredits ?? 0,
@@ -643,11 +672,12 @@ export class SearchCreditsService {
           ? 'PAID'
           : null;
     if (!source) {
+      const refreshAt = new Date(balance.freeResetsAt ?? nextFreeRefresh());
       throw new HttpException(
         {
           statusCode: 402,
           code: SEARCH_CREDITS_EXHAUSTED_CODE,
-          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches (they reset every 24 hours). Get ${CREDIT_PACK_QUANTITY} search credits for ₹${CREDIT_PACK_PRICE_INR} — credits never expire.`,
+          message: `You've used your ${FREE_SEARCHES_PER_IP} free searches. They refresh on ${formatFreeRefreshIst(refreshAt)}. Buy a credit pack now — ${CREDIT_PACK_QUANTITY} credits for ₹${CREDIT_PACK_PRICE_INR}, and they never expire.`,
           freeRemaining: 0,
           freeResetsAt: balance.freeResetsAt,
           paidBalance: balance.paidBalance,
@@ -685,8 +715,8 @@ export class SearchCreditsService {
       if (raced) return raced;
       throw err;
     }
-    // Off the hot path: record the IP label once, until its first window opens.
-    if (!balance.freeResetsAt) void this.ensureQuotaRow(balance);
+    // Off the hot path: record the IP label on the first search of a fresh week.
+    if (balance.freeUsed === 0) void this.ensureQuotaRow(balance);
     return {
       ...balance,
       requestId,
@@ -1036,7 +1066,7 @@ export class SearchCreditsService {
       if (updated.count === 0) return 'SKIPPED';
       const now = new Date();
       await this.incrementFreeUsed(log.ipHash, now);
-      // Open the 24h window on the first settled search only.
+      // Open this IST week on the first settled search only.
       await this.prisma.searchIpQuota.updateMany({
         where: { ipHash: log.ipHash, windowStartedAt: null },
         data: { windowStartedAt: now },

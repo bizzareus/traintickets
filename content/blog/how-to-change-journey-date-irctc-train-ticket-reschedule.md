@@ -1,5 +1,5 @@
 ---
-title: "How to Reschedule Train Ticket in IRCTC: Rules & Dates (2026)"
+title: "How to Reschedule IRCTC Train Ticket: Rules & Dates (2026)"
 description: "Learn how to reschedule IRCTC train tickets, prepone or postpone travel dates, online e-ticket vs counter rules, fee slabs, and confirmed alternatives."
 date: "2026-08-24"
 updated: "2026-11-27"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { SideAdvert } from "@/components/ads/SideAdvert";
+import { MakeMyTripSideAdvert } from "@/components/ads/SideAdvert";
 
 declare global {
   interface Window {
@@ -54,5 +54,5 @@ export function HomeSideAd({
 }: {
   utmMedium?: string;
 } = {}) {
-  return <SideAdvert utmMedium={utmMedium} />;
+  return <MakeMyTripSideAdvert utmMedium={utmMedium} />;
 }

@@ -51,6 +51,11 @@ test("getTrainByNumber - returns O(1) map lookup result for existing train numbe
       `Should find train ${sample.trainNumber} even with whitespace`,
     );
     assert.equal(foundPadded?.trainNumber, sample.trainNumber);
+    assert.match(
+      found.trainDetailUrl,
+      new RegExp(`^/trains/${sample.trainNumber}-[a-z0-9-]+$`),
+      `trainDetailUrl for ${type} ${sample.trainNumber} should be slugged, got ${found.trainDetailUrl}`,
+    );
   }
 });
 

@@ -1,10 +1,12 @@
 import type { ScheduleStation } from '../irctc/irctc.service';
 import {
+  buildRefundRequestUrl,
   departureTimeAtStation,
   formatJourneyDateReadable,
   formatLegBoardingDestinationTimes,
   formatSegmentScheduleTimes,
   hasBookablePlanForNotification,
+  parseAvailabilitySeatCount,
   normalizeIrctcTimeDisplay,
   arrivalTimeAtStation,
   journeyDateAtStation,
@@ -70,6 +72,14 @@ describe('notification.helpers', () => {
           { stationCode: 'PUNE', stationName: 'Pune Jn' },
         ]),
       ).toBe('2026-09-25');
+    });
+  });
+
+  describe('parseAvailabilitySeatCount', () => {
+    it('reads AVL and CURR_AVL seat counts', () => {
+      expect(parseAvailabilitySeatCount('AVL 4')).toBe(4);
+      expect(parseAvailabilitySeatCount('CURR_AVL 26')).toBe(26);
+      expect(parseAvailabilitySeatCount('AVAILABLE-0004')).toBe(4);
     });
   });
 
@@ -141,9 +151,24 @@ describe('notification.helpers', () => {
 
     it('omits missing side cleanly', () => {
       expect(formatLegBoardingDestinationTimes('0915', null)).toBe(
-        'Boarding: 9:15 AM',
+        'Departure: 9:15 AM',
       );
       expect(formatLegBoardingDestinationTimes(null, null)).toBe('');
+    });
+  });
+
+  describe('buildRefundRequestUrl', () => {
+    it('prefills train, date, email, and txn', () => {
+      expect(
+        buildRefundRequestUrl({
+          trainNumber: '11014',
+          journeyDate: '2026-12-27',
+          email: 'a@example.com',
+          paymentRef: 'pay_123',
+        }),
+      ).toBe(
+        'https://lastberth.com/refund?train=11014&date=2026-12-27&email=a%40example.com&txn=pay_123',
+      );
     });
   });
 

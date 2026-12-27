@@ -7,6 +7,8 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildTrainTripItemListJsonLd,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 import {
@@ -59,35 +61,36 @@ const FAQS = [
 
 export default function GaribRathTrainsPage() {
   const trains = getTrains("garib-rath");
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Garib Rath Express Trains List 2026",
-    numberOfItems: trains.length,
-    itemListElement: trains.slice(0, 20).map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Trip",
-        name: t.trainName,
-        identifier: t.trainNumber,
-        description: `Garib Rath Express from ${t.originStation.name} to ${t.destinationStation.name}`,
-      },
-    })),
-  };
-
   const baseUrl = getBaseUrl();
+  const jsonLd = buildTrainTripItemListJsonLd({
+    name: "Garib Rath Express Trains List 2026",
+    trains,
+    baseUrl,
+    familyLabel: "Garib Rath Express",
+  });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
     { name: "Trains", item: `${baseUrl}/trains` },
     { name: "Garib Rath Express", item: `${baseUrl}/trains/garib-rath` },
   ]);
 
+  const collectionJsonLd = buildWebPageJsonLd({
+    url: `${baseUrl}/trains/garib-rath`,
+    name: "Garib Rath Express Trains 2026",
+    description:
+      "Complete list of Garib Rath Express trains in India with routes, timetables, affordable AC 3-Tier classes, and confirmed seat search.",
+    baseUrl,
+    type: "CollectionPage",
+  });
+
   const faqJsonLd = buildFaqPageJsonLd(FAQS);
 
   return (
     <div className="min-h-[100dvh] min-h-screen bg-slate-50/50 text-slate-900 antialiased">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

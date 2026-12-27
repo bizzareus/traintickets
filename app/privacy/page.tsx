@@ -1,6 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,13 +16,26 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPolicyPage() {
   const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/privacy`;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
-    { name: "Privacy Policy", item: `${baseUrl}/privacy` },
+    { name: "Privacy Policy", item: canonicalUrl },
   ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Privacy Policy & Data Protection",
+    description:
+      "LastBerth Privacy Policy covering personal data collection, cookies, Google AdSense advertising preferences, security, and user privacy rights.",
+    baseUrl,
+    dateModified: "2026-12-08",
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

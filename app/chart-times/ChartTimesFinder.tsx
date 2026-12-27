@@ -7,11 +7,15 @@ import { apiClient } from "@/lib/api";
 import { buildChartTimesSlug } from "@/lib/chartTimesSlug";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { fillTemplate } from "@/lib/home/fill-template";
+import type { HomeChartCopy } from "@/lib/home/home-landing-types";
+import { enLanding } from "@/lib/home/landing/en";
 
 export type TrainOption = { trainNumber: string; trainName: string };
 
 interface ChartTimesFinderProps {
   initialPopularTrains?: TrainOption[];
+  labels?: HomeChartCopy;
 }
 
 function todayYmd(): string {
@@ -24,6 +28,7 @@ function todayYmd(): string {
 /** Searchable train picker + journey date → navigates to that train's chart-times page. */
 export default function ChartTimesFinder({
   initialPopularTrains = [],
+  labels = enLanding.chart,
 }: ChartTimesFinderProps) {
   const router = useRouter();
   const [searchResults, setSearchResults] = useState<TrainOption[]>([]);
@@ -185,7 +190,7 @@ export default function ChartTimesFinder({
             htmlFor="chart-times-train"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Train
+            {labels.train}
           </label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -205,7 +210,7 @@ export default function ChartTimesFinder({
                 setOpen(true);
               }}
               onFocus={() => setOpen(true)}
-              placeholder="Search train name or number…"
+              placeholder={labels.placeholder}
               className="block w-full rounded-md border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
             />
             {loading && (
@@ -222,26 +227,25 @@ export default function ChartTimesFinder({
               {loading && trains.length === 0 ? (
                 <li className="flex items-center gap-2 px-3 py-2 text-sm text-slate-500">
                   <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
-                  Searching trains…
+                  {labels.searching}
                 </li>
               ) : loadError ? (
                 <li className="px-3 py-2 text-sm text-slate-500">
-                  Couldn&apos;t load trains — enter a train number directly to
-                  continue.
+                  {labels.loadError}
                 </li>
               ) : trains.length === 0 && !isQueryTooShort ? (
                 <li className="px-3 py-2 text-sm text-slate-500">
-                  No trains found for &ldquo;{debouncedQuery.trim()}&rdquo;
+                  {fillTemplate(labels.noTrains, { q: debouncedQuery.trim() })}
                 </li>
               ) : trains.length === 0 ? (
                 <li className="px-3 py-2 text-sm text-slate-500">
-                  Type at least 2 characters to search…
+                  {labels.typeMore}
                 </li>
               ) : (
                 <>
                   {isQueryTooShort && initialPopularTrains.length > 0 && (
                     <li className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Popular Trains
+                      {labels.popular}
                     </li>
                   )}
                   {trains.map((t) => (
@@ -273,7 +277,7 @@ export default function ChartTimesFinder({
             htmlFor="chart-times-date"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Train start date
+            {labels.startDate}
           </label>
           <div className="relative">
             <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -297,10 +301,10 @@ export default function ChartTimesFinder({
           {navigating ? (
             <>
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-              Loading…
+              {labels.loading}
             </>
           ) : (
-            "View chart times"
+            labels.view
           )}
         </button>
       </form>

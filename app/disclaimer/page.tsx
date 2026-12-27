@@ -1,6 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,13 +16,26 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function DisclaimerPage() {
   const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/disclaimer`;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: `${baseUrl}/` },
-    { name: "Disclaimer", item: `${baseUrl}/disclaimer` },
+    { name: "Disclaimer", item: canonicalUrl },
   ]);
+  const webPageJsonLd = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Disclaimer & IRCTC Independence",
+    description:
+      "LastBerth's role as an independent Indian Railways meta search engine, relationship with IRCTC, and train schedule data accuracy.",
+    baseUrl,
+    dateModified: "2026-10-13",
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

@@ -159,58 +159,58 @@ LastBerth இந்த நேரத்தை உறுதிப்படுத�
 
 0-இல் தொடங்கும் எண்கள் திருவிழா மற்றும் அறிவிப்பு சிறப்புகள், தற்காலிக எண்களுடன், எனவே அவை நிரந்தர அட்டவணைகளில் அல்லது LastBerth அட்டவணை பக்கங்களில் இன்னும் தோன்றவில்லை. அதிகாரப்பூர்வ [NTES போர்டல்](https://enquiry.indianrail.gov.in/mntes) இல் நேரடியாக அவற்றைப் பின்தொடருங்கள், மற்றும் முன்பதிவு விவரங்களுக்கு எங்கள் [திருவிழா சிறப்பு பட்டியலை](/special-trains) சரிபார்க்கவும்.
 
-| ரயில்                                                        | பாதை                                                                      |
-| :----------------------------------------------------------- | :------------------------------------------------------------------------ |
-| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)   | Indore ➔ Trivandrum North                                                 |
-| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)       | Secunderabad ➔ Hisar                                                      |
-| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)   | Bhubaneswar ➔ SMVT Bengaluru                                              |
-| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)   | Trivandrum North ➔ Amritsar                                               |
-| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)   | Mumbai LTT ➔ Bhubaneswar                                                  |
-| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)           | Secunderabad ➔ Mumbai LTT                                                 |
-| **09324** (0-தொடர் சிறப்பு)                                  | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
-| [**22104 Ltt Express**](/trains/22104-ltt-express)           | Ayodhya Cantt ➔ Mumbai LTT                                                |
-| **09011** (0-தொடர் சிறப்பு)                                  | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
-| **09426** (0-தொடர் சிறப்பு)                                  | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
-| **08610** (0-தொடர் சிறப்பு)                                  | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
-| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)   | Kakinada Port ➔ Mumbai LTT                                                |
-| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)       | Yesvantpur ➔ Korba                                                        |
-| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)   | H Sahib Nanded ➔ Amb Andaura                                              |
-| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)         | Bhubaneswar New ➔ Charlapalli                                             |
-| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)     | Rajendra Nagar ➔ New Delhi                                                |
-| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)     | Surat ➔ Bandra Terminus                                                   |
-| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)           | Mysuru ➔ Kakinada Town                                                    |
-| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)     | Howrah ➔ Chennai Central                                                  |
-| **13038**                                                    | [NTES இல் நேரடியாக பின்தொடரவும்](https://enquiry.indianrail.gov.in/mntes) |
-| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)       | Howrah ➔ SMVT Bengaluru                                                   |
-| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)       | Haridwar ➔ Mumbai LTT                                                     |
-| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp) | Howrah ➔ SMVT Bengaluru                                                   |
-| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)   | Mumbai LTT ➔ Trivandrum North                                             |
-| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)     | Chennai Central ➔ Howrah                                                  |
-| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)     | Chennai Central ➔ Mangaluru                                               |
-| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)         | Trivandrum ➔ Hazrat Nizamuddin                                            |
-| [**22955 Kutch Express**](/trains/22955-kutch-express)       | Bandra Terminus ➔ Bhuj                                                    |
-| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)           | Madgaon ➔ Chandigarh                                                      |
-| **13201**                                                    | [NTES இல் நேரடியாக பின்தொடரவும்](https://enquiry.indianrail.gov.in/mntes) |
-| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)   | SMVT Bengaluru ➔ Howrah                                                   |
-| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)           | Jaynagar ➔ Mumbai LTT                                                     |
-| [**12919 Malwa Express**](/trains/12919-malwa-express)       | Dr Ambedkar Nagar ➔ Shri Mata Vaishno Devi Katra                          |
-| [**17016 Visakha Exp**](/trains/17016-visakha-exp)           | Secunderabad ➔ Bhubaneswar New                                            |
-| **02564** (0-தொடர் சிறப்பு)                                  | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
-| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)       | Bandra Terminus ➔ Delhi Sarai Rohilla                                     |
-| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)   | Visakhapatnam ➔ Mumbai LTT                                                |
-| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)           | Vasco Da Gama ➔ Yesvantpur                                                |
-| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)   | KSR Bengaluru ➔ Kanyakumari                                               |
-| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-exp)   | Chennai Central ➔ New Delhi                                               |
-| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)     | Mumbai CSMT ➔ Howrah                                                      |
-| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp) | Mangaluru ➔ Thane                                                         |
-| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)   | Visakhapatnam ➔ Lingampalli                                               |
-| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)   | Amritsar ➔ Bilaspur                                                       |
-| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)   | Lucknow ➔ New Delhi                                                       |
-| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)     | Jabalpur ➔ Howrah                                                         |
-| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)   | Lingampalli ➔ Kakinada Town                                               |
-| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)           | Haridwar ➔ Bandra Terminus                                                |
-| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)     | Mumbai Central ➔ Jaipur                                                   |
-| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)     | Lingampalli ➔ Visakhapatnam                                               |
+| ரயில்                                                          | பாதை                                                                      |
+| :------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| [**20932 Indb Tvcn Sf Ex**](/trains/20932-indb-tvcn-sf-ex)     | Indore ➔ Trivandrum North                                                 |
+| [**22737 Sc Hsr Sf Exp**](/trains/22737-sc-hsr-sf-exp)         | Secunderabad ➔ Hisar                                                      |
+| [**22833 Humsafar Expres**](/trains/22833-humsafar-expres)     | Bhubaneswar ➔ SMVT Bengaluru                                              |
+| [**12483 Tvcn Asr Sf Exp**](/trains/12483-tvcn-asr-sf-exp)     | Trivandrum North ➔ Amritsar                                               |
+| [**12879 Ltt Bbs Express**](/trains/12879-ltt-bbs-express)     | Mumbai LTT ➔ Bhubaneswar                                                  |
+| [**12220 Ltt Duronto**](/trains/12220-ltt-duronto)             | Secunderabad ➔ Mumbai LTT                                                 |
+| **09324** (0-தொடர் சிறப்பு)                                    | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
+| [**22104 Ltt Express**](/trains/22104-ltt-express)             | Ayodhya Cantt ➔ Mumbai LTT                                                |
+| **09011** (0-தொடர் சிறப்பு)                                    | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
+| **09426** (0-தொடர் சிறப்பு)                                    | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
+| **08610** (0-தொடர் சிறப்பு)                                    | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
+| [**17221 Coa Ltt Express**](/trains/17221-coa-ltt-express)     | Kakinada Port ➔ Mumbai LTT                                                |
+| [**12251 Wainganga Exp**](/trains/12251-wainganga-exp)         | Yesvantpur ➔ Korba                                                        |
+| [**22709 Ned Aadr Sf Exp**](/trains/22709-ned-aadr-sf-exp)     | H Sahib Nanded ➔ Amb Andaura                                              |
+| [**17068 Bbsn Chz Exp**](/trains/17068-bbsn-chz-exp)           | Bhubaneswar New ➔ Charlapalli                                             |
+| [**12309 Rjpb Tejas Raj**](/trains/12309-rjpb-tejas-raj)       | Rajendra Nagar ➔ New Delhi                                                |
+| [**12936 St Bdts Sf Exp**](/trains/12936-st-bdts-sf-exp)       | Surat ➔ Bandra Terminus                                                   |
+| [**17290 Mys Cct Exp**](/trains/17290-mys-cct-exp)             | Mysuru ➔ Kakinada Town                                                    |
+| [**12841 Coromandal Exp**](/trains/12841-coromandal-exp)       | Howrah ➔ Chennai Central                                                  |
+| **13038**                                                      | [NTES இல் நேரடியாக பின்தொடரவும்](https://enquiry.indianrail.gov.in/mntes) |
+| [**22887 Smvb Humsafar**](/trains/22887-smvb-humsafar)         | Howrah ➔ SMVT Bengaluru                                                   |
+| [**12172 Hw Ltt Ac Exp**](/trains/12172-hw-ltt-ac-exp)         | Haridwar ➔ Mumbai LTT                                                     |
+| [**12245 Smvb Duronto Exp**](/trains/12245-smvb-duronto-exp)   | Howrah ➔ SMVT Bengaluru                                                   |
+| [**22113 Ltt Tvcn Sf Exp**](/trains/22113-ltt-tvcn-sf-exp)     | Mumbai LTT ➔ Trivandrum North                                             |
+| [**12842 Coromandel Exp**](/trains/12842-coromandel-exp)       | Chennai Central ➔ Howrah                                                  |
+| [**12685 Mas Maq Sf Exp**](/trains/12685-mas-maq-sf-exp)       | Chennai Central ➔ Mangaluru                                               |
+| [**12431 Rajdhani Exp**](/trains/12431-rajdhani-exp)           | Trivandrum ➔ Hazrat Nizamuddin                                            |
+| [**22955 Kutch Express**](/trains/22955-kutch-express)         | Bandra Terminus ➔ Bhuj                                                    |
+| [**12449 Goa Smprk K**](/trains/12449-goa-smprk-k)             | Madgaon ➔ Chandigarh                                                      |
+| **13201**                                                      | [NTES இல் நேரடியாக பின்தொடரவும்](https://enquiry.indianrail.gov.in/mntes) |
+| [**12864 Smvb Howrah Exp**](/trains/12864-smvb-howrah-exp)     | SMVT Bengaluru ➔ Howrah                                                   |
+| [**11062 Jyg Ltt Exp**](/trains/11062-jyg-ltt-exp)             | Jaynagar ➔ Mumbai LTT                                                     |
+| [**12919 Malwa Express**](/trains/12919-malwa-express)         | Dr Ambedkar Nagar ➔ Shri Mata Vaishno Devi Katra                          |
+| [**17016 Visakha Exp**](/trains/17016-visakha-exp)             | Secunderabad ➔ Bhubaneswar New                                            |
+| **02564** (0-தொடர் சிறப்பு)                                    | [திருவிழா சிறப்பு பட்டியலை](/special-trains)                              |
+| [**12216 Dee Garibrath**](/trains/12216-dee-garibrath)         | Bandra Terminus ➔ Delhi Sarai Rohilla                                     |
+| [**18519 Vskp Ltt Expres**](/trains/18519-vskp-ltt-expres)     | Visakhapatnam ➔ Mumbai LTT                                                |
+| [**17310 Vsg Ypr Exp**](/trains/17310-vsg-ypr-exp)             | Vasco Da Gama ➔ Yesvantpur                                                |
+| [**16526 Kanyakumari Exp**](/trains/16526-kanyakumari-exp)     | KSR Bengaluru ➔ Kanyakumari                                               |
+| [**12615 Grand Trunk Exp**](/trains/12615-grand-trunk-express) | Chennai Central ➔ New Delhi                                               |
+| [**12261 Howrah Duronto**](/trains/12261-howrah-duronto)       | Mumbai CSMT ➔ Howrah                                                      |
+| [**12134 Majn Csmt Sf Exp**](/trains/12134-majn-csmt-sf-exp)   | Mangaluru ➔ Thane                                                         |
+| [**12805 Janmabhoomi Exp**](/trains/12805-janmabhoomi-exp)     | Visakhapatnam ➔ Lingampalli                                               |
+| [**18238 Chhatisgarh Exp**](/trains/18238-chhatisgarh-exp)     | Amritsar ➔ Bilaspur                                                       |
+| [**12003 Swaran Shatabdi**](/trains/12003-swaran-shatabdi)     | Lucknow ➔ New Delhi                                                       |
+| [**11447 Shaktipunj Exp**](/trains/11447-shaktipunj-exp)       | Jabalpur ➔ Howrah                                                         |
+| [**12776 Cocanada Sf Exp**](/trains/12776-cocanada-sf-exp)     | Lingampalli ➔ Kakinada Town                                               |
+| [**19020 Hw Bdts Exp**](/trains/19020-hw-bdts-exp)             | Haridwar ➔ Bandra Terminus                                                |
+| [**12955 Mmct Jaipur Sf**](/trains/12955-mmct-jaipur-sf)       | Mumbai Central ➔ Jaipur                                                   |
+| [**12806 Janmabhoomi Sf**](/trains/12806-janmabhoomi-sf)       | Lingampalli ➔ Visakhapatnam                                               |
 
 ---
 

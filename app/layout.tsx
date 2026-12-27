@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
-import Link from "next/link";
 import { GoogleAnalytics } from "./GoogleAnalytics";
+import { SiteFooter } from "@/components/SiteFooter";
 import { AnalyticsProvider } from "./providers/AnalyticsProvider";
+import { SearchCreditsSessionProvider } from "@/components/search-credits/SearchCreditsSessionProvider";
 import { listPopularChartTimes } from "@/lib/chartTimes";
 import { listTrainFoodMenuIndex } from "@/lib/trainFoodMenu";
-import { AdSenseScriptLoader } from "@/components/AdSenseScriptLoader";
+import { DeferredMonetizationScripts } from "@/components/DeferredMonetizationScripts";
 import { getBaseUrl } from "@/lib/site-url";
+import { resolveHtmlLang } from "@/lib/seo/metadata";
+import { headers } from "next/headers";
+import { getSorankArticle } from "@/lib/sorank";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -70,6 +74,16 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  // Stable public/ assets (not app/favicon.ico metadata route) so Cloudflare
+  // can cache with a stable ETag/Last-Modified instead of perpetual EXPIRED.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon", type: "image/png", sizes: "180x180" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -114,6 +128,7 @@ export const metadata: Metadata = {
   },
   other: {
     "msvalidate.01": "A5FB463C1706FB1DE5F75D9D754846D4",
+    "cuelinks-verification": "VERIFY-CL-L3VF8U94",
   },
 };
 
@@ -140,9 +155,10 @@ const rootEntityJsonLd = {
         "Independent Indian Railways meta-search and seat discovery platform helping travellers find confirmed train tickets, station chart preparation times, and vacant berths.",
       founder: {
         "@type": "Person",
+        "@id": `${baseUrl}/#person-kartik-arora`,
         name: "Kartik Arora",
         jobTitle: "Railway Travel Expert",
-        url: "https://linkedin.com/in/kartikarora",
+        url: `${baseUrl}/about`,
         sameAs: ["https://linkedin.com/in/kartikarora"],
       },
       contactPoint: {
@@ -151,7 +167,17 @@ const rootEntityJsonLd = {
         email: "support@lastberth.com",
         url: `${baseUrl}/contact`,
       },
-      sameAs: ["https://linkedin.com/in/kartikarora"],
+      areaServed: {
+        "@type": "Country",
+        name: "India",
+      },
+      knowsAbout: [
+        "Indian Railways",
+        "IRCTC Reservation Charts",
+        "Train Seat Availability",
+        "PNR Status",
+        "Tatkal Booking Rules",
+      ],
     },
     {
       "@type": "WebSite",
@@ -168,16 +194,44 @@ const rootEntityJsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const chartTimesPages = listPopularChartTimes().slice(0, 6);
   const foodMenuPages = listTrainFoodMenuIndex().slice(0, 6);
+  const headerStore = await headers();
+  const pathname =
+    headerStore.get("x-sorank-path") ||
+    headerStore.get("next-url") ||
+    headerStore.get("x-invoke-path") ||
+    "";
+  const blogSlug =
+    pathname.startsWith("/blog/") &&
+    pathname.split("/").filter(Boolean).length === 2
+      ? pathname.split("/").filter(Boolean)[1]
+      : null;
+  const sorankArticle = blogSlug ? await getSorankArticle(blogSlug) : null;
+  const htmlLang = resolveHtmlLang(pathname, sorankArticle?.language);
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={htmlLang} suppressHydrationWarning>
       <head>
+        {sorankArticle?.jsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(sorankArticle.jsonLd),
+            }}
+          />
+        ) : null}
+        {/* Impact requires a non-standard `value` attribute (not `content`). */}
+        <meta
+          name="impact-site-verification"
+          {...({
+            value: "fffae77c-881a-4913-bce4-e89467af91ef",
+          } as Record<string, string>)}
+        />
         {/* Adcash ads temporarily disabled
         <Script
           id="aclib"
@@ -214,7 +268,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           title="Full LLM Context"
         />
         <link rel="service-doc" href="/blog" type="text/html" />
-        <AdSenseScriptLoader />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
@@ -230,220 +283,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </noscript>
         {/* Analytics first so PostHog client chunk + eager init run before other interactive scripts */}
         <AnalyticsProvider>
-          <div className="flex min-h-screen flex-col">
-            <main className="min-h-[75vh] flex-1">{children}</main>
-            <footer className="content-visibility-auto border-t border-slate-200 bg-slate-50 py-12 text-sm text-slate-600">
-              <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
-                <div>
-                  <h3 className="mb-4 font-bold text-slate-900">LastBerth</h3>
-                  <p>
-                    Find confirmed train tickets and predict waiting list
-                    confirmations across Indian Railways.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="mb-4 font-bold text-slate-900">Resources</h3>
-                  <ul className="space-y-2">
-                    <li>
-                      <Link
-                        href="/tatkal-planner"
-                        className="hover:text-blue-600"
-                      >
-                        Tatkal Planner & Clock
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/chart-vacancy"
-                        className="hover:text-blue-600"
-                      >
-                        Chart Vacancy & Coach Map
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/pnr-status" className="hover:text-blue-600">
-                        PNR Status
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/blog" className="hover:text-blue-600">
-                        Guides
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/glossary" className="hover:text-blue-600">
-                        Railway Glossary
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="mb-4 font-bold text-slate-900">Top Routes</h3>
-                  <ul className="space-y-2">
-                    <li>
-                      <Link
-                        href="/routes/delhi-to-mumbai"
-                        className="hover:text-blue-600"
-                      >
-                        Delhi to Mumbai (Rajdhani 12952)
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/routes/delhi-to-patna"
-                        className="hover:text-blue-600"
-                      >
-                        Delhi to Patna (Rajdhani 12310)
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/routes/mumbai-to-bengaluru"
-                        className="hover:text-blue-600"
-                      >
-                        Mumbai to Bengaluru (Udyan 11301)
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/routes/chennai-to-bengaluru"
-                        className="hover:text-blue-600"
-                      >
-                        Chennai to Bengaluru (Shatabdi 12007)
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/routes/kolkata-to-delhi"
-                        className="hover:text-blue-600"
-                      >
-                        Kolkata to Delhi (Rajdhani 12301)
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/routes/mumbai-to-ahmedabad"
-                        className="hover:text-blue-600"
-                      >
-                        Mumbai to Ahmedabad (Shatabdi 12009)
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="mb-4 font-bold text-slate-900">
-                    <Link href="/chart-times" className="hover:text-blue-600">
-                      Chart Times
-                    </Link>
-                  </h3>
-                  <ul className="space-y-2">
-                    {chartTimesPages.length > 0 ? (
-                      chartTimesPages.map((t) => (
-                        <li key={t.slug}>
-                          <Link
-                            href={`/chart-times/${t.slug}`}
-                            className="hover:text-blue-600"
-                          >
-                            {t.trainName || t.trainNumber} ({t.trainNumber})
-                          </Link>
-                        </li>
-                      ))
-                    ) : (
-                      <li>
-                        <Link
-                          href="/chart-times"
-                          className="hover:text-blue-600"
-                        >
-                          Browse train chart times
-                        </Link>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="mb-4 font-bold text-slate-900">
-                    <Link
-                      href="/irctc-train-food-menu"
-                      className="hover:text-blue-600"
-                    >
-                      Food Menu
-                    </Link>
-                  </h3>
-                  <ul className="space-y-2">
-                    {foodMenuPages.length > 0 ? (
-                      foodMenuPages.map(
-                        (t: {
-                          slug: string;
-                          trainName?: string;
-                          trainNumber: string;
-                        }) => (
-                          <li key={t.slug}>
-                            <Link
-                              href={`/irctc-train-food-menu/${t.slug}`}
-                              className="hover:text-blue-600"
-                            >
-                              {t.trainName || t.trainNumber} ({t.trainNumber})
-                            </Link>
-                          </li>
-                        ),
-                      )
-                    ) : (
-                      <li>
-                        <Link
-                          href="/irctc-train-food-menu"
-                          className="hover:text-blue-600"
-                        >
-                          Browse train food menus
-                        </Link>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              </div>
-              <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-2 border-t border-slate-200 px-4 pt-6 text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                <p>
-                  &copy; {new Date().getFullYear()} LastBerth. All rights
-                  reserved.
-                </p>
-                <nav className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-                  <Link href="/about" className="hover:text-blue-600">
-                    About Us
-                  </Link>
-                  <Link href="/contact" className="hover:text-blue-600">
-                    Contact Us
-                  </Link>
-                  <Link href="/refund" className="hover:text-blue-600">
-                    Request Refund
-                  </Link>
-                  <Link href="/privacy" className="hover:text-blue-600">
-                    Privacy Policy
-                  </Link>
-                  <Link href="/terms" className="hover:text-blue-600">
-                    Terms of Service
-                  </Link>
-                  <Link href="/disclaimer" className="hover:text-blue-600">
-                    Disclaimer
-                  </Link>
-                </nav>
-              </div>
-              <div className="mx-auto mt-6 max-w-7xl px-4 text-center text-slate-500 sm:px-6 lg:px-8">
-                <p>
-                  Made with <span aria-hidden="true">❤️</span>
-                  <span className="sr-only">love</span> by{" "}
-                  <a
-                    href="https://linkedin.com/in/kartikarora"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-blue-600 hover:underline"
-                  >
-                    Kartik
-                  </a>
-                </p>
-              </div>
-            </footer>
-          </div>
+          <SearchCreditsSessionProvider>
+            <div className="flex min-h-screen flex-col">
+              <main className="min-h-[75vh] flex-1">{children}</main>
+              <SiteFooter
+                chartTimesPages={chartTimesPages}
+                foodMenuPages={foodMenuPages}
+              />
+            </div>
+          </SearchCreditsSessionProvider>
         </AnalyticsProvider>
         <GoogleAnalytics />
+        <DeferredMonetizationScripts />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

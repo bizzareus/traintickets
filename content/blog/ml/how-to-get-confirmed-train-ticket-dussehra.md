@@ -43,7 +43,6 @@ Howrah Rajdhani, Sealdah Duronto, Poorva Express, Vikramshila Express, Mumbai to
 
 **LastBerth Smart Seats** സ്വയം ട്രെയിൻ പാതയിലുടനീളം എല്ലാ ഇടക്കാല സ്റ്റോപ്പുകൾ സ്കാൻ ചെയ്യുന്നു, തുടർച്ചയായ സ്ഥിരീകരിച്ച സെഗ്മെന്റുകൾ കണ്ടെത്തുന്നു, നിങ്ങൾക്ക് ഒരേ ശാരീരിക ട്രെയിനിൽ 100% സ്ഥിരീകരിച്ച യാത്ര ബുക്ക് ചെയ്യാൻ അനുവദിക്കുന്നു!
 
-![Smart Seats Split Booking Example: Dussehra Travel](/images/blog/dussehra-smart-seats-example.png)
 _ചിത്രം 1: LastBerth Smart Seats Dussehra & Durga Puja യാത്രയ്ക്കായി സ്പ്ലിറ്റ്-സെഗ്മെന്റ് സ്ഥിരീകരിച്ച ബെർത്ത് കണ്ടെത്തുന്നു._
 
 ---
@@ -66,7 +65,6 @@ _ചിത്രം 1: LastBerth Smart Seats Dussehra & Durga Puja യാത്�
   - **Leg 2:** Lucknow (LKO) to Patna Junction (PNBE) — **സ്ഥിരീകരിച്ച**
 - **ഫലകം:** നിങ്ങൾ Dussehra-യ്ക്ക് പട്നയിലേക്ക് ഒരു പൂർണ്ണമായി സ്ഥിരീകരിച്ച യാത്ര ഉറപ്പാക്കുന്നു, കാത്തിരിപ്പിൽ ആശ്രയിക്കാതെ.
 
-![Smart Seats Split Booking Example: Delhi to Patna](/images/blog/dussehra-smart-seats-delhi-patna.png)
 _ചിത്രം 2: LastBerth-ൽ ഡൽഹി മുതൽ പട്നയിലേക്ക് സ്പ്ലിറ്റ്-ബുക്കിംഗ് തിരച്ചിൽ ഉദാഹരണം._
 
 ### ഉദാഹരണം 3: മുംബൈ മുതൽ അഹമ്മദാബാദ് (Navratri & Dussehra Travel)
@@ -77,7 +75,6 @@ _ചിത്രം 2: LastBerth-ൽ ഡൽഹി മുതൽ പട്നയ�
   - **Leg 2:** Surat (ST) to Ahmedabad (ADI) — **സ്ഥിരീകരിച്ച**
 - **ഫലകം:** നിങ്ങൾ Vande Bharat-ൽ ഈ രണ്ട് സ്ഥിരീകരിച്ച സീറ്റ് സെഗ്മെന്റുകൾ സംയോജിപ്പിച്ച് തടസ്സമില്ലാതെ യാത്ര ചെയ്യുന്നു.
 
-![Smart Seats Split Booking Example: Mumbai to Ahmedabad](/images/blog/dussehra-smart-seats-mumbai-ahmedabad.png)
 _ചിത്രം 3: Dussehra യാത്രയ്ക്കായി മുംബൈ മുതൽ അഹമ്മദാബാദ് വരെ Smart Seats ഫലപ്രദമായ പേജ്._
 
 ---

@@ -84,11 +84,11 @@ The table below outlines major Shatabdi Express services, their train numbers, s
 | **Chennai Central ↔ Mysuru**            | 12007 / 12008 | 06:00 IST (MAS)  | 13:00 IST (MYS)     | **Previous Night 21:00 IST** | [12007 Chart Times](/chart-times/12007-mys-shatabdi-chart-times)     |
 | **Mumbai Central ↔ Ahmedabad**          | 12009 / 12010 | 06:20 IST (MMCT) | 12:45 IST (ADI)     | **Previous Night 21:00 IST** | [12009 Chart Times](/chart-times/12009-adi-shatabdi-exp-chart-times) |
 | **New Delhi ↔ Ajmer**                   | 12015 / 12016 | 06:10 IST (NDLS) | 12:55 IST (AII)     | **Previous Night 21:00 IST** | [12015 Chart Times](/chart-times/12015-ajmer-shatabdi-chart-times)   |
-| **Ajmer ➔ New Delhi (Return)**          | 12016         | 15:55 IST (AII)  | 22:30 IST (NDLS)    | **Departure Day 11:55 IST**  | [12016 Chart Times](/chart-times/12016-ajmer-shatabdi-chart-times)   |
+| **Ajmer ➔ New Delhi (Return)**          | 12016         | 15:55 IST (AII)  | 22:30 IST (NDLS)    | **Departure Day 11:55 IST**  | [12016 Chart Times](/chart-times/12016-aii-ndls-shatbi-chart-times)  |
 | **Chennai Central ↔ KSR Bengaluru**     | 12027 / 12028 | 17:30 IST (MAS)  | 22:25 IST (SBC)     | **Departure Day 13:30 IST**  | [12027 Chart Times](/chart-times/12027-mas-sbc-shatabdi-chart-times) |
 | **New Delhi ↔ Amritsar (Swarna)**       | 12029 / 12030 | 07:20 IST (NDLS) | 13:45 IST (ASR)     | **Previous Night 21:00 IST** | [12029 Chart Times](/chart-times/12029-swarn-shatabdi-chart-times)   |
 | **New Delhi ↔ Chandigarh**              | 12045 / 12046 | 19:15 IST (NDLS) | 22:35 IST (CDG)     | **Departure Day 15:15 IST**  | [12045 Chart Times](/chart-times/12045-cdg-shatabdi-chart-times)     |
-| **Chandigarh ➔ New Delhi (Return)**     | 12046         | 12:05 IST (CDG)  | 15:20 IST (NDLS)    | **Departure Day 08:05 IST**  | [12046 Chart Times](/chart-times/12046-cdg-shatabdi-chart-times)     |
+| **Chandigarh ➔ New Delhi (Return)**     | 12046         | 12:05 IST (CDG)  | 15:20 IST (NDLS)    | **Departure Day 08:05 IST**  | [12046 Chart Times](/chart-times/12046-ndls-shatabdi-chart-times)    |
 
 ---
 

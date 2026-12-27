@@ -54,6 +54,9 @@ export type MockAlternateLeg = {
   departureTime?: string | null;
   arrivalTime?: string | null;
   durationMinutes?: number | null;
+  boardingDate?: string;
+  trainNumber?: string;
+  trainName?: string;
 };
 
 export type MockRemainderMergedSchedule = {
@@ -133,6 +136,67 @@ export function alternatePathMiddleChainUnavailable(
     legCount: 2,
     isComplete: false,
     stationCodesOnRoute: ["ORIG", "A", "B", "C", "D", "MID", "DEST"],
+    remainderMergedSchedule: null,
+  };
+}
+
+/** Two trains, each with a confirmed hop and a following unavailable hop. */
+export function alternatePathConnectingTrains(): MockAlternatePathsResponse {
+  const hop = (
+    from: string,
+    to: string,
+    kind: "confirmed" | "check_realtime",
+    trainNumber: string,
+    trainName: string,
+    fare: number | null,
+    times?: {
+      departureTime: string;
+      arrivalTime: string;
+      durationMinutes: number;
+      boardingDate: string;
+    },
+  ): MockAlternateLeg => ({
+    ...emptyLegSegment(from, to, kind, {
+      fare,
+      availabilityDisplayName: kind === "confirmed" ? "AVL 8" : "WL 42",
+    }),
+    trainNumber,
+    trainName,
+    ...times,
+  });
+
+  return {
+    trainNumber: "22590 / 12627",
+    legs: [
+      hop("HDP", "MMR", "confirmed", "22590", "BNRS AMRITBHARAT", 275, {
+        departureTime: "06:00",
+        arrivalTime: "10:00",
+        durationMinutes: 240,
+        boardingDate: "2026-11-10",
+      }),
+      hop("MMR", "BSL", "check_realtime", "22590", "BNRS AMRITBHARAT", null, {
+        departureTime: "10:15",
+        arrivalTime: "14:00",
+        durationMinutes: 225,
+        boardingDate: "2026-11-10",
+      }),
+      hop("BSL", "ET", "confirmed", "12627", "KARNATAKA EXP", 250, {
+        departureTime: "16:00",
+        arrivalTime: "20:00",
+        durationMinutes: 240,
+        boardingDate: "2026-11-10",
+      }),
+      hop("ET", "NGP", "check_realtime", "12627", "KARNATAKA EXP", null, {
+        departureTime: "20:20",
+        arrivalTime: "23:00",
+        durationMinutes: 160,
+        boardingDate: "2026-11-10",
+      }),
+    ],
+    totalFare: 525,
+    legCount: 2,
+    isComplete: false,
+    stationCodesOnRoute: ["HDP", "MMR", "BSL", "ET", "NGP"],
     remainderMergedSchedule: null,
   };
 }

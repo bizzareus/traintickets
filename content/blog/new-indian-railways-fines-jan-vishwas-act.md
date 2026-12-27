@@ -1,6 +1,6 @@
 ---
 title: "New Indian Railways Fines 2026: Jan Vishwas Act Penalty List"
-description: "Complete list of new Indian Railways fines and penalties under the Jan Vishwas Act 2023 (effective July 2026). Learn about ticketless travel, women's coach entry, and smoking fines."
+description: "Complete list of Indian Railways fines under the Jan Vishwas Act 2023 (effective July 2026), covering ticketless travel, women's coach entry & smoking fines."
 date: "2026-07-02"
 updated: "2026-07-26"
 tags:

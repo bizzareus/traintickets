@@ -333,7 +333,7 @@ export default function TrainDetailClient({
         ? { name: "Rajdhani Express", href: "/trains/rajdhani" }
         : isGaribRath
           ? { name: "Garib Rath Express", href: "/trains/garib-rath" }
-          : { name: "All Trains", href: "/chart-times" };
+          : { name: "Trains", href: "/trains" };
 
   const originSlug = getStationByCodeOrName(train?.originStation || "")?.slug;
   const destSlug = getStationByCodeOrName(
@@ -522,14 +522,12 @@ export default function TrainDetailClient({
           </a>
         </div>
 
-        <div className="flex flex-wrap items-baseline gap-2.5">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-            {train.trainName}
-          </h1>
+        <h1 className="flex flex-wrap items-baseline gap-2.5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+          <span>{train.trainName}</span>
           <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-mono text-base font-bold text-slate-700 sm:text-lg">
             #{train.trainNumber}
           </span>
-        </div>
+        </h1>
 
         {/* Route Strip */}
         <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4">
@@ -639,6 +637,7 @@ export default function TrainDetailClient({
         <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <Link
             href={primarySearchUrl}
+            rel="nofollow"
             className="shadow-xs inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
           >
             <Ticket className="h-4 w-4" />
@@ -867,6 +866,7 @@ export default function TrainDetailClient({
             <div className="flex justify-center gap-3 pt-1">
               <Link
                 href={primarySearchUrl}
+                rel="nofollow"
                 className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
               >
                 Search Tickets
@@ -1019,6 +1019,7 @@ export default function TrainDetailClient({
                         {!isDestination ? (
                           <Link
                             href={`/?from=${encodeURIComponent(station.stationCode)}&to=${encodeURIComponent(destCode)}`}
+                            rel="nofollow"
                             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
                           >
                             <span>Book</span>
@@ -1097,6 +1098,7 @@ export default function TrainDetailClient({
                         {!isDestination && (
                           <Link
                             href={`/?from=${encodeURIComponent(station.stationCode)}&to=${encodeURIComponent(destCode)}`}
+                            rel="nofollow"
                             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline"
                           >
                             <span>Book to {destCode}</span>
@@ -1305,6 +1307,7 @@ export default function TrainDetailClient({
         <div className="shadow-xs divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {faqs.map((item, idx) => {
             const isOpen = openFaqIndex === idx;
+            const answerId = `train-faq-answer-${idx}`;
             return (
               <div key={item.q} className="p-4 transition-colors">
                 <button
@@ -1312,6 +1315,7 @@ export default function TrainDetailClient({
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                   className="group flex w-full items-center justify-between gap-4 text-left"
                   aria-expanded={isOpen}
+                  aria-controls={answerId}
                 >
                   <span className="text-sm font-bold text-slate-900 transition-colors group-hover:text-blue-600">
                     {item.q}
@@ -1322,11 +1326,16 @@ export default function TrainDetailClient({
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <p className="mt-2.5 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-600">
-                    {item.a}
-                  </p>
-                )}
+                <p
+                  id={answerId}
+                  className={
+                    isOpen
+                      ? "mt-2.5 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-600"
+                      : "hidden"
+                  }
+                >
+                  {item.a}
+                </p>
               </div>
             );
           })}
@@ -1356,6 +1365,7 @@ export default function TrainDetailClient({
           </Link>
           <Link
             href={primarySearchUrl}
+            rel="nofollow"
             className="shadow-xs rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-700"
           >
             Find Seats

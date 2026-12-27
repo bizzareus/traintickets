@@ -11,7 +11,6 @@ import { MarketingModule } from './marketing/marketing.module';
 import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { PrismaModule } from './prisma/prisma.module';
-import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { configModuleOptions } from './config/environment';
 import { ObserveModule } from './observe';
 
@@ -35,7 +34,6 @@ import { ObserveModule } from './observe';
     IrctcModule,
     MarketingModule,
     CreditRetargetingModule,
-    WhatsappModule,
   ],
 })
 export class WorkerModule {}

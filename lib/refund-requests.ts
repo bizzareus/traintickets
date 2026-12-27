@@ -1,9 +1,11 @@
 import { apiClient } from "@/lib/api";
 
 export interface RefundRequestInput {
-  email: string;
-  trainNumber: string;
-  journeyDate: string;
+  kind?: "CHART_ALERT" | "SEARCH_CREDITS";
+  email?: string;
+  phone?: string;
+  trainNumber?: string;
+  journeyDate?: string;
   txnId?: string;
 }
 
@@ -40,8 +42,9 @@ export async function getRefundQuote(
 }
 
 /**
- * Submit a manual refund request (email + train + journey date, optional
- * transaction id). Resolves with the stored request id.
+ * Submit a refund request. Chart alerts need email + train + journey date
+ * (optional transaction id). Search credits need an email or phone number.
+ * Resolves with the stored request id.
  */
 export async function createRefundRequest(
   input: RefundRequestInput,

@@ -5,9 +5,12 @@ import { useEffect, useRef } from "react";
 export function MuzoboxPaymentFrame({
   payUrl,
   onPaymentComplete,
+  fillPopup = false,
 }: {
   payUrl: string;
   onPaymentComplete: () => void;
+  /** Stretch to fill the host dialog (credits paywall checkout). */
+  fillPopup?: boolean;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const url = new URL(payUrl, "https://muzobox.com");
@@ -35,7 +38,11 @@ export function MuzoboxPaymentFrame({
       ref={frameRef}
       src={url.href}
       title="Complete payment via Muzobox"
-      className="h-[520px] w-full border-0 sm:h-[540px]"
+      className={
+        fillPopup
+          ? "h-[min(92dvh,720px)] w-full border-0"
+          : "h-[520px] w-full border-0 sm:h-[540px]"
+      }
       allow="payment"
     />
   );

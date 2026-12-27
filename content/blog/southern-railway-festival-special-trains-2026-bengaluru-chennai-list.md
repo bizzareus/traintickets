@@ -172,7 +172,7 @@ First reservation charts are finalized roughly **8 hours before departure** (or 
 
 ### 4. Check Vacant Berths on Chart Vacancy Map
 
-Once charts are prepared, unallocated VIP berths, emergency quotas, and cancelled seats convert into Current Availability (`CURR_AVBL`) at a 10% discount. Check the [Chart Vacancy Map](/chart-vacancy) to inspect coach layouts and book confirmed berths online up to 30 minutes before train departure. To check vacant berths during a running journey, use [Seat Status](/seat-status).
+Once charts are prepared, unallocated VIP berths, emergency quotas, and cancelled seats convert into Current Availability (`CURR_AVBL`) at a 10% discount. Check the [Chart Vacancy Map](/chart-vacancy) to inspect coach layouts and book confirmed berths online up to 30 minutes before train departure. To check vacant berths during a running journey, use [Seat Status](/chart-vacancy).
 
 ---
 

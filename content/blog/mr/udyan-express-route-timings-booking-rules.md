@@ -81,7 +81,7 @@ tags:
 | **SBC**    | KSR बेंगळुरू सिटी जंक्शन            | पोहोचते: 08:50 IST (दिवस 2) | सुटते: 20:45 IST (दिवस 1)   | 1,134 किमी |
 
 - [11301 उद्यान एक्सप्रेस चार्ट वेळ तपासा](/chart-times/11301-udyan-express-chart-times)
-- [11302 उद्यान एक्सप्रेस चार्ट वेळ तपासा](/chart-times/11302-udyan-express-chart-times)
+- [11302 उद्यान एक्सप्रेस चार्ट वेळ तपासा](/chart-times/11302-udyan-exp-chart-times)
 
 ---
 

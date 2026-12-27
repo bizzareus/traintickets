@@ -39,39 +39,10 @@ describe('validateEnvironment', () => {
         DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/railchart',
         JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
         BROWSER_USE_API_KEY: 'configured',
-        WHATSAPP_PROVIDER: 'wasender',
       }),
     ).toMatchObject({
       BROWSER_USE_API_KEY: 'configured',
-      WHATSAPP_PROVIDER: 'wasender',
     });
-  });
-
-  it.each(['msg91', 'wasender', 'none'])(
-    'allows WHATSAPP_PROVIDER=%s in production',
-    (provider) => {
-      expect(
-        validateEnvironment({
-          NODE_ENV: 'production',
-          DATABASE_URL:
-            'postgresql://postgres:postgres@localhost:5432/railchart',
-          JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
-          WHATSAPP_PROVIDER: provider,
-        }),
-      ).toMatchObject({ WHATSAPP_PROVIDER: provider });
-    },
-  );
-
-  it('rejects unknown WHATSAPP_PROVIDER values in production', () => {
-    const validate = () =>
-      validateEnvironment({
-        NODE_ENV: 'production',
-        DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/railchart',
-        JWT_SECRET: 'a-secure-production-secret-at-least-32-characters',
-        WHATSAPP_PROVIDER: 'twilio',
-      });
-
-    expect(validate).toThrow(/WHATSAPP_PROVIDER/);
   });
 
   it('rejects partial Razorpay credentials and whitespace-only secrets', () => {
@@ -86,6 +57,12 @@ describe('validateEnvironment', () => {
 
     expect(validate).toThrow(/RAZORPAY_KEY_SECRET/);
     expect(validate).toThrow(/RAZORPAY_WEBHOOK_SECRET/);
+  });
+
+  it('defaults the trip-management flight search URL', () => {
+    expect(validateEnvironment({}).TRIP_MANAGEMENT_FLIGHT_SEARCH_URL).toBe(
+      'https://tripmanagement.in/Flight/Search',
+    );
   });
 
   it('rejects surrounding webhook-secret whitespace', () => {

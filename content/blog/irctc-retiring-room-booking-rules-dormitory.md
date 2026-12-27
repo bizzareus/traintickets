@@ -1,8 +1,8 @@
 ---
-title: "IRCTC Retiring Room Booking: Online Rules, Rates & Dormitory"
-description: "Book IRCTC retiring rooms & station dormitories online with your PNR. Check 2026 hourly rates (₹100–₹1,500), CNF/RAC eligibility, and 48-hr limits."
+title: "IRCTC Retiring Room Booking: Rates, Slots & PNR Rules (2026)"
+description: "Book IRCTC retiring rooms & dormitories with your CNF or RAC PNR. Check 3h–48h hourly slots, ₹100–₹2,000 tariffs, 20%/50% cancellation slabs & ladies dorms."
 date: "2026-06-18"
-updated: "2026-08-05"
+updated: "2026-12-22"
 tags:
   - retiring room
   - irctc booking
@@ -10,167 +10,137 @@ tags:
   - railway stay
 ---
 
-> **Resting between journeys?** Check your live PNR status on [Smart Seats](/) to see if your ticket is CNF or RAC (mandatory for retiring room booking), and use [Get Confirmed Tickets](/) to track seat availability across your train journey.
-
 ## TL;DR
 
-- **Eligibility:** Available only for passengers with a confirmed (CNF) or RAC ticket. Waitlisted (WL) tickets cannot be used.
-- **Booking Time:** Can be booked online in advance from 60 days up to 4 hours before train departure.
-- **Duration:** Stay limits range from a minimum of 3 hours (hourly slots) up to a maximum of 48 hours.
-- **Accommodation Types:** Choose between AC/Non-AC Single Rooms, Double Rooms, and Dormitory beds.
-- **Locations:** Bookable at either the originating station, destination station, or intermediate transit stations.
+**IRCTC retiring rooms and station dormitories** offer budget platform-side stays (from **3 hours up to 48 hours**) exclusively for passengers holding a **Confirmed (`CNF`) or `RAC` train ticket PNR**. You can book online at `rr.irctc.co.in` for your origin or destination station, with tariffs typically ranging from **₹100 to ₹250 for dorm beds** and **₹400 to ₹2,000 for AC/Non-AC rooms**. Cancelling 2+ days early deducts 20%, cancelling 1 day prior deducts 50%, and same-day cancellations yield zero refund.
+
+> ### Planning a Layover or Waiting on a Waitlisted PNR?
+>
+> You cannot book an IRCTC retiring room until your ticket is Confirmed (`CNF`) or `RAC`. Check split-journey confirmed seats on LastBerth so your PNR qualifies for station stays:
+>
+> - [Search New Delhi ➔ Mumbai Central Trains](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_retiring_room)
+> - [Search New Delhi ➔ Varanasi Jn Berths](/?from=NDLS&to=BSB&fromName=New%20Delhi&toName=Varanasi%20Jn&src=blog_retiring_room)
+> - [Search Howrah ➔ New Delhi Express Trains](/?from=HWH&to=NDLS&fromName=Howrah%20Jn&toName=New%20Delhi&src=blog_retiring_room)
+> - [Search KSR Bengaluru ➔ Hyderabad Trains](/?from=SBC&to=SC&fromName=KSR%20Bengaluru&toName=Secunderabad%20Jn&src=blog_retiring_room)
+> - [Search Mumbai CSMT ➔ Pune Jn Trains](/?from=CSMT&to=PUNE&fromName=Mumbai%20CSMT&toName=Pune%20Jn&src=blog_retiring_room)
+> - Track your train's charting window on [Chart Times](/chart-times) or inspect post-chart open berths on [Chart Vacancy](/chart-vacancy).
+>
+> _Disclaimer: LastBerth is an independent search and analytics platform. It is not affiliated with IRCTC or Indian Railways. All official train and retiring room bookings must be completed through authorized IRCTC portals._
 
 ---
 
-## What is an IRCTC Retiring Room and Who Can Book It?
+## What Is an IRCTC Retiring Room and Who Can Book It?
 
-**An IRCTC retiring room is a budget-friendly accommodation facility (rooms or dormitories) provided by Indian Railways at major railway stations. These rooms are available exclusively to passengers holding a valid, confirmed, or RAC train ticket. Waitlisted ticket holders (WL) are not eligible to book retiring rooms.**
+**An IRCTC retiring room is a subsidized, platform-level accommodation facility operated at major Indian Railways stations exclusively for passengers with a Confirmed (CNF) or RAC reserved train ticket. Waitlisted (WL), general unreserved, and platform ticket holders are strictly barred from booking online retiring rooms or dormitories.**
 
-If you have a long layover between trains or need a cheap place to stay in a new city, IRCTC retiring rooms are a lifesaver. Unlike expensive hotels, these rooms are located right inside or adjacent to the railway station, saving you time and transit money. They range from basic non-AC dormitories for budget backpackers to premium air-conditioned double rooms with attached bathrooms. However, because these rooms are heavily subsidized, they are reserved strictly for active passengers. If your ticket is fully waitlisted or cancelled, the booking system will deny your request.
+If you have an awkward overnight layover or a 5:00 AM train departure, station retiring rooms save expensive taxi rides and hotel check-in hassles. Inventory ranges from shared Non-AC and AC dormitory beds with lockers to private AC double rooms with attached bathrooms.
+
+Because rooms are heavily subsidized for active rail passengers, the reservation engine checks your 10-digit PNR in real time against CRIS before allowing payment. One PNR generally permits one booking at your origin station and one at your destination station, while intermediate station eligibility varies by station and is not always enabled online.
 
 ---
 
 ## How Do You Book an IRCTC Retiring Room Online?
 
-**You can book an IRCTC retiring room online by visiting the official IRCTC Tourism website and entering your 10-digit PNR number. The system will retrieve your journey details, allowing you to select your preferred station, check room availability, choose room types, and complete the payment.**
+**To book an IRCTC retiring room online, open the official portal at `rr.irctc.co.in`, log in with your IRCTC credentials, and enter your 10-digit CNF or RAC PNR number. Choose your source or destination station, select an hourly or block slot, pick your room or bed, and pay via UPI or card.**
 
-Booking a retiring room online is straightforward. Follow these steps:
+Follow these steps to lock in your station stay before stock sells out:
 
-1. Go to the official [IRCTC Tourism Retiring Rooms website](https://www.rr.irctctourism.com/).
-2. Enter your confirmed or RAC 10-digit PNR number on the homepage and click 'Search'.
-3. Select whether you want to book accommodation at the source station (origin) or destination station.
-4. Choose your check-in date, check-out date, and preferred accommodation type (AC/Non-AC room or dormitory).
-5. Filter by hourly slot durations if you only need a room for a short layover.
-6. Enter passenger details, select the specific bed or room number, and make the payment using credit/debit cards, UPI, or net banking.
-7. Print the booking voucher or save the digital PDF to show the station caretaker.
+1. Visit the official IRCTC retiring room portal (`https://www.rr.irctc.co.in/`) outside the daily **11:45 PM to 12:20 AM IST** CRIS maintenance window.
+2. Enter your 10-digit `CNF` or `RAC` PNR number and click **Search**.
+3. Select either your **Source Station** (for resting before departure) or **Destination Station** (for resting after arrival).
+4. Pick your check-in date, check-out date, and slot duration (hourly slots like 3, 6, 9, or 12 hours at modernized stations, or 12/24-hour blocks).
+5. Choose the room category (AC Double, Non-AC Double, or Dormitory Bed) and fill in passenger ID details matching your PNR.
+6. Pay online and save your PDF voucher to show the station retiring room caretaker alongside your original government photo ID.
 
 ---
 
-## What Are the Rules and Hourly Booking Slots for Retiring Rooms?
+## What Are the Hourly Slots, Rates, and Room Limits?
 
-**Retiring rooms can be booked for a minimum of 3 hours and a maximum of 48 hours. Bookings operate on fixed hourly slots (like 12 or 24 hours) or hourly basis depending on the station. You can book rooms at both your source and destination stations.**
+**IRCTC retiring rooms can be booked for a minimum of 3 hours (hourly slots at select stations) up to a maximum continuous stay of 48 hours. Typical tariffs run ₹100 to ₹250 for Non-AC dorm beds, ₹200 to ₹500 for AC dorm beds, and ₹800 to ₹2,000 for AC double rooms.**
 
-Indian Railways has modernized its booking options to allow flexible stays. Historically, rooms were booked in 12-hour or 24-hour block periods. Today, major stations offer hourly booking increments, which is highly economical for travelers who only need to shower and rest for a few hours.
+Room pricing and slot flexibility differ by station grade (A1/NSG-1 hubs vs smaller junctions) and whether the facility is managed directly by IRCTC or an authorized private hospitality partner:
 
-Here is a comparison of room types and availability:
+| Accommodation Type       | Typical Price Range (12–24 hrs) | Ideal For            | Key Facilities                                  |
+| :----------------------- | :------------------------------ | :------------------- | :---------------------------------------------- |
+| **AC Double Room**       | ₹800 to ₹2,000                  | Families and couples | Attached bathroom, double bed, AC, clean linen  |
+| **Non-AC Double Room**   | ₹400 to ₹1,000                  | Budget families      | Attached or common bathroom, double bed, fan    |
+| **AC Dormitory Bed**     | ₹200 to ₹500                    | Solo travellers      | Single bunk or bed, common bathroom, locker, AC |
+| **Non-AC Dormitory Bed** | ₹100 to ₹250                    | Short daytime halts  | Single bed, common bathroom, locker, fan        |
 
-| Accommodation Type       | Average Price Range (per 12/24 hours) | Ideal For             | Key Facilities                                 |
-| :----------------------- | :------------------------------------ | :-------------------- | :--------------------------------------------- |
-| **AC Double Room**       | ₹800 - ₹2,000                         | Families / Couples    | Attached bathroom, double bed, AC, clean linen |
-| **Non-AC Double Room**   | ₹400 - ₹1,000                         | Budget Families       | Attached/common bathroom, double bed, fan      |
-| **AC Dormitory Bed**     | ₹200 - ₹500                           | Solo Travelers        | Single bunk bed, common bathroom, locker, AC   |
-| **Non-AC Dormitory Bed** | ₹100 - ₹250                           | Budget Solo Travelers | Single bed, common bathroom, locker, fan       |
-
-> [!IMPORTANT]
-> A single PNR number allows you to book up to two double rooms or up to as many dormitory beds as the number of passengers on the ticket. For example, if your ticket has 4 passengers, you can book up to 4 dormitory beds.
+> **Pro-Tip (PNR Capacity Cap):** A single PNR lets you book up to **two double rooms** or as many **dormitory beds as the total number of passengers** listed on that ticket (for instance, a 4-passenger PNR can reserve up to 4 dormitory beds).
 
 ---
 
 ## What Are the Cancellation and Refund Rules for IRCTC Retiring Rooms?
 
-**Retiring room cancellation charges depend on how far ahead you cancel, counted in days before the day of occupation. Cancelling 2 or more days in advance deducts 20% of the tariff; cancelling 1 day in advance deducts 50%; and cancelling on the same day of occupation (or a no-show) gets no refund.**
+**Cancelling an IRCTC retiring room 2 or more days before the day of occupation incurs a 20% tariff deduction, while cancelling 1 day prior incurs a 50% deduction. Same-day cancellations and no-shows receive zero refund, though railway train cancellations trigger a full refund.**
 
-Plans change, and knowing how refunds work is essential. Because there is a high demand for station rooms, cancellation policies are strictly enforced. Refunds are processed back to the original payment source account within 7 to 10 working days.
+| Cancellation Window                         | Deduction Charged      | Refund Timeline                        |
+| :------------------------------------------ | :--------------------- | :------------------------------------- |
+| **2 or more days before day of occupation** | **20%** of room tariff | 7 to 10 working days to source account |
+| **1 day before day of occupation**          | **50%** of room tariff | 7 to 10 working days to source account |
+| **Same day of occupation or no-show**       | **100% (No refund)**   | Not applicable                         |
+| **Train cancelled by Indian Railways**      | **0% (Full refund)**   | Automatic reversal via IRCTC           |
 
-Here is the exact deduction schedule for cancellations:
-
-- **2 or more days before the day of occupation:** 20% of the room tariff is deducted.
-- **1 day before the day of occupation:** 50% of the room tariff is deducted.
-- **Same day of occupation (or no-show):** No refund is given.
-- **In case of train cancellation:** If the train is cancelled by the railway administration, a full refund of the retiring room booking amount is credited automatically without any cancellation charge.
+If your incoming train is delayed by more than 3 hours, immediately contact the station retiring room manager or station master with your PNR so your check-in slot can be noted or adjusted if inventory permits.
 
 ---
 
 ## Which Railway Stations Have Retiring Rooms?
 
-**Retiring rooms are available at hundreds of major and mid-size railway stations across the Indian Railways network, including almost every zonal headquarters and busy junction. Big-city terminals such as New Delhi, Mumbai CST/Central, Howrah, Chennai Central, Bengaluru, Secunderabad, Ahmedabad, and Varanasi all have them, but inventory and room types vary widely by station.**
+**Retiring rooms operate at hundreds of major junctions and zonal headquarters across India, including New Delhi, Mumbai CSMT, Mumbai Central, Howrah, Chennai Central, KSR Bengaluru, Secunderabad, Ahmedabad, and Varanasi. Exact room counts and hourly slot availability vary widely by station and live renovation status.**
 
-There is no single fixed list you can memorise, because rooms are added, renovated, or handed to private operators over time. The reliable way to check is to enter your PNR on the [IRCTC retiring room portal](https://www.rr.irctc.co.in/) and see which of your source, destination, or en-route stations actually show available rooms for your dates. A large terminus may offer AC doubles plus separate gents' and ladies' dormitories, while a smaller station might have only two or three non-AC rooms that sell out fast. Don't assume a station has rooms just because it's big — always confirm live availability before you rely on it for an overnight halt.
+There is no static offline directory that stays accurate year-round, because station redevelopment projects periodically close or upgrade wings while private operators add new pods. Always test your live 10-digit PNR directly on `rr.irctc.co.in` for your travel dates before relying on a station stay for a late-night arrival.
 
 ---
 
 ## Can You Book a Retiring Room Without a Confirmed Train Ticket?
 
-**No. A retiring room booking is tied to a valid reserved-ticket PNR that is confirmed (CNF) or RAC. You cannot book online with only a general (unreserved) ticket, a platform ticket, a fully waitlisted ticket, or no ticket at all. The booking engine validates the PNR before it lets you pay.**
+**No, online retiring room booking strictly validates a Confirmed (CNF) or RAC train ticket PNR before taking payment. You cannot book online using a waitlisted (WL) PNR, an unreserved RailOne/counter ticket, or a platform ticket, because the facility is reserved exclusively for confirmed rail travellers.**
 
-This trips up a lot of first-time users. The retiring room is a facility for _travelling passengers_, so the system checks that you hold a genuine journey ticket on Indian Railways. A few practical points:
+Keep these practical PNR rules in mind:
 
-- **Your PNR is used once per journey.** You can book at the origin station (for the night before departure) or the destination station (to rest after you arrive), within the room's booking window relative to your train.
-- **Arriving passengers count too.** If your train reaches the station late at night, book the destination-station room against the same PNR — you don't need a fresh onward ticket.
-- **Walk-in at the counter** may occasionally be possible at some stations subject to spot availability and a valid ID, but online booking always needs the reserved PNR. If your ticket is fully waitlisted, wait for it to clear to CNF/RAC first — check your status with [Smart Seats](/) before you try to book a room.
+- **Waitlist Rejection:** If your ticket is still `WL` at the time of booking, wait until cancellations or charting push your status to `RAC` or `CNF` (first chart prepares roughly **8 hours before departure**, or around **20:00 to 21:00 IST** the prior evening for trains leaving before 14:00).
+- **Split-Ticket Rescue:** If direct trains show `WL`, finding a confirmed split-segment ticket on [Smart Seats](/) gives you a valid `CNF` PNR that unlocks retiring room eligibility too.
+- **No Valid PNR:** Remember that entering reserved coaches on a waitlisted e-ticket or unreserved ticket carries a **₹500 penalty plus fare difference** under Section 138 of the Railways Act.
 
 ---
 
 ## Retiring Room vs a Hotel Near the Station: Which Is Better?
 
-**A retiring room is far cheaper (roughly ₹100–₹2,000) and sits right on the platform, so it wins for short layovers and early-morning trains. A budget hotel near the station costs more but offers more availability, better amenities, room service, and no ticket requirement — better for longer stays or when rooms are sold out.**
+**A retiring room is significantly cheaper (₹100 to ₹2,000) and sits inside the station premises, making it superior for short 3-to-12-hour layovers or early departures. A budget hotel outside the station costs more but guarantees higher availability, private amenities, and zero PNR restrictions for multi-day trips.**
 
-| Factor           | IRCTC Retiring Room                     | Budget Hotel Near Station            |
-| :--------------- | :-------------------------------------- | :----------------------------------- |
-| **Typical cost** | ₹100–₹2,000 (hourly to 48 hrs)          | ₹800–₹3,000+ per night               |
-| **Location**     | Inside/adjacent to the station          | 5–20 min away (need transit)         |
-| **Eligibility**  | Confirmed/RAC PNR only                  | Anyone, no ticket needed             |
-| **Availability** | Limited; sells out at busy stations     | Plentiful, book any time             |
-| **Best for**     | Short layovers, catching an early train | Longer stays, families, no valid PNR |
-
-For a 4-to-8-hour halt between connecting trains, a retiring room is almost unbeatable on price and convenience — you can rest, shower, and still hear the announcements. For anything longer, or if you have no reserved ticket, a station hotel is the practical choice.
+| Comparison Factor      | IRCTC Retiring Room                     | Budget Hotel Near Station            |
+| :--------------------- | :-------------------------------------- | :----------------------------------- |
+| **Typical Cost**       | ₹100 to ₹2,000 (hourly up to 48 hrs)    | ₹800 to ₹3,000+ per night            |
+| **Location**           | Inside or directly attached to platform | 5 to 20 minutes away by auto/cab     |
+| **Ticket Requirement** | Mandatory `CNF` or `RAC` PNR            | None required                        |
+| **Inventory Stock**    | Very small; sells out fast              | High stock across price tiers        |
+| **Best Use Case**      | Short overnight halts, 4 AM trains      | Multi-day city visits, group comfort |
 
 ---
 
 ## How Far in Advance Should You Book, and Why Do Rooms Sell Out?
 
-**Book as early as your PNR allows — retiring rooms at busy stations often sell out days ahead because inventory is tiny compared with demand. A large terminal may have only a few dozen rooms serving thousands of daily passengers, so don't leave it to the last minute during festivals, exam seasons, or the summer travel rush.**
+**You should book your IRCTC retiring room immediately after your CNF or RAC ticket is issued, up to 60 days ahead under the Advance Reservation Period. Station inventory typically consists of only a few dozen rooms serving thousands of daily passengers, so prime slots vanish days early.**
 
-Unlike hotels with hundreds of rooms, a station's retiring-room stock is fixed and small. The moment you have a confirmed or RAC ticket, check availability and lock the room in. If nothing shows for your dates, keep re-checking — cancellations free up rooms, and the same-day/one-day cancellation penalties mean people do release rooms close to the date. As a backup, note a nearby budget hotel so a sold-out station doesn't leave you stranded at 2 a.m.
-
----
-
-## Are IRCTC Retiring Rooms Safe and Clean? (Solo Travellers & Women)
-
-**IRCTC retiring rooms are generally safe for solo and women travellers: they are inside the secured station premises, entry requires a booking voucher and photo ID, and many stations have a separate ladies' dormitory with lockers. Cleanliness is basic and varies by station — expect functional, no-frills rooms rather than hotel standards.**
-
-A few things that make them a sensible choice for travelling alone:
-
-- **Controlled access:** the caretaker checks your voucher, train ticket, and government ID at check-in, so random walk-ins can't get a bed.
-- **Ladies' dormitories & lockers:** larger stations offer women-only dorms; most dorms provide a locker for valuables — carry your own small padlock to be safe.
-- **On the platform:** you're steps from RPF/GRP staff and CCTV in the station, which many travellers find reassuring late at night.
-
-On cleanliness, manage expectations: linen is provided and rooms are cleaned between guests, but standards depend heavily on the individual station and operator. AC rooms are usually kept better than non-AC dorms. Photos on the booking portal and recent reviews give you a realistic idea before you commit.
+Because cancelling 1 day prior costs 50%, passengers holding unneeded rooms sometimes cancel 2+ days ahead to pay only the 20% fee. If your station shows full today, re-check `rr.irctc.co.in` 48 to 72 hours before your journey date, while keeping a refundable station hotel on standby.
 
 ---
 
-## Can you book an IRCTC retiring room with RAC or Waitlisted ticket?
+## Are IRCTC Retiring Rooms Safe and Clean for Solo Travellers?
 
-**You can book an IRCTC retiring room with a Reservation Against Cancellation (RAC) ticket or a Confirmed (CNF) ticket. However, Waitlisted (WL) ticket holders are strictly barred from booking retiring rooms or dormitories online.**
+**Yes, IRCTC retiring rooms are generally safe for solo and female travellers because they sit inside secured railway station premises with RPF/GRP presence and CCTV coverage. Caretakers verify your booking voucher, PNR, and government ID at check-in, and major hubs provide dedicated ladies' dormitories with lockers.**
 
-The IRCTC booking engine validates your 10-digit PNR during entry. If your ticket remains waitlisted at the time of booking, the system will trigger an error message and refuse room allocation.
-
----
-
-## What are the check-in and check-out timing rules for IRCTC station dormitories?
-
-**Check-in and check-out times for IRCTC retiring rooms and dormitories operate on strict hourly slots (3, 6, 12, or 24 hours) calculated from your booked check-in time. If you overstay your booked duration without prior extension approval, an excess penalty charge equivalent to the next full time block is levied.**
-
-To avoid penalty charges during unexpected train delays:
-
-- Present your booking voucher and PNR to the station manager upon arrival.
-- If your train is delayed by more than 3 hours, inform the retiring room manager to adjust your check-in slot.
+Cleanliness is functional and varies by station operator. AC double rooms and newly renovated IRCTC executive pods are usually maintained better than older Non-AC dorms. Always carry your own small padlock for dormitory lockers and inspect recent photos before locking in a 24-hour slot.
 
 ---
 
-## What is the cancellation and refund policy for IRCTC retiring room bookings?
+## What Are the Check-In, Check-Out, and Extension Rules?
 
-**Retiring room cancellations made 2 or more days prior to the day of occupation incur a 20% deduction, cancellations 1 day prior incur a 50% deduction, and no refund is granted for cancellations made on the same day of occupation or in case of a no-show.**
+**Check-in and check-out times run strictly according to your booked 3, 6, 12, or 24-hour slot starting from your chosen arrival hour. Overstaying without prior caretaker approval triggers an excess penalty equal to the next full time block, while counter extensions require vacant next-slot availability within the 48-hour cap.**
 
-If your travel plans change, IRCTC allows online cancellation of retiring rooms through the booking portal. The refund amount depends on the time remaining before the scheduled check-in slot. Cancellation charges are deducted automatically, and the remaining amount is refunded to your original payment mode.
-
----
-
-## Can you extend your retiring room booking period at the station counter?
-
-**Yes, retiring room stays can be extended at station booking counters subject to room availability, provided the total continuous occupancy does not exceed the maximum limit of 48 hours.**
-
-If your train is delayed or your layover is extended, you can approach the station retiring room caretaker or booking counter before your current slot expires. Extensions are granted only if the room or dormitory bed is not booked by another passenger for the subsequent slot.
+Never walk out late assuming a 30-minute grace period exists. If your connecting train is delayed, inform the caretaker at least an hour before checkout to check whether an hourly extension is free; total continuous occupancy cannot exceed **48 hours** on one PNR.
 
 ---
 
@@ -178,44 +148,46 @@ If your train is delayed or your layover is extended, you can approach the stati
 
 ### Can you book an IRCTC retiring room with a platform ticket?
 
-No, retiring room bookings strictly require a confirmed (CNF) or RAC train ticket PNR number at the origin or destination station.
+No. Retiring room and dormitory bookings strictly require a Confirmed (`CNF`) or `RAC` 10-digit reserved train ticket PNR. Platform tickets and unreserved tickets are not eligible.
 
 ### Are retiring rooms and dormitories available 24 hours a day?
 
-Yes, retiring rooms operate on 12-hour and 24-hour slots with round-the-clock check-in based on your train schedule.
+Yes, retiring rooms operate 24/7 with check-in slots aligned to train arrival and departure schedules across 3, 6, 12, and 24-hour durations.
 
 ### Can RAC ticket holders book IRCTC retiring rooms?
 
-Yes. Both Confirmed (CNF) and RAC ticket holders are eligible. Waitlisted (WL) tickets are not allowed.
+Yes. Both Confirmed (`CNF`) and Reservation Against Cancellation (`RAC`) PNR holders can book retiring rooms online. Fully Waitlisted (`WL`) tickets are rejected.
 
 ### What happens if I overstay my retiring room booking duration?
 
-Overstaying without extension approval results in an excess fare charge equal to the next full room slot duration.
+Overstaying your booked check-out time without prior extension approval incurs an excess charge equal to the tariff for the next full booking block.
 
 ### Can I book a retiring room with a waitlisted (WL) ticket?
 
-No, you cannot book a retiring room with a fully waitlisted ticket. Only passengers with confirmed (CNF) or Reservation Against Cancellation (RAC) tickets are eligible to book retiring room facilities.
+No. You cannot book a retiring room with a waitlisted (`WL`) PNR. You must wait until your ticket clears to `RAC` or `CNF`, or book an alternate confirmed leg via [Smart Seats](/).
 
 ### What documents are required for check-in at a railway retiring room?
 
-At the time of check-in, you must present a printout or digital copy of your retiring room booking voucher, your original train ticket (or e-ticket), and a valid government-issued photo ID card (Aadhaar, Passport, Voter ID, or Driving License).
+Present your printed or digital IRCTC retiring room booking voucher, your train e-ticket or PRS ticket, and an original government-issued photo ID (Aadhaar, Passport, Voter ID, or Driving Licence).
 
 ### Can I book a retiring room on an hourly basis?
 
-Yes, Indian Railways offers hourly booking slots at select major railway stations, allowing you to book rooms for durations like 3, 6, 9, or 12 hours. This is highly cost-effective for short layovers.
+Yes. Major modernized stations support hourly slots (such as 3, 6, 9, or 12 hours) on `rr.irctc.co.in`, which costs much less than paying for a full 24-hour block during short layovers.
 
 ### Can a tourist or foreigner book an IRCTC retiring room?
 
-Yes, international tourists can book retiring rooms online or at the station counters. They must have a valid passport and visa, along with a confirmed train ticket under the Foreign Tourist quota or general bookings.
-
-### Can I book a retiring room at a station I'm not travelling to or from?
-
-No. The room must be at your journey's source station, destination station, or a station en route on the same PNR. You cannot book a retiring room at an unrelated station where you have no ticketed stop.
+Yes. Foreign tourists holding a confirmed train ticket (including Foreign Tourist Quota bookings) can reserve retiring rooms using their valid passport and visa at check-in.
 
 ### How many retiring rooms or dormitory beds can one PNR book?
 
-A single PNR can book up to two double rooms, or as many dormitory beds as there are passengers on the ticket. A 4-passenger PNR, for example, can book up to 4 dormitory beds.
+A single PNR allows up to **two double rooms**, or up to as many **dormitory beds as the number of passengers** named on that PNR (for example, 4 beds for 4 passengers).
 
 ### What if no retiring rooms are available at my station?
 
-Availability is limited and busy stations sell out early, so keep re-checking the portal for cancellations. If nothing frees up, a budget hotel near the station is the practical fallback — it has no ticket requirement and far more rooms.
+Keep checking `rr.irctc.co.in` 2 to 3 days before departure for cancellations, or book a refundable budget hotel near the station exit as a reliable backup.
+
+---
+
+## Bottom line
+
+IRCTC retiring rooms deliver unbeatable platform convenience and ₹100 to ₹2,000 pricing as long as you hold a Confirmed (`CNF`) or `RAC` PNR and book early at `rr.irctc.co.in`. If your train ticket is still stuck on Waitlist, find confirmed split-segment seats on [Smart Seats](/) or check post-chart vacancies on [Chart Vacancy](/chart-vacancy) first.

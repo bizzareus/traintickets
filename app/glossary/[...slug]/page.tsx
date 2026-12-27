@@ -11,13 +11,18 @@ import {
 import { glossaryUi } from "@/lib/seo/glossary-ui";
 import {
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildLocalizedHreflang,
   buildOpenGraph,
   buildTwitterCard,
+  composeMetaDescription,
+  pickFittingTitle,
   truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = false;
 
@@ -75,19 +80,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const shortTerm = item.term.replace(/\s*\([^)]*\)$/, "").trim();
     const title =
       lang === "en"
-        ? `What is ${shortTerm}? — Railway Glossary`
-        : truncateTitle(`${shortTerm} — ${ui.title}`, 48);
+        ? pickFittingTitle([
+            `What is ${shortTerm}? — Railway Glossary`,
+            `${shortTerm} — Glossary`,
+          ])
+        : pickFittingTitle([
+            `${shortTerm} — ${ui.title}`,
+            `${shortTerm} — ${ui.crumb}`,
+            shortTerm,
+          ]);
     const fullCandidate = `Meaning of ${item.term} in Indian Railway bookings. ${item.definition}`;
     const firstSentence =
       item.definition.split(/(?<=[.!?।])\s+/)[0] ?? item.definition;
     const conciseCandidate = `${item.term} in Indian Railways: ${firstSentence}`;
-    const description = truncateMetaDescription(
+    const baseDescription =
       fullCandidate.length <= 158
         ? fullCandidate
-        : conciseCandidate.length <= 158
+        : conciseCandidate.length >= 110 && conciseCandidate.length <= 158
           ? conciseCandidate
-          : `${shortTerm}: ${firstSentence}`,
-    );
+          : fullCandidate;
+    const description = composeMetaDescription(baseDescription, [
+      ui.metaSuffix,
+      ui.shortMetaSuffix,
+    ]);
     const fullTitle = `${title} | LastBerth`;
     return {
       title,
@@ -150,26 +165,56 @@ export default async function GlossarySlugPage({ params }: Props) {
       .map((id) => getGlossaryTermForLang(id, lang))
       .filter(Boolean) as (typeof item)[];
 
+    const baseUrl = getBaseUrl();
+    const termCanonicalUrl = `${baseUrl}${canonicalFor(lang, termId)}`;
+    const setCanonicalUrl = `${baseUrl}${canonicalFor(lang)}`;
+    const inLanguage = lang === "en" ? "en-IN" : `${lang}-IN`;
+
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-      { name: "Home", item: "https://lastberth.com/" },
+      { name: "Home", item: `${baseUrl}/` },
       {
         name: lang === "en" ? "Glossary" : ui.crumb,
-        item: `https://lastberth.com${canonicalFor(lang)}`,
+        item: setCanonicalUrl,
       },
       {
         name: item.term,
-        item: `https://lastberth.com${canonicalFor(lang, termId)}`,
+        item: termCanonicalUrl,
       },
     ]);
 
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "DefinedTerm",
+      "@id": `${termCanonicalUrl}#term`,
       name: item.term,
       description: item.definition,
-      url: `https://lastberth.com${canonicalFor(lang, termId)}`,
-      inLanguage: lang === "en" ? "en-IN" : `${lang}-IN`,
-      inDefinedTermSet: `https://lastberth.com${canonicalFor(lang)}`,
+      url: termCanonicalUrl,
+      inLanguage,
+      inDefinedTermSet: {
+        "@type": "DefinedTermSet",
+        "@id": `${setCanonicalUrl}#terms`,
+        name: ui.title,
+        url: setCanonicalUrl,
+      },
+    };
+
+    const shortTerm = item.term.replace(/\s*\([^)]*\)$/, "").trim();
+    const firstPracticalPoint = item.practicalPoints?.[0];
+    const termFaqs = [
+      {
+        question: `What does ${shortTerm} mean on an Indian Railways ticket?`,
+        answer: item.definition,
+      },
+      {
+        question: `How does ${shortTerm} affect IRCTC booking and chart preparation?`,
+        answer: `${
+          firstPracticalPoint ? `${firstPracticalPoint} ` : ""
+        }Indian Railways prepares the first reservation chart roughly 8 hours before origin departure (or at 21:00 IST the previous evening for trains departing before 14:00), and the second chart 30 to 60 minutes prior to departure.`.trim(),
+      },
+    ];
+    const faqJsonLd = {
+      ...buildFaqPageJsonLd(termFaqs),
+      inLanguage,
     };
 
     return (
@@ -211,33 +256,25 @@ export default async function GlossarySlugPage({ params }: Props) {
 
           <section className="mt-10 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-6">
             <h2 className="text-lg font-bold text-slate-900">
-              Using {item.term} on IRCTC &amp; LastBerth Railway Glossary
+              Key Rules &amp; Travel Facts for {item.term}
             </h2>
+            {item.practicalPoints && item.practicalPoints.length > 0 && (
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
+                {item.practicalPoints.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            )}
             <p className="text-sm leading-relaxed text-slate-600">
-              Understanding {item.term} helps when checking live ticket
-              availability, tracking reservation chart preparation, or deciding
-              whether to wait for confirmation versus booking an alternate
-              split-berth or current-availability seat. Across the Indian
-              Railways reservation network, waiting-list clearance follows quota
-              priority: General Waiting List (GNWL) clears first from the
-              originating station, followed by Remote Location (RLWL) and Pooled
-              Quota (PQWL).
-            </p>
-            <p className="text-sm leading-relaxed text-slate-600">
-              The first reservation chart is normally finalized around eight
-              hours before origin departure (or 21:00 IST the previous evening
-              for trains departing before 14:00), with a second chart prepared
-              30 to 60 minutes before departure. Unbooked berths released after
-              charting appear under Current Availability (CURR_AVBL) and can be
-              spotted instantly using LastBerth&apos;s live seat and chart tools
-              or explored further in the{" "}
+              Explore more terms in the{" "}
               <Link
                 href={canonicalFor(lang)}
                 className="font-medium text-blue-700 hover:underline"
               >
                 Indian Railway Glossary
-              </Link>
-              .
+              </Link>{" "}
+              or use LastBerth&apos;s live tools to check confirmation chances,
+              chart schedules, and post-chart empty berths.
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-sm font-medium">
               <Link
@@ -287,6 +324,12 @@ export default async function GlossarySlugPage({ params }: Props) {
           )}
         </article>
 
+        <FaqSection
+          title={`Frequently Asked Questions — ${shortTerm}`}
+          faqs={termFaqs}
+          className="mt-8"
+        />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -294,6 +337,10 @@ export default async function GlossarySlugPage({ params }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       </div>
     );
@@ -306,7 +353,8 @@ export default async function GlossarySlugPage({ params }: Props) {
     const letter = term.term[0].toUpperCase();
     (grouped[letter] ||= []).push(term);
   }
-  const indexCanonical = `https://lastberth.com${canonicalFor(lang)}`;
+  const baseUrl = getBaseUrl();
+  const indexCanonical = `${baseUrl}${canonicalFor(lang)}`;
   const indexJsonLd = {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
@@ -317,7 +365,7 @@ export default async function GlossarySlugPage({ params }: Props) {
     inLanguage: `${lang}-IN`,
   };
   const indexBreadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com/" },
+    { name: "Home", item: `${baseUrl}/` },
     { name: ui.crumb, item: indexCanonical },
   ]);
 

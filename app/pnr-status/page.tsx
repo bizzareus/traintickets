@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchPnrPanel } from "@/components/booking-v2/SearchPnrPanel";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+const siteUrl = getBaseUrl();
 const canonicalUrl = `${siteUrl}/pnr-status`;
 
 export const metadata: Metadata = buildPageMetadata({
@@ -48,8 +49,12 @@ export default function PnrStatusPage() {
   const webAppJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
     name: "Live PNR Status Check & Confirmation Predictor",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    provider: { "@id": `${siteUrl}/#organization` },
     applicationCategory: "TravelApplication",
     operatingSystem: "All",
     offers: {
@@ -69,6 +74,9 @@ export default function PnrStatusPage() {
     description:
       "Check IRCTC PNR status live, view waiting list confirmation chances, and understand CNF, RAC and WL statuses.",
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    mainEntity: { "@id": `${canonicalUrl}#webapp` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [

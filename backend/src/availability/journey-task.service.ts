@@ -28,6 +28,7 @@ import {
 } from '../notification/notification.service';
 import { toIstYmd } from '../common/date.utils';
 import { isPrismaUniqueViolation } from '../common/prisma-errors';
+import { journeyMonitorContactData } from './phone-call-consent';
 import { AlternativeSearchTaskService } from './alternative-search-task.service';
 import {
   BookingV2Service,
@@ -328,7 +329,6 @@ export type RunDueTaskResult = {
   retryCount: number;
   lastError: string | null;
   emailStatus?: string | null;
-  whatsappStatus?: string | null;
 };
 
 /** What one `runDueTasks()` invocation processed — the run's input + output. */
@@ -570,6 +570,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
     } & PinnedChartTime,
     /** When set (e.g. after POST journey/validate), skips a duplicate schedule fetch. */
     opts?: {
@@ -695,11 +696,12 @@ export class JourneyTaskService {
         },
       }),
       this.prisma.journeyMonitorContact.create({
-        data: {
+        data: journeyMonitorContactData({
           journeyRequestId: jid,
-          email: email || null,
-          mobile: mobile || null,
-        },
+          email,
+          mobile,
+          phoneCallConsent: params.phoneCallConsent,
+        }),
       }),
       this.prisma.chartTimeAvailabilityTask.createMany({
         data: createdTasks,
@@ -822,6 +824,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
       trainStartDate?: string;
       /** Verified PAID chart_alert_payment ref (POST /journey paymentRef). */
       paymentRef?: string;
@@ -914,6 +917,7 @@ export class JourneyTaskService {
       stationCodesToMonitor?: string[];
       email?: string;
       mobile?: string;
+      phoneCallConsent?: boolean;
       trainStartDate?: string;
       /** Verified PAID chart_alert_payment ref (POST /journey paymentRef). */
       paymentRef?: string;
@@ -1086,11 +1090,12 @@ export class JourneyTaskService {
         },
       }),
       this.prisma.journeyMonitorContact.create({
-        data: {
+        data: journeyMonitorContactData({
           journeyRequestId: jid,
-          email: email || null,
-          mobile: mobile || null,
-        },
+          email,
+          mobile,
+          phoneCallConsent: params.phoneCallConsent,
+        }),
       }),
       this.prisma.chartTimeAvailabilityTask.createMany({
         data: createdTasks,
@@ -1542,6 +1547,7 @@ export class JourneyTaskService {
                 chartAt: task.chartAt,
                 chartNumber: task.chartNumber,
                 trainStartDate: task.trainStartDate,
+                classCode: subscribedClass,
               },
               result,
               refundInfo,
@@ -1859,7 +1865,6 @@ export class JourneyTaskService {
               retryCount: true,
               lastError: true,
               emailStatus: true,
-              whatsappStatus: true,
             },
           });
           results = (rows ?? []).map((r) => ({
@@ -1872,7 +1877,6 @@ export class JourneyTaskService {
             retryCount: r.retryCount ?? 0,
             lastError: r.lastError ?? null,
             emailStatus: r.emailStatus,
-            whatsappStatus: r.whatsappStatus,
           }));
         } catch (e) {
           console.warn(
@@ -2128,7 +2132,6 @@ export class JourneyTaskService {
   async resendTaskNotification(taskId: string): Promise<{
     sent: boolean;
     emailSent: boolean;
-    whatsappSent: boolean;
     reason?: string;
   }> {
     const task = await this.prisma.chartTimeAvailabilityTask.findUnique({
@@ -2140,7 +2143,6 @@ export class JourneyTaskService {
       return {
         sent: false,
         emailSent: false,
-        whatsappSent: false,
         reason: 'Task not found',
       };
     }
@@ -2149,7 +2151,6 @@ export class JourneyTaskService {
       return {
         sent: false,
         emailSent: false,
-        whatsappSent: false,
         reason: 'Chart check retries are not exhausted',
       };
     }
@@ -2160,12 +2161,11 @@ export class JourneyTaskService {
         where: { journeyRequestId: task.journeyRequestId },
       }));
 
-    if (!contact || (!contact.email && !contact.mobile)) {
+    if (!contact?.email?.trim()) {
       return {
         sent: false,
         emailSent: false,
-        whatsappSent: false,
-        reason: 'No contact information (email or mobile) found for task',
+        reason: 'No email found for task',
       };
     }
 
@@ -2173,7 +2173,6 @@ export class JourneyTaskService {
       return {
         sent: false,
         emailSent: false,
-        whatsappSent: false,
         reason: 'No result payload available to send notification',
       };
     }
@@ -2184,16 +2183,15 @@ export class JourneyTaskService {
       data: await this.notificationStateUpdate(task, contact, status),
     });
 
-    const sent = status.emailSent || status.whatsappSent;
+    const sent = status.emailSent;
     return {
       sent,
       emailSent: status.emailSent,
-      whatsappSent: status.whatsappSent,
       reason: sent
         ? undefined
-        : status.emailSuppressed || status.whatsappSuppressed
+        : status.emailSuppressed
           ? 'Notification suppressed: already sent or recipient unsubscribed'
-          : 'Notification provider returned failure (check WhatsApp/Resend API status)',
+          : 'Notification provider returned failure (check Resend API status)',
     };
   }
 
@@ -2244,7 +2242,7 @@ export class JourneyTaskService {
     });
   }
 
-  async resendFailedWhatsAppNotifications(hours = 24): Promise<{
+  async resendFailedNotifications(hours = 24): Promise<{
     found: number;
     resent: number;
     failed: number;
@@ -2275,32 +2273,21 @@ export class JourneyTaskService {
         AND t.completed_at >= ${sinceDate} AND t.completed_at <= ${cooldownBefore}
     `;
     const paidJourneys = new Set(paidRows.map((row) => row.journey_request_id));
-    const retryableChannels = (
+    const retryableEmail = (
       isPaid: boolean,
-    ): Prisma.ChartTimeAvailabilityTaskWhereInput[] => {
+    ): Prisma.ChartTimeAvailabilityTaskWhereInput => {
       const maxAttempts = notificationAttemptLimit(isPaid);
       // Paid tasks exhausted under the former three-attempt policy can resume.
       const excludedStatuses = notificationTerminalStatuses(isPaid);
-      return [
-        {
-          contact: { mobile: { not: null } },
-          whatsappNotifiedAt: null,
-          whatsappRetryCount: { lt: maxAttempts },
-          OR: [
-            { whatsappStatus: null },
-            { whatsappStatus: { notIn: excludedStatuses } },
-          ],
-        },
-        {
-          contact: { email: { not: null } },
-          emailNotifiedAt: null,
-          emailRetryCount: { lt: maxAttempts },
-          OR: [
-            { emailStatus: null },
-            { emailStatus: { notIn: excludedStatuses } },
-          ],
-        },
-      ];
+      return {
+        contact: { email: { not: null } },
+        emailNotifiedAt: null,
+        emailRetryCount: { lt: maxAttempts },
+        OR: [
+          { emailStatus: null },
+          { emailStatus: { notIn: excludedStatuses } },
+        ],
+      };
     };
     const tasks = await this.prisma.chartTimeAvailabilityTask.findMany({
       where: {
@@ -2321,11 +2308,11 @@ export class JourneyTaskService {
         OR: [
           {
             journeyRequestId: { in: [...paidJourneys] },
-            OR: retryableChannels(true),
+            ...retryableEmail(true),
           },
           {
             journeyRequestId: { notIn: [...paidJourneys] },
-            OR: retryableChannels(false),
+            ...retryableEmail(false),
           },
         ],
       },
@@ -2350,12 +2337,6 @@ export class JourneyTaskService {
       const isPaid = paidJourneys.has(task.journeyRequestId);
       const maxAttempts = notificationAttemptLimit(isPaid);
       const terminalStatuses = notificationTerminalStatuses(isPaid);
-      const needsWhatsApp = Boolean(
-        contact.mobile?.trim() &&
-        !task.whatsappNotifiedAt &&
-        (task.whatsappRetryCount ?? 0) < maxAttempts &&
-        !terminalStatuses.includes(task.whatsappStatus ?? ''),
-      );
       const needsEmail = Boolean(
         contact.email?.trim() &&
         !task.emailNotifiedAt &&
@@ -2363,11 +2344,11 @@ export class JourneyTaskService {
         !terminalStatuses.includes(task.emailStatus ?? ''),
       );
 
-      if (!needsWhatsApp && !needsEmail) return 'skipped';
+      if (!needsEmail) return 'skipped';
 
       const selectedContact = {
-        email: needsEmail ? contact.email : undefined,
-        mobile: needsWhatsApp ? contact.mobile : undefined,
+        email: contact.email,
+        mobile: contact.mobile,
       };
       const claim = await this.prisma.chartTimeAvailabilityTask.updateMany({
         where: {
@@ -2393,14 +2374,9 @@ export class JourneyTaskService {
             maxAttempts,
           ),
         });
-        if (
-          (needsWhatsApp &&
-            !status.whatsappSent &&
-            !status.whatsappSuppressed) ||
-          (needsEmail && !status.emailSent && !status.emailSuppressed)
-        )
+        if (needsEmail && !status.emailSent && !status.emailSuppressed)
           return 'failed';
-        return status.whatsappSent || status.emailSent ? 'resent' : 'skipped';
+        return status.emailSent ? 'resent' : 'skipped';
       } catch (err) {
         this.logger.error(
           `Failed to resend notification for task ${task.id}`,
@@ -2414,7 +2390,6 @@ export class JourneyTaskService {
               selectedContact,
               {
                 emailSent: false,
-                whatsappSent: false,
               },
               new Date(),
               maxAttempts,

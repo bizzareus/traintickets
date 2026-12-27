@@ -239,6 +239,16 @@ function AdminNavContent() {
       >
         Search Credits
       </Link>
+      <Link
+        href="/admin/flight-leads"
+        className={`text-sm font-medium transition ${
+          pathname === "/admin/flight-leads"
+            ? "font-semibold text-indigo-600"
+            : "text-slate-600 hover:text-slate-900"
+        }`}
+      >
+        Flight Leads
+      </Link>
       <AdminLockButton />
     </nav>
   );

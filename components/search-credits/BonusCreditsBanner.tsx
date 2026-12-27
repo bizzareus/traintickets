@@ -1,50 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   dismissBonusCreditsNotice,
-  fetchAuth0ProfileState,
-  fetchCreditBalance,
   notifySearchCreditsUpdated,
-  SEARCH_CREDITS_UPDATED_EVENT,
 } from "@/lib/search-credits";
+import { useSearchCreditsSession } from "@/components/search-credits/SearchCreditsSessionProvider";
 
 /**
  * One-time notice after an admin bonus grant. Stays until the signed-in
  * user dismisses it, which clears the wallet flag.
  */
 export function BonusCreditsBanner() {
-  const [credits, setCredits] = useState(0);
+  const { balance } = useSearchCreditsSession();
   const [dismissing, setDismissing] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    const pull = () => {
-      void fetchAuth0ProfileState().then((state) => {
-        if (!active) return;
-        if (!state.profile) {
-          setCredits(0);
-          return;
-        }
-        void fetchCreditBalance()
-          .then((balance) => {
-            if (!active) return;
-            setCredits(
-              balance.authenticated ? (balance.pendingBonusCredits ?? 0) : 0,
-            );
-          })
-          .catch(() => {
-            if (active) setCredits(0);
-          });
-      });
-    };
-    pull();
-    window.addEventListener(SEARCH_CREDITS_UPDATED_EVENT, pull);
-    return () => {
-      active = false;
-      window.removeEventListener(SEARCH_CREDITS_UPDATED_EVENT, pull);
-    };
-  }, []);
+  const credits =
+    balance?.authenticated && !dismissing
+      ? (balance.pendingBonusCredits ?? 0)
+      : 0;
 
   if (credits < 1) return null;
 
@@ -52,7 +25,6 @@ export function BonusCreditsBanner() {
     setDismissing(true);
     try {
       await dismissBonusCreditsNotice();
-      setCredits(0);
       notifySearchCreditsUpdated();
     } catch {
       setDismissing(false);

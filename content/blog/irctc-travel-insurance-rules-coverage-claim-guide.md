@@ -141,7 +141,7 @@ When your preferred train shows high waitlists or Regret status, relying on last
 1. **[Smart Contiguous Segment Seat Finder](/)**: Instead of getting stuck on an end-to-end waitlist, LastBerth evaluates whether seats are available on separate legs of the same train. You stay on the same train while switching seats at an intermediate junction.
 2. **[Live Chart Vacancy Map](/chart-vacancy)**: View graphical, coach-by-coach vacant seat layouts published after chart preparation (~4 hours before departure) to book unreserved berths without Tatkal surcharges.
 3. **[Chart Preparation Times and Schedules](/chart-times)**: Look up verified historical chart finalization timings for specific trains to know exactly when Current Availability seats open.
-4. **[Seat Status Journey Lookup](/seat-status)**: Check running train berth occupancies station-by-station to identify berths vacating mid-route.
+4. **[Seat Status Journey Lookup](/chart-vacancy)**: Check running train berth occupancies station-by-station to identify berths vacating mid-route.
 
 ---
 

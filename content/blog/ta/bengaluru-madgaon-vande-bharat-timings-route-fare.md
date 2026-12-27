@@ -2,7 +2,7 @@
 title: "பெங்களூரு மட்காவ் வந்தே பாரத்: நேரம் & கட்டணம் (2026)"
 description: "யெஸ்வந்த்பூர்–மட்காவ் வந்தே பாரத் (26655/26656): டிச 4 திருத்த நேரங்கள், மங்களூரு–கோவா நிறுத்தங்கள், CC/EC கட்டணம் ₹2,200 முதல், புக்கிங் விதிகள் & கிறிஸ்துமஸ் பயண குறிப்புகள்."
 date: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -40,10 +40,10 @@ tags:
 
 South Western Railway (SWR) கட் மற்றும் கொங்கண் கடற்கரை பாதையில் 16-கோச் AC Chair Car மற்றும் Executive Class ரேக்கை இயக்குகிறது. டிசம்பர் திருத்தத்தில் தொடக்கம் மற்றும் இலக்கு கடிகாரங்கள் மாறவில்லை; தேர்ந்தெடுக்கப்பட்ட இடைநிலை நிலைய நேரங்கள் மட்டும் நகர்ந்தன.
 
-| Train | Direction | Departure | Arrival | Duration | Weekly Off |
-| :---- | :-------- | :-------- | :------ | :------- | :--------- |
+| Train     | Direction                            | Departure     | Arrival       | Duration    | Weekly Off    |
+| :-------- | :----------------------------------- | :------------ | :------------ | :---------- | :------------ |
 | **26655** | Yesvantpur (`YPR`) ➔ Madgaon (`MAO`) | **07:35 IST** | **20:55 IST** | **13h 20m** | **Wednesday** |
-| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday** |
+| **26656** | Madgaon (`MAO`) ➔ Yesvantpur (`YPR`) | **08:20 IST** | **21:15 IST** | **12h 55m** | **Thursday**  |
 
 கிறிஸ்துமஸ் மற்றும் புத்தாண்டு கோவா பயணத்திற்கு முன்கூட்டியே பதிவு செய்யுங்கள், ஏனெனில் 60-நாள் ARP சாளரம் 08:00 AM IST-க்கு திறக்கும்போதே CC மற்றும் EC விரைவாக நிரம்பும்.
 
@@ -55,22 +55,22 @@ South Western Railway (SWR) கட் மற்றும் கொங்கண�
 
 26655-இன் ஆரம்ப நிலையங்களுக்கு கீழே உள்ள **4 December 2026**-க்குப் பிறகு இடைநிலை நேரங்களை பயன்படுத்துங்கள். பயண நாளில் எப்போதும் NTES-ஐ மீண்டும் சரிபாருங்கள், ஏனெனில் கட்டில் வேகக் கட்டுப்பாடுகள் பிந்தைய கடற்கரை நிறுத்தங்களை சில நிமிடங்கள் நகர்த்தலாம்.
 
-| Station | Code | 26655 Arr / Dep (revised early stops) | Why passengers board here |
-| :------ | :--- | :------------------------------------ | :------------------------ |
-| **Yesvantpur Jn** | `YPR` | Origin / **07:35** | North Bengaluru terminal (not SBC / SMVB) |
-| **Shravanabelagola** | `SBGA` | **09:08 / 09:10** | Jain pilgrimage halt |
-| **Hassan Jn** | `HAS` | **09:43 / 09:45** | Malnad / temple tourism hub |
-| **Sakleshpur** | `SKLR` | **10:28 / 10:30** | Ghat entry |
-| **Subrahmanya Road** | `SBHR` | **12:53 / 12:55** | Kukke Subrahmanya access |
-| **Kabaka Puttur** | `KBPR` | **13:43 / 13:45** | Puttur / Dakshina Kannada |
-| **Mangaluru Jn** | `MAJN` | ~15:05 / 15:15 | Coastal Karnataka hub |
-| **Udupi** | `UD` | ~16:20 / 16:22 | Temple town |
-| **Kundapura** | `KUDA` | ~16:38 / 16:40 | Coastal stop |
-| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22 | Kollur / beach access |
-| **Murdeshwar** | `MRDW` | ~18:00 / 18:02 | Temple & beach |
-| **Gokarna Road** | `GOK` | ~19:00 / 19:02 | Beach town |
-| **Karwar** | `KAWR` | ~19:45 / 19:47 | North Karnataka coast |
-| **Madgaon Jn** | `MAO` | **20:55** / Terminus | South Goa rail hub |
+| Station                   | Code   | 26655 Arr / Dep (revised early stops) | Why passengers board here                 |
+| :------------------------ | :----- | :------------------------------------ | :---------------------------------------- |
+| **Yesvantpur Jn**         | `YPR`  | Origin / **07:35**                    | North Bengaluru terminal (not SBC / SMVB) |
+| **Shravanabelagola**      | `SBGA` | **09:08 / 09:10**                     | Jain pilgrimage halt                      |
+| **Hassan Jn**             | `HAS`  | **09:43 / 09:45**                     | Malnad / temple tourism hub               |
+| **Sakleshpur**            | `SKLR` | **10:28 / 10:30**                     | Ghat entry                                |
+| **Subrahmanya Road**      | `SBHR` | **12:53 / 12:55**                     | Kukke Subrahmanya access                  |
+| **Kabaka Puttur**         | `KBPR` | **13:43 / 13:45**                     | Puttur / Dakshina Kannada                 |
+| **Mangaluru Jn**          | `MAJN` | ~15:05 / 15:15                        | Coastal Karnataka hub                     |
+| **Udupi**                 | `UD`   | ~16:20 / 16:22                        | Temple town                               |
+| **Kundapura**             | `KUDA` | ~16:38 / 16:40                        | Coastal stop                              |
+| **Mookambika Rd Byndoor** | `BYNR` | ~17:20 / 17:22                        | Kollur / beach access                     |
+| **Murdeshwar**            | `MRDW` | ~18:00 / 18:02                        | Temple & beach                            |
+| **Gokarna Road**          | `GOK`  | ~19:00 / 19:02                        | Beach town                                |
+| **Karwar**                | `KAWR` | ~19:45 / 19:47                        | North Karnataka coast                     |
+| **Madgaon Jn**            | `MAO`  | **20:55** / Terminus                  | South Goa rail hub                        |
 
 ### டெர்மினல் எச்சரிக்கை (`YPR` vs `SBC` / `SMVB`, மற்றும் `MAO` vs `VSG`)
 
@@ -83,34 +83,34 @@ South Western Railway (SWR) கட் மற்றும் கொங்கண�
 
 **யெஸ்வந்த்பூர் மற்றும் மட்காவ் இடையே வெளியிடப்பட்ட முழு பயண கட்டணம் சுமார் ₹2,200 AC Chair Car (CC) மற்றும் ₹3,865 Executive Class (EC); இதில் ரிசர்வேஷன், சூப்பர்ஃபாஸ்ட், GST, மற்றும் IRCTC மீல் ஸ்லாட் இணைக்கும் இடங்களில் இயல்புநிலை முன்பண கேட்டரிங் அடங்கும். இடைநிலை கட்டணம் தூரத்திற்கு ஏற்ப அதிகரிக்கும்; யெஸ்வந்த்பூரிலிருந்து மங்களூரு ஜங்ஷன் சுமார் ₹1,315 CC / ₹2,305 EC.**
 
-| Journey segment (from Yesvantpur) | CC (₹) | EC (₹) |
-| :-------------------------------- | -----: | -----: |
-| Shravanabelagola | 615 | 1,115 |
-| Hassan | 685 | 1,255 |
-| Sakleshpur | 765 | 1,410 |
-| Subrahmanya Road | 1,170 | 2,020 |
-| Kabaka Puttur | 1,235 | 2,140 |
-| Mangaluru Junction | 1,315 | 2,305 |
-| Udupi | 1,510 | 2,660 |
-| Kundapura | 1,590 | 2,850 |
-| Byndoor | 1,665 | 2,995 |
-| Murdeshwar | 1,720 | 3,100 |
-| Karwar | 2,120 | 3,720 |
-| **Madgaon (full run)** | **2,200** | **3,865** |
+| Journey segment (from Yesvantpur) |    CC (₹) |    EC (₹) |
+| :-------------------------------- | --------: | --------: |
+| Shravanabelagola                  |       615 |     1,115 |
+| Hassan                            |       685 |     1,255 |
+| Sakleshpur                        |       765 |     1,410 |
+| Subrahmanya Road                  |     1,170 |     2,020 |
+| Kabaka Puttur                     |     1,235 |     2,140 |
+| Mangaluru Junction                |     1,315 |     2,305 |
+| Udupi                             |     1,510 |     2,660 |
+| Kundapura                         |     1,590 |     2,850 |
+| Byndoor                           |     1,665 |     2,995 |
+| Murdeshwar                        |     1,720 |     3,100 |
+| Karwar                            |     2,120 |     3,720 |
+| **Madgaon (full run)**            | **2,200** | **3,865** |
 
-கட்டணம் IRCTC நேரடி விலையுடன் மாறும். பணம் செலுத்துவதற்கு முன் கட்டண பிரிவை உறுதிப்படுத்துங்கள், மேலும் உங்கள் தேதியில் **"No Food"** இன்னும் கிடைக்குமா என அறிய [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) படியுங்கள்.
+கட்டணம் IRCTC நேரடி விலையுடன் மாறும். பணம் செலுத்துவதற்கு முன் கட்டண பிரிவை உறுதிப்படுத்துங்கள், மேலும் **"No Food"** விருப்பத்தை எவ்வாறு தேர்ந்தெடுப்பது என அறிய [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) படியுங்கள் (டிசம்பர் 9, 2026 IRCTC திரும்பப் பெறலின்படி opt-out தொடர்கிறது).
 
 ---
 
 ## 26655/26656 எப்படி பதிவு செய்வது மற்றும் எந்த விதிகள் பொருந்தும்?
 
-**IRCTC வலைத்தளம், Rail Connect, அல்லது RailOne-இல் 60-நாள் ARP கீழ் பதிவு செய்யுங்கள், அல்லது அசல் ID உடன் PRS கவுண்டரில். பகல்நேர வந்தே பாரத் சேவைகள் CC மற்றும் EC மட்டும் பயன்படுத்துகின்றன (RAC வகை இல்லை), AC-க்கான Tatkal மூல நிலைய பயண தேதிக்கு ஒரு நாள் முன் 10:00 AM IST-க்கு திறக்கும், மற்றும் முதல் சார்ட் பொதுவாக புறப்படுவதற்கு சுமார் 8 முதல் 10 மணி நேரம் முன் இறுதி செய்யப்படும்.**
+**IRCTC வலைத்தளம், Rail Connect, அல்லது RailOne-இல் 60-நாள் ARP கீழ் பதிவு செய்யுங்கள், அல்லது அசல் ID உடன் PRS கவுண்டரில். பகல்நேர வந்தே பாரத் சேவைகள் CC மற்றும் EC மட்டும் பயன்படுத்துகின்றன (RAC வகை இல்லை), AC-க்கான Tatkal மூல நிலைய பயண தேதிக்கு ஒரு நாள் முன் 10:00 AM IST-க்கு திறக்கும், மற்றும் முதல் சார்ட் பொதுவாக புறப்படுவதற்கு சுமார் 8 மணி நேரம் முன் (14:00-க்கு முன் புறப்படும் ரயில்களுக்கு முந்தைய மாலை 21:00 IST-க்கு) இறுதி செய்யப்படும்.**
 
 இந்த தாழ்வாரத்திற்கான நடைமுறை புக்கிங் விதிகள்:
 
 1. **ARP & Aadhaar:** ARP பயண தேதியை தவிர்த்து 60 நாட்கள். Aadhaar-இணைக்கப்பட்ட கணக்குகளுக்கு Day-1 முன்னுரிமை மற்றும் உயர் மாதாந்திர டிக்கெட் வரம்பு கிடைக்கும்.
 2. **Tatkal:** AC Tatkal மூல புறப்பாட்டிற்கு ஒரு நாள் முன் **10:00 AM IST**-க்கு திறக்கும். உறுதி செய்யப்பட்ட Tatkal தன்னார்வ ரத்துக்கு பணத்திரும்பல் இல்லை.
-3. **Charting:** முதல் சார்ட் சுமார் **~8–10 மணி** முன் எதிர்பார்க்கப்படுகிறது (pre-14:00 ரயில்களுக்கு பெரும்பாலும் முந்தைய மாலை 20:00–21:00 IST) மற்றும் இரண்டாவது சார்ட் புறப்படுவதற்கு **30–45 நிமிடங்கள்** முன்.
+3. **Charting:** முதல் சார்ட் சுமார் **~8 மணி** முன் எதிர்பார்க்கப்படுகிறது (pre-14:00 ரயில்களுக்கு முந்தைய மாலை **21:00 IST / 9:00 PM**) மற்றும் இரண்டாவது சார்ட் புறப்படுவதற்கு **30–45 நிமிடங்கள்** முன்.
 4. **No WL boarding:** Section 138 (Jan Vishwas Act 2026) செல்லுபடியான டிக்கெட் இல்லாமல் முன்பதிவு கோச் ஏற குறைந்தபட்சம் **₹500** அபராதம் வைக்கிறது.
 5. **Maintenance blackout:** **11:45 PM முதல் 12:20 AM IST** வரை புக்கிங் செய்வதைத் தவிருங்கள்.
 
@@ -150,7 +150,7 @@ South Western Railway (SWR) கட் மற்றும் கொங்கண�
 
 ### 26655/26656-இல் உணவு சேர்க்கப்பட்டுள்ளதா?
 
-பகல்நேர வந்தே பாரத் டிக்கெட்டுகளில் பொதுவாக பயண மீல் ஸ்லாட் அடிப்படையில் முன்பண கேட்டரிங் சேர்க்கப்படும். உங்கள் புக்கிங் திரையில் இன்னும் **"No Food"** தோன்றுகிறதா என பார்த்து, 39-ரயில் இயல்புநிலை மீல் பைலட் சூழலுக்கு [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) படியுங்கள்.
+பகல்நேர வந்தே பாரத் டிக்கெட்டுகளில் பொதுவாக பயண மீல் ஸ்லாட் அடிப்படையில் முன்பண கேட்டரிங் சேர்க்கப்படும். ஆனால் பணம் செலுத்தும் முன் **"No Food"** opt-out விருப்பம் தொடர்ந்து கிடைக்கிறது—IRCTC டிசம்பர் 9, 2026 அன்று தனது 39-ரயில் கட்டாய உணவு சோதனையைத் திரும்பப் பெற்றது ([food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules) பார்க்கவும்).
 
 ---
 

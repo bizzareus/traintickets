@@ -6,7 +6,9 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildPageMetadata,
+  buildWebPageJsonLd,
 } from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const revalidate = 3600;
 
@@ -18,13 +20,19 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TatkalPlannerPage() {
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = `${baseUrl}/tatkal-planner`;
   const faqs = getTatkalFaqs();
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": `${canonicalUrl}#webapp`,
     name: "Tatkal Booking Date Calculator",
-    url: "https://lastberth.com/tatkal-planner",
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    provider: { "@id": `${baseUrl}/#organization` },
     applicationCategory: "TravelApplication",
     operatingSystem: "All",
     offers: {
@@ -36,15 +44,28 @@ export default function TatkalPlannerPage() {
       "Free tool to calculate the exact IRCTC Tatkal booking date and 10:00 AM AC / 11:00 AM Non-AC opening times with a live countdown.",
   };
 
+  const webPageSchema = buildWebPageJsonLd({
+    url: canonicalUrl,
+    name: "Tatkal Booking Date Calculator (2026)",
+    description:
+      "Find the exact IRCTC Tatkal booking date and opening time for AC (10 AM) and Sleeper/2S (11 AM), including multi-day trains.",
+    baseUrl,
+    mainEntity: { "@id": `${canonicalUrl}#webapp` },
+  });
+
   const faqSchema = buildFaqPageJsonLd(faqs);
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
-    { name: "Home", item: "https://lastberth.com" },
-    { name: "Tatkal Planner", item: "https://lastberth.com/tatkal-planner" },
+    { name: "Home", item: `${baseUrl}/` },
+    { name: "Tatkal Planner", item: canonicalUrl },
   ]);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}

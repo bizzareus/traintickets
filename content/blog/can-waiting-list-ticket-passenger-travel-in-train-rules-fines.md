@@ -176,7 +176,7 @@ Indian Railways prepares the first reservation chart **~8 to 10 hours before dep
 
 ### 3. Live Coach Map & Seat Lookup
 
-If you're already at the station or boarding mid-route, inspect exact vacant berth spans coach by coach on [Chart Vacancy](/chart-vacancy), or check individual berth occupancy across stations via [Seat Status Coach Lookup](/seat-status).
+If you're already at the station or boarding mid-route, inspect exact vacant berth spans coach by coach on [Chart Vacancy](/chart-vacancy), or check individual berth occupancy across stations via [Seat Status Coach Lookup](/chart-vacancy).
 
 ### 4. Morning Tatkal Windows (10:00 AM & 11:00 AM IST)
 

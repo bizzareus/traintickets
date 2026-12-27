@@ -18,6 +18,14 @@ test("buildSitemapBucket(chart-times) - uses per-train generatedAt timestamps in
   );
 });
 
+test("buildSitemapBucket(confirmed-tickets) lists confirmed-ticket URLs", async () => {
+  const entries = await buildSitemapBucket("confirmed-tickets");
+  assert.ok(entries.length > 100);
+  assert.ok(
+    entries.every((entry) => entry.url.includes("/train/confirmed_tickets/")),
+  );
+});
+
 test("buildSitemapBucket(food-menu) and (trains) - omit synthetic lastModified when no real date exists", async () => {
   const [foodEntries, trainEntries] = await Promise.all([
     buildSitemapBucket("food-menu"),
@@ -30,4 +38,17 @@ test("buildSitemapBucket(food-menu) and (trains) - omit synthetic lastModified w
 
   const xml = serializeUrlset(trainEntries.slice(0, 3));
   assert.ok(!xml.includes("<lastmod>"));
+});
+
+test("buildSitemapBucket(pages) - includes hreflang alternates for chart-vacancy", async () => {
+  const entries = await buildSitemapBucket("pages");
+  const en = entries.find(
+    (e) => e.url.endsWith("/chart-vacancy") && !e.url.includes("/hi/"),
+  );
+  const hi = entries.find((e) => e.url.endsWith("/hi/chart-vacancy"));
+  assert.ok(en?.alternates?.languages?.hi?.endsWith("/hi/chart-vacancy"));
+  assert.ok(
+    en?.alternates?.languages?.["x-default"]?.endsWith("/chart-vacancy"),
+  );
+  assert.ok(hi?.alternates?.languages?.en?.endsWith("/chart-vacancy"));
 });

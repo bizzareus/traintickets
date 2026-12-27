@@ -2,7 +2,7 @@
 title: "Surat Udaipur Vande Bharat: Timings & Fare (2026)"
 description: "Surat–Udaipur Vande Bharat (26903/26904): 06:10–13:40 timings, 9 stops via Asarva, CC ₹1,515 / EC ₹2,720 fares, Tuesday off & booking rules."
 date: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-14"
 tags:
   - train booking
   - irctc
@@ -40,8 +40,8 @@ The **Surat–Udaipur City Vande Bharat Express (26903/26904)** is Western Railw
 
 Western Railway flagged the corridor in early October 2026 (inaugural movement around 2 October, regular 26904 from 3 October and 26903 from 4 October). The daytime schedule suits same-day tourism and business hops between South Gujarat and Udaipur.
 
-| Train | Direction | Departure | Arrival | Duration | Weekly Off |
-| :---- | :-------- | :-------- | :------ | :------- | :--------- |
+| Train     | Direction                           | Departure     | Arrival       | Duration    | Weekly Off  |
+| :-------- | :---------------------------------- | :------------ | :------------ | :---------- | :---------- |
 | **26903** | Surat (`ST`) ➔ Udaipur City (`UDZ`) | **06:10 IST** | **13:40 IST** | **~7h 30m** | **Tuesday** |
 | **26904** | Udaipur City (`UDZ`) ➔ Surat (`ST`) | **15:35 IST** | **23:00 IST** | **~7h 25m** | **Tuesday** |
 
@@ -55,19 +55,19 @@ Because Tuesday is a hard off day in both directions, Monday evening and Wednesd
 
 Scheduled halt pattern for **26903** (confirm live minutes on NTES):
 
-| Station | Code | Approx. 26903 time | Notes |
-| :------ | :--- | :----------------- | :---- |
-| **Surat** | `ST` | Origin **06:10** | Primary WR maintenance base |
-| **Bharuch Jn** | `BH` | ~06:46 / 06:48 | South Gujarat industrial stop |
-| **Vadodara Jn** | `BRC` | ~07:35 / 07:40 | Longer 5-minute halt |
-| **Anand** | `ANND` | ~08:06 / 08:08 | Charotar belt |
-| **Maninagar** | `MAN` | ~08:41 / 08:43 | South Ahmedabad boarding |
-| **Asarva** | `ASV` | ~09:25 / 09:30 | Ahmedabad east / 5-minute halt |
-| **Himmatnagar** | `HMT` | ~10:38 / 10:40 | North Gujarat |
-| **Shamlaji Road** | `SJS` | ~11:08 / 11:10 | Near Gujarat–Rajasthan border |
-| **Dungarpur** | `DNRP` | ~11:42 / 11:44 | South Rajasthan |
-| **Zawar** | `ZW` | ~12:45 / 12:47 | Mining belt stop |
-| **Udaipur City** | `UDZ` | **13:40** terminus | City terminal (not Ranapratapnagar only) |
+| Station           | Code   | Approx. 26903 time | Notes                                    |
+| :---------------- | :----- | :----------------- | :--------------------------------------- |
+| **Surat**         | `ST`   | Origin **06:10**   | Primary WR maintenance base              |
+| **Bharuch Jn**    | `BH`   | ~06:46 / 06:48     | South Gujarat industrial stop            |
+| **Vadodara Jn**   | `BRC`  | ~07:35 / 07:40     | Longer 5-minute halt                     |
+| **Anand**         | `ANND` | ~08:06 / 08:08     | Charotar belt                            |
+| **Maninagar**     | `MAN`  | ~08:41 / 08:43     | South Ahmedabad boarding                 |
+| **Asarva**        | `ASV`  | ~09:25 / 09:30     | Ahmedabad east / 5-minute halt           |
+| **Himmatnagar**   | `HMT`  | ~10:38 / 10:40     | North Gujarat                            |
+| **Shamlaji Road** | `SJS`  | ~11:08 / 11:10     | Near Gujarat–Rajasthan border            |
+| **Dungarpur**     | `DNRP` | ~11:42 / 11:44     | South Rajasthan                          |
+| **Zawar**         | `ZW`   | ~12:45 / 12:47     | Mining belt stop                         |
+| **Udaipur City**  | `UDZ`  | **13:40** terminus | City terminal (not Ranapratapnagar only) |
 
 ### Station Gotcha (`UDZ` vs `RPZ`, and `ASV` vs `ADI`)
 
@@ -80,24 +80,24 @@ Scheduled halt pattern for **26903** (confirm live minutes on NTES):
 
 **Published full-run fares are about ₹1,515 for AC Chair Car (CC) and ₹2,720 for Executive Class (EC) on 26903 Surat to Udaipur City, with return 26904 often close to ₹1,460 CC / ₹2,670 EC depending on IRCTC’s live breakup. Fares include reservation, superfast, GST, and prepaid catering slots attached to the journey.**
 
-| Class | Surat ➔ Udaipur (26903) | Typical inclusions |
-| :---- | ----------------------: | :----------------- |
-| **AC Chair Car (`CC`)** | **₹1,515** | Daytime chair seat + journey meal slots |
-| **Executive Class (`EC`)** | **₹2,720** | Wider 2x2 seating + higher catering tariff |
+| Class                      | Surat ➔ Udaipur (26903) | Typical inclusions                         |
+| :------------------------- | ----------------------: | :----------------------------------------- |
+| **AC Chair Car (`CC`)**    |              **₹1,515** | Daytime chair seat + journey meal slots    |
+| **Executive Class (`EC`)** |              **₹2,720** | Wider 2x2 seating + higher catering tariff |
 
-This pair also appears on the Railway Board’s **39-train default catering pilot annexure**, so watch whether **"No Food"** remains available when your specific rake joins the staggered 2027 rollout. Details live in the [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules).
+Although this pair appeared on the Railway Board’s December 3, 2026 **39-train catering pilot annexure**, IRCTC rolled back the compulsory meal rule on **December 9, 2026**, preserving the **"No Food"** opt-out option before payment. Details live in the [Vande Bharat Food Rules Guide](/blog/vande-bharat-food-booking-opt-out-refund-rules).
 
 ---
 
 ## How Do You Book 26903/26904 and What Rules Should You Know?
 
-**Book online on IRCTC, Rail Connect, or RailOne within the 60-day ARP, or at a PRS counter with original photo ID. The service is CC/EC only with no RAC category, AC Tatkal opens at 10:00 AM IST one day before the originating journey date, and first reservation charts usually prepare about 8 to 10 hours before departure.**
+**Book online on IRCTC, Rail Connect, or RailOne within the 60-day ARP, or at a PRS counter with original photo ID. The service is CC/EC only with no RAC category, AC Tatkal opens at 10:00 AM IST one day before the originating journey date, and first reservation charts usually prepare about 8 hours before departure (21:00 IST the previous evening for pre-14:00 departures).**
 
 Key passenger rules:
 
 1. **Tuesday off:** Do not plan same-day Surat–Udaipur Vande Bharat travel on Tuesday in either direction.
 2. **Original ID:** Carry the passenger ID used at booking; ticket-checking drives treat missing prescribed ID on concession/quota tickets as invalid travel.
-3. **Charting & CURR_AVBL:** First chart ~**8–10 hours** prior; second chart **30–45 minutes** before departure. Post-chart openings can appear on [Chart Vacancy](/chart-vacancy).
+3. **Charting & CURR_AVBL:** First chart ~**8 hours** prior (**21:00 IST / 9:00 PM** the previous evening for pre-14:00 departures); second chart **30–45 minutes** before departure. Post-chart openings can appear on [Chart Vacancy](/chart-vacancy).
 4. **No WL boarding:** Auto-cancelled waitlist e-tickets cannot be used to board reserved coaches; Section 138 minimum penalty is **₹500**.
 5. **Night maintenance:** IRCTC booking often pauses **11:45 PM–12:20 AM IST**.
 
@@ -129,7 +129,7 @@ Select **Udaipur City (`UDZ`)** for this Vande Bharat pair.
 
 ### Is food compulsory on 26903/26904?
 
-Today most daytime Vande Bharat tickets still show prepaid meals with a possible **"No Food"** toggle, but **26903/26904** are listed in the 39-train default meal pilot annexure. Check your live booking screen and the [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules).
+No. Although **26903/26904** were listed in the December 3, 2026 39-train catering pilot annexure, IRCTC rolled back the compulsory meal rule on December 9, 2026, confirming the **"No Food"** opt-out option stays available before payment (see the [food rules guide](/blog/vande-bharat-food-booking-opt-out-refund-rules)).
 
 ### Can I travel on a waiting-list ticket?
 

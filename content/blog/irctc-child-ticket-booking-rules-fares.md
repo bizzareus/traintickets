@@ -1,8 +1,8 @@
 ---
 title: "Train Half Ticket Age: Child Ticket Rules & Fares (2026)"
-description: "Train half ticket age in India is 5–11 years (50% base fare, no berth). Under 5 travel free; 12+ pay full fare. Check 2026 IRCTC child ticket rules & age proof."
+description: "Does a train half ticket include a berth? Check 2026 IRCTC child ticket age limits, NOSB vs full-berth fare math, Vande Bharat rules & TTE age proof."
 date: "2026-06-21"
-updated: "2026-12-01"
+updated: "2026-12-20"
 tags:
   - train half ticket age
   - child ticket in train
@@ -61,7 +61,7 @@ Adding an under-5 infant costs zero rupees, and it keeps your family travel reco
 
 1. **Free Travel for 0 to 4 Years:** A 4-year-old child rides completely free in Sleeper (`SL`), AC 3-Tier (`3A`), AC 3-Economy (`3E`), Second AC (`2A`), First AC (`1A`), and Chair Car (`CC`) when sharing with a parent.
 2. **When to Pay Full Fare for a Toddler:** On overnight 14-to-24-hour journeys, sharing a 72-cm-wide Sleeper or 3A berth with an active 3- or 4-year-old gets cramped quickly. If you want a separate berth for your toddler, enter them under the regular passenger list and select the berth option; IRCTC will bill 100% adult fare.
-3. **Unreserved & Metro/Suburban Travel:** On unreserved General (`GS`) tickets booked via station counters or the RailOne/UTS app, children under 5 also travel free without a ticket.
+3. **Unreserved & Metro/Suburban Travel:** On unreserved General (`GS`) tickets booked via station counters or the RailOne app (which replaced UTS), children under 5 also travel free without a ticket.
 
 ---
 
@@ -157,6 +157,8 @@ If your family booking is stuck on a high waitlist (`WL 20+`) or shows `REGRET`,
 2. **Current Availability (`CURR_AVBL`) Post-Charting:** Indian Railways finalizes the **First Chart ~8 hours before departure** (and at **21:00 IST / 9:00 PM** the previous evening for morning trains before 14:00). Unallocated quotas are released as `CURR_AVBL` at a **10% base fare discount**, bookable up to 30 minutes before departure.
 3. **Live Coach Map on Chart Vacancy:** Check empty berths coach-by-coach immediately after charting on the [Chart Vacancy Map](/chart-vacancy) so your family can book adjacent vacant seats directly.
 4. **Origin-Station Quota Trick:** If intermediate station quotas (`RLWL`/`PQWL`) are full, check `GNWL` availability from the train's origin and modify your boarding point online up to the preparation of the second reservation chart (~30 minutes before departure).
+
+> **Don't leave your family trip to chance:** Check historical charting times for your train on [Chart Times](/chart-times) or grab live empty berths released after charting on [Chart Vacancy](/chart-vacancy).
 
 ---
 

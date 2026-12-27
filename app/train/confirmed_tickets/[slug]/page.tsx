@@ -12,7 +12,13 @@ import {
 
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainCachedSeats } from "@/lib/dynamodb";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  composeMetaDescription,
+  pickFittingTitle,
+  shortenTrainName,
+} from "@/lib/seo/metadata";
+import { getBaseUrl } from "@/lib/site-url";
 
 export const dynamicParams = true;
 // Availability must not be frozen into build-time or hourly ISR HTML.
@@ -48,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { trainNumber, local } = resolveTrainParam(slug);
   const train = await fetchTrainData(trainNumber);
-  const trainName = train?.trainName || local?.trainName;
+  const trainName = local?.trainName || train?.trainName;
   const origin = train?.originStation || local?.originStation;
   const dest = train?.destinationStation || local?.destinationStation;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
@@ -63,9 +69,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
   }
 
+  const shortTrain = shortenTrainName(trainName);
+  const title = pickFittingTitle([
+    `Confirmed Tickets for ${trainName} (${trainNumber})`,
+    `${trainName} (${trainNumber}) Confirmed Tickets`,
+    `${trainName} (${trainNumber}) Tickets`,
+    `${shortTrain} (${trainNumber}) Tickets`,
+    `${shortTrain} (${trainNumber})`,
+  ]);
+  const routeBase =
+    origin && dest
+      ? `How to get confirmed tickets on ${trainName} (${trainNumber}) from ${origin} to ${dest}.`
+      : `How to get confirmed tickets on ${trainName} (${trainNumber}).`;
+  const safeBase =
+    routeBase.length <= 158
+      ? routeBase
+      : `How to get confirmed tickets on ${shortTrain} (${trainNumber}).`;
+
   return buildPageMetadata({
-    title: `Confirmed Tickets for ${trainName} (${trainNumber})`,
-    description: `How to get confirmed tickets on ${trainName} (${trainNumber}) from ${origin} to ${dest}. Live cached seat status, vacant berths, and Smart Seats.`,
+    title,
+    description: composeMetaDescription(safeBase, [
+      "Live cached seat status, vacant berths, and Smart Seats.",
+      "Live seat status, vacant berths, and Smart Seats.",
+      "Check vacant berths and Smart Seats.",
+    ]),
     canonical,
   });
 }
@@ -75,7 +102,7 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
   const { trainNumber, local } = resolveTrainParam(slug);
   const train = await fetchTrainData(trainNumber);
 
-  const trainName = train?.trainName || local?.trainName;
+  const trainName = local?.trainName || train?.trainName;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   if (trainName && slug !== canonicalSlug) {
@@ -86,7 +113,7 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
   const dest =
     train?.destinationStation || local?.destinationStation || "Destination";
   const cachedSeats = await getTrainCachedSeats(trainNumber, origin, dest);
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lastberth.com";
+  const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/train/confirmed_tickets/${canonicalSlug}`;
 
   const displayName = trainName || `Train ${trainNumber}`;
@@ -98,6 +125,8 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
     name: `Confirmed Tickets for ${displayName} (${trainNumber})`,
     description: `Cached seat availability, Smart Seats split-booking options, and post-charting vacant berths for ${displayName} (${trainNumber}).`,
     url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": `${siteUrl}/#website` },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -105,32 +134,17 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
         {
           "@type": "ListItem",
           position: 2,
+          name: `${displayName} (${trainNumber})`,
+          item: `${siteUrl}/trains/${canonicalSlug}`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
           name: "Confirmed Tickets",
           item: canonicalUrl,
         },
       ],
     },
-  };
-
-  const faqEntries = [
-    {
-      q: `How do I get a confirmed ticket on ${displayName} (${trainNumber}) when status shows REGRET?`,
-      a: `When direct tickets on ${displayName} show REGRET, use LastBerth Smart Seats to search for contiguous split-segments on the same train (e.g., ${origin} to Kanpur + Kanpur to ${dest}).`,
-    },
-    {
-      q: `When are vacant seats released for ${displayName} (${trainNumber})?`,
-      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 8 hours before departure from origin (or at 21:00 IST the previous evening for trains departing before 14:00).`,
-    },
-  ];
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqEntries.map(({ q, a }) => ({
-      "@type": "Question",
-      name: q,
-      acceptedAnswer: { "@type": "Answer", text: a },
-    })),
   };
 
   let schedule = train?.schedule;
@@ -152,6 +166,33 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
       // Fallback silently if chart times data is unavailable
     }
   }
+
+  const stops = schedule?.stationList ?? [];
+  const midStop =
+    stops.length >= 3 ? stops[Math.floor(stops.length / 2)] : undefined;
+  const splitHub =
+    midStop?.stationName || midStop?.stationCode || "an intermediate junction";
+
+  const faqEntries = [
+    {
+      q: `How do I get a confirmed ticket on ${displayName} (${trainNumber}) when status shows REGRET?`,
+      a: `When direct tickets on ${displayName} show REGRET, use LastBerth Smart Seats to search for contiguous split-segments on the same train (e.g., ${origin} to ${splitHub} + ${splitHub} to ${dest}).`,
+    },
+    {
+      q: `When are vacant seats released for ${displayName} (${trainNumber})?`,
+      a: `Vacant seats and unutilized quotas for ${displayName} are released into Current Reservation (CURR_AVBL) immediately after 1st chart preparation, roughly 8 hours before departure from origin (or at 21:00 IST the previous evening for trains departing before 14:00).`,
+    },
+  ];
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqEntries.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
 
   const trainInfo: TrainInfo = {
     trainNumber,

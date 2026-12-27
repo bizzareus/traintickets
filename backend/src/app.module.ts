@@ -21,18 +21,19 @@ import { ChartTimeIngestionModule } from './chart-time-ingestion/chart-time-inge
 import { RailFeedProxyModule } from './rail-feed-proxy/rail-feed-proxy.module';
 import { BookingV2Module } from './booking-v2/booking-v2.module';
 import { CacheModule } from './cache/cache.module';
-import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { McpModule } from './mcp/mcp.module';
 import { ShortLinkModule } from './short-link/short-link.module';
 import { ChartAlertPaymentsModule } from './chart-alert-payments/chart-alert-payments.module';
 import { RefundRequestModule } from './refund-request/refund-request.module';
 import { ResendWebhookModule } from './resend-webhook/resend-webhook.module';
+import { SorankModule } from './sorank/sorank.module';
 import { SplitBookingModule } from './split-booking/split-booking.module';
 import { SearchCreditsModule } from './search-credits/search-credits.module';
 import { MarketingModule } from './marketing/marketing.module';
 import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 import { HealthModule } from './health/health.module';
+import { FlightsModule } from './flights/flights.module';
 import { configModuleOptions } from './config/environment';
 import { ObserveModule } from './observe';
 import { createValidationPipe } from './common/validation-pipe';
@@ -63,17 +64,18 @@ import { createValidationPipe } from './common/validation-pipe';
     ChartTimeIngestionModule,
     RailFeedProxyModule,
     BookingV2Module,
-    WhatsappModule,
     McpModule,
     ShortLinkModule,
     ChartAlertPaymentsModule,
     RefundRequestModule,
     ResendWebhookModule,
+    SorankModule,
     SplitBookingModule,
     SearchCreditsModule,
     MarketingModule,
     CreditRetargetingModule,
     HealthModule,
+    FlightsModule,
   ],
   controllers: [AppController],
   providers: [

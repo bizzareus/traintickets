@@ -287,22 +287,56 @@ function isStale(data: ChartTimesPageData): boolean {
   return Date.now() - t > maxAge;
 }
 
+export type ChartTimesTrainAvailability = "ready" | "missing" | "unknown";
+
+const lookupTrain = cache(
+  async (
+    trainNumber: string,
+  ): Promise<
+    | { availability: "ready"; train: TrainApiResponse }
+    | { availability: "missing" | "unknown" }
+  > => {
+    try {
+      const res = await fetch(`${apiBaseUrl()}/api/trains/${trainNumber}`, {
+        next: { revalidate: 3600 },
+      });
+      if (res.status === 404 || res.status === 400) {
+        return { availability: "missing" };
+      }
+      if (!res.ok) return { availability: "unknown" };
+      const train = (await res.json()) as TrainApiResponse;
+      const stations = train?.schedule?.stationList ?? [];
+      if (!train || stations.length === 0) return { availability: "missing" };
+      return { availability: "ready", train };
+    } catch (err) {
+      console.warn(
+        `[chart-times] train fetch failed for ${trainNumber}:`,
+        err instanceof Error ? err.message : err,
+      );
+      return { availability: "unknown" };
+    }
+  },
+);
+
 async function fetchTrainData(
   trainNumber: string,
 ): Promise<TrainApiResponse | null> {
-  try {
-    const res = await fetch(`${apiBaseUrl()}/api/trains/${trainNumber}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as TrainApiResponse;
-  } catch (err) {
-    console.warn(
-      `[chart-times] train fetch failed for ${trainNumber}:`,
-      err instanceof Error ? err.message : err,
-    );
-    return null;
-  }
+  const result = await lookupTrain(trainNumber);
+  return result.availability === "ready" ? result.train : null;
+}
+
+/**
+ * Whether this train can render a chart-times page.
+ * Does not generate station chart times. A committed JSON file counts as ready
+ * so a backend blip cannot 404 a page we already publish.
+ */
+export async function getChartTimesTrainAvailability(
+  trainNumber: string,
+): Promise<ChartTimesTrainAvailability> {
+  const num = String(trainNumber || "").trim();
+  if (!num) return "missing";
+  if (getChartTimesCanonicalSlug(num)) return "ready";
+  return (await lookupTrain(num)).availability;
 }
 
 import {
@@ -720,25 +754,27 @@ export function listChartTimesIndex(): ChartTimesIndexEntry[] {
 }
 
 /**
- * Curated marquee trains for the "Popular trains" rail shown on the chart-times
- * hub and in the site footer. These are recognisable, high-traffic trains
- * (Rajdhani / Shatabdi / Duronto / named expresses) rather than whatever
- * happens to sort first in the full index. Listed in display order; only the
- * ones that have a committed chart-times page are surfaced.
+ * Curated "Popular trains" rail for the chart-times hub and footer.
+ * Ordered by Search Console demand for "{train} chart preparation time"
+ * queries (brand + long-tail train numbers), then other marquee expresses.
+ * Only trains with a committed chart-times page are surfaced.
  */
 export const CURATED_POPULAR_CHART_TIMES: string[] = [
-  "12952", // Mumbai Rajdhani
+  "22692", // SBC Rajdhani — top train-number query
+  "12952", // Mumbai Tejas Rajdhani
+  "12926", // Paschim Express
+  "12565", // Bihar Sampark Kranti
+  "12309", // RJPB Tejas Rajdhani
+  "12215", // BDTS Garib Rath
+  "12954", // AK Tejas Rajdhani
+  "12617", // Mangala Lakshadweep
+  "12780", // Goa Express
+  "12424", // DBRT Rajdhani
+  "12628", // Karnataka Express
+  "12763", // Padmavati SF
   "12302", // Howrah Rajdhani
-  "12310", // Patna (Rajdhani) Express
-  "12425", // Jammu Rajdhani
+  "12301", // Howrah Rajdhani (via Gaya)
   "12002", // New Delhi Shatabdi
-  "12007", // Mysuru Shatabdi
-  "12259", // Duronto Express
-  "12621", // Tamil Nadu Express
-  "12615", // Grand Trunk Express
-  "12137", // Punjab Mail
-  "12649", // Sampark Kranti
-  "12301", // Howrah Rajdhani (Via Gaya)
 ];
 
 // Performance Optimization: Persistent module-level array cache prevents repeated

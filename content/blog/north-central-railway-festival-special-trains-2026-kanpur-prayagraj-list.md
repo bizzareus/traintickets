@@ -149,7 +149,7 @@ If you are faced with a high waiting list number for Diwali or Chhath travel, em
 2. **Current Availability (`CURR_AVBL`):** Unallocated emergency quotas and last-minute cancellations convert into confirmed Current Availability seats after first chart preparation (~8 hours before departure). These seats carry a 10% discount on base fares and can be booked online or at PRS counters until 30 minutes before train departure.
 3. **Live Chart Vacancy Inspection:** Check physical vacant berths released after chart preparation on the [Chart Vacancy Map](/chart-vacancy). The interactive layout displays coach-by-coach berth vacancies across Sleeper and AC coaches.
 4. **Historical Charting Alerts:** Look up exact historical chart finalization schedules and set up departure alerts with [Chart Preparation Times & Alerts](/chart-times).
-5. **En-Route Seat Status Lookup:** Track which berths fall empty between intermediate stops using the [Seat Status Coach Journey Lookup](/seat-status) to request unreserved vacant berths directly from the onboard TTE.
+5. **En-Route Seat Status Lookup:** Track which berths fall empty between intermediate stops using the [Seat Status Coach Journey Lookup](/chart-vacancy) to request unreserved vacant berths directly from the onboard TTE.
 
 ---
 

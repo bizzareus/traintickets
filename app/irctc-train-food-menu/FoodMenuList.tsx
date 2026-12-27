@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { TrainFoodMenuIndexRow } from "@/lib/trainFoodMenu";
+import type { TrainFoodMenuSearchRow } from "@/lib/trainFoodMenu";
 
 const PAGE_SIZE = 60;
 
@@ -58,10 +58,36 @@ function typeBadge(type?: string) {
   }
 }
 
-export function FoodMenuList({ rows }: { rows: TrainFoodMenuIndexRow[] }) {
+export function FoodMenuList({
+  initialRows,
+}: {
+  initialRows: TrainFoodMenuSearchRow[];
+}) {
+  const [rows, setRows] = useState(initialRows);
+  const [indexReady, setIndexReady] = useState(false);
+  const [indexError, setIndexError] = useState(false);
   const [q, setQ] = useState("");
   const [selectedType, setSelectedType] = useState("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    const ac = new AbortController();
+    fetch("/api/train-food-menu-index", { signal: ac.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json() as Promise<TrainFoodMenuSearchRow[]>;
+      })
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setRows(data);
+        setIndexReady(true);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setIndexError(true);
+        setIndexReady(true);
+      });
+    return () => ac.abort();
+  }, []);
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -141,10 +167,14 @@ export function FoodMenuList({ rows }: { rows: TrainFoodMenuIndexRow[] }) {
       {/* Result Count */}
       <div className="mb-3 flex items-center justify-between text-xs text-slate-500">
         <span>
-          Showing {visibleRows.length} of {filtered.length}{" "}
-          {filtered.length === 1 ? "train" : "trains"}
+          {indexReady
+            ? `Showing ${visibleRows.length} of ${filtered.length} ${filtered.length === 1 ? "train" : "trains"}`
+            : `Showing ${visibleRows.length} trains`}
         </span>
-        {filtered.length > visibleCount && <span>Scroll down to see more</span>}
+        {!indexReady ? <span>Loading the full train list…</span> : null}
+        {indexError ? (
+          <span>Full list unavailable. Showing the first trains.</span>
+        ) : null}
       </div>
 
       {/* Train List Grid */}

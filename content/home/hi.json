@@ -25,7 +25,8 @@
     "pnrStatus": "PNR स्टेटस",
     "chartTimes": "चार्ट टाइम",
     "foodMenu": "फूड मेन्यू",
-    "blog": "ब्लॉग"
+    "blog": "ब्लॉग",
+    "about": "हमारे बारे में"
   },
   "seo": {
     "heading": "करंट अवेलेबिलिटी, तत्काल और वेटिंग लिस्ट टिकट समझें",
@@ -59,6 +60,8 @@
     "relatedIntro": "ये भी देखें:",
     "linkChartTimes": "चार्ट तैयार होने का समय",
     "linkChartVacancy": "IRCTC चार्ट वेकेंसी",
+    "chartVacancyHref": "/hi/chart-vacancy",
+    "linkRoutes": "ट्रेन रूट",
     "linkGlossary": "रेलवे शब्दावली",
     "linkPnr": "अपना PNR स्टेटस जांचें",
     "glossaryLangsNote": "(हिंदी, मराठी, तमिल, तेलुगु, बंगाली और मलयालम में भी)"
