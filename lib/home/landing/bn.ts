@@ -307,7 +307,7 @@ export const bnLanding: HomeLandingCopy = {
     nonstop: "ননস্টপ",
     oneStop: "১টি স্টপ",
     stopsMany: "{count}টি স্টপ",
-    requestBooking: "বুকিংয়ের অনুরোধ করুন",
+    requestBooking: "বুক করুন",
     callbackEyebrow: "ফ্লাইট বুকিং",
     callbackTitle: "আমরা আপনাকে কল করব",
     callbackBody:

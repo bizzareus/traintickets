@@ -309,7 +309,7 @@ export const enLanding: HomeLandingCopy = {
     nonstop: "Nonstop",
     oneStop: "1 stop",
     stopsMany: "{count} stops",
-    requestBooking: "Request booking",
+    requestBooking: "Book",
     callbackEyebrow: "Flight booking",
     callbackTitle: "We will call you",
     callbackBody:

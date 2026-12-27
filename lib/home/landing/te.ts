@@ -312,7 +312,7 @@ export const teLanding: HomeLandingCopy = {
     nonstop: "నాన్‌స్టాప్",
     oneStop: "1 స్టాప్",
     stopsMany: "{count} స్టాప్‌లు",
-    requestBooking: "బుకింగ్ అభ్యర్థించండి",
+    requestBooking: "బుక్ చేయండి",
     callbackEyebrow: "ఫ్లైట్ బుకింగ్",
     callbackTitle: "మేము మీకు కాల్ చేస్తాము",
     callbackBody:
