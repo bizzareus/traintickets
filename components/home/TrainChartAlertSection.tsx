@@ -27,6 +27,7 @@ import {
   chartAlertMobileConsentError,
 } from "@/lib/chart-alert-call-consent";
 import { useChartAlertSeatsFoundCallsEnabled } from "@/lib/hooks/useChartAlertSeatsFoundCallsEnabled";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 
 const DEFAULT_CLASSES = ["SL", "3E", "3A", "2A", "1A", "CC", "2S"] as const;
 
@@ -76,6 +77,8 @@ export function TrainChartAlertSection({
       setSelectedClass(availableClasses[0]);
     }
   }, [availableClasses]);
+
+  useLockBodyScroll(modalOpen);
 
   // Close modal on Escape
   useEffect(() => {
@@ -271,7 +274,7 @@ export function TrainChartAlertSection({
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-6"
+            className="max-h-[90dvh] w-full touch-pan-y overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="chartAlertModalTitle"

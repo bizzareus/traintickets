@@ -1332,7 +1332,7 @@ export function AlternatePathContent({
       ref={captureRef}
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6">
+      <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain p-3 sm:p-6">
         <div className="mb-3 sm:mb-4">
           {/* Mobile: Share/Refresh left, close right — title uses full width below */}
           <div

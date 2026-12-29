@@ -142,7 +142,7 @@ export function MobileModifySearchSheet({
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/40"
       />
-      <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-slate-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl">
+      <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] touch-pan-y overflow-y-auto overscroll-contain rounded-t-2xl bg-slate-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl">
         <div className="mb-3 flex items-center gap-3">
           <button
             type="button"

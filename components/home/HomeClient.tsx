@@ -22,6 +22,7 @@ import { useAlternatePaths } from "@/components/booking-v2/useAlternatePaths";
 import { useSearchCredits } from "@/components/search-credits/useSearchCredits";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
 import { useSearchCreditsFeatureFlag } from "@/lib/hooks/useSearchCreditsFeatureFlag";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import {
   ExhaustedError,
   authHeaders,
@@ -514,6 +515,10 @@ function BookingV2PageContent({
     setAltTrainName,
     reset: resetAlternates,
   } = alt;
+  useLockBodyScroll(
+    searchType === "route" &&
+      Boolean(altResult || altError || (altLoading && altForTrain)),
+  );
 
   const [v2DiscoveredEndToEndTrains, setV2DiscoveredEndToEndTrains] = useState<
     Set<string>
@@ -2160,7 +2165,7 @@ function BookingV2PageContent({
               {searchType === "route" &&
                 (altResult || altError || (altLoading && altForTrain)) && (
                   <div
-                    className="backdrop-blur-xs fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+                    className="backdrop-blur-xs fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/50 sm:items-center sm:p-4"
                     role="presentation"
                     onClick={() => {
                       if (!altLoading) {
@@ -2169,7 +2174,7 @@ function BookingV2PageContent({
                     }}
                   >
                     <div
-                      className="animate-in slide-in-from-bottom sm:zoom-in-95 flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl duration-300 sm:h-auto sm:max-h-[88vh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-gray-200"
+                      className="animate-in slide-in-from-bottom sm:zoom-in-95 flex h-[92dvh] max-h-[92dvh] w-full flex-col overflow-hidden overscroll-contain rounded-t-2xl bg-white shadow-2xl duration-300 sm:h-auto sm:max-h-[88vh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-gray-200"
                       role="dialog"
                       aria-modal="true"
                       onClick={(e) => e.stopPropagation()}

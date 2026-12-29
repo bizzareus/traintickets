@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import type { StationChartMetaItem } from "@/lib/trainCompositionStationsMeta";
 import {
   formatChartMomentIst,
@@ -21,6 +22,7 @@ export function NextReleaseBottomSheet({
 }) {
   const [nextMeta, setNextMeta] = useState<StationChartMetaItem | null>(null);
   const [loading, setLoading] = useState(true);
+  useLockBodyScroll(true);
 
   useEffect(() => {
     setLoading(true);
@@ -45,7 +47,7 @@ export function NextReleaseBottomSheet({
       onClick={onClose}
     >
       <div
-        className="animate-in slide-in-from-bottom w-full max-w-md rounded-t-3xl bg-white p-6 pb-12 shadow-2xl duration-300"
+        className="animate-in slide-in-from-bottom max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-6 pb-[max(3rem,env(safe-area-inset-bottom))] shadow-2xl duration-300"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-6 h-1.5 w-12 rounded-full bg-gray-200" />

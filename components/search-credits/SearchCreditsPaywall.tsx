@@ -12,6 +12,7 @@ import { MuzoboxPaymentFrame } from "@/components/payments/MuzoboxPaymentFrame";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { getApiErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import {
   FREE_SEARCHES_PER_IP,
   describeFreeReset,
@@ -74,6 +75,7 @@ export function SearchCreditsPaywall({
   const autoStartAttemptedRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("info");
+  useLockBodyScroll(open);
   const [payUrl, setPayUrl] = useState<string | null>(null);
   const [purchaseRef, setPurchaseRef] = useState<string | null>(null);
   const [emailDraft, setEmailDraft] = useState<string | null>(null);
@@ -405,7 +407,7 @@ export function SearchCreditsPaywall({
         aria-labelledby={titleId}
         onClose={handleClose}
         className={cn(
-          "backdrop:backdrop-blur-xs m-auto overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50",
+          "backdrop:backdrop-blur-xs m-auto max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50",
           checkoutOpen
             ? "w-[min(100vw-0.5rem,28rem)]"
             : "w-[min(100vw-1.5rem,28rem)]",

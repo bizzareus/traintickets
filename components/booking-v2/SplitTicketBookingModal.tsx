@@ -43,6 +43,7 @@ import { BookingPriceBreakdown } from "./BookingPriceBreakdown";
 import { calculatePayableTotal, formatBookingAmount } from "@/lib/bookingPrice";
 import { extract10DigitIndianMobile, isValidEmail } from "@/lib/validation";
 import { formatLegDate, formatTimeAmPm } from "./alternatePathHelpers";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 
 export interface SplitTicketBookingModalProps {
   open: boolean;
@@ -94,6 +95,7 @@ export function SplitTicketBookingModal({
   const formId = useId();
   const detailsEditedRef = useRef(false);
   const [step, setStep] = useState<ModalStep>("passenger_details");
+  useLockBodyScroll(open);
 
   // Step 1: Single passenger details state (booking engine supports 1 passenger)
   const [passengers, setPassengers] = useState<SplitBookingPassenger[]>([
@@ -765,7 +767,7 @@ export function SplitTicketBookingModal({
         </button>
 
         {/* Modal Content */}
-        <div className="space-y-4 overflow-y-auto p-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:space-y-6 sm:p-6">
+        <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain p-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:space-y-6 sm:p-6">
           {/* STEP 1: PASSENGER DETAILS FORM (Image 2 Parity) */}
           {step === "passenger_details" && (
             <form
@@ -1556,7 +1558,7 @@ export function SplitTicketBookingModal({
                       </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto">
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                       {paymentFailed ? (
                         <div className="p-6 text-center">
                           <p

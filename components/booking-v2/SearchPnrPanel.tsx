@@ -22,6 +22,7 @@ import { formatPassengerStatusDisplay } from "@/components/booking-v2/alternateP
 import { PartyPopperConfetti } from "@/components/booking-v2/PartyPopperConfetti";
 import { TrainScheduleBottomSheet } from "@/components/booking-v2/TrainScheduleBottomSheet";
 import { useAlternatePaths } from "@/components/booking-v2/useAlternatePaths";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import { SearchCreditsPaywall } from "@/components/search-credits/SearchCreditsPaywall";
 import { useSearchCredits } from "@/components/search-credits/useSearchCredits";
 import { isAdminUser as checkIsAdminUser } from "@/lib/admin";
@@ -74,6 +75,7 @@ export function SearchPnrPanel({
     () => false,
   );
   const [chartAlertOpen, setChartAlertOpen] = useState(false);
+  useLockBodyScroll(chartAlertOpen);
   const [showCelebration, setShowCelebration] = useState(false);
   const [payment, setPayment] = useState<{
     link: ChartAlertPaymentLink;
@@ -631,7 +633,7 @@ export function SearchPnrPanel({
               alt.altError ||
               (alt.altLoading && alt.altForTrain)) && (
               <div className="mt-6 border-t border-slate-100 pt-6">
-                <div className="relative flex max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm sm:max-h-[600px]">
+                <div className="relative flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm sm:max-h-[600px]">
                   <AlternatePathContent
                     altForTrain={alt.altForTrain}
                     altTrainName={alt.altTrainName}
@@ -669,7 +671,7 @@ export function SearchPnrPanel({
           onClick={() => setChartAlertOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full overflow-y-auto bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-6"
+            className="max-h-[90dvh] w-full touch-pan-y overflow-y-auto overscroll-contain bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="chartAlertTitle"

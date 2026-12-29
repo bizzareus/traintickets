@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import moment from "moment";
 import {
   ArrowRight,
@@ -57,6 +58,7 @@ export function SplitTicketBookingFlow({
   onClose,
 }: SplitTicketBookingFlowProps) {
   const groupId = useId();
+  useLockBodyScroll(true);
   const [choices, setChoices] = useState<LegClassSelections>({});
   const [details, setDetails] = useState<Omit<
     SplitTicketBookingModalProps,
@@ -114,7 +116,7 @@ export function SplitTicketBookingFlow({
 
   return (
     <div
-      className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-2 sm:p-4"
+      className="backdrop-blur-xs fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/60 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${groupId}-title`}
@@ -127,7 +129,7 @@ export function SplitTicketBookingFlow({
       }}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[85vh]"
+        className="flex h-[92dvh] max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:h-auto sm:max-h-[85vh] sm:rounded-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/80 p-4 sm:px-6">
@@ -159,7 +161,7 @@ export function SplitTicketBookingFlow({
           }}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="space-y-4 overflow-y-auto p-4 sm:p-6">
+          <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
             {!isSingleLeg && (
               <p className="text-sm text-slate-600">
                 Select classes for the tickets you wish to book. You can skip
@@ -401,7 +403,7 @@ export function SplitTicketBookingFlow({
         </form>
 
         {/* Trust Strip */}
-        <div className="border-t border-slate-100 bg-slate-50/90 px-3.5 py-2 sm:px-5 sm:py-2.5">
+        <div className="shrink-0 border-t border-slate-100 bg-slate-50/90 px-3.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-2.5">
           <div className="flex items-center justify-center gap-1.5 text-center text-xs font-medium text-slate-600">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>Live seat availability from IRCTC</span>

@@ -94,7 +94,7 @@ export function ContactSignInDialog({
       closedby="any"
       aria-labelledby={titleId}
       onClose={handleClose}
-      className="backdrop:backdrop-blur-xs m-auto w-[min(100vw-1.5rem,24rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50"
+      className="backdrop:backdrop-blur-xs m-auto max-h-[92dvh] w-[min(100vw-1.5rem,24rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50"
     >
       {!open ? null : (
         <form

@@ -15,6 +15,7 @@ import {
 } from "@/lib/analytics/track";
 import { ChartAlertDiscountPrice } from "@/components/payments/ChartAlertDiscountPrice";
 import { MuzoboxPaymentFrame } from "@/components/payments/MuzoboxPaymentFrame";
+import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 
 export interface ChartAlertPaymentModalJourney {
   trainNumber: string;
@@ -178,6 +179,8 @@ export function ChartAlertPaymentModal({
     intentPhase,
   ]);
 
+  useLockBodyScroll(open);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -209,7 +212,7 @@ export function ChartAlertPaymentModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-2xl bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-lg sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
