@@ -18,6 +18,7 @@ import { getBaseUrl } from "@/lib/site-url";
 import { buildTrainSlug } from "@/lib/trainSlug";
 import ChartTimesTable from "./ChartTimesTable";
 import ChartTimeAlertCTA from "./ChartTimeAlertCTA";
+import { ChartTimesFlightOffer } from "./ChartTimesFlightOffer";
 import FindTicketsBar from "./FindTicketsBar";
 
 function normalizeJourneyDate(
@@ -25,6 +26,18 @@ function normalizeJourneyDate(
 ): string | null {
   const v = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 10);
   return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
+/** Tomorrow in IST (YYYY-MM-DD), matching the chart-times ticket CTA. */
+function tomorrowIstYmd(): string {
+  const istNow = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+  );
+  istNow.setDate(istNow.getDate() + 1);
+  const y = istNow.getFullYear();
+  const m = String(istNow.getMonth() + 1).padStart(2, "0");
+  const d = String(istNow.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export const dynamicParams = true;
@@ -251,8 +264,19 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
     })),
   };
 
+  const originStation = data.stations[0];
+  const destinationStation = data.stations[data.stations.length - 1];
+  const flightFrom = originStation?.stationCode ?? data.originStation;
+  const flightTo = destinationStation?.stationCode ?? data.destinationStation;
+  const flightDate = journeyDate ?? tomorrowIstYmd();
+
   return (
-    <>
+    <ChartTimesFlightOffer
+      key={`${flightFrom}-${flightTo}-${flightDate}`}
+      fromCode={flightFrom}
+      toCode={flightTo}
+      date={flightDate}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -430,6 +454,6 @@ export default async function ChartTimesPage({ params, searchParams }: Props) {
           View the {data.trainName} ({data.trainNumber}) schedule →
         </Link>
       </p>
-    </>
+    </ChartTimesFlightOffer>
   );
 }

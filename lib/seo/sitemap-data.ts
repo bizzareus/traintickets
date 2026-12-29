@@ -33,9 +33,8 @@ function parseValidDate(iso?: string): Date | undefined {
 // URL that carries hreflang alternates.
 async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
   // Static core routes.
-  // NOTE: /search and /booking/v2 are intentionally excluded — both are legacy
-  // aliases that permanently redirect to "/", so listing them in the sitemap
-  // would tell Google to index redirect/duplicate URLs.
+  // NOTE: /search is a noindex results page and /booking/v2 redirects to "/",
+  // so neither belongs in the sitemap.
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: url("/chart-times") },
     { url: url("/chart-times/rajdhani-express") },

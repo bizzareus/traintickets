@@ -48,6 +48,21 @@ export function flightOfferAnalyticsProperties(
   };
 }
 
+/**
+ * Insert the flight banner after this many train cards. The slot stays in the
+ * middle third of the list, with `random` choosing the exact offset.
+ */
+export function flightBannerInsertIndex(
+  trainCount: number,
+  random: () => number = Math.random,
+): number {
+  if (trainCount <= 1) return trainCount;
+  const min = Math.max(1, Math.floor(trainCount / 3));
+  const max = Math.min(trainCount - 1, Math.ceil((trainCount * 2) / 3));
+  const t = Math.min(1, Math.max(0, random()));
+  return min + Math.round(t * (max - min));
+}
+
 function isCheapestFlightOffer(value: unknown): value is CheapestFlightOffer {
   if (!value || typeof value !== "object") return false;
   const offer = value as CheapestFlightOffer;

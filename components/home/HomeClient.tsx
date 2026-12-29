@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   Suspense,
   startTransition,
   useCallback,
@@ -44,7 +45,11 @@ import {
 import { TrainSearchSkeleton } from "@/components/home/TrainSearchSkeleton";
 import { FlightCallbackDialog } from "@/components/flights/FlightCallbackDialog";
 import { FlightCheapestBanner } from "@/components/flights/FlightCheapestBanner";
-import { fetchCheapestFlight, type CheapestFlightOffer } from "@/lib/flights";
+import {
+  fetchCheapestFlight,
+  flightBannerInsertIndex,
+  type CheapestFlightOffer,
+} from "@/lib/flights";
 import {
   sortTrainSearchV2,
   extractScanMetaFromResult,
@@ -292,10 +297,12 @@ function BookingV2PageContent({
   lang,
   t,
   featuredGuides = [],
+  autoSearch = false,
 }: {
   lang: string;
   t: HomeStrings;
   featuredGuides?: FeaturedGuide[];
+  autoSearch?: boolean;
 }) {
   const landing = t.landing;
   const chrome = landing.chrome;
@@ -371,6 +378,7 @@ function BookingV2PageContent({
   );
   const [flightDialogOpen, setFlightDialogOpen] = useState(false);
   const flightSearchSeq = useRef(0);
+  const [flightBannerRandom, setFlightBannerRandom] = useState(0.5);
 
   const handleJourneyDateChange = useCallback(
     (ymd: string) => {
@@ -605,6 +613,19 @@ function BookingV2PageContent({
     v2DiscoveredEndToEndTrains,
     v2DiscoveredPartialTrains,
   ]);
+  const flightBannerIndex = flightBannerInsertIndex(
+    displayTrains.length,
+    () => flightBannerRandom,
+  );
+  const flightBannerInList =
+    Boolean(flightOffer) && !searchLoading && displayTrains.length > 0;
+  const flightBanner = flightOffer ? (
+    <FlightCheapestBanner
+      offer={flightOffer}
+      copy={landing.flights}
+      onClick={() => setFlightDialogOpen(true)}
+    />
+  ) : null;
 
   const v2AutoScanTrainNumbers = useMemo(() => {
     // Only trains with cached alternate paths show tickets automatically;
@@ -931,6 +952,7 @@ function BookingV2PageContent({
       classes: [...selectedClasses],
     });
     const flightSeq = ++flightSearchSeq.current;
+    setFlightBannerRandom(Math.random());
     setFlightOffer(null);
     setFlightDialogOpen(false);
     void fetchCheapestFlight(
@@ -1337,6 +1359,31 @@ function BookingV2PageContent({
     }, 0);
     return () => clearTimeout(timer);
   }, [fromSt, toSt, journeyDate, hasSearched, searchLoading, executeSearch]);
+
+  const didAutoSearchRef = useRef(false);
+  useEffect(() => {
+    if (
+      !autoSearch ||
+      didAutoSearchRef.current ||
+      !fromSt ||
+      !toSt ||
+      !journeyDate ||
+      hasSearched ||
+      searchLoading
+    ) {
+      return;
+    }
+    didAutoSearchRef.current = true;
+    void executeSearch();
+  }, [
+    autoSearch,
+    fromSt,
+    toSt,
+    journeyDate,
+    hasSearched,
+    searchLoading,
+    executeSearch,
+  ]);
 
   useEffect(() => {
     if (didResumeActionRef.current || !hasSearched || searchLoading) return;
@@ -1841,13 +1888,6 @@ function BookingV2PageContent({
                 )}
               </div>
 
-              {hasSearched && flightOffer && (
-                <FlightCheapestBanner
-                  offer={flightOffer}
-                  copy={landing.flights}
-                  onClick={() => setFlightDialogOpen(true)}
-                />
-              )}
               {searchError && (
                 <div
                   className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
@@ -1960,6 +2000,12 @@ function BookingV2PageContent({
                   />
                 )}
 
+              {hasSearched &&
+                !searchLoading &&
+                flightBanner &&
+                (!flightBannerInList || !stopFilters.direct) &&
+                flightBanner}
+
               {/* Direct Trains List */}
               {!searchLoading && displayTrains.length > 0 && (
                 <ul
@@ -1969,54 +2015,65 @@ function BookingV2PageContent({
                   role="list"
                   aria-label={chrome.directResults}
                 >
-                  {displayTrains.map((t) => (
-                    <TrainSearchV2Card
-                      key={`v2-${t.trainNumber}`}
-                      train={t}
-                      journeyDate={submittedSearch?.date}
-                      fromCode={submittedSearch?.from.stationCode}
-                      fromName={submittedSearch?.from.stationName}
-                      toCode={submittedSearch?.to.stationCode}
-                      toName={submittedSearch?.to.stationName}
-                      acOnly={acOnly}
-                      selectedClasses={resultClasses}
-                      autoScanEnabled={v2AutoScanTrainNumbers.has(
-                        t.trainNumber,
-                      )}
-                      resumeAction={
-                        resumeCardAction?.trainNumber === t.trainNumber
-                          ? resumeCardAction
-                          : null
-                      }
-                      onResumeHandled={() => setResumeCardAction(null)}
-                      onOpenSchedule={(trainNumber, from, to) => {
-                        setScheduleTrainNumber(trainNumber);
-                        setScheduleHighlightFrom(from ?? "");
-                        setScheduleHighlightTo(to ?? "");
-                        setScheduleModalOpen(true);
-                      }}
-                      onOpenFullResultModal={({
-                        trainNumber,
-                        trainName,
-                        avlClasses,
-                        result,
-                      }) => {
-                        alt.showResult({
+                  {displayTrains.map((t, index) => (
+                    <Fragment key={`v2-${t.trainNumber}`}>
+                      {flightBannerInList &&
+                        flightBanner &&
+                        index === flightBannerIndex && (
+                          <li key="flight-cheapest-banner">{flightBanner}</li>
+                        )}
+                      <TrainSearchV2Card
+                        train={t}
+                        journeyDate={submittedSearch?.date}
+                        fromCode={submittedSearch?.from.stationCode}
+                        fromName={submittedSearch?.from.stationName}
+                        toCode={submittedSearch?.to.stationCode}
+                        toName={submittedSearch?.to.stationName}
+                        acOnly={acOnly}
+                        selectedClasses={resultClasses}
+                        autoScanEnabled={v2AutoScanTrainNumbers.has(
+                          t.trainNumber,
+                        )}
+                        resumeAction={
+                          resumeCardAction?.trainNumber === t.trainNumber
+                            ? resumeCardAction
+                            : null
+                        }
+                        onResumeHandled={() => setResumeCardAction(null)}
+                        onOpenSchedule={(trainNumber, from, to) => {
+                          setScheduleTrainNumber(trainNumber);
+                          setScheduleHighlightFrom(from ?? "");
+                          setScheduleHighlightTo(to ?? "");
+                          setScheduleModalOpen(true);
+                        }}
+                        onOpenFullResultModal={({
                           trainNumber,
                           trainName,
                           avlClasses,
                           result,
-                          from: submittedSearch?.from.stationCode,
-                          to: submittedSearch?.to.stationCode,
-                          date: submittedSearch?.date,
-                        });
-                      }}
-                      onSeatsDiscovered={handleV2SeatsDiscovered}
-                      onScanStart={handleV2ScanStart}
-                      onScanComplete={handleV2ScanComplete}
-                      copy={landing.card}
-                    />
+                        }) => {
+                          alt.showResult({
+                            trainNumber,
+                            trainName,
+                            avlClasses,
+                            result,
+                            from: submittedSearch?.from.stationCode,
+                            to: submittedSearch?.to.stationCode,
+                            date: submittedSearch?.date,
+                          });
+                        }}
+                        onSeatsDiscovered={handleV2SeatsDiscovered}
+                        onScanStart={handleV2ScanStart}
+                        onScanComplete={handleV2ScanComplete}
+                        copy={landing.card}
+                      />
+                    </Fragment>
                   ))}
+                  {flightBannerInList &&
+                    flightBanner &&
+                    flightBannerIndex >= displayTrains.length && (
+                      <li key="flight-cheapest-banner">{flightBanner}</li>
+                    )}
                 </ul>
               )}
 
@@ -2382,12 +2439,19 @@ export function HomeClient({
   lang,
   t,
   featuredGuides = [],
+  autoSearch = false,
 }: {
   lang: string;
   t: HomeStrings;
   featuredGuides?: FeaturedGuide[];
+  autoSearch?: boolean;
 }) {
   return (
-    <BookingV2PageContent lang={lang} t={t} featuredGuides={featuredGuides} />
+    <BookingV2PageContent
+      lang={lang}
+      t={t}
+      featuredGuides={featuredGuides}
+      autoSearch={autoSearch}
+    />
   );
 }

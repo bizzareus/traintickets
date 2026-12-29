@@ -15,6 +15,7 @@ type FlightCheapestBannerProps = {
   offer: CheapestFlightOffer;
   copy: HomeFlightCopy;
   onClick: () => void;
+  variant?: "inline" | "sidebar";
 };
 
 function stopLabel(stops: number, copy: HomeFlightCopy): string {
@@ -52,7 +53,9 @@ export function FlightCheapestBanner({
   offer,
   copy,
   onClick,
+  variant = "inline",
 }: FlightCheapestBannerProps) {
+  const sidebar = variant === "sidebar";
   const flights = offer.flightNumbers.join(", ");
   const fare = `₹${offer.fare.toLocaleString("en-IN")}`;
   const times = `${offer.departureTime} → ${offer.arrivalTime}`;
@@ -105,43 +108,92 @@ export function FlightCheapestBanner({
   return (
     <div
       ref={bannerRef}
-      className="shadow-xs mb-4 flex w-full flex-col gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-3"
+      className="relative my-1 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-sky-700 text-white shadow-lg ring-1 ring-indigo-950/20"
     >
-      <div className="flex min-w-0 items-start gap-2 sm:items-center sm:gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700 sm:mt-0 sm:h-9 sm:w-9">
-          <Plane className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-sky-700">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-14 right-20 h-32 w-32 rounded-full bg-sky-300/20"
+      />
+      <div
+        className={
+          sidebar
+            ? "relative flex flex-col"
+            : "relative flex flex-col sm:flex-row sm:items-stretch"
+        }
+      >
+        <div
+          className={
+            sidebar
+              ? "flex min-w-0 flex-1 items-start gap-3 px-4 py-4"
+              : "flex min-w-0 flex-1 items-start gap-3 px-4 py-3.5 sm:items-center sm:px-5 sm:py-4"
+          }
+        >
+          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-amber-300 ring-1 ring-white/20 sm:mt-0">
+            <Plane className="h-5 w-5 -rotate-12" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">
               {copy.bannerTitle}
             </p>
-            <p className="shrink-0 text-base font-extrabold leading-none text-slate-900 sm:hidden">
-              {fare}
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-sm font-semibold text-white sm:text-base">
+                {offer.carrier} {flights}
+              </span>
+              <span className="text-sm font-semibold text-sky-100">
+                {times}
+              </span>
             </p>
+            <p className="mt-1 text-xs leading-snug text-indigo-100">{meta}</p>
           </div>
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-sm font-semibold text-slate-900">
-              {offer.carrier} {flights}
-            </span>
-            <span className="text-sm font-semibold text-slate-800">
-              {times}
-            </span>
-          </p>
-          <p className="mt-0.5 text-xs leading-snug text-slate-600">{meta}</p>
         </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
-        <p className="hidden text-lg font-extrabold leading-none text-slate-900 sm:block">
-          {fare}
-        </p>
-        <button
-          type="button"
-          onClick={handleBook}
-          className="inline-flex min-h-[38px] w-full shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-700 sm:w-auto sm:px-4 sm:text-sm"
+        <div
+          className={
+            sidebar
+              ? "relative flex flex-col items-stretch gap-3 border-t border-dashed border-white/30 px-4 py-4"
+              : "relative flex items-center justify-between gap-3 border-t border-dashed border-white/30 px-4 py-3 sm:w-48 sm:flex-col sm:items-stretch sm:justify-center sm:border-l sm:border-t-0 sm:px-5"
+          }
         >
-          {copy.requestBooking}
-        </button>
+          <span
+            aria-hidden="true"
+            className={
+              sidebar
+                ? "absolute -left-2 -top-2 h-4 w-4 rounded-full bg-slate-50"
+                : "absolute -left-2 -top-2 h-4 w-4 rounded-full bg-slate-50 sm:-top-2 sm:left-[-0.5rem]"
+            }
+          />
+          <span
+            aria-hidden="true"
+            className={
+              sidebar
+                ? "absolute -right-2 -top-2 h-4 w-4 rounded-full bg-slate-50"
+                : "sm:-right-auto absolute -right-2 -top-2 h-4 w-4 rounded-full bg-slate-50 sm:-bottom-2 sm:left-[-0.5rem] sm:top-auto"
+            }
+          />
+          <p
+            className={
+              sidebar
+                ? "text-2xl font-extrabold tracking-tight text-white"
+                : "text-xl font-extrabold tracking-tight text-white sm:text-right sm:text-2xl"
+            }
+          >
+            {fare}
+          </p>
+          <button
+            type="button"
+            onClick={handleBook}
+            className={
+              sidebar
+                ? "inline-flex min-h-[38px] w-full shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-indigo-950 shadow-sm transition-colors hover:bg-amber-300"
+                : "inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-indigo-950 shadow-sm transition-colors hover:bg-amber-300 sm:w-full sm:px-4 sm:text-sm"
+            }
+          >
+            {copy.requestBooking}
+          </button>
+        </div>
       </div>
     </div>
   );

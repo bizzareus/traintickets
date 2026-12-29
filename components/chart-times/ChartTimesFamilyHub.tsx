@@ -74,7 +74,7 @@ export function ChartTimesFamilyHub({
   const faqJsonLd = buildFaqPageJsonLd(faqs);
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-3xl lg:max-w-4xl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }}
@@ -209,6 +209,6 @@ export function ChartTimesFamilyHub({
         </Link>
         .
       </p>
-    </>
+    </div>
   );
 }

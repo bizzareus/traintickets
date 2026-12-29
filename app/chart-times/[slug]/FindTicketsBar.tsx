@@ -27,9 +27,9 @@ function tomorrowIstYmd(): string {
 /**
  * Scroll-triggered promo popup shown on every chart-times train page:
  * "Find Confirmed Tickets in {train name}" + a Find Tickets CTA that
- * redirects to the search page with the train's origin/destination
- * prefilled and the next date preselected (the homepage auto-runs a
- * search when from+to+date query params are present).
+ * opens /search with the train's origin/destination prefilled and the
+ * next date preselected. The search page auto-runs when those params
+ * are present.
  *
  * Mobile renders as a bottom sheet, desktop as a centered modal. Appears
  * once the user scrolls a bit; dismissal persists for the tab session.
@@ -79,7 +79,6 @@ export default function FindTicketsBar({
     [journeyDate],
   );
 
-  // Performance Optimization: Direct link to "/" instead of "/search" eliminates unnecessary 308 redirect roundtrip.
   const href = useMemo(() => {
     const qs = new URLSearchParams({
       from: fromCode,
@@ -88,7 +87,7 @@ export default function FindTicketsBar({
       toName,
       date: resolvedDate,
     });
-    return `/?${qs.toString()}`;
+    return `/search?${qs.toString()}`;
   }, [fromCode, toCode, fromName, toName, resolvedDate]);
 
   if (!visible) return null;

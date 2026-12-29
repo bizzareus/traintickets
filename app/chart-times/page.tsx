@@ -69,7 +69,7 @@ export default function ChartTimesIndexPage() {
   };
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-3xl lg:max-w-4xl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -214,6 +214,6 @@ export default function ChartTimesIndexPage() {
           .
         </p>
       </section>
-    </>
+    </div>
   );
 }
