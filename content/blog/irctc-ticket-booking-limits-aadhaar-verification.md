@@ -1,8 +1,8 @@
 ---
-title: "How Many Tickets Can Be Booked in IRCTC: Month, Day & Tatkal"
-description: "IRCTC ticket booking limits per month, day, PNR & Tatkal explained (2026). Avoid the hidden Ticket #13 Aadhaar block, quota burn traps, and session logouts."
+title: "How Many Tickets Can Be Booked in IRCTC: 12 vs 24 & 6/Day"
+description: "Book up to 12 tickets/month on unverified IRCTC accounts or 24/month with Aadhaar, plus 6 tickets/day (max 2 Tatkal) and 6 passengers/PNR. Check 2026 rules."
 date: "2026-06-22"
-updated: "2026-12-04"
+updated: "2026-12-29"
 tags:
   - train booking
   - irctc
