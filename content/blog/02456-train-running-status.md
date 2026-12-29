@@ -2,7 +2,7 @@
 title: "02456 Train Running Status: Live Time, Route & Delay Guide"
 description: "Check 02456 NDLS CNB SF Special live running status via NTES or 139 SMS. See New Delhi to Kanpur timings (07:45 to 13:15), running days, halts & delay trends."
 date: "2026-12-31"
-updated: "2026-12-31"
+updated: "2026-12-28"
 tags:
   - train booking
   - irctc
@@ -14,7 +14,7 @@ tags:
 
 ## TL;DR
 
-**Train 02456 (NDLS CNB SF SPL)** is a Northern Railway Superfast Special running **four days a week (Monday, Wednesday, Friday, and Saturday)** from **New Delhi (`NDLS`) at 07:45 IST** to **Kanpur Central (`CNB`) at 13:15 IST**, covering ~441 km in **5 hours 30 minutes** via **Aligarh Jn (`ALJN`)** and **Etawah (`ETW`)**. Check live delays via **NTES Spot Your Train** or by texting `SPOT 02456` to **139**. Because it departs before 14:00, its first chart prepares the previous evening around **20:00 to 21:00 IST**, releasing empty berths at **10% off under `CURR_AVBL`**.
+**Train 02456 (NDLS CNB SF SPL)** is a Northern Railway Superfast Special running **four days a week (Monday, Wednesday, Friday, and Saturday)** from **New Delhi (`NDLS`) at 07:45 IST** to **Kanpur Central (`CNB`) at 13:15 IST**, covering ~441 km in **5 hours 30 minutes** via **Aligarh Jn (`ALJN`)** and **Etawah (`ETW`)**. Check live delays via **NTES Spot Your Train** or by texting `SPOT 02456` to **139**. Because it departs before 14:00, its first chart prepares the previous evening at **21:00 IST (9:00 PM)**, releasing empty berths at **10% off under `CURR_AVBL`**.
 
 > ### Need Confirmed Delhi to Kanpur Seats Today?
 >
@@ -98,15 +98,15 @@ Many `0xxxx` Special Trains carry **Special Fares** (higher than regular Mail/Ex
 
 ## When Does the 02456 Reservation Chart Prepare and Can You Get `CURR_AVBL` Seats?
 
-**Because Train 02456 departs New Delhi at 07:45 IST (before 14:00), its first reservation chart finalizes the previous evening between 20:00 and 21:00 IST. Any unallocated VIP or quota berths immediately enter `CURR_AVBL` at a 10% base fare discount until the final chart locks 30 to 45 minutes prior.**
+**Because Train 02456 departs New Delhi at 07:45 IST (before 14:00), its first reservation chart finalizes the previous evening at 21:00 IST (9:00 PM). Any unallocated VIP or quota berths immediately enter `CURR_AVBL` at a 10% base fare discount until the final chart locks 30 to 45 minutes prior.**
 
-Early-morning departures catch many passengers off guard. People waiting until 04:00 AM on the morning of travel miss the best post-chart vacancies because the first chart already dropped at **~20:00 to 21:00 IST the night before**.
+Early-morning departures catch many passengers off guard. People waiting until 04:00 AM on the morning of travel miss the best post-chart vacancies because the first chart already dropped at **21:00 IST the night before**.
 
 Follow this evening-before booking timeline when `02456` shows Waitlist:
 
-1. **Check Chart Release at 20:30 IST:** Open IRCTC or [Chart Vacancy](/chart-vacancy) the evening before departure to catch `CURR_AVBL` seats at **10% off base fare** with zero Tatkal surcharge.
+1. **Check Chart Release at 21:00 IST:** Open IRCTC or [Chart Vacancy](/chart-vacancy) the evening before departure to catch `CURR_AVBL` seats at **10% off base fare** with zero Tatkal surcharge.
 2. **Watch Night Maintenance:** Remember IRCTC shuts down daily from **11:45 PM to 12:20 AM IST (23:45 to 00:20)** for 35 minutes of server maintenance, blocking all bookings and PNR checks.
-3. **Know Account Limits:** Unverified IRCTC accounts get **12 tickets/month**, while Aadhaar-verified accounts get **24 tickets/month** (with at least one passenger Aadhaar-authenticated on tickets 13 to 24), capped at **6 tickets/day** and **2 Tatkal PNRs/day** with mandatory Aadhaar OTP during the first 30 minutes of Tatkal.
+3. **Know Account Limits:** Unverified IRCTC accounts get **12 tickets/month**, while Aadhaar-verified accounts get **24 tickets/month** (with at least one passenger Aadhaar-authenticated on tickets 13 to 24), capped at **6 tickets/day** and **2 Tatkal PNRs/day** with mandatory Aadhaar OTP for online Tatkal (and a 30-minute opening agent blackout).
 4. **Never Board on Auto-Cancelled E-Tickets:** If your online e-ticket stays `WL` after the final chart locks (~07:00 to 07:15 IST), IRCTC automatically cancels and refunds it; boarding anyway triggers the **₹500 Section 138 fine**.
 
 Read our [IRCTC Current Availability (`CURR_AVBL`) guide](/blog/irctc-current-availability-explained) for exact cancellation rules on discounted post-chart tickets.
@@ -149,11 +149,11 @@ The return pair is Train `02455` (Kanpur Central to New Delhi Superfast Special)
 
 ### When is the reservation chart prepared for 02456?
 
-Because 02456 departs New Delhi at 07:45 IST (before 14:00), its first reservation chart is prepared the previous evening around 20:00 to 21:00 IST. The second and final chart closes 30 to 45 minutes before departure.
+Because 02456 departs New Delhi at 07:45 IST (before 14:00), its first reservation chart is prepared the previous evening at 21:00 IST (9:00 PM). The second and final chart closes 30 to 45 minutes before departure.
 
 ### Can I book a Current Available ticket on 02456 after charting?
 
-Yes, if unallocated berths remain after the first evening chart prepares (~20:00–21:00 IST), IRCTC releases them as `CURR_AVBL` at a 10% base fare discount. Current booking stays open online and at PRS counters until roughly 30 minutes before departure.
+Yes, if unallocated berths remain after the first evening chart prepares (21:00 IST), IRCTC releases them as `CURR_AVBL` at a 10% base fare discount. Current booking stays open online and at PRS counters until roughly 30 minutes before departure.
 
 ### Can I board 02456 Sleeper coach with a general ticket or waitlisted e-ticket?
 
@@ -167,4 +167,4 @@ If NTES confirms Train 02456 is running 3 hours or more late at your boarding st
 
 ## Bottom line
 
-Track **02456 train running status** on **NTES Spot Your Train** or via `SPOT 02456` SMS to **139** before heading to New Delhi, Aligarh, or Etawah, especially during winter fog when delays often reach 30 to 75 minutes. If `02456` is full or skips your travel day, check **10% off `CURR_AVBL` seats** after the **20:00–21:00 IST** evening chart on [Chart Vacancy](/chart-vacancy), verify [Chart Times](/chart-times), or find same-train confirmed split legs via [LastBerth Smart Seats](/?from=NDLS&to=CNB&fromName=New%20Delhi&toName=Kanpur%20Central&src=blog_02456_running_status).
+Track **02456 train running status** on **NTES Spot Your Train** or via `SPOT 02456` SMS to **139** before heading to New Delhi, Aligarh, or Etawah, especially during winter fog when delays often reach 30 to 75 minutes. If `02456` is full or skips your travel day, check **10% off `CURR_AVBL` seats** after the **21:00 IST** evening chart on [Chart Vacancy](/chart-vacancy), verify [Chart Times](/chart-times), or find same-train confirmed split legs via [LastBerth Smart Seats](/?from=NDLS&to=CNB&fromName=New%20Delhi&toName=Kanpur%20Central&src=blog_02456_running_status).

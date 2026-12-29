@@ -2,7 +2,7 @@
 title: "IRCTC App vs Website for Tatkal: Faster Option & Rules 2026"
 description: "IRCTC Rail Connect app vs website for 10 AM AC and 11 AM Sleeper Tatkal: biometric login, Aadhaar OTP delays, UPI speed, 11:45 PM blackout & split-seat backups."
 date: "2026-06-14"
-updated: "2026-12-23"
+updated: "2026-12-28"
 tags:
   - tatkal booking
   - irctc app
@@ -13,7 +13,7 @@ tags:
 
 ## TL;DR
 
-**The IRCTC Rail Connect mobile app is consistently faster and more reliable than the desktop website during the 10:00 AM AC and 11:00 AM Sleeper Tatkal rush.** Biometric fingerprint login, lighter API payloads, shorter captchas, and direct app-to-app UPI switching cut 15 to 30 seconds off checkout compared to browser sessions. Remember that mandatory **Aadhaar OTP authentication** applies during the first 30 minutes of Tatkal windows, and daily maintenance shuts IRCTC down from **11:45 PM to 12:20 AM IST**.
+**The IRCTC Rail Connect mobile app is consistently faster and more reliable than the desktop website during the 10:00 AM AC and 11:00 AM Sleeper Tatkal rush.** Biometric fingerprint login, lighter API payloads, shorter captchas, and direct app-to-app UPI switching cut 15 to 30 seconds off checkout compared to browser sessions. Remember that mandatory **Aadhaar OTP authentication** applies to online Tatkal bookings (while authorized agents are barred during the first 30 minutes), and daily maintenance shuts IRCTC down from **11:45 PM to 12:20 AM IST**.
 
 > ### Need Confirmed Seats When Tatkal Sells Out in Seconds?
 >
@@ -106,7 +106,7 @@ If your home Wi-Fi drops packets at 10:00 AM, a phone lets you switch instantly 
 
 ## How Does Mandatory Aadhaar OTP Verification Affect Tatkal Speed?
 
-**Mandatory Aadhaar OTP authentication applies during the first 30 minutes of AC and Sleeper Tatkal windows (10:00 to 10:30 AM and 11:00 to 11:30 AM) to block automated scalping bots. Waiting for the UIDAI SMS verification OTP adds 10 to 30 seconds to checkout, making pre-saved Master List entries essential.**
+**Mandatory Aadhaar OTP authentication applies to online AC and Sleeper Tatkal bookings, while authorized agents are barred during the first 30 minutes (10:00 to 10:30 AM and 11:00 to 11:30 AM) to block automated scalping bots. Waiting for the UIDAI SMS verification OTP adds 10 to 30 seconds to checkout, making pre-saved Master List entries essential.**
 
 Enforced since **July 15, 2025** across online and counter Tatkal bookings, this rule levels the playing field for genuine travelers. Keep the Aadhaar-registered mobile number switched on with strong signal beside you before 10:00 AM, and confirm your account verification status under [IRCTC Monthly Booking Limits & Aadhaar Rules](/blog/irctc-ticket-booking-limits-aadhaar-verification).
 
@@ -119,7 +119,7 @@ Enforced since **July 15, 2025** across online and counter Tatkal bookings, this
 Because **TQWL** tickets skip `RAC` and rarely confirm (confirmed Tatkal tickets get zero voluntary refund), try these alternatives immediately:
 
 1. **Same-Train Split Berths:** Check [Smart Seats](/) to combine two confirmed intermediate legs on the same train.
-2. **Post-Charting `CURR_AVBL`:** First charts finalize **~8 to 10 hours before departure** (around **20:00 to 21:00 IST** the prior evening for pre-14:00 trains), releasing unallocated quota seats at **10% off** until the second chart (~30 minutes prior).
+2. **Post-Charting `CURR_AVBL`:** First charts finalize **~8 hours before departure** (at **21:00 IST** the prior evening for pre-14:00 trains), releasing unallocated quota seats at **10% off** until the second chart (~30 minutes prior).
 3. **Live Coach Map:** Track station chart windows on [Chart Times](/chart-times) and inspect remaining empty seats on [Chart Vacancy](/chart-vacancy).
 
 > **Don't risk a ₹500 penalty:** Under Section 138 (Jan Vishwas Act 2026), auto-cancelled waitlisted e-tickets cannot be used to board reserved Sleeper or AC coaches.
@@ -158,7 +158,7 @@ No. The **RailOne** super app (which replaced UTSonMobile in March 2026) handles
 
 ### Does Aadhaar OTP verification apply to both Tatkal and Premium Tatkal?
 
-Yes. Aadhaar authentication and OTP checks apply to both Tatkal and Premium Tatkal bookings during the opening 30-minute rush windows, capped at 4 passengers per PNR and 2 Tatkal PNRs per user ID per day.
+Yes. Aadhaar authentication and OTP checks apply to online Tatkal and Premium Tatkal bookings (while authorized agents are barred during the opening 30-minute windows), capped at 4 passengers per PNR and 2 Tatkal PNRs per user ID per day.
 
 ---
 

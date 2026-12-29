@@ -2,7 +2,7 @@
 title: "Amrit Bharat Express: Fares, Routes, Tatkal & Rules (2026)"
 description: "Does Amrit Bharat Express have Tatkal, AC coaches, or RAC? Check 2026 Sleeper & 2S fares, 72h/8h cancellation rules, routes, and chart timings before booking."
 date: "2026-07-02"
-updated: "2026-12-22"
+updated: "2026-12-28"
 tags:
   - train booking
   - irctc
@@ -107,7 +107,7 @@ Check live schedules and station-by-station charting patterns across the full fl
 
 ## When Is the Reservation Chart Prepared and How Can You Get Last-Minute Seats?
 
-**The first reservation chart for Amrit Bharat Express is finalized ~8 hours prior to origin departure (or 20:00–21:00 IST the previous evening for trains departing before 14:00). Once charting finishes, unallocated berths open under Current Availability (CURR_AVBL) at a 10% base fare discount until 30 minutes before departure.**
+**The first reservation chart for Amrit Bharat Express is finalized ~8 hours prior to origin departure (or 21:00 IST (9:00 PM) the previous evening for trains departing before 14:00). Once charting finishes, unallocated berths open under Current Availability (CURR_AVBL) at a 10% base fare discount until 30 minutes before departure.**
 
 > **Don't leave your seat to chance:** Check historical charting patterns for your train on [Chart Times](/chart-times) or spot live vacant berths released after chart preparation on [Chart Vacancy](/chart-vacancy).
 
@@ -115,7 +115,7 @@ Since Amrit Bharat Express has no Tatkal window, use these four tactics when dir
 
 1. **Snag Post-Chart `CURR_AVBL` Seats:** A **current available ticket** is a 100% confirmed seat with an assigned coach and berth number. Check IRCTC right after the 8-hour chart drops, avoiding the daily **11:45 PM to 12:20 AM IST** IRCTC server maintenance blackout.
 2. **Book Split Legs on the Same Train:** If `DBG` to `ANVT` shows waitlisted, empty seats often sit between `DBG` and `GKP` (Coach S3) plus `GKP` and `ANVT` (Coach S5). Run your route through [LastBerth Smart Seats](/) to discover confirmed split tickets on the same train.
-3. **Use Origin Quota with Boarding Change:** If an intermediate station shows `RLWL` or `PQWL`, search from the originating terminal (`GNWL`) and update your boarding station online at least 24 hours before departure (or up to final charting per current rules).
+3. **Use Origin Quota with Boarding Change:** If an intermediate station shows `RLWL` or `PQWL`, search from the originating terminal (`GNWL`) and update your boarding station online up to the preparation of the second reservation chart (~30 minutes before departure).
 4. **Monitor Unreserved (`GS`) via RailOne:** If all reserved `SL` and `2S` berths are full, buy a paperless unreserved General ticket for `GS` coaches via the **RailOne** super app (which replaced UTSonMobile in March 2026 and offers a **3% discount on digital payments**).
 
 ---
@@ -148,7 +148,7 @@ No. Bedrolls, sheets, and pillows are not provided or included in the ticket far
 
 ### What time is the chart prepared for Amrit Bharat Express?
 
-The first reservation chart is prepared roughly 8 hours before departure from the originating station (or around 20:00–21:00 IST the previous evening for trains leaving before 14:00). The second final chart prepares 30–45 minutes before departure.
+The first reservation chart is prepared roughly 8 hours before departure from the originating station (or at 21:00 IST (9:00 PM) the previous evening for trains leaving before 14:00). The second final chart prepares 30–45 minutes before departure.
 
 ### Are new Bhuj to Bihar and West Bengal Amrit Bharat trains running yet?
 

@@ -2,7 +2,7 @@
 title: "KSR Bengaluru–Ernakulam Vande Bharat (26651/26652): Guide"
 description: "Ernakulam–KSR Bengaluru Vande Bharat (26651/26652) timetable, 9 stops, CC/EC fares, IRCTC menu, Wed off-day, charting & SBC vs SMVB terminal tips."
 date: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-28"
 tags:
   - train booking
   - irctc
@@ -85,7 +85,7 @@ Base rail fares, reservation fees, superfast surcharges, and 5% GST apply across
 
 ## When Are the Reservation Charts Prepared and How Do Tatkal and `CURR_AVBL` Work?
 
-**For early-morning Train 26651 (05:10 from SBC), the first reservation chart prepares the previous evening around 20:22 to 21:00 IST. For afternoon Train 26652 (14:20 from ERS), the first chart prepares the same morning around 04:25 to 06:20 IST. Tatkal opens at 10:00 AM IST one day ahead.**
+**For early-morning Train 26651 (05:10 from SBC), the first reservation chart prepares the previous evening at 21:00 IST (9:00 PM). For afternoon Train 26652 (14:20 from ERS), the first chart prepares the same morning around 06:20 IST (~8 hours before departure). Tatkal opens at 10:00 AM IST one day ahead.**
 
 Keep these crucial booking and boarding rules in mind:
 
@@ -108,7 +108,7 @@ Train `26651/26652` departs from and terminates at **KSR Bengaluru City (`SBC`)*
 
 ### What time is the first chart prepared for 26651 and 26652?
 
-Because `26651` departs `SBC` at `05:10` (before `14:00`), its first chart is finalized the **previous evening around 20:22–21:00 IST**. For `26652` (`14:20` from `ERS`), the first chart is prepared the **same morning around 04:25–06:20 IST**.
+Because `26651` departs `SBC` at `05:10` (before `14:00`), its first chart is finalized the **previous evening at 21:00 IST (9:00 PM)**. For `26652` (`14:20` from `ERS`), the first chart is prepared the **same morning around 06:20 IST** (~8 hours prior).
 
 ### Is food mandatory on the Ernakulam–Bengaluru Vande Bharat Express?
 

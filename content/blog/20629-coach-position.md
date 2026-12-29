@@ -2,7 +2,7 @@
 title: "20629 Coach Position: Sabari SF Express Layout & Guide"
 description: "Check 20629 Sabari Superfast Express coach position from engine (H1, A1-A2, B1-B4, S1-S8, PC), LHB layout, rake reversal alerts, and Secunderabad-TVC timings."
 date: "2026-12-29"
-updated: "2026-12-29"
+updated: "2026-12-28"
 tags:
   - train booking
   - irctc
@@ -120,7 +120,7 @@ Notice how **Coimbatore (`CBE`)** and **Ernakulam Town (`ERN`)** (`ERN`, not Ern
 Keep three booking safeguards in mind before trying for last-minute seats on Sabari Express:
 
 - **Watch the Night Blackout:** IRCTC shuts down reservations, cancellations, and PNR checks daily from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**. Complete overnight `CBE` or `RU` bookings before `23:40`.
-- **Know Your Account Caps:** Unverified IRCTC profiles are limited to **12 tickets per month**, while Aadhaar-verified accounts can book up to **24 tickets per month** (with at least one Aadhaar-authenticated passenger on tickets 13 to 24), plus **6 tickets/day** and **2 Tatkal PNRs/day** (with mandatory Aadhaar OTP during the first 30 minutes of Tatkal).
+- **Know Your Account Caps:** Unverified IRCTC profiles are limited to **12 tickets per month**, while Aadhaar-verified accounts can book up to **24 tickets per month** (with at least one Aadhaar-authenticated passenger on tickets 13 to 24), plus **6 tickets/day** and **2 Tatkal PNRs/day** (with mandatory Aadhaar OTP for online Tatkal and a 30-minute opening agent blackout).
 - **Use Same-Train Split Legs:** Heavy boarding turnover at **Vijayawada/Guntur**, **Tirupati/Katpadi**, and **Coimbatore/Ernakulam** frequently leaves segments open even when end-to-end `SC`–`TVC` seats read `REGRET`. Pair two confirmed legs on `20629` using [Smart Seats](/) or compare return options on [20630 Sabari Express Chart Times](/chart-times/20630-sabari-sf-expres-chart-times).
 
 ---
