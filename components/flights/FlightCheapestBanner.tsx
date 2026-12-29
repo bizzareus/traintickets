@@ -10,6 +10,7 @@ import {
   type CheapestFlightOffer,
 } from "@/lib/flights";
 import type { HomeFlightCopy } from "@/lib/home/home-landing-types";
+import { cn } from "@/lib/utils";
 
 type FlightCheapestBannerProps = {
   offer: CheapestFlightOffer;
@@ -108,88 +109,61 @@ export function FlightCheapestBanner({
   return (
     <div
       ref={bannerRef}
-      className="relative my-1 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-sky-700 text-white shadow-lg ring-1 ring-indigo-950/20"
+      className="w-full overflow-hidden rounded-xl border border-blue-200/80 bg-gradient-to-br from-sky-50/80 via-white to-blue-50/50 text-slate-900 shadow-sm transition-colors hover:border-blue-300/90"
     >
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-14 right-20 h-32 w-32 rounded-full bg-sky-300/20"
-      />
-      <div
-        className={
-          sidebar
-            ? "relative flex flex-col"
-            : "relative flex flex-col sm:flex-row sm:items-stretch"
-        }
+        className={cn(
+          "flex flex-col",
+          !sidebar && "sm:flex-row sm:items-stretch",
+        )}
       >
         <div
-          className={
-            sidebar
-              ? "flex min-w-0 flex-1 items-start gap-3 px-4 py-4"
-              : "flex min-w-0 flex-1 items-start gap-3 px-4 py-3.5 sm:items-center sm:px-5 sm:py-4"
-          }
+          className={cn(
+            "flex min-w-0 flex-1 items-start gap-3 px-4 py-3.5",
+            !sidebar && "sm:items-center",
+          )}
         >
-          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-amber-300 ring-1 ring-white/20 sm:mt-0">
-            <Plane className="h-5 w-5 -rotate-12" aria-hidden="true" />
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100/80 text-blue-700 ring-1 ring-inset ring-blue-200/70 sm:mt-0">
+            <Plane className="h-4 w-4 -rotate-12" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
               {copy.bannerTitle}
             </p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-sm font-semibold text-white sm:text-base">
+            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-sm font-semibold text-slate-900 sm:text-[15px]">
                 {offer.carrier} {flights}
               </span>
-              <span className="text-sm font-semibold text-sky-100">
+              <span className="text-sm font-semibold tabular-nums text-slate-700">
                 {times}
               </span>
             </p>
-            <p className="mt-1 text-xs leading-snug text-indigo-100">{meta}</p>
+            <p className="mt-0.5 text-xs leading-snug text-slate-500">{meta}</p>
           </div>
         </div>
         <div
-          className={
+          className={cn(
+            "flex items-center justify-between gap-3 border-t border-dashed border-blue-200/80 bg-blue-50/35 px-4 py-3",
             sidebar
-              ? "relative flex flex-col items-stretch gap-3 border-t border-dashed border-white/30 px-4 py-4"
-              : "relative flex items-center justify-between gap-3 border-t border-dashed border-white/30 px-4 py-3 sm:w-48 sm:flex-col sm:items-stretch sm:justify-center sm:border-l sm:border-t-0 sm:px-5"
-          }
+              ? "flex-col items-stretch py-3.5"
+              : "sm:w-44 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:px-4",
+          )}
         >
-          <span
-            aria-hidden="true"
-            className={
-              sidebar
-                ? "absolute -left-2 -top-2 h-4 w-4 rounded-full bg-slate-50"
-                : "absolute -left-2 -top-2 h-4 w-4 rounded-full bg-slate-50 sm:-top-2 sm:left-[-0.5rem]"
-            }
-          />
-          <span
-            aria-hidden="true"
-            className={
-              sidebar
-                ? "absolute -right-2 -top-2 h-4 w-4 rounded-full bg-slate-50"
-                : "sm:-right-auto absolute -right-2 -top-2 h-4 w-4 rounded-full bg-slate-50 sm:-bottom-2 sm:left-[-0.5rem] sm:top-auto"
-            }
-          />
           <p
-            className={
-              sidebar
-                ? "text-2xl font-extrabold tracking-tight text-white"
-                : "text-xl font-extrabold tracking-tight text-white sm:text-right sm:text-2xl"
-            }
+            className={cn(
+              "text-lg font-extrabold tabular-nums tracking-tight text-slate-900",
+              sidebar ? "text-xl" : "sm:text-right sm:text-xl",
+            )}
           >
             {fare}
           </p>
           <button
             type="button"
             onClick={handleBook}
-            className={
-              sidebar
-                ? "inline-flex min-h-[38px] w-full shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-indigo-950 shadow-sm transition-colors hover:bg-amber-300"
-                : "inline-flex min-h-[38px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-indigo-950 shadow-sm transition-colors hover:bg-amber-300 sm:w-full sm:px-4 sm:text-sm"
-            }
+            className={cn(
+              "inline-flex min-h-[36px] shrink-0 touch-manipulation items-center justify-center whitespace-nowrap rounded-lg border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 shadow-sm transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white",
+              sidebar ? "w-full text-sm" : "sm:w-full",
+            )}
           >
             {copy.requestBooking}
           </button>
