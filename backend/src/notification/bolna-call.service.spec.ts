@@ -13,7 +13,11 @@ describe('BolnaCallService', () => {
     train_number: '12301',
     journey_date: 'Thu, 24th December',
     boarding_station: 'New Delhi',
+    destination_station: 'Howrah',
     travel_class: '3A',
+    chart_label: 'first chart',
+    coach_details: 'B1 berth 21 lower',
+    berth_count: '4 Seats',
   };
 
   const mockPost = jest.fn<
@@ -48,6 +52,14 @@ describe('BolnaCallService', () => {
         recipient_phone_number: '+919876543210',
         from_phone_number: DEFAULT_BOLNA_FROM_PHONE,
         user_data: userData,
+        retry_config: {
+          enabled: true,
+          max_retries: 1,
+          retry_on_statuses: ['no-answer', 'busy', 'failed'],
+          retry_on_voicemail: false,
+          retry_intervals_minutes: [15],
+          prioritize_retries: true,
+        },
       },
       {
         headers: {

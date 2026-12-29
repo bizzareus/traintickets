@@ -1453,7 +1453,10 @@ describe('NotificationService', () => {
           user_name: 'Asha',
           train_number: task.trainNumber,
           boarding_station: 'New Delhi',
+          destination_station: 'Mumbai Central',
           travel_class: '3A',
+          chart_label: 'chart',
+          berth_count: expect.any(String),
         }),
       });
       expect(dedup.recordNotificationSent).toHaveBeenCalledWith(
@@ -1511,6 +1514,49 @@ describe('NotificationService', () => {
       });
       expect(duplicate.bolna.placeCall).not.toHaveBeenCalled();
       expect(out.emailSent).toBe(true);
+    });
+
+    it('does not greet with an email address and fills coach details from the chart', async () => {
+      consentedPrisma.user.findFirst.mockResolvedValueOnce({
+        name: 'asha@example.com',
+      });
+      const { svc, bolna } = callService();
+      const trainComposition = {
+        fetchForBoarding: jest.fn().mockResolvedValue({
+          from: 'NDLS',
+          remote: 'NDLS',
+          cdd: [{ coachName: 'B1', classCode: '3A', vacantBerths: 1 }],
+        }),
+      };
+      const irctc = {
+        getCoachComposition: jest.fn().mockResolvedValue({
+          coachName: 'B1',
+          bdd: [{ berthNo: 18, berthCode: 'LB', enable: true, bsd: [] }],
+        }),
+      };
+      Reflect.set(svc, 'trainCompositionService', trainComposition);
+      Reflect.set(svc, 'irctcService', irctc);
+
+      await svc.notifyUser({
+        email: 'asha@example.com',
+        mobile: '9876543210',
+        task: { ...callTask, chartNumber: 1 },
+        result: successWithTickets,
+      });
+
+      expect(trainComposition.fetchForBoarding).toHaveBeenCalledWith({
+        trainNo: task.trainNumber,
+        jDate: '2026-04-03',
+        boardingStation: 'NDLS',
+      });
+      expect(bolna.placeCall).toHaveBeenCalledWith({
+        recipientPhone: '9876543210',
+        userData: expect.objectContaining({
+          user_name: '',
+          chart_label: 'first chart',
+          coach_details: 'B1 berth 18 lower',
+        }),
+      });
     });
 
     it('does not call an unsubscribed mobile', async () => {

@@ -1,9 +1,13 @@
 import {
   bolnaFromPhoneNumber,
   buildSeatsFoundCallUserData,
+  COACH_DETAILS_UNAVAILABLE,
   DEFAULT_BOLNA_FROM_PHONE,
+  formatCoachDetails,
+  hasRequiredCallDetails,
   minAvailableSeatsLabel,
   phoneCallEmailNotice,
+  spokenCallUserName,
   toBolnaE164,
 } from './bolna-call.helpers';
 
@@ -53,7 +57,48 @@ describe('bolna call helpers', () => {
     ).toBe('3 Seats');
   });
 
-  it('builds the seven Bolna user_data variables', () => {
+  it('keeps a real name and drops emails or the old there fallback', () => {
+    expect(spokenCallUserName(' Asha ')).toBe('Asha');
+    expect(spokenCallUserName('there')).toBe('');
+    expect(spokenCallUserName('asha@example.com')).toBe('');
+    expect(spokenCallUserName('')).toBe('');
+  });
+
+  it('speaks vacant coach berths and falls back to coach counts', () => {
+    expect(
+      formatCoachDetails({
+        classCode: '3A',
+        vbd: [
+          {
+            coachName: 'B2',
+            bdd: [
+              { berthNo: 12, berthCode: 'LB', enable: true, bsd: [] },
+              {
+                berthNo: 13,
+                berthCode: 'MB',
+                enable: true,
+                bsd: [{ occupancy: true }],
+              },
+            ],
+          },
+        ],
+      }),
+    ).toBe('B2 berth 12 lower');
+    expect(
+      formatCoachDetails({
+        classCode: 'SL',
+        coaches: [
+          { coachName: 'S4', classCode: 'SL', vacantBerths: 2 },
+          { coachName: 'B1', classCode: '3A', vacantBerths: 4 },
+        ],
+      }),
+    ).toBe('S4 has 2 vacant berths');
+    expect(formatCoachDetails({ classCode: '3A' })).toBe(
+      COACH_DETAILS_UNAVAILABLE,
+    );
+  });
+
+  it('builds the Bolna user_data variables', () => {
     expect(
       buildSeatsFoundCallUserData({
         userName: 'Asha',
@@ -61,7 +106,9 @@ describe('bolna call helpers', () => {
         trainNumber: '12301',
         journeyDate: '2026-12-24',
         boardingStation: 'New Delhi',
+        destinationStation: 'Howrah',
         classCode: '3A',
+        chartNumber: 2,
         result: {
           status: 'success',
           vacantBerth: { vbd: [], error: null },
@@ -70,6 +117,16 @@ describe('bolna call helpers', () => {
               instruction: 'NDLS - HWH - 3A',
               approx_price: 2000,
               availability: 'AVL 4',
+            },
+          ],
+          structuredSeats: [
+            {
+              coach: 'B1',
+              berth: 21,
+              class: '3A',
+              seat: '21',
+              from: 'NDLS',
+              to: 'HWH',
             },
           ],
         },
@@ -81,7 +138,32 @@ describe('bolna call helpers', () => {
       train_number: '12301',
       journey_date: 'Thu, 24th December',
       boarding_station: 'New Delhi',
+      destination_station: 'Howrah',
       travel_class: '3A',
+      chart_label: 'second chart',
+      coach_details: 'B1 berth 21',
+      berth_count: '4 Seats',
     });
+  });
+
+  it('requires the core spoken fields before a call is placed', () => {
+    expect(
+      hasRequiredCallDetails({
+        train_number: '12301',
+        journey_date: 'Thu, 24th December',
+        boarding_station: 'New Delhi',
+        travel_class: '3A',
+        available_seats: '4 Seats',
+      }),
+    ).toBe(true);
+    expect(
+      hasRequiredCallDetails({
+        train_number: '12301',
+        journey_date: 'Thu, 24th December',
+        boarding_station: '',
+        travel_class: '3A',
+        available_seats: '4 Seats',
+      }),
+    ).toBe(false);
   });
 });

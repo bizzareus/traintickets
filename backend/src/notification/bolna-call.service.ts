@@ -61,6 +61,14 @@ export class BolnaCallService {
           recipient_phone_number: recipient,
           from_phone_number: fromPhone,
           user_data: params.userData,
+          retry_config: {
+            enabled: true,
+            max_retries: 1,
+            retry_on_statuses: ['no-answer', 'busy', 'failed'],
+            retry_on_voicemail: false,
+            retry_intervals_minutes: [15],
+            prioritize_retries: true,
+          },
         },
         {
           headers: {

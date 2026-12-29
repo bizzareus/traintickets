@@ -12,6 +12,7 @@ import { StationCacheService } from '../cache/station-cache.service';
 import { ShortLinkService } from '../short-link/short-link.service';
 import { ChartTimeService } from '../chart-time/chart-time.service';
 import { TrainCompositionService } from '../train-composition/train-composition.service';
+import { IrctcService, type ScheduleStation } from '../irctc/irctc.service';
 import { buildUnsubscribeUrl } from './unsubscribe-token';
 import {
   escapeHtml,
@@ -68,6 +69,9 @@ import { BolnaCallService } from './bolna-call.service';
 import {
   bolnaFromPhoneNumber,
   buildSeatsFoundCallUserData,
+  COACH_DETAILS_UNAVAILABLE,
+  formatCoachDetails,
+  hasRequiredCallDetails,
   phoneCallEmailNotice,
 } from './bolna-call.helpers';
 import { NotificationUnsubscribeService } from './notification-unsubscribe.service';
@@ -114,6 +118,8 @@ export class NotificationService {
     private readonly trainCompositionService?: TrainCompositionService,
     @Optional()
     private readonly bolnaCallService?: BolnaCallService,
+    @Optional()
+    private readonly irctcService?: IrctcService,
   ) {
     this.resendKey = this.config.get<string>('RESEND_API_KEY');
     this.resend = this.resendKey ? new Resend(this.resendKey) : null;
@@ -912,6 +918,87 @@ export class NotificationService {
     }
   }
 
+  private async loadCoachDetailsForCall(params: {
+    trainNumber: string;
+    boardingStation: string;
+    journeyDateStr: string;
+    trainStartDate?: Date | null;
+    stationScheduleList?: ScheduleStation[];
+    classCode: string;
+    result: Service2CheckResult;
+  }): Promise<string> {
+    const fromResult = formatCoachDetails({
+      classCode: params.classCode,
+      coaches: params.result.composition?.cdd,
+      vbd: params.result.vacantBerth?.vbd,
+      structuredSeats: params.result.structuredSeats,
+    });
+    if (
+      fromResult !== COACH_DETAILS_UNAVAILABLE ||
+      !this.trainCompositionService
+    ) {
+      return fromResult;
+    }
+
+    try {
+      const trainStartDateStr = resolveTrainStartDateStr({
+        journeyDateStr: params.journeyDateStr,
+        trainStartDate: params.trainStartDate,
+        fromStationCode: params.boardingStation,
+        stationScheduleList: params.stationScheduleList,
+      });
+      const composition = await this.trainCompositionService.fetchForBoarding({
+        trainNo: params.trainNumber,
+        jDate: trainStartDateStr,
+        boardingStation: params.boardingStation,
+      });
+      const coaches = composition.cdd ?? [];
+      const classCode = params.classCode.trim().toUpperCase();
+      const vacantCoaches = coaches
+        .filter(
+          (coach) =>
+            coach.vacantBerths > 0 &&
+            (classCode === 'ANY' ||
+              !classCode ||
+              coach.classCode.trim().toUpperCase() === classCode),
+        )
+        .slice(0, 4);
+
+      const vbd: unknown[] = [];
+      const irctc = this.irctcService;
+      if (irctc && vacantCoaches.length > 0) {
+        const remoteStation =
+          composition.remote?.trim() || params.boardingStation;
+        const trainSourceStation =
+          composition.from?.trim() || params.boardingStation;
+        const settled = await Promise.allSettled(
+          vacantCoaches.map((coach) =>
+            irctc.getCoachComposition({
+              trainNo: params.trainNumber,
+              boardingStation: params.boardingStation,
+              remoteStation,
+              trainSourceStation,
+              jDate: trainStartDateStr,
+              coach: coach.coachName,
+              cls: coach.classCode,
+            }),
+          ),
+        );
+        for (const item of settled) {
+          if (item.status === 'fulfilled') vbd.push(item.value);
+        }
+      }
+      return formatCoachDetails({ classCode, coaches, vbd });
+    } catch (err) {
+      this.logger.warn(
+        `Coach details lookup failed for train ${params.trainNumber}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+      return fromResult;
+    }
+  }
+
   private async maybePlaceSeatsFoundCall(params: {
     email?: string | null;
     mobile?: string | null;
@@ -919,8 +1006,11 @@ export class NotificationService {
       trainNumber: string;
       trainName?: string | null;
       fromStationCode: string;
+      toStationCode?: string | null;
       journeyDate: Date | string;
       chartAt?: Date;
+      chartNumber?: number | null;
+      trainStartDate?: Date | null;
       journeyRequestId?: string | null;
       classCode?: string | null;
     };
@@ -959,10 +1049,14 @@ export class NotificationService {
       }
 
       const fromCode = params.task.fromStationCode.trim().toUpperCase();
+      const toCode = params.task.toStationCode?.trim().toUpperCase() ?? '';
       const stationNameMap = getStationNameMap(
         params.result.trainSchedule?.stationList,
       );
-      await this.enrichStationNames(stationNameMap, [fromCode]);
+      await this.enrichStationNames(
+        stationNameMap,
+        [fromCode, toCode].filter(Boolean),
+      );
 
       const user = await this.prisma.user.findFirst({
         where: {
@@ -977,17 +1071,47 @@ export class NotificationService {
         select: { name: true },
       });
 
+      const travelClass =
+        firstPlannedClassCode(params.result) ||
+        params.task.classCode?.trim().toUpperCase() ||
+        'ANY';
+      const journeyDateStr =
+        params.task.journeyDate instanceof Date
+          ? params.task.journeyDate.toISOString().slice(0, 10)
+          : String(params.task.journeyDate).slice(0, 10);
+      const coachDetails = await this.loadCoachDetailsForCall({
+        trainNumber: params.task.trainNumber,
+        boardingStation: fromCode,
+        journeyDateStr,
+        trainStartDate: params.task.trainStartDate,
+        stationScheduleList: params.result.trainSchedule?.stationList,
+        classCode: travelClass,
+        result: params.result,
+      });
+      const userData = buildSeatsFoundCallUserData({
+        userName: user?.name,
+        trainName: params.task.trainName,
+        trainNumber: params.task.trainNumber,
+        journeyDate: params.task.journeyDate,
+        boardingStation: stationNameMap.get(fromCode) ?? fromCode,
+        destinationStation: toCode
+          ? (stationNameMap.get(toCode) ?? toCode)
+          : '',
+        classCode: params.task.classCode,
+        chartNumber: params.task.chartNumber,
+        coachDetails,
+        result: params.result,
+      });
+      if (!hasRequiredCallDetails(userData)) {
+        this.logger.warn(
+          `Skipping seats-found call for train ${params.task.trainNumber}: required call details are missing`,
+        );
+        return;
+      }
+
       const placed = await this.bolnaCallService.placeCall({
         recipientPhone: mobile,
-        userData: buildSeatsFoundCallUserData({
-          userName: user?.name,
-          trainName: params.task.trainName,
-          trainNumber: params.task.trainNumber,
-          journeyDate: params.task.journeyDate,
-          boardingStation: stationNameMap.get(fromCode) ?? fromCode,
-          classCode: params.task.classCode,
-          result: params.result,
-        }),
+        userData,
       });
       if (placed.queued) {
         await this.deduplicationService?.recordNotificationSent({
