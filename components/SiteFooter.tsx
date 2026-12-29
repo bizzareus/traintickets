@@ -44,11 +44,11 @@ export function SiteFooter({
     <footer className="content-visibility-auto border-t border-slate-200 bg-slate-50 py-12 text-sm text-slate-600">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-8">
         <div>
-          <h3 className="mb-4 font-bold text-slate-900">LastBerth</h3>
+          <p className="mb-4 font-bold text-slate-900">LastBerth</p>
           <p>{copy.blurb}</p>
         </div>
         <div>
-          <h3 className="mb-4 font-bold text-slate-900">{copy.resources}</h3>
+          <p className="mb-4 font-bold text-slate-900">{copy.resources}</p>
           <ul className="space-y-2">
             <li>
               <Link href="/tatkal-planner" className={linkClass}>
@@ -78,7 +78,7 @@ export function SiteFooter({
           </ul>
         </div>
         <div>
-          <h3 className="mb-4 font-bold text-slate-900">{copy.topRoutes}</h3>
+          <p className="mb-4 font-bold text-slate-900">{copy.topRoutes}</p>
           <ul className="space-y-2">
             {ROUTE_LINKS.map((href, i) => (
               <li key={href}>
@@ -90,11 +90,11 @@ export function SiteFooter({
           </ul>
         </div>
         <div>
-          <h3 className="mb-4 font-bold text-slate-900">
+          <p className="mb-4 font-bold text-slate-900">
             <Link href="/chart-times" className={linkClass}>
               {copy.chartTimes}
             </Link>
-          </h3>
+          </p>
           <ul className="space-y-2">
             {chartTimesPages.length > 0 ? (
               chartTimesPages.map((t) => (
@@ -114,11 +114,11 @@ export function SiteFooter({
           </ul>
         </div>
         <div>
-          <h3 className="mb-4 font-bold text-slate-900">
+          <p className="mb-4 font-bold text-slate-900">
             <Link href="/irctc-train-food-menu" className={linkClass}>
               {copy.foodMenu}
             </Link>
-          </h3>
+          </p>
           <ul className="space-y-2">
             {foodMenuPages.length > 0 ? (
               foodMenuPages.map((t) => (

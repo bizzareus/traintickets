@@ -17,7 +17,6 @@ import {
   buildTwitterCard,
   composeMetaDescription,
   pickFittingTitle,
-  truncateMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { GlossaryLanguageSelector } from "@/components/glossary/GlossaryLanguageSelector";
@@ -127,7 +126,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const ui = glossaryUi(lang);
   const canonical = canonicalFor(lang);
-  const description = truncateMetaDescription(ui.subtitle);
+  const description = composeMetaDescription(ui.subtitle, [
+    ui.metaSuffix,
+    ui.shortMetaSuffix,
+  ]);
   const indexTitle = truncateTitle(ui.title, 48);
   const fullIndexTitle = `${indexTitle} | LastBerth`;
   return {

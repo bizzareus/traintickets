@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import TrainDetailClient, { Train, StationChartMap } from "./TrainDetailClient";
@@ -9,7 +8,8 @@ import {
   parseTrainNumberFromParam,
 } from "@/lib/trainSlug";
 import { getChartTimesPageData } from "@/lib/chartTimes";
-import { getTrainByNumber } from "@/lib/trainCatalog";
+import { getTrainByNumber, type TrainCatalogType } from "@/lib/trainCatalog";
+import { TRAIN_FAMILY_HUBS } from "@/lib/seo/train-family-hubs";
 import {
   buildPageMetadata,
   composeMetaDescription,
@@ -17,6 +17,50 @@ import {
   shortenTrainName,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
+
+const CATALOG_HUBS: ReadonlyArray<{
+  type: TrainCatalogType;
+  name: string;
+  path: string;
+}> = [
+  {
+    type: "vande-bharat",
+    name: "Vande Bharat Express",
+    path: "/trains/vande-bharat",
+  },
+  { type: "shatabdi", name: "Shatabdi Express", path: "/trains/shatabdi" },
+  { type: "rajdhani", name: "Rajdhani Express", path: "/trains/rajdhani" },
+  {
+    type: "garib-rath",
+    name: "Garib Rath Express",
+    path: "/trains/garib-rath",
+  },
+];
+
+function resolveTrainHub(trainNumber: string, trainName?: string) {
+  for (const hub of CATALOG_HUBS) {
+    const entry = getTrainByNumber(hub.type, trainNumber);
+    if (entry) {
+      return {
+        categoryHub: { name: hub.name, path: hub.path },
+        catalogTrain: entry,
+      };
+    }
+  }
+  if (trainName && !String(trainNumber).startsWith("0")) {
+    const family = TRAIN_FAMILY_HUBS.find((hub) => hub.pattern.test(trainName));
+    if (family) {
+      return {
+        categoryHub: { name: family.name, path: `/trains/${family.slug}` },
+        catalogTrain: null,
+      };
+    }
+  }
+  return {
+    categoryHub: { name: "Trains", path: "/trains" },
+    catalogTrain: null,
+  };
+}
 
 export const dynamicParams = true;
 
@@ -266,15 +310,7 @@ export default async function TrainDetailPage({ params }: Props) {
     chartTimesData?.destinationStation ||
     local?.destinationStation;
 
-  const categoryHub = getTrainByNumber("vande-bharat", trainNumber)
-    ? { name: "Vande Bharat Express", path: "/trains/vande-bharat" }
-    : getTrainByNumber("shatabdi", trainNumber)
-      ? { name: "Shatabdi Express", path: "/trains/shatabdi" }
-      : getTrainByNumber("rajdhani", trainNumber)
-        ? { name: "Rajdhani Express", path: "/trains/rajdhani" }
-        : getTrainByNumber("garib-rath", trainNumber)
-          ? { name: "Garib Rath Express", path: "/trains/garib-rath" }
-          : { name: "Trains", path: "/trains" };
+  const { categoryHub, catalogTrain } = resolveTrainHub(trainNumber, trainName);
 
   const firstStop = stationList?.[0];
   const lastStop = stationList?.[stationList.length - 1];
@@ -399,12 +435,6 @@ export default async function TrainDetailPage({ params }: Props) {
   const canonicalChartTimesSlug =
     local?.chartTimesSlug ?? chartTimesData?.slug ?? null;
 
-  const catalogTrain =
-    getTrainByNumber("vande-bharat", trainNumber) ||
-    getTrainByNumber("shatabdi", trainNumber) ||
-    getTrainByNumber("rajdhani", trainNumber) ||
-    getTrainByNumber("garib-rath", trainNumber);
-
   return (
     <>
       <script
@@ -423,65 +453,24 @@ export default async function TrainDetailPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       )}
-      <Suspense
-        fallback={
-          <div className="animate-pulse space-y-6 sm:space-y-8">
-            {/* Hero Skeleton */}
-            <div className="shadow-xs space-y-4 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-              <div className="mb-2 h-4 w-48 rounded bg-slate-100" />
-              <div className="h-8 w-2/3 max-w-md rounded bg-slate-200" />
-              <div className="h-4 w-1/2 rounded bg-slate-100" />
-              <div className="mt-4 h-20 rounded-xl border border-slate-100 bg-slate-50" />
-            </div>
-
-            {/* Grid Skeleton */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="flex h-28 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
-                >
-                  <div className="h-3 w-20 rounded bg-slate-100" />
-                  <div className="h-6 w-24 rounded bg-slate-200" />
-                  <div className="h-3 w-full rounded bg-slate-50" />
-                </div>
-              ))}
-            </div>
-
-            {/* Timetable Skeleton */}
-            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6">
-              <div className="h-6 w-1/3 rounded bg-slate-200" />
-              <div className="space-y-3">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div
-                    key={i}
-                    className="h-16 rounded-xl border border-slate-100 bg-slate-50"
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+      <TrainDetailClient
+        initialTrainData={effectiveTrain}
+        chartTimesSlug={canonicalChartTimesSlug}
+        stationChartTimes={stationChartTimes}
+        foodMenuUrl={catalogTrain?.foodMenuUrl ?? null}
+        catalogClasses={catalogTrain?.classes ?? null}
+        catalogTrainType={catalogTrain?.trainType ?? null}
+        localTrain={
+          local
+            ? {
+                trainNumber: local.trainNumber,
+                trainName: local.trainName,
+                originStation: local.originStation,
+                destinationStation: local.destinationStation,
+              }
+            : null
         }
-      >
-        <TrainDetailClient
-          initialTrainData={effectiveTrain}
-          chartTimesSlug={canonicalChartTimesSlug}
-          stationChartTimes={stationChartTimes}
-          foodMenuUrl={catalogTrain?.foodMenuUrl ?? null}
-          catalogClasses={catalogTrain?.classes ?? null}
-          catalogTrainType={catalogTrain?.trainType ?? null}
-          localTrain={
-            local
-              ? {
-                  trainNumber: local.trainNumber,
-                  trainName: local.trainName,
-                  originStation: local.originStation,
-                  destinationStation: local.destinationStation,
-                }
-              : null
-          }
-        />
-      </Suspense>
+      />
     </>
   );
 }

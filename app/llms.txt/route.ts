@@ -63,6 +63,9 @@ ${guides}
 - [Sitemap Index](https://lastberth.com/sitemap.xml): XML sitemap index covering pages, trains, chart times, and food menus.
 - [Blog RSS Feed](https://lastberth.com/blog/rss.xml): Syndicated feed of published Indian Railways guides and IRCTC rule updates.
 - [Full LLM Reference](https://lastberth.com/llms-full.txt): Extended reference covering high-density corridors and API details.
+
+## Company, Support & Legal
+
 - [About LastBerth](https://lastberth.com/about): Platform mission, IRCTC independence disclaimer, and editorial background.
 - [Contact Support](https://lastberth.com/contact): Support email and contact page for LastBerth inquiries.
 - [Terms of Service](https://lastberth.com/terms): Platform terms, user responsibilities, and service policies.

@@ -51,11 +51,11 @@
       "departureTime": "03:05",
       "day": 2,
       "distance": "455.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:20",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "KLBG",
@@ -64,11 +64,11 @@
       "departureTime": "04:15",
       "day": 2,
       "distance": "568.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:15",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "YG",
@@ -77,11 +77,11 @@
       "departureTime": "05:10",
       "day": 2,
       "distance": "644.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:15",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "RC",
@@ -90,11 +90,11 @@
       "departureTime": "06:05",
       "day": 2,
       "distance": "712.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:15",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "GTL",
@@ -103,11 +103,11 @@
       "departureTime": "07:35",
       "day": 2,
       "distance": "833.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:15",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "ATP",
@@ -116,11 +116,11 @@
       "departureTime": "08:40",
       "day": 2,
       "distance": "901.0",
-      "chartTimeLocal": "10:11",
-      "chartOneDayOffset": 0,
-      "chartTwoTimeLocal": "23:15",
-      "chartTwoDayOffset": 0,
-      "chartRemoteStation": "CSMT"
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
     },
     {
       "stationCode": "SMVB",
@@ -136,7 +136,7 @@
       "chartRemoteStation": null
     }
   ],
-  "summary": "The first reservation chart for Csmt Smvt Vb Sl (27651) is prepared at Solapur Jn (SUR) around 10:11 AM, with a second (vacancy) chart around 11:20 PM. 6 of 10 stations on the CSMT to SMVB route have published chart preparation times, listed station-by-station below; the remaining stations update closer to departure.",
-  "generatedAt": "2026-12-22T15:07:36.174Z",
-  "knownChartCount": 6
+  "summary": "Reservation chart preparation times for Csmt Smvt Vb Sl (27651) from CSMT to SMVB are not published yet — IRCTC prepares the vacancy chart closer to departure. Check back nearer the journey date to see the exact chart time for each of the 10 stations.",
+  "generatedAt": "2026-12-29T06:37:12.054Z",
+  "knownChartCount": 0
 }
