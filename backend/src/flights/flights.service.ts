@@ -15,7 +15,7 @@ import {
   FLIGHT_SEARCH_HEADERS,
 } from './flight-search-request';
 
-const OFFER_TTL_MS = 10 * 60 * 1000;
+const OFFER_TTL_MS = 12 * 60 * 60 * 1000;
 const NO_OFFER: CheapestFlightResponse = { offer: null };
 
 @Injectable()

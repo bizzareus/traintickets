@@ -166,7 +166,7 @@ describe('FlightsService', () => {
     expect(cacheSet).toHaveBeenCalledWith(
       'flight:cheapest:DEL:CCU:2026-12-30',
       result.offer,
-      10 * 60 * 1000,
+      12 * 60 * 60 * 1000,
     );
     expect(JSON.stringify(result)).not.toContain(JWT);
     expect(warnSpy.mock.calls.flat().join(' ')).not.toContain(JWT);
