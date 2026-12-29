@@ -12,9 +12,9 @@ import { getBaseUrl } from "@/lib/site-url";
 import { FaqSection } from "@/components/seo/FaqSection";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Request a Refund",
+  title: "Request a Refund — Chart Alerts & Credits",
   description:
-    "Ask for a refund of a LastBerth chart alert or search credits purchase. Chart alerts need your email, train number, journey date, and transaction ID. Credits refunds only need the email or phone from checkout.",
+    "Request a refund for LastBerth chart alerts or search credits. Enter your Razorpay ID, train details, or checkout phone and email.",
   canonical: "/refund",
 });
 
@@ -46,9 +46,9 @@ export default function RefundPage() {
   const canonicalUrl = `${baseUrl}/refund`;
   const webPageJsonLd = buildWebPageJsonLd({
     url: canonicalUrl,
-    name: "Request a Refund",
+    name: "Request a Refund — Chart Alerts & Credits",
     description:
-      "Ask for a refund of a LastBerth chart alert payment or search credits purchase.",
+      "Request a refund for LastBerth chart alerts or search credits.",
     baseUrl,
   });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

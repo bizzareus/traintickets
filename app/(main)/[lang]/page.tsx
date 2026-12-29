@@ -68,6 +68,7 @@ export default async function LocalizedHomePage({ params }: Props) {
     url: `${baseUrl}/${lang}`,
     inLanguage: `${lang}-IN`,
     isPartOf: { "@id": `${baseUrl}/#website` },
+    mainEntity: { "@id": `${baseUrl}/#webapp` },
   };
   return (
     <>

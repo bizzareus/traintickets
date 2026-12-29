@@ -21,7 +21,7 @@ const TABS = [
   },
   {
     key: "dusshera",
-    href: "/special-trains/dusshera",
+    href: "/special-trains/dussehra",
     label: "Dusshera Specials",
     icon: "🏹",
   },

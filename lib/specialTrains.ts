@@ -219,7 +219,7 @@ export const FESTIVALS_MAP: Record<FestivalKey, FestivalConfig> = {
       {
         question: "Are unreserved coaches available on Chhath specials?",
         answer:
-          "Yes, most festival special trains feature 4 to 6 General Second Class (GS) coaches where unreserved tickets can be purchased directly at station counters or via the UTS on mobile app.",
+          "Yes, most festival special trains feature 4 to 6 General Second Class (GS) coaches where unreserved tickets can be purchased directly at station counters or via the RailOne app (which replaced UTSonMobile).",
       },
     ],
   },

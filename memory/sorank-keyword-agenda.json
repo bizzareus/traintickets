@@ -104,9 +104,9 @@
       "scheduled_for": "2027-01-02T08:00:00",
       "scheduled_for_display": "01/02/2027, 08:00",
       "sorank_status": "Scheduled",
-      "writer_status": "pending",
-      "slug": null,
-      "written_at": null
+      "writer_status": "done",
+      "slug": "train-seat-finder-for-waitlisted-ticket",
+      "written_at": "2026-12-28"
     },
     {
       "id": 9,
