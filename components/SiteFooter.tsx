@@ -166,6 +166,17 @@ export function SiteFooter({
           </Link>
         </nav>
       </div>
+      <div className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6 lg:px-8">
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Featured on</span>
+        <a href="https://twelve.tools" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://twelve.tools/badge/badge_featured.svg" alt="Featured on Twelve Tools" width={150} height={54} loading="lazy" />
+        </a>
+        <a href="https://curlship.com" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://curlship.com/badge.svg" alt="Listed on CurlShip" width={120} height={20} loading="lazy" />
+        </a>
+      </div>
       <div className="mx-auto mt-6 max-w-7xl px-4 text-center text-slate-500 sm:px-6 lg:px-8">
         <p>
           {copy.madeBefore}
