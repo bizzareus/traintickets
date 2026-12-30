@@ -180,6 +180,22 @@ export function SiteFooter({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="https://findly.tools/api/badge/lastberth-com-light.svg" alt="Featured on Findly" width={150} height={54} loading="lazy" />
         </a>
+        <a href="https://neeed.directory/products/lastberth?utm_source=lastberth" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://neeed.directory/badges/neeed-badge-light.svg" alt="Featured on neeed.directory" width={139} height={40} loading="lazy" />
+        </a>
+        <a href="https://smollaunch.com" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://smollaunch.com/badges/featured.svg" alt="LastBerth — Featured on Smol Launch" width={150} height={36} loading="lazy" />
+        </a>
+        <a href="https://www.scrolllaunch.com/products/lastberth?ref=badge" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://www.scrolllaunch.com/api/badge/lastberth" alt="Featured on ScrollLaunch" width={150} height={38} loading="lazy" />
+        </a>
+        <a href="https://uno.directory" target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://uno.directory/uno-directory.svg" alt="Listed on Uno Directory" width={120} height={30} loading="lazy" />
+        </a>
       </div>
       <div className="mx-auto mt-6 max-w-7xl px-4 text-center text-slate-500 sm:px-6 lg:px-8">
         <p>
