@@ -178,7 +178,7 @@ export function SiteFooter({
         </a>
         <a href="https://findly.tools" target="_blank" rel="noopener">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://findly.tools/api/badge/lastberth-com-light.svg" alt="Featured on Findly" width={150} height={54} loading="lazy" />
+          <img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly" width={150} height={54} loading="lazy" />
         </a>
         <a href="https://neeed.directory/products/lastberth?utm_source=lastberth" target="_blank" rel="noopener">
           {/* eslint-disable-next-line @next/next/no-img-element */}
