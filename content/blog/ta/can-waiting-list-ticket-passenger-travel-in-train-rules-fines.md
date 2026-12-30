@@ -1,8 +1,8 @@
 ---
-title: "WL டிக்கெட்டில் பயணிக்கலாமா? Counter vs Online (2026)"
-description: "Sleeper அல்லது 3A வகுப்பில் WL டிக்கெட்டில் பயணிக்கலாமா? ஆன்லைன் e-ticket தானியங்கி ரத்து vs கவுண்டர் & I-ticket விதிகள், ₹500 அபராதம் மற்றும் மாற்று வழிகள்."
+title: "Waiting List டிக்கெட்டில் பயணிக்கலாமா? Counter vs Online"
+description: "Sleeper அல்லது 3AC-ல் ஆன்லைன், கவுண்டர் WL டிக்கெட் செல்லுமா? IRCTC e-ticket தானியங்கி ரத்து, General பெட்டி அனுமதி மற்றும் ₹500 பிரிவு 138 அபராத விதிகள்."
 date: "2026-08-22"
-updated: "2026-12-03"
+updated: "2026-12-30"
 tags:
   - ரயில் முன்பதிவு
   - IRCTC

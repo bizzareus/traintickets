@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildLocalizedHreflang,
+  buildOpenGraph,
   buildPageMetadata,
   buildTrainTripItemListJsonLd,
   buildWebPageJsonLd,
@@ -155,4 +156,23 @@ test("resolveHtmlLang - resolves locale from localized routes and overrides", ()
   assert.equal(resolveHtmlLang("/glossary/te/wl"), "te");
   assert.equal(resolveHtmlLang("/glossary/wl"), "en");
   assert.equal(resolveHtmlLang("/blog/custom", "bn"), "bn");
+});
+
+test("buildOpenGraph - includes article timestamps when provided", () => {
+  const og = buildOpenGraph({
+    title: "Guide | LastBerth",
+    description: "Description",
+    url: "/blog/guide",
+    type: "article",
+    lang: "en",
+    publishedTime: "2026-08-01",
+    modifiedTime: "2026-09-15",
+  }) as {
+    type?: string;
+    publishedTime?: string;
+    modifiedTime?: string;
+  };
+  assert.equal(og.type, "article");
+  assert.equal(og.publishedTime, "2026-08-01");
+  assert.equal(og.modifiedTime, "2026-09-15");
 });

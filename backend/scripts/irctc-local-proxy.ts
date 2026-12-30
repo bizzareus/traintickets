@@ -24,6 +24,8 @@ async function start() {
     const t0 = Date.now();
     const targetUrl = `${TARGET_HOST}${req.originalUrl}`;
     const method = req.method.toUpperCase();
+    const payload =
+      method !== 'GET' && method !== 'HEAD' ? req.body : undefined;
 
     console.log(`[Proxy] --> ${method} ${req.originalUrl}`);
 
@@ -55,7 +57,7 @@ async function start() {
         url: targetUrl,
         method: method as any,
         headers: forwardedHeaders,
-        json: method !== 'GET' && method !== 'HEAD' ? req.body : undefined,
+        json: payload,
         timeout: { request: 15_000 },
         retry: { limit: 0 },
         throwHttpErrors: false,
@@ -74,7 +76,10 @@ async function start() {
       res.status(upstreamRes.statusCode).send(upstreamRes.body);
     } catch (err: any) {
       const ms = Date.now() - t0;
-      console.error(`[Proxy] ERROR after ${ms}ms:`, err.message || err);
+      console.error(
+        `[Proxy] ERROR after ${ms}ms: ${method} ${targetUrl} payload=${JSON.stringify(payload)}:`,
+        err.message || err,
+      );
       res.status(502).json({
         error: 'Proxy forwarding failed',
         message: err.message || String(err),

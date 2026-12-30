@@ -20,6 +20,7 @@ import { isValidIndianMobile } from "@/lib/validation";
 import { getStoredContact, saveStoredContact } from "@/lib/contact";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { useHydrated } from "@/lib/hooks/useHydrated";
+import { SafeEmail } from "@/components/SafeEmail";
 
 function extractError(err: unknown): string {
   const ax = err as {
@@ -220,12 +221,12 @@ export function CancelBookingClient() {
           <div className="mt-6 border-t border-slate-100 pt-4 text-center">
             <p className="text-xs text-slate-500">
               Need urgent help? Email us at{" "}
-              <a
-                href="mailto:support@lastberth.com?subject=Help%20with%20booking%20cancellation"
+              <SafeEmail
+                email="support@lastberth.com"
+                subject="Help with booking cancellation"
+                linked
                 className="font-semibold text-blue-600 underline hover:text-blue-800"
-              >
-                support@lastberth.com
-              </a>
+              />
             </p>
           </div>
         </div>
@@ -341,7 +342,7 @@ export function CancelBookingClient() {
               </p>
               <p className="mt-1">
                 Our support team is processing it. If you need urgent status,
-                please email support@lastberth.com.
+                please email <SafeEmail email="support@lastberth.com" />.
               </p>
             </div>
           )}

@@ -1,14 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import TrainConfirmedTicketsClient, {
   TrainInfo,
 } from "./TrainConfirmedTicketsClient";
-import {
-  buildTrainSlug,
-  getTrainIndex,
-  parseTrainNumberFromParam,
-} from "@/lib/trainSlug";
+import { buildTrainSlug, resolveTrainParam } from "@/lib/trainSlug";
 
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainCachedSeats } from "@/lib/dynamodb";
@@ -44,19 +40,36 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-function resolveTrainParam(slug: string) {
-  const trainNumber = parseTrainNumberFromParam(slug) ?? slug;
-  const local = getTrainIndex().get(trainNumber);
-  return { trainNumber, local };
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { trainNumber, local } = resolveTrainParam(slug);
+  if (!trainNumber) {
+    return {
+      title: "Train Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
   const train = await fetchTrainData(trainNumber);
-  const trainName = local?.trainName || train?.trainName;
-  const origin = train?.originStation || local?.originStation;
-  const dest = train?.destinationStation || local?.destinationStation;
+  const chartTimesData =
+    !local && !train ? await getChartTimesPageData(trainNumber) : null;
+  if (!local && !train && !chartTimesData) {
+    return buildPageMetadata({
+      title: `Confirmed Tickets for Train ${trainNumber}`,
+      description: `Check live cached seat availability, post-charting empty berths, and Smart Seats split-booking options for Train ${trainNumber}.`,
+      canonical: `/train/confirmed_tickets/${trainNumber}`,
+      robots: { index: false, follow: false },
+    });
+  }
+  const trainName =
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
+  const origin =
+    train?.originStation ||
+    chartTimesData?.originStation ||
+    local?.originStation;
+  const dest =
+    train?.destinationStation ||
+    chartTimesData?.destinationStation ||
+    local?.destinationStation;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   const canonical = `/train/confirmed_tickets/${canonicalSlug}`;
@@ -100,18 +113,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TrainConfirmedTicketsPage({ params }: Props) {
   const { slug } = await params;
   const { trainNumber, local } = resolveTrainParam(slug);
-  const train = await fetchTrainData(trainNumber);
+  if (!trainNumber) notFound();
+  const [train, chartTimesData] = await Promise.all([
+    fetchTrainData(trainNumber),
+    getChartTimesPageData(trainNumber),
+  ]);
+  if (!local && !train && !chartTimesData) notFound();
 
-  const trainName = local?.trainName || train?.trainName;
+  const trainName =
+    local?.trainName || train?.trainName || chartTimesData?.trainName;
   const canonicalSlug = buildTrainSlug(trainNumber, trainName);
 
   if (trainName && slug !== canonicalSlug) {
     permanentRedirect(`/train/confirmed_tickets/${canonicalSlug}`);
   }
 
-  const origin = train?.originStation || local?.originStation || "Origin";
+  const origin =
+    train?.originStation ||
+    chartTimesData?.originStation ||
+    local?.originStation ||
+    "Origin";
   const dest =
-    train?.destinationStation || local?.destinationStation || "Destination";
+    train?.destinationStation ||
+    chartTimesData?.destinationStation ||
+    local?.destinationStation ||
+    "Destination";
   const cachedSeats = await getTrainCachedSeats(trainNumber, origin, dest);
   const siteUrl = getBaseUrl();
   const canonicalUrl = `${siteUrl}/train/confirmed_tickets/${canonicalSlug}`;
@@ -149,21 +175,16 @@ export default async function TrainConfirmedTicketsPage({ params }: Props) {
 
   let schedule = train?.schedule;
   if (!schedule?.stationList || schedule.stationList.length === 0) {
-    try {
-      const ctData = await getChartTimesPageData(trainNumber);
-      if (ctData?.stations && ctData.stations.length > 0) {
-        schedule = {
-          stationList: ctData.stations.map((st) => ({
-            stationCode: st.stationCode,
-            stationName: st.stationName,
-            arrivalTime: st.arrivalTime || "",
-            departureTime: st.departureTime || "",
-            distanceKm: st.distance != null ? Number(st.distance) : undefined,
-          })),
-        };
-      }
-    } catch {
-      // Fallback silently if chart times data is unavailable
+    if (chartTimesData?.stations && chartTimesData.stations.length > 0) {
+      schedule = {
+        stationList: chartTimesData.stations.map((st) => ({
+          stationCode: st.stationCode,
+          stationName: st.stationName,
+          arrivalTime: st.arrivalTime || "",
+          departureTime: st.departureTime || "",
+          distanceKm: st.distance != null ? Number(st.distance) : undefined,
+        })),
+      };
     }
   }
 

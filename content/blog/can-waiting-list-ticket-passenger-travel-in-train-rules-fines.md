@@ -1,8 +1,8 @@
 ---
-title: "Can Waiting List Ticket Travel? Counter vs Online (2026)"
-description: "Can you travel with a waiting list ticket in Sleeper or 3AC? Compare online e-ticket auto-cancellation vs counter & I-ticket rules, ₹500 fines, and seat fixes."
+title: "Can You Travel With Waiting List Ticket? Counter vs Online"
+description: "Is an online or counter waiting list ticket valid in Sleeper or 3AC? Check IRCTC e-ticket auto-cancel rules, General coach access & ₹500 Section 138 fines."
 date: "2026-08-22"
-updated: "2026-12-03"
+updated: "2026-12-30"
 tags:
   - train booking
   - irctc

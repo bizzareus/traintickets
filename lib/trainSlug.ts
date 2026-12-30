@@ -87,6 +87,18 @@ export function parseTrainNumberFromParam(id: string): string | null {
   return m ? m[1] : null;
 }
 
+/** Resolve a route param (`12015-ajmer-shatabdi` or `12015`) to its train number and local index entry. */
+export function resolveTrainParam(param: string): {
+  trainNumber: string | null;
+  local: TrainIndexEntry | undefined;
+} {
+  const trainNumber = parseTrainNumberFromParam(param);
+  return {
+    trainNumber,
+    local: trainNumber ? getTrainIndex().get(trainNumber) : undefined,
+  };
+}
+
 /**
  * The original 89 pre-rendered train numbers. Kept first in the top-N list so
  * their (already indexed) URLs remain stable across builds.

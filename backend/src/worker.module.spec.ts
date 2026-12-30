@@ -57,7 +57,7 @@ describe('API / worker isolation', () => {
     expect(app.get(CreditRetargetingCronService)).toBeInstanceOf(
       CreditRetargetingCronService,
     );
-    expect(scheduler.getCronJobs().size).toBe(10);
+    expect(scheduler.getCronJobs().size).toBe(11);
     expect(scheduler.getTimeouts()).toEqual([]);
 
     await app.close();

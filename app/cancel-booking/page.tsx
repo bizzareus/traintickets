@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { SafeEmail } from "@/components/SafeEmail";
 import { CancelBookingClient } from "./CancelBookingClient";
 import {
   buildBreadcrumbJsonLd,
@@ -122,12 +123,11 @@ export default function CancelBookingPage() {
               Request a Refund
             </Link>{" "}
             or email{" "}
-            <a
-              href="mailto:support@lastberth.com"
+            <SafeEmail
+              email="support@lastberth.com"
+              linked
               className="font-medium text-blue-600 underline"
-            >
-              support@lastberth.com
-            </a>
+            />
             .
           </p>
         </section>

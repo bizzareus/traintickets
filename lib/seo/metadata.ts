@@ -54,12 +54,16 @@ export function buildOpenGraph({
   url,
   type = "website",
   lang,
+  publishedTime,
+  modifiedTime,
 }: {
   title: string;
   description: string;
   url: string;
   type?: "website" | "article";
   lang?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
 }): NonNullable<Metadata["openGraph"]> {
   return {
     type,
@@ -69,6 +73,8 @@ export function buildOpenGraph({
     description,
     url,
     images: [{ ...DEFAULT_OG_IMAGE }],
+    ...(type === "article" && publishedTime ? { publishedTime } : {}),
+    ...(type === "article" && modifiedTime ? { modifiedTime } : {}),
   };
 }
 

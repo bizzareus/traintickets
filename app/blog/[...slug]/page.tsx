@@ -229,6 +229,8 @@ export async function generateMetadata({
       url: canonicalUrl,
       type: "article",
       lang,
+      publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
     }),
     twitter: buildTwitterCard({
       title: socialTitle,

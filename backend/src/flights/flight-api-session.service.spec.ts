@@ -18,6 +18,8 @@ describe('FlightApiSessionService', () => {
   let service: FlightApiSessionService;
   let upsert: jest.Mock;
   let findUnique: jest.Mock;
+  let findFirst: jest.Mock;
+  let updateMany: jest.Mock;
   let logSpy: jest.SpyInstance;
   let warnSpy: jest.SpyInstance;
   const originalSecret = process.env.FLIGHT_TOKEN_WEBHOOK_SECRET;
@@ -28,13 +30,17 @@ describe('FlightApiSessionService', () => {
       updatedAt: new Date('2026-12-26T18:00:00.000Z'),
     });
     findUnique = jest.fn();
+    findFirst = jest.fn().mockResolvedValue(null);
+    updateMany = jest.fn().mockResolvedValue({ count: 1 });
     const module = await Test.createTestingModule({
       providers: [
         FlightApiSessionService,
         ConfigService,
         {
           provide: PrismaService,
-          useValue: { flightApiSession: { upsert, findUnique } },
+          useValue: {
+            flightApiSession: { upsert, findUnique, findFirst, updateMany },
+          },
         },
       ],
     }).compile();
@@ -133,6 +139,29 @@ describe('FlightApiSessionService', () => {
         source: 'webhook',
       },
       select: { updatedAt: true },
+    });
+  });
+
+  it('looks up only unexpired sessions inside the refresh window', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    await service.findExpiringSession(60_000);
+    expect(findFirst).toHaveBeenCalledWith({
+      where: {
+        id: 'default',
+        expiresAt: { gt: new Date(1_000_000), lte: new Date(1_060_000) },
+      },
+      select: { jwt: true },
+    });
+  });
+
+  it('replaces the token and expiry only if it is unchanged', async () => {
+    const expiresAt = new Date('2027-01-01T00:00:00.000Z');
+    await expect(service.replaceToken('old', TOKEN, expiresAt)).resolves.toBe(
+      true,
+    );
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: 'default', jwt: 'old' },
+      data: { jwt: TOKEN, expiresAt, source: 'refresh' },
     });
   });
 

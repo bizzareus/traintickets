@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { SafeEmail } from "@/components/SafeEmail";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
@@ -184,8 +185,9 @@ export default function AboutPage() {
             >
               contact page
             </Link>{" "}
-            or by emailing support@lastberth.com. Privacy details, including how
-            advertising cookies work on LastBerth, are in our{" "}
+            or by emailing <SafeEmail email="support@lastberth.com" />. Privacy
+            details, including how advertising cookies work on LastBerth, are in
+            our{" "}
             <Link
               href="/privacy"
               className="font-medium text-blue-600 underline"

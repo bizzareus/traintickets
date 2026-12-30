@@ -1,8 +1,8 @@
 ---
-title: "क्या WL टिकट पर यात्रा संभव है? Counter vs Online (2026)"
-description: "क्या Sleeper या 3AC में WL टिकट पर सफर कर सकते हैं? Online e-ticket, counter व I-ticket नियम, ₹500 Section 138 जुर्माना और कन्फर्म सीट के उपाय जानें।"
+title: "क्या Waiting List टिकट पर सफर वैध है? Counter vs Online"
+description: "क्या ऑनलाइन या काउंटर waiting list टिकट Sleeper या 3AC में मान्य है? IRCTC e-ticket ऑटो-कैंसल नियम, General कोच प्रवेश और ₹500 Section 138 जुर्माना जानें।"
 date: "2026-08-22"
-updated: "2026-12-03"
+updated: "2026-12-30"
 tags:
   - ट्रेन बुकिंग
   - IRCTC

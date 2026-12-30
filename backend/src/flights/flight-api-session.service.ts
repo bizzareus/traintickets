@@ -104,6 +104,31 @@ export class FlightApiSessionService {
     return { state: 'present', jwt: session.jwt };
   }
 
+  /** Unexpired session that lapses within `withinMs`. Never log `jwt`. */
+  findExpiringSession(withinMs: number) {
+    const now = Date.now();
+    return this.prisma.flightApiSession.findFirst({
+      where: {
+        id: FLIGHT_API_SESSION_ID,
+        expiresAt: { gt: new Date(now), lte: new Date(now + withinMs) },
+      },
+      select: { jwt: true },
+    });
+  }
+
+  /** Replace the token unless another one was stored in the meantime. */
+  async replaceToken(
+    previousJwt: string,
+    jwt: string,
+    expiresAt: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.flightApiSession.updateMany({
+      where: { id: FLIGHT_API_SESSION_ID, jwt: previousJwt },
+      data: { jwt, expiresAt, source: 'refresh' },
+    });
+    return count > 0;
+  }
+
   /** Stored JWT for outbound search calls. Never log the return value. */
   async getValidJwt(): Promise<string | null> {
     return (await this.inspectSession()).jwt;

@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { SafeEmail } from "@/components/SafeEmail";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -187,7 +188,8 @@ export default function PrivacyPolicyPage() {
           <h2>6. Contact Us</h2>
           <p>
             If you have any questions about this privacy policy or our privacy
-            practices, please contact us at privacy@lastberth.com.
+            practices, please contact us at{" "}
+            <SafeEmail email="privacy@lastberth.com" />.
           </p>
         </div>
       </div>

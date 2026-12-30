@@ -33,6 +33,7 @@ export default function configFactory(phase) {
       ],
     },
     compress: true,
+    poweredByHeader: false,
     turbopack: {
       root: __dirname,
     },

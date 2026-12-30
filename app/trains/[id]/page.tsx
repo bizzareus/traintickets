@@ -1,11 +1,10 @@
 import { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import TrainDetailClient, { Train, StationChartMap } from "./TrainDetailClient";
 import {
   buildTrainSlug,
   getTopTrainSlugs,
-  getTrainIndex,
-  parseTrainNumberFromParam,
+  resolveTrainParam,
 } from "@/lib/trainSlug";
 import { getChartTimesPageData } from "@/lib/chartTimes";
 import { getTrainByNumber, type TrainCatalogType } from "@/lib/trainCatalog";
@@ -98,13 +97,6 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-/** Resolve the incoming `[id]` param to train number + best-known name + canonical slug. */
-function resolveTrainParam(id: string) {
-  const trainNumber = parseTrainNumberFromParam(id) ?? id;
-  const local = getTrainIndex().get(trainNumber);
-  return { trainNumber, local };
-}
-
 function calculateHaltMinutes(
   arr?: string | null,
   dep?: string | null,
@@ -121,10 +113,25 @@ function calculateHaltMinutes(
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const { trainNumber, local } = resolveTrainParam(id);
+  if (!trainNumber) {
+    return {
+      title: "Train Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
   const train = await fetchTrainData(trainNumber);
   const chartTimesData = !train
     ? await getChartTimesPageData(trainNumber)
     : null;
+
+  if (!local && !train && !chartTimesData) {
+    return buildPageMetadata({
+      title: `Train ${trainNumber} Not Found`,
+      description: `Schedule and chart preparation data for train ${trainNumber} could not be found on LastBerth.`,
+      canonical: `/trains/${trainNumber}`,
+      robots: { index: false, follow: false },
+    });
+  }
 
   // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =
@@ -178,12 +185,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TrainDetailPage({ params }: Props) {
   const { id } = await params;
   const { trainNumber, local } = resolveTrainParam(id);
+  if (!trainNumber) notFound();
 
   // Fetch API train and local/cached chart times data in parallel
   const [train, chartTimesData] = await Promise.all([
     fetchTrainData(trainNumber),
     getChartTimesPageData(trainNumber),
   ]);
+
+  if (!local && !train && !chartTimesData) notFound();
 
   // Prefer local curated index name so canonicalSlug stays aligned with sitemaps & hub catalogs.
   const trainName =

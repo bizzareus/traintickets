@@ -75,19 +75,7 @@ export class FlightsService {
     const startedAt = Date.now();
     this.logger.log(`cheapest-flight search start ${tag} pair=${pair}`);
     try {
-      const url =
-        this.config.get<string>('TRIP_MANAGEMENT_FLIGHT_SEARCH_URL')?.trim() ||
-        'https://tripmanagement.in/Flight/Search';
-      const response = await this.http.post<unknown>(
-        url,
-        buildFlightSearchRequest(fromIata, toIata, date),
-        {
-          headers: {
-            ...FLIGHT_SEARCH_HEADERS,
-            authorization: `Bearer ${session.jwt}`,
-          },
-        },
-      );
+      const response = await this.search(fromIata, toIata, date, session.jwt);
       this.logger.log(
         `cheapest-flight search done ${tag} pair=${pair} status=${response.status ?? 'ok'} durationMs=${Date.now() - startedAt}`,
       );
@@ -117,6 +105,18 @@ export class FlightsService {
       );
       return this.respond(tag, null, 'search_failed');
     }
+  }
+
+  /** Uncached trip-management search, returning the raw response. */
+  search(fromIata: string, toIata: string, date: string, jwt: string) {
+    const url =
+      this.config.get<string>('TRIP_MANAGEMENT_FLIGHT_SEARCH_URL')?.trim() ||
+      'https://tripmanagement.in/Flight/Search';
+    return this.http.post<unknown>(
+      url,
+      buildFlightSearchRequest(fromIata, toIata, date),
+      { headers: { ...FLIGHT_SEARCH_HEADERS, authorization: `Bearer ${jwt}` } },
+    );
   }
 
   private respond(

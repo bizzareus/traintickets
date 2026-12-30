@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { SafeEmail } from "@/components/SafeEmail";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
@@ -63,7 +64,7 @@ export default function ContactPage() {
               the platform, please reach out via email:
             </p>
             <div className="inline-block rounded border border-slate-200 bg-white p-3 font-mono text-sm font-semibold text-blue-600">
-              support@lastberth.com
+              <SafeEmail email="support@lastberth.com" />
             </div>
             <p className="mt-4 text-xs text-slate-500">
               We typically respond within 24 to 48 business hours.
@@ -92,8 +93,9 @@ export default function ContactPage() {
             you. When you find your seats, we take you straight to IRCTC to
             complete your booking, so your ticket and payment are handled under
             IRCTC&apos;s own terms. For questions about your LastBerth account
-            or a paid chart alert, email support@lastberth.com. For a paid chart
-            alert, you can also{" "}
+            or a paid chart alert, email{" "}
+            <SafeEmail email="support@lastberth.com" />. For a paid chart alert,
+            you can also{" "}
             <Link href="/refund" className="font-semibold underline">
               request a refund
             </Link>

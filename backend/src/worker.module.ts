@@ -6,6 +6,7 @@ import { BookingV2Module } from './booking-v2/booking-v2.module';
 import { SearchCreditsModule } from './search-credits/search-credits.module';
 import { CacheModule } from './cache/cache.module';
 import { ChartCronModule } from './chart-cron/chart-cron.module';
+import { FlightsModule } from './flights/flights.module';
 import { IrctcModule } from './irctc/irctc.module';
 import { MarketingModule } from './marketing/marketing.module';
 import { CreditRetargetingModule } from './credit-retargeting/credit-retargeting.module';
@@ -34,6 +35,7 @@ import { ObserveModule } from './observe';
     IrctcModule,
     MarketingModule,
     CreditRetargetingModule,
+    FlightsModule,
   ],
 })
 export class WorkerModule {}

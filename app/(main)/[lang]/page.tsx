@@ -11,12 +11,27 @@ import { listFeaturedGuides } from "@/lib/adsense-featured-guides";
 import {
   buildOpenGraph,
   buildTwitterCard,
-  truncateMetaDescription,
+  composeMetaDescription,
   truncateTitle,
 } from "@/lib/seo/metadata";
 import { getBaseUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ lang: string }> };
+
+function localizedHomeDescription(
+  t: ReturnType<typeof getHomeStrings>,
+): string {
+  return composeMetaDescription(
+    t.hero.subtitle,
+    [
+      `${t.nav.pnrStatus}, ${t.nav.chartTimes} & ${t.nav.chartVacancy} — LastBerth.`,
+      `${t.nav.pnrStatus} & ${t.nav.chartTimes} — LastBerth.`,
+      "LastBerth.",
+    ],
+    158,
+    120,
+  );
+}
 
 export function generateStaticParams() {
   return HOME_LANGS.filter((l) => l !== "en").map((lang) => ({ lang }));
@@ -28,11 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getHomeStrings(lang);
   const title = truncateTitle(`${t.hero.titleHighlight} & ${t.nav.pnrStatus}`);
   const fullTitle = `${title} | LastBerth`;
-  const rawDesc =
-    t.seo.subtitle.length <= 158
-      ? t.seo.subtitle
-      : `${t.hero.subtitle} — LastBerth.`;
-  const description = truncateMetaDescription(rawDesc);
+  const description = localizedHomeDescription(t);
   return {
     title,
     description,
@@ -64,7 +75,7 @@ export default async function LocalizedHomePage({ params }: Props) {
     "@type": "WebPage",
     "@id": `${baseUrl}/${lang}#webpage`,
     name: `${strings.hero.titleHighlight} & ${strings.nav.pnrStatus}`,
-    description: strings.seo.subtitle,
+    description: localizedHomeDescription(strings),
     url: `${baseUrl}/${lang}`,
     inLanguage: `${lang}-IN`,
     isPartOf: { "@id": `${baseUrl}/#website` },
