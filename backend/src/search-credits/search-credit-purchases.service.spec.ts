@@ -644,6 +644,55 @@ describe('SearchCreditPurchasesService', () => {
       amount: 79,
     });
     expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+
+    // Pending exit link with a different pack -> supersedes old row and creates fresh link for current offer
+    const differentPackRow = {
+      ...staleRow,
+      id: 'p-old-pack',
+      purchaseRef: 'SC-OLD-PACK',
+      amount: 160,
+      creditQuantity: 50,
+      bonusCredits: 25,
+      createdAt: new Date(),
+    };
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce(
+      differentPackRow,
+    );
+    muzobox.get.mockResolvedValueOnce({
+      data: { referenceId: 'SC-OLD-PACK', amount: 160, status: 'pending' },
+    });
+    prisma.searchCreditPurchase.updateMany.mockResolvedValueOnce({ count: 1 });
+    prisma.searchCreditPurchase.create.mockResolvedValueOnce({
+      id: 'p-fresh-pack',
+      purchaseRef: 'SC-FRESH-PACK',
+      amount: 79,
+    });
+    prisma.searchCreditPurchase.update.mockResolvedValueOnce({});
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    muzobox.post.mockImplementationOnce(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz-fresh',
+            payUrl: 'https://muzobox.test/pay/fresh',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const replaced = await service.createPurchase(mockReq(), {
+      exitDiscount: true,
+    });
+    expect(prisma.searchCreditPurchase.updateMany).toHaveBeenCalledWith({
+      where: { id: 'p-old-pack', status: 'PENDING' },
+      data: { status: 'FAILED' },
+    });
+    expect(replaced).toMatchObject({
+      amount: 79,
+      credits: 20,
+      payUrl: 'https://muzobox.test/pay/fresh',
+    });
   });
 
   it('turns concurrent exitDiscount unique-index races into ConflictException', async () => {

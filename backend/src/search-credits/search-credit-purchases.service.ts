@@ -136,7 +136,7 @@ export class SearchCreditPurchasesService {
     };
 
     if (exitDiscountApplied) {
-      const existing = await this.resolveExistingExitDiscount(userId);
+      const existing = await this.resolveExistingExitDiscount(userId, offer);
       if (existing) return reusePending(existing);
     } else {
       // Idempotent checkout: reuse a recent pending link only when it is the
@@ -176,10 +176,14 @@ export class SearchCreditPurchasesService {
   }
 
   /**
-   * Enforce one-time exit discount per user without locking out unpaid retries
-   * or misclassifying an in-flight Muzobox request as "already used".
+   * Enforce one-time exit discount per user without locking out unpaid retries,
+   * misclassifying an in-flight Muzobox request as "already used", or reusing
+   * an older pending link whose pack no longer matches the current offer.
    */
-  private async resolveExistingExitDiscount(userId: string) {
+  private async resolveExistingExitDiscount(
+    userId: string,
+    offer: SearchCreditOffer,
+  ) {
     const existing = await this.prisma.searchCreditPurchase.findFirst({
       where: {
         userId,
@@ -209,7 +213,11 @@ export class SearchCreditPurchasesService {
       return null;
     }
 
-    if (ageMs < 15 * 60_000) {
+    const samePack =
+      existing.amount === offer.price &&
+      existing.creditQuantity === offer.credits + offer.bonus &&
+      existing.bonusCredits === offer.bonus;
+    if (samePack && ageMs < 15 * 60_000) {
       return { ...existing, payUrl: existing.payUrl };
     }
 
@@ -222,6 +230,18 @@ export class SearchCreditPurchasesService {
       );
     }
     if (verified?.status === 'FAILED') {
+      return null;
+    }
+    if (!samePack) {
+      const superseded = await this.prisma.searchCreditPurchase.updateMany({
+        where: { id: existing.id, status: 'PENDING' },
+        data: { status: 'FAILED' },
+      });
+      if (superseded.count === 0) {
+        throw new BadRequestException(
+          'This one-time 20% off offer has already been used.',
+        );
+      }
       return null;
     }
     return { ...existing, payUrl: existing.payUrl };
