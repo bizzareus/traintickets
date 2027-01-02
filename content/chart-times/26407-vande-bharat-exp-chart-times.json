@@ -1,0 +1,65 @@
+{
+  "trainNumber": "26407",
+  "trainName": "Jammu Tawi - Srinagar Vande Bharat Express",
+  "originStation": "JAT",
+  "destinationStation": "SINA",
+  "slug": "26407-vande-bharat-exp-chart-times",
+  "stations": [
+    {
+      "stationCode": "JAT",
+      "stationName": "Jammu Tawi",
+      "arrivalTime": "",
+      "departureTime": "10:30",
+      "day": 1,
+      "distance": "0.0",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    },
+    {
+      "stationCode": "MCTM",
+      "stationName": "Martyr Captain Tushar Mahajan",
+      "arrivalTime": "11:34",
+      "departureTime": "11:36",
+      "day": 1,
+      "distance": "54.0",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    },
+    {
+      "stationCode": "SVDK",
+      "stationName": "Shri Mata Vaishno Devi Katra",
+      "arrivalTime": "12:10",
+      "departureTime": "12:15",
+      "day": 1,
+      "distance": "78.0",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    },
+    {
+      "stationCode": "SINA",
+      "stationName": "Srinagar",
+      "arrivalTime": "15:10",
+      "departureTime": "",
+      "day": 1,
+      "distance": "269.0",
+      "chartTimeLocal": null,
+      "chartOneDayOffset": null,
+      "chartTwoTimeLocal": null,
+      "chartTwoDayOffset": null,
+      "chartRemoteStation": null
+    }
+  ],
+  "availableClasses": ["CC", "EC"],
+  "summary": "Reservation chart preparation times for Jammu Tawi - Srinagar Vande Bharat Express (26407) from Jammu Tawi to Srinagar are not published yet — IRCTC prepares the vacancy chart closer to departure. Check back nearer the journey date to see the exact chart time for each of the 4 stations.",
+  "generatedAt": "2027-01-02T18:15:00.000Z",
+  "knownChartCount": 0
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 172,
-  "updatedAt": "2026-11-17",
+  "count": 178,
+  "updatedAt": "2027-01-02",
   "trains": [
     {
       "trainNumber": "12461",
@@ -3508,6 +3508,54 @@
       "trainDetailUrl": "/trains/26406-shri-mata-vaishno-devi-katra-amritsar-vande-bharat-express"
     },
     {
+      "trainNumber": "26407",
+      "trainName": "Jammu Tawi - Srinagar Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "JAT",
+        "name": "Jammu Tawi"
+      },
+      "departureTime": "10:30",
+      "destinationStation": {
+        "code": "SINA",
+        "name": "Srinagar"
+      },
+      "arrivalTime": "15:10",
+      "duration": "4h 40m",
+      "distance": "269 km",
+      "halts": 2,
+      "classes": ["CC", "EC"],
+      "slug": "26407-vande-bharat-exp-chart-times",
+      "chartTimesUrl": "/chart-times/26407-vande-bharat-exp-chart-times",
+      "foodMenuSlug": "jammu-tawi-srinagar-vande-bharat-express-26407",
+      "foodMenuUrl": "/irctc-train-food-menu/jammu-tawi-srinagar-vande-bharat-express-26407",
+      "trainDetailUrl": "/trains/26407-jammu-tawi-srinagar-vande-bharat-express"
+    },
+    {
+      "trainNumber": "26408",
+      "trainName": "Srinagar - Jammu Tawi Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "SINA",
+        "name": "Srinagar"
+      },
+      "departureTime": "16:00",
+      "destinationStation": {
+        "code": "JAT",
+        "name": "Jammu Tawi"
+      },
+      "arrivalTime": "20:40",
+      "duration": "4h 40m",
+      "distance": "269 km",
+      "halts": 2,
+      "classes": ["CC", "EC"],
+      "slug": "26408-vande-bharat-exp-chart-times",
+      "chartTimesUrl": "/chart-times/26408-vande-bharat-exp-chart-times",
+      "foodMenuSlug": "srinagar-jammu-tawi-vande-bharat-express-26408",
+      "foodMenuUrl": "/irctc-train-food-menu/srinagar-jammu-tawi-vande-bharat-express-26408",
+      "trainDetailUrl": "/trains/26408-srinagar-jammu-tawi-vande-bharat-express"
+    },
+    {
       "trainNumber": "26461",
       "trainName": "Old Delhi - Firozpur Cant Vande Bharat Express",
       "trainType": "ChairCar",
@@ -3844,6 +3892,54 @@
       "trainDetailUrl": "/trains/26652-ernakulam-ksr-bengaluru-vande-bharat-express"
     },
     {
+      "trainNumber": "26655",
+      "trainName": "Yesvantpur - Madgaon Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "YPR",
+        "name": "Yesvantpur Jn"
+      },
+      "departureTime": "07:35",
+      "destinationStation": {
+        "code": "MAO",
+        "name": "Madgaon"
+      },
+      "arrivalTime": "20:55",
+      "duration": "13h 20m",
+      "distance": "844 km",
+      "halts": 12,
+      "classes": ["CC", "EC"],
+      "slug": "26655-mao-vandebharat-chart-times",
+      "chartTimesUrl": "/chart-times/26655-mao-vandebharat-chart-times",
+      "foodMenuSlug": "yesvantpur-madgaon-vande-bharat-express-26655",
+      "foodMenuUrl": "/irctc-train-food-menu/yesvantpur-madgaon-vande-bharat-express-26655",
+      "trainDetailUrl": "/trains/26655-yesvantpur-madgaon-vande-bharat-express"
+    },
+    {
+      "trainNumber": "26656",
+      "trainName": "Madgaon - Yesvantpur Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "MAO",
+        "name": "Madgaon"
+      },
+      "departureTime": "08:20",
+      "destinationStation": {
+        "code": "YPR",
+        "name": "Yesvantpur Jn"
+      },
+      "arrivalTime": "21:15",
+      "duration": "12h 55m",
+      "distance": "844 km",
+      "halts": 12,
+      "classes": ["CC", "EC"],
+      "slug": "26656-ypr-vande-bharat-chart-times",
+      "chartTimesUrl": "/chart-times/26656-ypr-vande-bharat-chart-times",
+      "foodMenuSlug": "madgaon-yesvantpur-vande-bharat-express-26656",
+      "foodMenuUrl": "/irctc-train-food-menu/madgaon-yesvantpur-vande-bharat-express-26656",
+      "trainDetailUrl": "/trains/26656-madgaon-yesvantpur-vande-bharat-express"
+    },
+    {
       "trainNumber": "26751",
       "trainName": "Belagavi - KSR Bengaluru Vande Bharat Express",
       "trainType": "ChairCar",
@@ -3938,6 +4034,54 @@
       "foodMenuSlug": "sbib-vandebharat-26902",
       "foodMenuUrl": "/irctc-train-food-menu/sbib-vandebharat-26902",
       "trainDetailUrl": "/trains/26902-veraval-sabarmati-vande-bharat-express"
+    },
+    {
+      "trainNumber": "26903",
+      "trainName": "Surat - Udaipur City Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "ST",
+        "name": "Surat"
+      },
+      "departureTime": "06:10",
+      "destinationStation": {
+        "code": "UDZ",
+        "name": "Udaipur City"
+      },
+      "arrivalTime": "13:40",
+      "duration": "7h 30m",
+      "distance": "528 km",
+      "halts": 9,
+      "classes": ["CC", "EC"],
+      "slug": "26903-udz-vande-bharat-chart-times",
+      "chartTimesUrl": "/chart-times/26903-udz-vande-bharat-chart-times",
+      "foodMenuSlug": "surat-udaipur-city-vande-bharat-express-26903",
+      "foodMenuUrl": "/irctc-train-food-menu/surat-udaipur-city-vande-bharat-express-26903",
+      "trainDetailUrl": "/trains/26903-surat-udaipur-city-vande-bharat-express"
+    },
+    {
+      "trainNumber": "26904",
+      "trainName": "Udaipur City - Surat Vande Bharat Express",
+      "trainType": "ChairCar",
+      "originStation": {
+        "code": "UDZ",
+        "name": "Udaipur City"
+      },
+      "departureTime": "15:35",
+      "destinationStation": {
+        "code": "ST",
+        "name": "Surat"
+      },
+      "arrivalTime": "23:00",
+      "duration": "7h 25m",
+      "distance": "528 km",
+      "halts": 9,
+      "classes": ["CC", "EC"],
+      "slug": "26904-st-vande-bharat-chart-times",
+      "chartTimesUrl": "/chart-times/26904-st-vande-bharat-chart-times",
+      "foodMenuSlug": "udaipur-city-surat-vande-bharat-express-26904",
+      "foodMenuUrl": "/irctc-train-food-menu/udaipur-city-surat-vande-bharat-express-26904",
+      "trainDetailUrl": "/trains/26904-udaipur-city-surat-vande-bharat-express"
     },
     {
       "trainNumber": "26963",

@@ -8,6 +8,10 @@ export const SEARCH_CREDITS_EXHAUSTED_CODE = "SEARCH_CREDITS_EXHAUSTED";
 export const FREE_SEARCHES_PER_IP = 3;
 export const CREDIT_PACK_PRICE_INR = 99;
 export const CREDIT_PACK_QUANTITY = 20;
+export const CREDIT_PACK_DISCOUNT_PERCENT = 20;
+
+export const discountedCreditPackPrice = (amount: number): number =>
+  Math.round((amount * (100 - CREDIT_PACK_DISCOUNT_PERCENT)) / 100);
 
 /**
  * PostHog payload flag.
@@ -85,6 +89,29 @@ export function parseSearchCreditBonus(payload: unknown): SearchCreditOffer {
 
 const GUEST_CREDIT_TOKEN_KEY = "lastberth_search_credit_guest";
 export const SEARCH_CREDIT_GUEST_HEADER = "x-search-credit-guest";
+const PAYWALL_EXIT_OFFER_KEY = "lastberth_paywall_exit_offer_consumed";
+let paywallExitOfferConsumedFallback = false;
+
+export function hasConsumedPaywallExitOffer(): boolean {
+  if (typeof window === "undefined") return paywallExitOfferConsumedFallback;
+  try {
+    return window.localStorage.getItem(PAYWALL_EXIT_OFFER_KEY) === "1";
+  } catch {
+    return paywallExitOfferConsumedFallback;
+  }
+}
+
+export function markPaywallExitOfferConsumed(): void {
+  if (typeof window === "undefined") {
+    paywallExitOfferConsumedFallback = true;
+    return;
+  }
+  try {
+    window.localStorage.setItem(PAYWALL_EXIT_OFFER_KEY, "1");
+  } catch {
+    paywallExitOfferConsumedFallback = true;
+  }
+}
 
 export function readGuestCreditToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -394,6 +421,7 @@ export async function createCreditPurchase(args: {
   contactMobile?: string;
   posthogDistinctId?: string;
   posthogAnonDistinctId?: string;
+  exitDiscount?: boolean;
 }): Promise<{
   purchaseRef: string;
   payUrl: string;
@@ -415,6 +443,7 @@ export async function createCreditPurchase(args: {
       ...(args.posthogAnonDistinctId
         ? { posthogAnonDistinctId: args.posthogAnonDistinctId }
         : {}),
+      ...(args.exitDiscount === true ? { exitDiscount: true } : {}),
     },
     { headers: await authHeaders() },
   );

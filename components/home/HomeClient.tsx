@@ -2152,7 +2152,7 @@ function BookingV2PageContent({
                         role="list"
                         aria-label={chrome.connectingResults}
                       >
-                        {connectingJourneys.map((j, idx) => (
+                        {connectingJourneys.map((j) => (
                           <ConnectingTrainCard
                             key={j.id}
                             journey={j}
@@ -2163,7 +2163,6 @@ function BookingV2PageContent({
                             toName={submittedSearch?.to.stationName}
                             selectedClasses={resultClasses}
                             acOnly={acOnly}
-                            autoScanEnabled={idx === 0 && !j.isFullyConfirmed}
                             copy={t.landing.connecting}
                             onOpenFullResultModal={({
                               trainNumber,

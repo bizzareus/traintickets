@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -521,6 +522,138 @@ describe('SearchCreditPurchasesService', () => {
       payUrl: 'https://muzobox.test/pay/offer',
       amount: 80,
     });
+  });
+
+  it('applies 20% off server-side when exitDiscount is requested and does not reuse full-price pending links', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagForUser.mockResolvedValue({
+      enabled: true,
+      variant: 'mid_bonus',
+      payload: { price: 149, credits: 20, bonus: 10, reason: 'Bonus pack' },
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-exit',
+      purchaseRef: 'SC-EXIT',
+      amount: 119,
+    });
+    prisma.searchCreditPurchase.update.mockResolvedValue({});
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockImplementation(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz-exit',
+            payUrl: 'https://muzobox.test/pay/exit',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const created = await service.createPurchase(mockReq(), {
+      posthogDistinctId: 'browser-exit',
+      exitDiscount: true,
+    });
+
+    expect(prisma.searchCreditPurchase.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          userId: 'u1',
+          exitDiscountApplied: true,
+          status: { in: ['PENDING', 'PAID'] },
+        }),
+      }),
+    );
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: 119,
+          creditQuantity: 30,
+          bonusCredits: 10,
+          bonusReason: 'Bonus pack',
+          pricingVariant: 'mid_bonus',
+          exitDiscountApplied: true,
+        }),
+      }),
+    );
+    expect(created).toMatchObject({
+      amount: 119,
+      credits: 30,
+      bonusCredits: 10,
+      payUrl: 'https://muzobox.test/pay/exit',
+    });
+  });
+
+  it('rejects exitDiscount once already PAID and handles in-flight or stale PENDING exit checkouts', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+
+    // Already PAID -> 400 BadRequest
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce({
+      id: 'p-paid-exit',
+      status: 'PAID',
+      createdAt: new Date(),
+    });
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    // In-flight PENDING (no payUrl yet, <60s) -> 409 Conflict (not "already used")
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce({
+      id: 'p-inflight-exit',
+      status: 'PENDING',
+      payUrl: null,
+      createdAt: new Date(),
+    });
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    // Stale unpaid PENDING (>15m with payUrl, Muzobox still pending) -> resumes existing link
+    const staleRow = {
+      id: 'p-stale-exit',
+      purchaseRef: 'SC-STALE-EXIT',
+      userId: 'u1',
+      status: 'PENDING',
+      payUrl: 'https://muzobox.test/pay/stale-exit',
+      muzoboxPaymentId: 'mz-stale',
+      amount: 79,
+      creditQuantity: 20,
+      bonusCredits: 5,
+      bonusReason: 'Starter pack',
+      createdAt: new Date(Date.now() - 30 * 60_000),
+    };
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce(staleRow);
+    prisma.searchCreditWallet.findUnique.mockResolvedValue({
+      balance: 0,
+      totalPurchased: 0,
+    });
+    muzobox.get.mockResolvedValueOnce({
+      data: {
+        referenceId: 'SC-STALE-EXIT',
+        amount: 79,
+        status: 'pending',
+      },
+    });
+    const resumed = await service.createPurchase(mockReq(), {
+      exitDiscount: true,
+    });
+    expect(resumed).toMatchObject({
+      purchaseRef: 'SC-STALE-EXIT',
+      payUrl: 'https://muzobox.test/pay/stale-exit',
+      amount: 79,
+    });
+    expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+  });
+
+  it('turns concurrent exitDiscount unique-index races into ConflictException', async () => {
+    const { prisma, service } = makeDeps();
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockRejectedValueOnce({ code: 'P2002' });
+
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {

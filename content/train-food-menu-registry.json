@@ -81848,6 +81848,32 @@
     "menuKey": "vande-bharat-south-central"
   },
   {
+    "trainNumber": "26407",
+    "trainNumberPair": "26407-08",
+    "trainName": "Jammu Tawi - Srinagar Vande Bharat Express",
+    "label": "26407 - Jammu Tawi - Srinagar Vande Bharat Express",
+    "route": "JAT-SINA",
+    "slug": "jammu-tawi-srinagar-vande-bharat-express-26407",
+    "trainType": "vande-bharat",
+    "zone": "North",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-north"
+  },
+  {
+    "trainNumber": "26408",
+    "trainNumberPair": "26407-08",
+    "trainName": "Srinagar - Jammu Tawi Vande Bharat Express",
+    "label": "26408 - Srinagar - Jammu Tawi Vande Bharat Express",
+    "route": "SINA-JAT",
+    "slug": "srinagar-jammu-tawi-vande-bharat-express-26408",
+    "trainType": "vande-bharat",
+    "zone": "North",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-north"
+  },
+  {
     "trainNumber": "26461",
     "trainNumberPair": "26461",
     "trainName": "Delhi - Firozpur Cantt Vande Bharat Express",
@@ -82043,6 +82069,32 @@
     "menuKey": "vande-bharat-south"
   },
   {
+    "trainNumber": "26655",
+    "trainNumberPair": "26655-56",
+    "trainName": "Yesvantpur - Madgaon Vande Bharat Express",
+    "label": "26655 - Yesvantpur - Madgaon Vande Bharat Express",
+    "route": "YPR-MAO",
+    "slug": "yesvantpur-madgaon-vande-bharat-express-26655",
+    "trainType": "vande-bharat",
+    "zone": "South",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-south"
+  },
+  {
+    "trainNumber": "26656",
+    "trainNumberPair": "26655-56",
+    "trainName": "Madgaon - Yesvantpur Vande Bharat Express",
+    "label": "26656 - Madgaon - Yesvantpur Vande Bharat Express",
+    "route": "MAO-YPR",
+    "slug": "madgaon-yesvantpur-vande-bharat-express-26656",
+    "trainType": "vande-bharat",
+    "zone": "South",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-south"
+  },
+  {
     "trainNumber": "26751",
     "trainNumberPair": "26751-52",
     "trainName": "Vande Bharat Train",
@@ -82093,6 +82145,32 @@
     "status": "mapped",
     "hasCustomMenu": false,
     "menuKey": "vande-bharat-south-central"
+  },
+  {
+    "trainNumber": "26903",
+    "trainNumberPair": "26903-04",
+    "trainName": "Surat - Udaipur City Vande Bharat Express",
+    "label": "26903 - Surat - Udaipur City Vande Bharat Express",
+    "route": "ST-UDZ",
+    "slug": "surat-udaipur-city-vande-bharat-express-26903",
+    "trainType": "vande-bharat",
+    "zone": "West",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-west"
+  },
+  {
+    "trainNumber": "26904",
+    "trainNumberPair": "26903-04",
+    "trainName": "Udaipur City - Surat Vande Bharat Express",
+    "label": "26904 - Udaipur City - Surat Vande Bharat Express",
+    "route": "UDZ-ST",
+    "slug": "udaipur-city-surat-vande-bharat-express-26904",
+    "trainType": "vande-bharat",
+    "zone": "West",
+    "status": "mapped",
+    "hasCustomMenu": false,
+    "menuKey": "vande-bharat-west"
   },
   {
     "trainNumber": "26963",

@@ -122,12 +122,14 @@ export function ChartTimesFamilyHub({
         </p>
       </header>
 
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 shadow-sm">
-        <h2 className="mb-2 text-base font-semibold text-slate-900">
-          How {family.name} chart preparation works
-        </h2>
-        <p>{family.howChartingWorks}</p>
-      </section>
+      {family.id !== "rajdhani-express" ? (
+        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 shadow-sm">
+          <h2 className="mb-2 text-base font-semibold text-slate-900">
+            How {family.name} chart preparation works
+          </h2>
+          <p>{family.howChartingWorks}</p>
+        </section>
+      ) : null}
 
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-bold text-slate-900">

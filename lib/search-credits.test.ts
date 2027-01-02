@@ -1,12 +1,16 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  CREDIT_PACK_DISCOUNT_PERCENT,
   CREDIT_PACK_PRICE_INR,
   CREDIT_PACK_QUANTITY,
   DEFAULT_SEARCH_CREDIT_OFFER,
   ExhaustedError,
   describeFreeReset,
+  discountedCreditPackPrice,
   freeSearchRefreshOffer,
+  hasConsumedPaywallExitOffer,
+  markPaywallExitOfferConsumed,
   parseSearchCreditBonus,
   SEARCH_CREDITS_EXHAUSTED_CODE,
   consumePendingCreditResume,
@@ -186,6 +190,30 @@ describe("search-credits client helpers", () => {
 
     saveLastReturnToUrl("/?from=NDLS&to=MMCT");
     assert.equal(peekLastReturnToUrl(), "/?from=NDLS&to=MMCT");
+  });
+
+  test("discountedCreditPackPrice computes 20% off matching backend rounding", () => {
+    assert.equal(CREDIT_PACK_DISCOUNT_PERCENT, 20);
+    assert.equal(discountedCreditPackPrice(99), 79);
+    assert.equal(discountedCreditPackPrice(100), 80);
+    assert.equal(discountedCreditPackPrice(149), 119);
+    assert.equal(discountedCreditPackPrice(199), 159);
+    assert.equal(discountedCreditPackPrice(200), 160);
+  });
+
+  test("paywall exit offer consumption flag persists in localStorage once marked", () => {
+    const local = new Map<string, string>();
+    (globalThis as unknown as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (k: string) => local.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          local.set(k, v);
+        },
+      },
+    };
+    assert.equal(hasConsumedPaywallExitOffer(), false);
+    markPaywallExitOfferConsumed();
+    assert.equal(hasConsumedPaywallExitOffer(), true);
   });
 
   test("mergeWalletActivity sorts purchases and searches newest-first", () => {

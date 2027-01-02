@@ -68,7 +68,7 @@ export function ChartVacancyLanding({ copy }: { copy: ChartVacancyCopy }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-8 text-center">
           <h1 className="text-balance text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
             {copy.h1}
