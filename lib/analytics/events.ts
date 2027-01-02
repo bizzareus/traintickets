@@ -748,6 +748,31 @@ export type AnalyticsEvent =
       };
     }
   | {
+      name: "search_credits_exit_offer_viewed";
+      properties: {
+        source?: string;
+        train_number?: string;
+        original_amount: number;
+        discounted_amount: number;
+        discount_percent: number;
+        credits: number;
+        authenticated: boolean;
+        pricing_variant?: string | null;
+      };
+    }
+  | {
+      name: "search_credits_exit_offer_dismissed";
+      properties: {
+        source?: string;
+        original_amount: number;
+        discounted_amount: number;
+        discount_percent: number;
+        credits: number;
+        authenticated: boolean;
+        pricing_variant?: string | null;
+      };
+    }
+  | {
       name: "search_credits_login_clicked";
       properties: {
         source?: string;
@@ -765,6 +790,10 @@ export type AnalyticsEvent =
         pricing_variant?: string | null;
         /** True when wallet Claim CTA skipped the pack form. */
         auto_started?: boolean;
+        /** True when started from the 20% off paywall exit-offer popup. */
+        exit_offer?: boolean;
+        discount_percent?: number;
+        original_amount?: number;
       };
     }
   | {

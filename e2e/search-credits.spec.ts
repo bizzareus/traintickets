@@ -107,7 +107,284 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     await expect(signIn).toBeHidden();
 
     await dialog.getByRole("button", { name: "Not now" }).click();
+
+    const exitOffer = page.getByRole("dialog");
+    await expect(exitOffer).toBeVisible();
+    await expect(exitOffer).toContainText("20% off");
+    await expect(exitOffer).toContainText("Pay now or lose this offer");
+    await exitOffer
+      .getByRole("button", { name: /No thanks, lose this 20% off offer/i })
+      .click();
+    await expect(exitOffer).toBeHidden();
+
+    // Reopening and closing the paywall after forfeiting the offer must not re-show it.
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Not now" }).click();
     await expect(dialog).toBeHidden();
+  });
+
+  test("closing paywall after viewing triggers 20% off exit offer checkout that unlocks scan", async ({
+    page,
+  }) => {
+    let unlocked = false;
+    let purchaseBody: Record<string, unknown> | null = null;
+
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePaths: (body) =>
+        alternatePathTwoConfirmed(String(body.trainNumber ?? "")),
+    });
+
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          sub: "sms|rider-exit",
+          phone_number: "+919876543210",
+        }),
+      }),
+    );
+    await page.route("**/auth/access-token", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ token: "mock-jwt-token" }),
+      }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: true,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: unlocked ? 20 : 0,
+          totalPurchased: unlocked ? 20 : 0,
+          enforced: true,
+          adminBypass: false,
+          user: {
+            id: "u-exit",
+            phone: "+919876543210",
+            email: null,
+            name: "Rider",
+          },
+        }),
+      }),
+    );
+    await page.route("**/api/booking-v2/alternate-paths/stream", (route) => {
+      if (!unlocked) {
+        return route.fulfill({
+          status: 402,
+          contentType: "application/json",
+          body: JSON.stringify({
+            code: "SEARCH_CREDITS_EXHAUSTED",
+            freeRemaining: 0,
+            paidBalance: 0,
+          }),
+        });
+      }
+      const ndjson =
+        JSON.stringify({
+          type: "result",
+          data: alternatePathTwoConfirmed(DEFAULT_TRAIN.trainNumber),
+        }) + "\n";
+      return route.fulfill({
+        status: 200,
+        contentType: "application/x-ndjson",
+        body: ndjson,
+      });
+    });
+    await page.route("**/api/search-credits/purchases", (route) => {
+      purchaseBody = route.request().postDataJSON() as Record<string, unknown>;
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-EXIT-E2E",
+          payUrl: "https://muzobox.test/pay/exit-e2e",
+          amount: 79,
+          credits: 20,
+          currency: "INR",
+        }),
+      });
+    });
+    await page.route("**/api/search-credits/purchases/SC-EXIT-E2E", (route) => {
+      unlocked = true;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-EXIT-E2E",
+          status: "PAID",
+          amount: 79,
+          credits: 20,
+          balance: 20,
+        }),
+      });
+    });
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const paywall = page.getByRole("dialog");
+    await expect(paywall).toBeVisible();
+    await paywall.getByRole("button", { name: "Close payment modal" }).click();
+
+    const exitOffer = page.getByRole("dialog");
+    await expect(exitOffer).toBeVisible();
+    await expect(exitOffer).toContainText("Wait — get 20% off before you go");
+    await expect(exitOffer).toContainText("₹99");
+    await expect(exitOffer).toContainText("₹79");
+    await expect(exitOffer).toContainText("Pay now or lose this offer");
+
+    await exitOffer
+      .getByRole("button", { name: /Pay ₹79 now & save 20%/i })
+      .click();
+
+    await expect(page.getByText(/Found 2 confirmed ticket/i)).toBeVisible();
+    expect(purchaseBody).toMatchObject({ exitDiscount: true });
+  });
+
+  test("pressing Escape on paywall triggers 20% off exit offer and Escape closes it", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({ status: 204, headers: { "Cache-Control": "no-store" } }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: false,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    await expect(page.getByRole("dialog")).toContainText(
+      "Your 3 free searches are used",
+    );
+    await page.keyboard.press("Escape");
+
+    const exitOffer = page.getByRole("dialog");
+    await expect(exitOffer).toBeVisible();
+    await expect(exitOffer).toContainText("Wait — get 20% off before you go");
+    await page.keyboard.press("Escape");
+    await expect(exitOffer).toBeHidden();
+  });
+
+  test("closing paywall while Muzobox checkout is open does not open 20% off popup", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          sub: "sms|rider-verifying",
+          phone_number: "+919876543210",
+        }),
+      }),
+    );
+    await page.route("**/auth/access-token", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ token: "mock-jwt-token" }),
+      }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: true,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+          user: {
+            id: "u-verifying",
+            phone: "+919876543210",
+            email: null,
+            name: "Rider",
+          },
+        }),
+      }),
+    );
+    await page.route("**/api/search-credits/purchases", (route) =>
+      route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-VERIFYING",
+          payUrl: "https://muzobox.test/pay/verifying",
+          amount: 99,
+          credits: 20,
+          currency: "INR",
+        }),
+      }),
+    );
+    await page.route("**/api/search-credits/purchases/SC-VERIFYING", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-VERIFYING",
+          status: "PENDING",
+          amount: 99,
+          credits: 20,
+          balance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const paywall = page.getByRole("dialog");
+    await paywall
+      .getByRole("button", { name: /Pay ₹\d+ for \d+ credits/i })
+      .click();
+    await expect(
+      paywall.locator('iframe[title="Complete payment via Muzobox"]'),
+    ).toBeVisible();
+
+    await paywall.getByRole("button", { name: "Close payment modal" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("paywall contact sign-in works without Auth0", async ({ page }) => {
@@ -333,14 +610,15 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(
-      dialog.getByRole("button", { name: /Pay ₹100 for \d+ credits/i }),
+      dialog.getByRole("button", { name: /Pay ₹\d+ for \d+ credits/i }),
     ).toBeVisible();
     await dialog
-      .getByRole("button", { name: /Pay ₹100 for \d+ credits/i })
+      .getByRole("button", { name: /Pay ₹\d+ for \d+ credits/i })
       .click();
 
-    // After poll completes PAID, paywall closes and scan retries automatically.
+    // After poll completes PAID, paywall closes without triggering the exit offer and scan retries automatically.
     await expect(page.getByText(/Found 2 confirmed ticket/i)).toBeVisible();
+    await expect(page.getByRole("dialog", { name: /20% off/i })).toHaveCount(0);
   });
 
   test("wallet dashboard displays balance, purchases, and manual verify", async ({

@@ -77,6 +77,11 @@ export class CreatePurchaseDto {
   @IsString()
   @MaxLength(200)
   posthogAnonDistinctId?: string;
+
+  /** Paywall exit-offer 20% discount; final amount is always computed server-side. */
+  @IsOptional()
+  @IsBoolean()
+  exitDiscount?: boolean;
 }
 
 /** Unverified email or mobile sign-in for the credits wallet. */
