@@ -523,6 +523,66 @@ describe('SearchCreditPurchasesService', () => {
     });
   });
 
+  it('applies 20% off server-side when exitDiscount is requested and does not reuse full-price pending links', async () => {
+    const { prisma, service, muzobox, analytics } = makeDeps();
+    analytics.getFeatureFlagForUser.mockResolvedValue({
+      enabled: true,
+      variant: 'mid_bonus',
+      payload: { price: 149, credits: 20, bonus: 10, reason: 'Bonus pack' },
+    });
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-exit',
+      purchaseRef: 'SC-EXIT',
+      amount: 119,
+    });
+    prisma.searchCreditPurchase.update.mockResolvedValue({});
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.post.mockImplementation(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz-exit',
+            payUrl: 'https://muzobox.test/pay/exit',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const created = await service.createPurchase(mockReq(), {
+      posthogDistinctId: 'browser-exit',
+      exitDiscount: true,
+    });
+
+    expect(prisma.searchCreditPurchase.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          amount: 119,
+          creditQuantity: 30,
+          bonusCredits: 10,
+        }),
+      }),
+    );
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: 119,
+          creditQuantity: 30,
+          bonusCredits: 10,
+          bonusReason: 'Bonus pack',
+          pricingVariant: 'mid_bonus',
+        }),
+      }),
+    );
+    expect(created).toMatchObject({
+      amount: 119,
+      credits: 30,
+      bonusCredits: 10,
+      payUrl: 'https://muzobox.test/pay/exit',
+    });
+  });
+
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {
     const { prisma, service, muzobox, analytics, notifications } = makeDeps();
     const pendingRow = {

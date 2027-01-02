@@ -76,6 +76,7 @@ export class SearchCreditPurchasesService {
       contactMobile?: string;
       posthogDistinctId?: string;
       posthogAnonDistinctId?: string;
+      exitDiscount?: boolean;
     },
   ) {
     const emailRaw = input.contactEmail?.trim() || null;
@@ -102,13 +103,17 @@ export class SearchCreditPurchasesService {
       });
     }
     const browserId = input.posthogDistinctId?.trim() || '';
-    const { offer, variant } = await this.resolveOffer(
+    const { offer: baseOffer, variant } = await this.resolveOffer(
       browserId,
       input.posthogAnonDistinctId,
     );
+    const offer: SearchCreditOffer =
+      input.exitDiscount === true
+        ? { ...baseOffer, price: discountedPrice(baseOffer.price) }
+        : baseOffer;
     const credits = offer.credits + offer.bonus;
     // Idempotent checkout: reuse a recent pending link only when it is the
-    // same pack. A different variant must not bill the previous price.
+    // same pack. A different variant or exit discount must not bill the previous price.
     const recent = await this.prisma.searchCreditPurchase.findFirst({
       where: {
         userId,
