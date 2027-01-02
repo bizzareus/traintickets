@@ -56,6 +56,19 @@ export function canAutoLoadChartVacancy(query: ChartVacancyQuery): boolean {
   return Boolean(query.trainNo && query.date && query.from);
 }
 
+/** Keep a deep-linked station while the schedule is unavailable; drop it if the loaded schedule has no halt. */
+export function resolveChartVacancyStation<
+  T extends { stationCode: string; stationName: string },
+>(
+  code: string | null,
+  stations: T[] | null,
+): T | { stationCode: string; stationName: string } | null {
+  if (!code) return null;
+  const match = stations?.find((station) => station.stationCode === code);
+  if (match) return match;
+  return stations ? null : { stationCode: code, stationName: code };
+}
+
 /** Negative day offset so a deep-linked past date stays visible in the picker. */
 export function chartVacancyMinOffsetDays(
   ymd: string | null,

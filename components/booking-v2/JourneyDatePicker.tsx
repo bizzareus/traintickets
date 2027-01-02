@@ -23,9 +23,16 @@ function syncPickerValue(
   dp: DatepickerInstance,
   value: string | null,
   restricted: boolean,
+  minOffsetDays: number,
 ) {
   const date = moment(value ?? "", "YYYY-MM-DD", true);
-  const valid = date.isValid() && (!restricted || !getJourneyDateError(value!));
+  const window = getAdvanceReservationWindow();
+  const pastDeepLink =
+    minOffsetDays < 0 &&
+    Boolean(value && value < window.minDate && value <= window.maxDate);
+  const valid =
+    date.isValid() &&
+    (!restricted || !getJourneyDateError(value!) || pastDeepLink);
   dp.setDate(valid ? date.toDate() : null, { clear: !valid, autohide: false });
 }
 
@@ -94,7 +101,7 @@ export function JourneyDatePicker({
     const refreshLimits = () => {
       const now = new Date();
       const range = getAdvanceReservationWindow(now);
-      const bounds = `${range.minDate}/${restrictToBookingWindow ? range.maxDate : ""}`;
+      const bounds = `${range.minDate}/${restrictToBookingWindow ? range.maxDate : ""}/${minOffsetDays}`;
       // Flowbite refocuses the input before handling day clicks. setOptions resets
       // the displayed month, so only update it when the booking bounds change.
       if (dpRef.current && bounds !== appliedBounds) {
@@ -113,6 +120,7 @@ export function JourneyDatePicker({
           dpRef.current,
           valueRef.current,
           restrictToBookingWindow,
+          minOffsetDays,
         );
       clearTimeout(refreshTimer);
       if (restrictToBookingWindow)
@@ -171,8 +179,8 @@ export function JourneyDatePicker({
   useEffect(() => {
     const dp = dpRef.current;
     if (!dp) return;
-    syncPickerValue(dp, value, restrictToBookingWindow);
-  }, [value, restrictToBookingWindow]);
+    syncPickerValue(dp, value, restrictToBookingWindow, minOffsetDays);
+  }, [value, restrictToBookingWindow, minOffsetDays]);
 
   return (
     <div

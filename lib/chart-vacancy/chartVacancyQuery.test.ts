@@ -4,6 +4,7 @@ import {
   canAutoLoadChartVacancy,
   chartVacancyMinOffsetDays,
   parseChartVacancyQuery,
+  resolveChartVacancyStation,
 } from "./chartVacancyQuery";
 
 test("parseChartVacancyQuery reads train, date, and boarding station", () => {
@@ -27,6 +28,17 @@ test("parseChartVacancyQuery accepts aliases and rejects invalid values", () => 
   assert.equal(query.date, null);
   assert.equal(query.from, "NDLS");
   assert.equal(canAutoLoadChartVacancy(query), false);
+});
+
+test("resolveChartVacancyStation drops codes missing from a loaded schedule", () => {
+  const stations = [{ stationCode: "NDLS", stationName: "New Delhi" }];
+  assert.deepEqual(resolveChartVacancyStation("NDLS", stations), stations[0]);
+  assert.equal(resolveChartVacancyStation("AII", stations), null);
+  assert.deepEqual(resolveChartVacancyStation("NDLS", null), {
+    stationCode: "NDLS",
+    stationName: "NDLS",
+  });
+  assert.equal(resolveChartVacancyStation(null, stations), null);
 });
 
 test("chartVacancyMinOffsetDays opens the picker for a past deep-link date", () => {

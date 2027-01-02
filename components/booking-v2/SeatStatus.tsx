@@ -14,6 +14,7 @@ import {
   canAutoLoadChartVacancy,
   chartVacancyMinOffsetDays,
   parseChartVacancyQuery,
+  resolveChartVacancyStation,
 } from "@/lib/chart-vacancy/chartVacancyQuery";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { JourneyDatePicker } from "@/components/booking-v2/JourneyDatePicker";
@@ -419,6 +420,7 @@ export function SeatStatus() {
       return;
     }
     let cancelled = false;
+    setTrainStations(null);
     apiClient
       .get<{ stationList?: StationRow[] }>(
         `/api/irctc/schedule/${selectedTrain.number}`,
@@ -436,24 +438,14 @@ export function SeatStatus() {
     };
   }, [selectedTrain]);
 
-  const deepLinkStation = useMemo(() => {
-    if (!deepLink.from) return null;
-    return (
-      trainStations?.find((s) => s.stationCode === deepLink.from) ?? {
-        stationCode: deepLink.from,
-        stationName: deepLink.from,
-      }
-    );
-  }, [trainStations, deepLink.from]);
-  const deepLinkDestination = useMemo(() => {
-    if (!deepLink.to) return null;
-    return (
-      trainStations?.find((s) => s.stationCode === deepLink.to) ?? {
-        stationCode: deepLink.to,
-        stationName: deepLink.to,
-      }
-    );
-  }, [trainStations, deepLink.to]);
+  const deepLinkStation = useMemo(
+    () => resolveChartVacancyStation(deepLink.from, trainStations),
+    [trainStations, deepLink.from],
+  );
+  const deepLinkDestination = useMemo(
+    () => resolveChartVacancyStation(deepLink.to, trainStations),
+    [trainStations, deepLink.to],
+  );
   const station = stationChoice !== undefined ? stationChoice : deepLinkStation;
   const destination =
     destinationChoice !== undefined ? destinationChoice : deepLinkDestination;
@@ -498,8 +490,9 @@ export function SeatStatus() {
   }, [deepLink.trainNo]);
 
   // Fetch coach list from trainComposition when train+date+station ready
+  const boardingStation = station?.stationCode;
   useEffect(() => {
-    if (!selectedTrain || !journeyDate || !station) {
+    if (!selectedTrain || !journeyDate || !boardingStation) {
       setCoaches([]);
       setCoachChoice(undefined);
       setCoachesError(null);
@@ -518,7 +511,7 @@ export function SeatStatus() {
       }>("/api/irctc/train-composition", {
         trainNo: selectedTrain.number,
         jDate: journeyDate,
-        boardingStation: station.stationCode,
+        boardingStation,
       })
       .then((r) => {
         if (cancelled) return;
@@ -555,7 +548,7 @@ export function SeatStatus() {
     return () => {
       cancelled = true;
     };
-  }, [selectedTrain, journeyDate, station, coachReloadKey]);
+  }, [selectedTrain, journeyDate, boardingStation, coachReloadKey]);
 
   const resetResult = useCallback(() => {
     requestIdRef.current += 1;
@@ -660,10 +653,19 @@ export function SeatStatus() {
 
   useEffect(() => {
     if (!autoLoadLayout || !selectedCoach || coachesLoading) return;
-    if (autoLoadedRef.current === deepLinkKey) return;
-    autoLoadedRef.current = deepLinkKey;
+    const layoutKey = `${deepLinkKey}:${station?.stationCode ?? ""}:${destination?.stationCode ?? ""}`;
+    if (autoLoadedRef.current === layoutKey) return;
+    autoLoadedRef.current = layoutKey;
     void fetchCoach(selectedCoach);
-  }, [autoLoadLayout, selectedCoach, coachesLoading, deepLinkKey, fetchCoach]);
+  }, [
+    autoLoadLayout,
+    selectedCoach,
+    coachesLoading,
+    deepLinkKey,
+    fetchCoach,
+    station?.stationCode,
+    destination?.stationCode,
+  ]);
 
   const canSubmit =
     !!selectedTrain &&
@@ -716,6 +718,7 @@ export function SeatStatus() {
               id={dateInputId}
               ariaLabel="Date of journey"
               value={journeyDate}
+              restrictToBookingWindow
               minOffsetDays={chartVacancyMinOffsetDays(journeyDate, todayYmd)}
               inputClassName="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               onChange={(ymd) => {
