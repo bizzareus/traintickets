@@ -36,14 +36,25 @@ export function useSearchCreditsPaywallCopy(): {
 } {
   const [override] = useState(readPaywallCopyOverride);
   const client = usePostHog();
+  // These hooks record the experiment exposure. Their React state can still
+  // be the pre-load value on the render where hasLoadedFlags becomes true.
   const enabled = useFeatureFlagEnabled(SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY);
-  const raw = useFeatureFlagVariantKey(SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY);
+  const hookedVariant = useFeatureFlagVariantKey(
+    SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY,
+  );
   const flagsLoaded = useSyncExternalStore(
     (onStoreChange) => client.onFeatureFlags(onStoreChange),
     () => Boolean(client.featureFlags?.hasLoadedFlags),
     () => false,
   );
   if (override) return { variant: override, ready: true };
+  // The paywall locks the first ready variant, so read the assignment from
+  // the client in that same render instead of the lagging hook state.
+  const raw = flagsLoaded
+    ? client.getFeatureFlag(SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY, {
+        send_event: false,
+      })
+    : hookedVariant;
   return {
     variant: resolvePaywallCopyVariant(raw),
     ready: isPaywallCopyReady(POSTHOG_CONFIGURED, flagsLoaded, enabled, raw),
