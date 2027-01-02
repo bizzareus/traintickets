@@ -53,13 +53,15 @@ function SampleTicketCard({
         {fromStationCode} → {toStationCode}
       </p>
       <p className="mt-2 text-xs font-semibold text-green-700">AVAILABLE</p>
-      <p className="mt-1 text-sm font-semibold text-slate-900">
-        <span className="text-xs font-normal text-slate-500">approx </span>₹
-        {fare.toLocaleString("en-IN")}
-      </p>
-      <span className="mt-3 inline-block rounded-xl bg-green-500 px-5 py-2 text-sm font-semibold text-white">
-        Book
-      </span>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="inline-block rounded-xl bg-green-500 px-5 py-2 text-sm font-semibold text-white">
+          Book
+        </span>
+        <p className="text-sm font-semibold text-slate-900">
+          <span className="text-xs font-normal text-slate-500">approx </span>₹
+          {fare.toLocaleString("en-IN")}
+        </p>
+      </div>
     </div>
   );
 }

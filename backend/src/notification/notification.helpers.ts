@@ -203,31 +203,6 @@ export function journeyDateAtStation(
 }
 
 /**
- * Convert HH:MM, HH:MM:SS, ISO timestamp, or existing 12h string to 12-hour format e.g. 7:30 PM.
- */
-export function to12HourTime(input?: string | null): string {
-  if (!input) return '';
-  const trimmed = input.trim();
-  if (/^\d{1,2}:\d{2}\s*(AM|PM)$/i.test(trimmed)) {
-    return trimmed.toUpperCase();
-  }
-  if (trimmed.includes('T') || trimmed.includes('Z')) {
-    const dt = DateTime.fromISO(trimmed, { zone: 'Asia/Kolkata' });
-    if (dt.isValid) {
-      return dt.toFormat('h:mm a');
-    }
-  }
-  const timeMatch = trimmed.match(/(?:^|\s|T)(\d{1,2}):(\d{2})/);
-  if (!timeMatch) return trimmed;
-  const h = Number(timeMatch[1]);
-  const min = Number(timeMatch[2]);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  let hr = h % 12;
-  if (hr === 0) hr = 12;
-  return `${hr}:${String(min).padStart(2, '0')} ${ampm}`;
-}
-
-/**
  * Clean up availability text (e.g. CURR_AVL 26, AVAILABLE-0004) to user-friendly seat count like "4 Seats" or "26 Seats".
  */
 export function parseAvailabilitySeatCount(raw?: string): number | null {
@@ -338,41 +313,6 @@ export function resolveLegScheduleTimes(
       arrivalTimeAtStation(toRow) ||
       normalizeIrctcTimeDisplay(fallback?.arrTime),
   };
-}
-
-/** Format "Departure: 8:30 PM · Arrival: 12:15 AM" from raw schedule times. */
-export function formatLegBoardingDestinationTimes(
-  depTime?: string | null,
-  arrTime?: string | null,
-): string {
-  const dep = normalizeIrctcTimeDisplay(depTime);
-  const arr = normalizeIrctcTimeDisplay(arrTime);
-  return [
-    dep ? `Departure: ${to12HourTime(dep)}` : '',
-    arr ? `Arrival: ${to12HourTime(arr)}` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
-/** One line: Dep FROM: hh:mm · Arr TO: hh:mm (omits missing parts). */
-export function formatSegmentScheduleTimes(
-  stationList: ScheduleStation[] | undefined,
-  fromCode: string,
-  toCode: string,
-): string {
-  const fromRow = findScheduleRow(stationList, fromCode);
-  const toRow = findScheduleRow(stationList, toCode);
-  const dep = departureTimeAtStation(fromRow);
-  const arr = arrivalTimeAtStation(toRow);
-  const parts: string[] = [];
-  if (dep) {
-    parts.push(`Dep ${fromCode.trim().toUpperCase()}: ${dep}`);
-  }
-  if (arr) {
-    parts.push(`Arr ${toCode.trim().toUpperCase()}: ${arr}`);
-  }
-  return parts.join(' · ');
 }
 
 export function formatChartTimeIst(

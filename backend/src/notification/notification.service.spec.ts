@@ -247,6 +247,10 @@ describe('NotificationService', () => {
     expect(html).toContain('₹1,200');
     expect(html).not.toContain('Book quickly — seats can sell out fast.');
     expect(html).toContain('>Book</a>');
+    expect(html).not.toContain('Dep NDLS:');
+    expect(html).not.toContain('Arr BCT:');
+    expect(html).not.toContain('Departure:');
+    expect(html.indexOf('>Book</a>')).toBeLessThan(html.indexOf('₹1,200'));
   });
 
   it('correctly extracts journey leg coverage for partial journeys', () => {
@@ -663,7 +667,7 @@ describe('NotificationService', () => {
     );
   });
 
-  it('includes boarding/destination times and chart released status per split-ticket section in email', async () => {
+  it('includes chart released status per split-ticket section in email', async () => {
     const chartTimeService = {
       getChartMetaForTrainStation: jest
         .fn()
@@ -758,15 +762,17 @@ describe('NotificationService', () => {
     expect(html).toContain(
       'FBD - Farrukhabad (17:45) → MTJ - Mathura Jn (21:30)',
     );
-    expect(html).toContain('Departure: 5:45 PM · Arrival: 9:30 PM');
+    expect(html).not.toContain('Departure: 5:45 PM · Arrival: 9:30 PM');
     expect(html).toContain('Chart released for Farrukhabad');
 
     // Leg 2 (no ticket) boarding + destination time + chart released for Mathura Jn
     expect(html).toContain(
       'MTJ - Mathura Jn (21:40) → BRC - Vadodara Jn (08:30)',
     );
-    expect(html).toContain('Departure: 9:40 PM · Arrival: 8:30 AM');
+    expect(html).not.toContain('Departure: 9:40 PM · Arrival: 8:30 AM');
     expect(html).toContain('Chart released for Mathura Jn');
+    expect(html).toContain('<br>Next chart prepares at');
+    expect(html).not.toContain(' · Next chart prepares at');
   });
 
   it('uses trainCompositionService fallback when chartTimeService has no entry for split station', async () => {
@@ -862,8 +868,8 @@ describe('NotificationService', () => {
         sourceStation: 'AGC',
       }),
     );
-    expect(html).toContain('Departure: 4:55 PM · Arrival: 7:00 PM');
-    expect(html).toContain('Departure: 7:05 PM · Arrival: 1:15 AM');
+    expect(html).not.toContain('Departure: 4:55 PM · Arrival: 7:00 PM');
+    expect(html).not.toContain('Departure: 7:05 PM · Arrival: 1:15 AM');
     expect(html).toContain('Chart released for New Delhi');
     expect(html).toContain('Chart released for Agra Cantt');
   });

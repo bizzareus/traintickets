@@ -3,8 +3,6 @@ import {
   buildRefundRequestUrl,
   departureTimeAtStation,
   formatJourneyDateReadable,
-  formatLegBoardingDestinationTimes,
-  formatSegmentScheduleTimes,
   hasBookablePlanForNotification,
   parseAvailabilitySeatCount,
   normalizeIrctcTimeDisplay,
@@ -93,33 +91,6 @@ describe('notification.helpers', () => {
     });
   });
 
-  describe('formatSegmentScheduleTimes', () => {
-    const list: ScheduleStation[] = [
-      {
-        stationCode: 'NDLS',
-        stationName: 'New Delhi',
-        departureTime: '0915',
-        arrivalTime: '0900',
-      },
-      {
-        stationCode: 'BCT',
-        stationName: 'Mumbai Central',
-        arrivalTime: '2015',
-        departureTime: '2020',
-      },
-    ];
-
-    it('builds Dep and Arr line with normalized times', () => {
-      expect(formatSegmentScheduleTimes(list, 'NDLS', 'BCT')).toBe(
-        'Dep NDLS: 09:15 · Arr BCT: 20:15',
-      );
-    });
-
-    it('returns empty string when schedule is missing', () => {
-      expect(formatSegmentScheduleTimes(undefined, 'NDLS', 'BCT')).toBe('');
-    });
-  });
-
   describe('departureTimeAtStation / arrivalTimeAtStation', () => {
     it('prefers departure at origin, falls back to arrival', () => {
       const row: ScheduleStation = {
@@ -139,21 +110,6 @@ describe('notification.helpers', () => {
         arrivalTime: '',
       };
       expect(arrivalTimeAtStation(row)).toBe('11:00');
-    });
-  });
-
-  describe('formatLegBoardingDestinationTimes', () => {
-    it('formats 24h boarding and destination times to 12h display', () => {
-      expect(formatLegBoardingDestinationTimes('17:45', '00:15')).toBe(
-        'Departure: 5:45 PM · Arrival: 12:15 AM',
-      );
-    });
-
-    it('omits missing side cleanly', () => {
-      expect(formatLegBoardingDestinationTimes('0915', null)).toBe(
-        'Departure: 9:15 AM',
-      );
-      expect(formatLegBoardingDestinationTimes(null, null)).toBe('');
     });
   });
 

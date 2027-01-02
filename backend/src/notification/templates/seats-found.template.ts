@@ -7,11 +7,14 @@ import {
   type RefundInfo,
 } from '../notification.helpers';
 
+function escapeHtmlWithBreaks(text: string): string {
+  return escapeHtml(text).replace(/\n/g, '<br>');
+}
+
 export function renderSeatTicketCardHtml(params: {
   ticketIndex: number;
   classTag: string;
   segmentRoute: string;
-  timesLine?: string;
   chartStatusLabel?: string;
   availStr?: string;
   priceStr?: string;
@@ -21,12 +24,15 @@ export function renderSeatTicketCardHtml(params: {
     ticketIndex,
     classTag,
     segmentRoute,
-    timesLine,
     chartStatusLabel,
     availStr,
     priceStr,
     bookUrl,
   } = params;
+
+  const priceHtml = priceStr
+    ? `<td style="vertical-align:middle; text-align:right; font-size:15px; font-weight:600; color:#0f172a;"><span style="font-size:12px; font-weight:400; color:#64748b;">approx</span> ${priceStr}</td>`
+    : '';
 
   return `
     <tr><td style="padding:0 0 12px 0;">
@@ -36,12 +42,17 @@ export function renderSeatTicketCardHtml(params: {
             <p style="margin:0 0 10px 0; font-size:14px; font-weight:500; color:#1e293b;">Ticket ${ticketIndex}
               <span style="display:inline-block; margin-left:8px; padding:3px 10px; border-radius:8px; background:#22c55e; color:#fff; font-size:12px; font-weight:600;">${escapeHtml(classTag)}</span>
             </p>
-            <p style="margin:0 0 ${timesLine || chartStatusLabel ? '6px' : '10px'} 0; font-size:14px; font-weight:500; color:#1e293b;">${escapeHtml(segmentRoute)}</p>
-            ${timesLine ? `<p style="margin:0 0 ${chartStatusLabel ? '6px' : '10px'} 0; font-size:12px; font-weight:500; color:#475569;">${escapeHtml(timesLine)}</p>` : ''}
-            ${chartStatusLabel ? `<p style="margin:0 0 8px 0; font-size:12px; font-weight:600; color:#15803d;">${escapeHtml(chartStatusLabel)}</p>` : ''}
+            <p style="margin:0 0 ${chartStatusLabel ? '6px' : '10px'} 0; font-size:14px; font-weight:500; color:#1e293b;">${escapeHtml(segmentRoute)}</p>
+            ${chartStatusLabel ? `<p style="margin:0 0 8px 0; font-size:12px; font-weight:600; color:#15803d;">${escapeHtmlWithBreaks(chartStatusLabel)}</p>` : ''}
             ${availStr ? `<p style="margin:10px 0 0 0; font-size:13px; font-weight:600; color:#15803d;">${escapeHtml(availStr)}</p>` : ''}
-            ${priceStr ? `<p style="margin:${availStr ? '4px' : '10px'} 0 0 0; font-size:15px; font-weight:600; color:#0f172a;"><span style="font-size:12px; font-weight:400; color:#64748b;">approx</span> ${priceStr}</p>` : ''}
-            <a href="${bookUrl}" style="display:inline-block; margin-top:16px; padding:12px 24px; border-radius:12px; background:#22c55e; color:#fff; font-size:15px; font-weight:600; text-decoration:none;">Book</a>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;">
+              <tr>
+                <td style="vertical-align:middle;">
+                  <a href="${bookUrl}" style="display:inline-block; padding:12px 24px; border-radius:12px; background:#22c55e; color:#fff; font-size:15px; font-weight:600; text-decoration:none;">Book</a>
+                </td>
+                ${priceHtml}
+              </tr>
+            </table>
           </td>
         </tr>
       </table>
@@ -50,18 +61,12 @@ export function renderSeatTicketCardHtml(params: {
 
 export function renderNoTicketLegCardHtml(params: {
   segmentDisplay: string;
-  timesLine?: string;
   chartLabel?: string;
   chartReleased?: boolean;
   actionButtonHtml: string;
 }): string {
-  const {
-    segmentDisplay,
-    timesLine,
-    chartLabel,
-    chartReleased,
-    actionButtonHtml,
-  } = params;
+  const { segmentDisplay, chartLabel, chartReleased, actionButtonHtml } =
+    params;
 
   return `
     <tr><td style="padding:0 0 12px 0;">
@@ -69,9 +74,8 @@ export function renderNoTicketLegCardHtml(params: {
         <tr>
           <td style="padding:16px 20px;">
             <p style="margin:0 0 8px 0; font-size:14px; font-weight:600; color:#b45309;">No tickets available | Buy ticket from TTE in train</p>
-            <p style="margin:0 0 ${timesLine ? '6px' : '8px'} 0; font-size:14px; font-weight:500; color:#1e293b;">${escapeHtml(segmentDisplay)}</p>
-            ${timesLine ? `<p style="margin:0 0 8px 0; font-size:12px; font-weight:500; color:#475569;">${escapeHtml(timesLine)}</p>` : ''}
-            ${chartLabel ? `<p style="margin:0 0 12px 0; font-size:13px; font-weight:600; color:${chartReleased ? '#b91c1c' : '#4338ca'};">${escapeHtml(chartLabel)}</p>` : ''}
+            <p style="margin:0 0 8px 0; font-size:14px; font-weight:500; color:#1e293b;">${escapeHtml(segmentDisplay)}</p>
+            ${chartLabel ? `<p style="margin:0 0 12px 0; font-size:13px; font-weight:600; color:${chartReleased ? '#b91c1c' : '#4338ca'};">${escapeHtmlWithBreaks(chartLabel)}</p>` : ''}
             ${actionButtonHtml}
           </td>
         </tr>
@@ -85,7 +89,6 @@ export interface EmailCardRowParams {
   trainLabel: string;
   routeDisplay: string;
   journeyDateReadable: string;
-  journeyTimesLine?: string;
   chartPreparationText?: string;
   partialJourneyNotice?: string;
   unsubscribeUrl?: string;
@@ -100,7 +103,6 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
     trainLabel,
     routeDisplay,
     journeyDateReadable,
-    journeyTimesLine,
     chartPreparationText,
     partialJourneyNotice,
     unsubscribeUrl,
@@ -119,10 +121,6 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
 
   const phoneCallLine = phoneCallNotice
     ? `<p style="margin:10px 0 0 0; padding:10px 12px; border-radius:10px; background:#eff6ff; font-size:13px; line-height:1.5; color:#1e3a8a;">${escapeHtml(phoneCallNotice)}</p>`
-    : '';
-
-  const timesLine = journeyTimesLine
-    ? `<p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">${escapeHtml(journeyTimesLine)}</p>`
     : '';
 
   const partialNoticeLine = partialJourneyNotice
@@ -145,7 +143,6 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
             <td style="padding:24px 24px 20px;">
               <p style="margin:0; font-size:20px; font-weight:700; color:#0f172a;">${escapeHtml(trainLabel)}</p>
               <p style="margin:8px 0 0 0; font-size:14px; color:#64748b;">${escapeHtml(routeDisplay)}</p>
-              ${timesLine}
               <p style="margin:8px 0 0 0; font-size:14px; color:#334155;">${escapeHtml(journeyDateReadable)}</p>
               ${partialNoticeLine}
               ${chartPrepLine}

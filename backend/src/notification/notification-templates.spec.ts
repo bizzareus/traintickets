@@ -1,6 +1,8 @@
 import { normalizeE164Mobile } from './notification.helpers';
 import {
   renderSeatsFoundEmailHtml,
+  renderSeatTicketCardHtml,
+  renderNoTicketLegCardHtml,
   renderChartPreparedNoDestinationEmailHtml,
 } from './templates/notification-email.templates';
 import { renderAdminMonitoringEmailHtml } from './templates';
@@ -53,6 +55,38 @@ describe('Notification Templates & Helpers', () => {
       });
 
       expect(html).toContain(notice);
+    });
+
+    it('places the fare on the same row as Book, to the right', () => {
+      const html = renderSeatTicketCardHtml({
+        ticketIndex: 1,
+        classTag: '3A',
+        segmentRoute:
+          'INDB - Indore Jn Bg (23:30) → SHRN - S Hirdaramnagar (03:30)',
+        availStr: 'AVL 1',
+        priceStr: '₹565',
+        bookUrl: 'https://lastberth.com/book',
+      });
+
+      expect(html).not.toContain('Departure:');
+      expect(html).toContain('>Book</a>');
+      expect(html.indexOf('>Book</a>')).toBeLessThan(html.indexOf('₹565'));
+      expect(html).toContain('text-align:right');
+    });
+
+    it('puts the next chart time on its own line', () => {
+      const html = renderNoTicketLegCardHtml({
+        segmentDisplay: 'SHRN - S Hirdaramnagar (03:35) → SGO - Saugor (07:35)',
+        chartLabel:
+          'Chart released for S Hirdaramnagar (Sat, Jan 2, 5:08 PM)\nNext chart prepares at Sun, Jan 3, 3:20 AM',
+        chartReleased: true,
+        actionButtonHtml: '<a href="#">Check Alternate Class Tickets</a>',
+      });
+
+      expect(html).toContain(
+        'Chart released for S Hirdaramnagar (Sat, Jan 2, 5:08 PM)<br>Next chart prepares at Sun, Jan 3, 3:20 AM',
+      );
+      expect(html).not.toContain('Departure:');
     });
 
     it('renders the phone-call notice when provided', () => {

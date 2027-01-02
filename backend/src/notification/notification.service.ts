@@ -24,12 +24,9 @@ import {
   hasBookablePlanForNotification,
   normalizeE164Mobile,
   formatJourneyDateReadable,
-  formatSegmentScheduleTimes,
   buildSegmentBookUrl,
   formatSegmentRoute,
   formatEndpointRoute,
-  formatLegBoardingDestinationTimes,
-  resolveLegScheduleTimes,
   resolveTrainStartDateStr,
   journeyDateAtStation,
   type JourneyLegCoverage,
@@ -575,7 +572,7 @@ export class NotificationService {
       if (chartOneFormatted?.isReleased) {
         if (chartTwoFormatted && !chartTwoFormatted.isReleased) {
           return {
-            label: `Chart released for ${displayName} (${chartOneFormatted.formattedTime}) · Next chart prepares at ${chartTwoFormatted.formattedTime}`,
+            label: `Chart released for ${displayName} (${chartOneFormatted.formattedTime})\nNext chart prepares at ${chartTwoFormatted.formattedTime}`,
             isReleased: true,
             hasFutureChart: true,
             isSecondChart: true,
@@ -1248,11 +1245,6 @@ export class NotificationService {
       const totalPrice = result.totalPrice ?? undefined;
 
       const journeyDateReadable = formatJourneyDateReadable(journeyDateStr);
-      const journeyTimesLine = formatSegmentScheduleTimes(
-        stationScheduleList,
-        task.fromStationCode,
-        task.toStationCode,
-      );
 
       const hasAltTrains = Boolean(
         !hasTickets && alternativeTrains && alternativeTrains.length > 0,
@@ -1330,22 +1322,11 @@ export class NotificationService {
             const taskStationCode = task.stationCode || task.fromStationCode;
             const cardRowPromises = coverage.map(async (item) => {
               const fromCode = item.fromCode.trim().toUpperCase();
-              const toCode = item.toCode.trim().toUpperCase();
               const fromName = stationNameMap.get(fromCode) ?? item.fromCode;
               const fallbackTimes =
                 item.type === 'ticket'
                   ? { depTime: item.departureTime, arrTime: item.arrivalTime }
                   : undefined;
-              const { depTime, arrTime } = resolveLegScheduleTimes(
-                stationScheduleList,
-                fromCode,
-                toCode,
-                fallbackTimes,
-              );
-              const timesLine = formatLegBoardingDestinationTimes(
-                depTime,
-                arrTime,
-              );
               const legJourneyDate = journeyDateAtStation(
                 journeyDateStr,
                 task.fromStationCode,
@@ -1387,7 +1368,6 @@ export class NotificationService {
                   ticketIndex: item.ticketIndex,
                   classTag,
                   segmentRoute,
-                  timesLine: timesLine || undefined,
                   chartStatusLabel: chartOpenInfo.isReleased
                     ? chartOpenInfo.label
                     : undefined,
@@ -1432,7 +1412,6 @@ export class NotificationService {
 
               return renderNoTicketLegCardHtml({
                 segmentDisplay: segDisplay,
-                timesLine: timesLine || undefined,
                 chartLabel: chartOpenInfo.label,
                 chartReleased: chartOpenInfo.isReleased,
                 actionButtonHtml,
@@ -1453,7 +1432,6 @@ export class NotificationService {
               trainLabel,
               routeDisplay: emailRouteDisplay,
               journeyDateReadable,
-              journeyTimesLine,
               chartPreparationText,
               partialJourneyNotice,
               unsubscribeUrl: emailFooterUrl,
