@@ -55,3 +55,16 @@ export function parseChartVacancyQuery(
 export function canAutoLoadChartVacancy(query: ChartVacancyQuery): boolean {
   return Boolean(query.trainNo && query.date && query.from);
 }
+
+/** Negative day offset so a deep-linked past date stays visible in the picker. */
+export function chartVacancyMinOffsetDays(
+  ymd: string | null,
+  todayYmd: string,
+): number {
+  if (!ymd || ymd >= todayYmd) return 0;
+  const dayMs = 86_400_000;
+  return -Math.round(
+    (Date.parse(`${todayYmd}T00:00:00Z`) - Date.parse(`${ymd}T00:00:00Z`)) /
+      dayMs,
+  );
+}

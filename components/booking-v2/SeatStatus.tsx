@@ -12,10 +12,12 @@ import { useSearchParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import {
   canAutoLoadChartVacancy,
+  chartVacancyMinOffsetDays,
   parseChartVacancyQuery,
 } from "@/lib/chart-vacancy/chartVacancyQuery";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { JourneyDatePicker } from "@/components/booking-v2/JourneyDatePicker";
+import { getAdvanceReservationWindow } from "@/lib/advanceReservation";
 import { CoachBlueprintMap } from "@/components/chart-vacancy/CoachBlueprintMap";
 import { TrainRakeStrip } from "@/components/chart-vacancy/TrainRakeStrip";
 import type {
@@ -360,6 +362,7 @@ export function SeatStatus() {
   const autoLoadLayout = canAutoLoadChartVacancy(deepLink);
   const deepLinkKey = `${deepLink.trainNo ?? ""}:${deepLink.date ?? ""}:${deepLink.from ?? ""}:${deepLink.to ?? ""}`;
   const autoLoadedRef = useRef<string | null>(null);
+  const trainPickedRef = useRef(false);
 
   const [selectedTrain, setSelectedTrain] = useState<TrainOption | null>(null);
   const [journeyDate, setJourneyDate] = useState<string | null>(deepLink.date);
@@ -408,6 +411,7 @@ export function SeatStatus() {
   const dateInputId = useId();
   const coachSelectId = useId();
   const seatInputId = useId();
+  const todayYmd = getAdvanceReservationWindow().minDate;
 
   useEffect(() => {
     if (!selectedTrain) {
@@ -433,12 +437,22 @@ export function SeatStatus() {
   }, [selectedTrain]);
 
   const deepLinkStation = useMemo(() => {
-    if (!trainStations || !deepLink.from) return null;
-    return trainStations.find((s) => s.stationCode === deepLink.from) ?? null;
+    if (!deepLink.from) return null;
+    return (
+      trainStations?.find((s) => s.stationCode === deepLink.from) ?? {
+        stationCode: deepLink.from,
+        stationName: deepLink.from,
+      }
+    );
   }, [trainStations, deepLink.from]);
   const deepLinkDestination = useMemo(() => {
-    if (!trainStations || !deepLink.to) return null;
-    return trainStations.find((s) => s.stationCode === deepLink.to) ?? null;
+    if (!deepLink.to) return null;
+    return (
+      trainStations?.find((s) => s.stationCode === deepLink.to) ?? {
+        stationCode: deepLink.to,
+        stationName: deepLink.to,
+      }
+    );
   }, [trainStations, deepLink.to]);
   const station = stationChoice !== undefined ? stationChoice : deepLinkStation;
   const destination =
@@ -455,10 +469,8 @@ export function SeatStatus() {
 
   useEffect(() => {
     if (deepLink.date) return;
-    const today = new Date();
-    const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    setJourneyDate(ymd);
-  }, [deepLink.date]);
+    setJourneyDate(todayYmd);
+  }, [deepLink.date, todayYmd]);
 
   useEffect(() => {
     const trainNo = deepLink.trainNo;
@@ -467,14 +479,18 @@ export function SeatStatus() {
     apiClient
       .get<TrainOption[]>("/api/irctc/trains", { params: { q: trainNo } })
       .then((r) => {
-        if (cancelled) return;
-        const trains = r.data ?? [];
-        const match =
-          trains.find((train) => train.number === trainNo) ?? trains[0] ?? null;
-        if (match) setSelectedTrain(match);
+        if (cancelled || trainPickedRef.current) return;
+        const match = (r.data ?? []).find(
+          (train) =>
+            train.number === trainNo ||
+            train.number.padStart(5, "0") === trainNo.padStart(5, "0"),
+        );
+        setSelectedTrain(match ?? { number: trainNo, label: trainNo });
       })
       .catch(() => {
-        if (!cancelled) setSelectedTrain({ number: trainNo, label: trainNo });
+        if (!cancelled && !trainPickedRef.current) {
+          setSelectedTrain({ number: trainNo, label: trainNo });
+        }
       });
     return () => {
       cancelled = true;
@@ -683,6 +699,7 @@ export function SeatStatus() {
             <TrainAutocomplete
               value={selectedTrain}
               onSelect={(t) => {
+                trainPickedRef.current = true;
                 setSelectedTrain(t);
                 resetResult();
               }}
@@ -699,7 +716,7 @@ export function SeatStatus() {
               id={dateInputId}
               ariaLabel="Date of journey"
               value={journeyDate}
-              restrictToBookingWindow
+              minOffsetDays={chartVacancyMinOffsetDays(journeyDate, todayYmd)}
               inputClassName="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               onChange={(ymd) => {
                 setJourneyDate(ymd);
