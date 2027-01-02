@@ -1282,48 +1282,92 @@ function MobileSelectedBerthBar({
   const available = isBerthAvailable(status);
   const meta = getBerthCodeMeta(berth.berthCode, isSeating);
   const spans = getFreeSpans(berth);
-  const spanSummary =
+  const bookedSpans = getBerthTimelineSegments(berth)
+    .filter((seg) => seg.occupied)
+    .map((seg) => `${seg.from} → ${seg.to}`);
+  const availableRoute =
     spans.length > 0
       ? spans.map(([a, z]) => `${a} → ${z}`).join(" · ")
-      : STATUS_META[status].label;
+      : berth.from && berth.to
+        ? `${berth.from} → ${berth.to}`
+        : null;
+  const bookedRoute = bookedSpans.join(" · ");
+  const statusLabel =
+    status === "vacant"
+      ? "Available"
+      : status === "partial"
+        ? "Part available"
+        : status === "occupied"
+          ? "Booked"
+          : "Not available";
 
   return (
-    <div className="sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur lg:hidden">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span
-          className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums",
-            status === "vacant"
-              ? "bg-emerald-100 text-emerald-900"
-              : status === "partial"
-                ? "bg-amber-100 text-amber-900"
-                : "bg-slate-100 text-slate-600",
-          )}
-        >
-          {berth.berthNo}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-bold text-slate-900">
-            {meta.label}
-            {groupLabel ? ` · ${groupLabel}` : ""}
-          </p>
-          <p className="truncate text-[11px] font-medium text-slate-500">
-            {spanSummary}
-          </p>
+    <div
+      className="sticky bottom-3 z-20 rounded-2xl border border-slate-200 bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur lg:hidden"
+      aria-live="polite"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <span
+            className={cn(
+              "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums",
+              status === "vacant"
+                ? "bg-emerald-100 text-emerald-900"
+                : status === "partial"
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-slate-100 text-slate-600",
+            )}
+          >
+            {berth.berthNo}
+          </span>
+          <div className="min-w-0">
+            <p
+              className={cn(
+                "text-xs font-extrabold uppercase tracking-wide",
+                status === "vacant"
+                  ? "text-emerald-700"
+                  : status === "partial"
+                    ? "text-amber-800"
+                    : "text-slate-600",
+              )}
+            >
+              {statusLabel}
+            </p>
+            <p className="text-xs font-bold text-slate-900">
+              {meta.label}
+              {groupLabel ? ` · ${groupLabel}` : ""}
+            </p>
+            {status === "partial" ? (
+              <div className="mt-0.5 space-y-0.5 text-[11px] font-medium leading-snug">
+                <p className="text-emerald-700">
+                  Available{availableRoute ? ` ${availableRoute}` : ""}
+                </p>
+                {bookedRoute && (
+                  <p className="text-slate-500">Booked {bookedRoute}</p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-0.5 text-[11px] font-medium leading-snug text-slate-600">
+                {status === "occupied"
+                  ? bookedRoute || availableRoute || "This journey is booked"
+                  : availableRoute || statusLabel}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
 
-      {available && (
-        <a
-          href={bookUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-blue-700"
-        >
-          Book
-          <ExternalLink className="h-3 w-3" />
-        </a>
-      )}
+        {available && (
+          <a
+            href={bookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-blue-700"
+          >
+            Book
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        )}
+      </div>
     </div>
   );
 }
