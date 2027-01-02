@@ -40,10 +40,17 @@ export class PrismaService
     // sslmode= from the URL so it can't fight the explicit ssl option below.
     const connectionString = stripSslmode(rawConnectionString);
     const poolMax = parsePositiveInt(process.env.DATABASE_POOL_MAX, 10, 1, 30);
-    // Keep pooled connections warm while avoiding dead sockets dropped by remote firewalls.
+    const poolMin = parsePositiveInt(
+      process.env.DATABASE_POOL_MIN,
+      Math.min(2, poolMax),
+      0,
+      poolMax,
+    );
+    // Keep pooled connections warm across quiet periods to avoid ~800ms+ cold
+    // cross-region TLS/PgBouncer handshakes; TCP keepAlive detects dead sockets.
     const idleTimeoutMillis = parsePositiveInt(
       process.env.DATABASE_POOL_IDLE_TIMEOUT_MS,
-      30_000,
+      300_000,
       1_000,
       600_000,
     );
@@ -68,12 +75,13 @@ export class PrismaService
     console.log(
       'PRISMA CONNECTING TO:',
       connectionString.split('@')[1] || connectionString,
-      `poolMax=${poolMax} idleTimeoutMs=${idleTimeoutMillis} connTimeoutMs=${connectionTimeoutMillis} ssl=${useSsl}`,
+      `poolMin=${poolMin} poolMax=${poolMax} idleTimeoutMs=${idleTimeoutMillis} connTimeoutMs=${connectionTimeoutMillis} ssl=${useSsl}`,
     );
 
     const adapter = new PrismaPg(
       {
         connectionString,
+        min: poolMin,
         max: poolMax,
         idleTimeoutMillis,
         connectionTimeoutMillis,

@@ -129,6 +129,11 @@ export class BookingV2Controller {
   }
 
   @Get('stations/suggest')
+  @Header(
+    'Cache-Control',
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
+  )
+  @Throttle({ global: { limit: 120, ttl: 60_000 } })
   async suggestStations(
     @Query('q') q: string | undefined,
     @Query('searchString') searchStringParam: string | undefined,
@@ -184,6 +189,7 @@ export class BookingV2Controller {
    * returns { cached: false } and the client falls back to the live-scan CTA.
    */
   @Get('best-trains/cached')
+  @Throttle({ global: { limit: 60, ttl: 60_000 } })
   async cachedBestTrain(
     @Query('from') from: string | undefined,
     @Query('to') to: string | undefined,

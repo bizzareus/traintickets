@@ -626,7 +626,7 @@ export class BookingV2Service {
       );
     }
     if (cached.length > 0) {
-      this.logger.log(
+      this.logger.debug(
         `[booking-v2/stations] source=cache q=${q.slice(0, 40)} count=${cached.length}`,
       );
       return { data: { stationList: cached } };
@@ -635,7 +635,7 @@ export class BookingV2Service {
     // Cache miss → ConfirmTkt station autocomplete.
     // Backfill the cache so the next lookup for this station is served from DB.
     const fromApi = await this.irctc.searchStationsViaConfirmTkt(q);
-    this.logger.log(
+    this.logger.debug(
       `[booking-v2/stations] source=confirmtkt reason=cache_miss q=${q.slice(0, 40)} count=${fromApi.length}`,
     );
     if (fromApi.length > 0) {
@@ -796,13 +796,15 @@ export class BookingV2Service {
       routePairs.add(`${normFrom}#${normTo}`);
       for (const train of trainList) {
         if (!train || typeof train !== 'object') continue;
-        const tFrom = String(train.fromStnCode ?? '')
-          .trim()
-          .toUpperCase();
-        const tTo = String(train.toStnCode ?? '')
-          .trim()
-          .toUpperCase();
-        if (tFrom && tTo && (tFrom !== normFrom || tTo !== normTo)) {
+        const tFrom =
+          String(train.fromStnCode ?? '')
+            .trim()
+            .toUpperCase() || normFrom;
+        const tTo =
+          String(train.toStnCode ?? '')
+            .trim()
+            .toUpperCase() || normTo;
+        if (tFrom !== normFrom || tTo !== normTo) {
           routePairs.add(`${tFrom}#${tTo}`);
         }
       }
@@ -1190,11 +1192,11 @@ export class BookingV2Service {
     if (!key) return null;
     const record = await this.bestTrainsCache.getRecord(key);
     if (record) {
-      this.logger.log(
+      this.logger.debug(
         `[best-trains-cache] HIT key=${key} found=${record.value.found} cachedAt=${record.cachedAt.toISOString()}`,
       );
     } else {
-      this.logger.log(`[best-trains-cache] MISS key=${key}`);
+      this.logger.debug(`[best-trains-cache] MISS key=${key}`);
     }
     return record;
   }
@@ -1593,7 +1595,7 @@ export class BookingV2Service {
             l.availabilityDisplayName === 'Train Departed',
         );
         if (!hasStaleTrainDeparted) {
-          this.logger.log(`[alt-paths-cache] HIT key=${key}`);
+          this.logger.debug(`[alt-paths-cache] HIT key=${key}`);
           // Normalize legacy entries stored before legCount excluded
           // check_realtime filler hops.
           const confirmedCount = countConfirmedLegs(hit.legs);
@@ -1607,7 +1609,7 @@ export class BookingV2Service {
           `[alt-paths-cache] IGNORED STALE HIT (contains Train Departed) key=${key}`,
         );
       }
-      this.logger.log(`[alt-paths-cache] MISS key=${key}`);
+      this.logger.debug(`[alt-paths-cache] MISS key=${key}`);
     }
 
     if (input.cacheOnly) {

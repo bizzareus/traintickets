@@ -193,5 +193,32 @@ describe('StationCacheService', () => {
       expect(call.data[0].stationCode).toBe('NDLS');
       expect(call.data[0].stationName).toBe('NEW DELHI');
     });
+
+    it('skips database queries when all upserted stations are already in memory', async () => {
+      const prisma = makePrisma([makeStation('NDLS', 'New Delhi')]);
+      const createManySpy = jest.spyOn(prisma.stationCache, 'createMany');
+      const findManySpy = jest.spyOn(prisma.stationCache, 'findMany');
+      const svc = new StationCacheService(prisma);
+      await svc.onModuleInit();
+
+      findManySpy.mockClear();
+      await svc.upsertMany([{ stationCode: 'ndls', stationName: 'New Delhi' }]);
+
+      expect(findManySpy).not.toHaveBeenCalled();
+      expect(createManySpy).not.toHaveBeenCalled();
+    });
+
+    it('invalidates cached query results when new stations are upserted', async () => {
+      const prisma = makePrisma([makeStation('NDLS', 'New Delhi')]);
+      const svc = new StationCacheService(prisma);
+      await svc.onModuleInit();
+
+      expect(await svc.search('panvel')).toEqual([]);
+      await svc.upsertMany([{ stationCode: 'PNVL', stationName: 'Panvel' }]);
+
+      const results = await svc.search('panvel');
+      expect(results).toHaveLength(1);
+      expect(results[0].stationCode).toBe('PNVL');
+    });
   });
 });

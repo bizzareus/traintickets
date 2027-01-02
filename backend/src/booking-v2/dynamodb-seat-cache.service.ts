@@ -55,6 +55,23 @@ export interface RouteCacheLookupResult {
     | 'read_error';
 }
 
+export type DynamoCacheLookup<T> =
+  | { status: 'hit'; value: T }
+  | { status: 'miss' }
+  | { status: 'error' | 'disabled' };
+
+export type BestTrainCacheEntry = {
+  value: Record<string, unknown>;
+  cachedAt: Date;
+  expiresAt: Date;
+};
+
+export type AltPathRouteEntry = {
+  trainNumber: string;
+  classKey: string;
+  result: Record<string, unknown>;
+};
+
 export interface CachedTrainInventoryItem {
   trainNumber: string;
   itemCount: number;
@@ -95,6 +112,8 @@ const DEFAULT_PACING_DELAY_MS = 500;
 const MAX_QUEUE_SIZE = 2000;
 const INITIAL_BACKOFF_MS = 2000;
 const MAX_BACKOFF_MS = 30000;
+const L1_HIT_TTL_MS = 60_000;
+const L1_MISS_TTL_MS = 30_000;
 
 function toSafeString(val: unknown): string {
   if (typeof val === 'string') return val;
@@ -131,21 +150,22 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     string,
     { expiresAt: number; record: RouteSearchRecord }
   >();
-  /** In-memory L1 cache for hot alt path searches (TTL 60s, max 1000 entries) */
+  /** In-memory L1 cache for hot alt path lookups (hits 60s, misses 30s, max 1000 entries) */
   private readonly l1AltPathCache = new Map<
     string,
-    { expiresAt: number; value: Record<string, unknown> }
+    { expiresAt: number; value: Record<string, unknown> | null }
   >();
-  /** In-memory L1 cache for hot best train searches (TTL 60s, max 500 entries) */
+  /** In-memory L1 cache for route-level alt path queries (30s TTL, max 500 entries) */
+  private readonly l1RouteAltPathsCache = new Map<
+    string,
+    { expiresAt: number; value: AltPathRouteEntry[] }
+  >();
+  /** In-memory L1 cache for hot best train lookups (hits 60s, misses 30s, max 500 entries) */
   private readonly l1BestTrainCache = new Map<
     string,
     {
       expiresAt: number;
-      value: {
-        value: Record<string, unknown>;
-        cachedAt: Date;
-        expiresAt: Date;
-      };
+      value: BestTrainCacheEntry | null;
     }
   >();
 
@@ -155,13 +175,19 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
   private flushTimer: NodeJS.Timeout | null = null;
   private currentBackoffMs = 0;
 
-  private trimL1Cache<K, V>(map: Map<K, V>, maxSize: number): void {
-    if (map.size >= maxSize) {
+  private setL1Cache<K, V>(
+    map: Map<K, V>,
+    key: K,
+    value: V,
+    maxSize: number,
+  ): void {
+    if (map.size >= maxSize && !map.has(key)) {
       const iter = map.keys().next();
       if (!iter.done && iter.value !== undefined) {
         map.delete(iter.value);
       }
     }
+    map.set(key, value);
   }
 
   constructor() {
@@ -637,8 +663,12 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
       const record = res.Item as RouteSearchRecord;
       const lookup = this.readRouteRecord(record, 'dynamodb', d, now);
       if (lookup.value) {
-        this.trimL1Cache(this.l1RouteCache, 500);
-        this.l1RouteCache.set(l1Key, { expiresAt: now + 60_000, record });
+        this.setL1Cache(
+          this.l1RouteCache,
+          l1Key,
+          { expiresAt: now + L1_HIT_TTL_MS, record },
+          500,
+        );
       }
       return lookup;
     } catch (err) {
@@ -720,11 +750,12 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     };
 
     // Update in-memory L1 cache immediately, retaining the snapshot's actual age.
-    this.trimL1Cache(this.l1RouteCache, 500);
-    this.l1RouteCache.set(l1Key, {
-      expiresAt: now + 60_000,
-      record,
-    });
+    this.setL1Cache(
+      this.l1RouteCache,
+      l1Key,
+      { expiresAt: now + L1_HIT_TTL_MS, record },
+      500,
+    );
 
     if (!this.docClient) return Promise.resolve();
 
@@ -973,12 +1004,18 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     const sortKey = `${tn}#${ck}#${d}#${q}`;
     const l1Key = `${routeKey}#${sortKey}`;
 
-    // Update in-memory L1 cache
-    this.trimL1Cache(this.l1AltPathCache, 1000);
-    this.l1AltPathCache.set(l1Key, {
-      expiresAt: Date.now() + 60_000,
-      value: result,
-    });
+    // Update in-memory L1 cache and invalidate any route-level query snapshot for this OD
+    this.setL1Cache(
+      this.l1AltPathCache,
+      l1Key,
+      { expiresAt: Date.now() + L1_HIT_TTL_MS, value: result },
+      1000,
+    );
+    for (const key of this.l1RouteAltPathsCache.keys()) {
+      if (key.startsWith(`${routeKey}#`)) {
+        this.l1RouteAltPathsCache.delete(key);
+      }
+    }
 
     if (!this.docClient) return Promise.resolve();
 
@@ -1006,16 +1043,17 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
   }
 
   /**
-   * Look up a single cached alternate path by exact parameters (with in-memory L1 cache).
+   * Look up a single cached alternate path with explicit hit/miss/error status
+   * so callers avoid unnecessary cross-region Postgres fallbacks on clean misses.
    */
-  async getAltPath(
+  async lookupAltPath(
     from: string,
     to: string,
     trainNumber: string,
     dateDdMmYyyy: string,
     classKey: string,
     quota = 'GN',
-  ): Promise<Record<string, unknown> | null> {
+  ): Promise<DynamoCacheLookup<Record<string, unknown>>> {
     const f = from.trim().toUpperCase();
     const t = to.trim().toUpperCase();
     const tn = trainNumber.trim();
@@ -1030,17 +1068,22 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     const l1Hit = this.l1AltPathCache.get(l1Key);
     if (l1Hit) {
       if (l1Hit.expiresAt > now) {
-        return l1Hit.value;
+        return l1Hit.value
+          ? { status: 'hit', value: l1Hit.value }
+          : { status: 'miss' };
       }
       this.l1AltPathCache.delete(l1Key);
     }
 
     const queued = this.writeQueue.get(`${routeKey}#${sortKey}`);
     if (queued?.item.result && typeof queued.item.result === 'object') {
-      return queued.item.result as Record<string, unknown>;
+      return {
+        status: 'hit',
+        value: queued.item.result as Record<string, unknown>,
+      };
     }
 
-    if (!this.docClient) return null;
+    if (!this.docClient) return { status: 'disabled' };
 
     try {
       const res = await this.docClient.send(
@@ -1053,60 +1096,102 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
         }),
       );
 
-      if (!res.Item) return null;
+      const item = res.Item as Record<string, unknown> | undefined;
       const nowSecs = Math.floor(now / 1000);
-      if (res.Item.ttl && res.Item.ttl < nowSecs) return null;
+      const itemTtl = typeof item?.ttl === 'number' ? item.ttl : null;
+      const resultObj =
+        item &&
+        !(itemTtl !== null && itemTtl < nowSecs) &&
+        item.result &&
+        typeof item.result === 'object'
+          ? (item.result as Record<string, unknown>)
+          : null;
 
-      if (res.Item.result && typeof res.Item.result === 'object') {
-        const val = res.Item.result as Record<string, unknown>;
-        this.trimL1Cache(this.l1AltPathCache, 1000);
-        this.l1AltPathCache.set(l1Key, { expiresAt: now + 60_000, value: val });
-        return val;
+      if (!resultObj) {
+        this.setL1Cache(
+          this.l1AltPathCache,
+          l1Key,
+          { expiresAt: now + L1_MISS_TTL_MS, value: null },
+          1000,
+        );
+        return { status: 'miss' };
       }
-      return null;
+
+      this.setL1Cache(
+        this.l1AltPathCache,
+        l1Key,
+        { expiresAt: now + L1_HIT_TTL_MS, value: resultObj },
+        1000,
+      );
+      return { status: 'hit', value: resultObj };
     } catch (err) {
       this.logger.warn(
         `[DynamoDB] getAltPath failed for ${routeKey} ${sortKey}: ${awsErrorLabel(err)}`,
       );
-      return null;
+      return { status: 'error' };
     }
   }
 
   /**
-   * Find all cached alternate paths for a route and date using a fast DynamoDB Query.
+   * Look up a single cached alternate path by exact parameters (with in-memory L1 cache).
    */
-  async findAltPathsByRouteAndDate(
+  async getAltPath(
+    from: string,
+    to: string,
+    trainNumber: string,
+    dateDdMmYyyy: string,
+    classKey: string,
+    quota = 'GN',
+  ): Promise<Record<string, unknown> | null> {
+    const res = await this.lookupAltPath(
+      from,
+      to,
+      trainNumber,
+      dateDdMmYyyy,
+      classKey,
+      quota,
+    );
+    return res.status === 'hit' ? res.value : null;
+  }
+
+  /**
+   * Find all cached alternate paths for a route and date with explicit hit/miss/error status.
+   */
+  async lookupAltPathsByRouteAndDate(
     from: string,
     to: string,
     dateDdMmYyyy: string,
     quota = 'GN',
-  ): Promise<
-    Array<{
-      trainNumber: string;
-      classKey: string;
-      result: Record<string, unknown>;
-    }>
-  > {
-    if (!this.docClient) return [];
+  ): Promise<DynamoCacheLookup<AltPathRouteEntry[]>> {
+    if (!this.docClient) return { status: 'disabled' };
 
     const f = from.trim().toUpperCase();
     const t = to.trim().toUpperCase();
     const d = dateDdMmYyyy.trim();
     const q = (quota || 'GN').trim().toUpperCase();
     const routeKey = `${ALT_PATH_PREFIX}${f}#${t}`;
+    const l1Key = `${routeKey}#${d}#${q}`;
+    const now = Date.now();
+
+    const l1Hit = this.l1RouteAltPathsCache.get(l1Key);
+    if (l1Hit) {
+      if (l1Hit.expiresAt > now) {
+        return l1Hit.value.length > 0
+          ? { status: 'hit', value: l1Hit.value }
+          : { status: 'miss' };
+      }
+      this.l1RouteAltPathsCache.delete(l1Key);
+    }
+
     const dParts = d.split('-');
     const altD =
       dParts.length === 3 ? `${dParts[2]}-${dParts[1]}-${dParts[0]}` : '';
     const dateSuffix = `#${d}#${q}`;
     const altDateSuffix = altD ? `#${altD}#${q}` : '';
 
-    const nowSecs = Math.floor(Date.now() / 1000);
+    const nowSecs = Math.floor(now / 1000);
     const seen = new Set<string>();
-    const out: Array<{
-      trainNumber: string;
-      classKey: string;
-      result: Record<string, unknown>;
-    }> = [];
+    const out: AltPathRouteEntry[] = [];
 
     // 1. Gather any matching queued items that haven't been flushed yet
     for (const entry of this.writeQueue.values()) {
@@ -1128,8 +1213,6 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
       out.push({ trainNumber, classKey, result });
     }
 
-    if (!this.docClient) return out;
-
     try {
       const res = await this.docClient.send(
         new QueryCommand({
@@ -1142,9 +1225,7 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
         }),
       );
 
-      if (!res.Items || res.Items.length === 0) return out;
-
-      for (const item of res.Items) {
+      for (const item of res.Items ?? []) {
         if (item.ttl && item.ttl < nowSecs) continue;
         const sortKey = toSafeString(item.dateClass);
         if (
@@ -1165,13 +1246,40 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
         out.push({ trainNumber, classKey, result });
       }
 
-      return out;
+      this.setL1Cache(
+        this.l1RouteAltPathsCache,
+        l1Key,
+        { expiresAt: now + L1_MISS_TTL_MS, value: out },
+        500,
+      );
+
+      return out.length > 0
+        ? { status: 'hit', value: out }
+        : { status: 'miss' };
     } catch (err) {
       this.logger.warn(
         `[DynamoDB] findAltPathsByRouteAndDate failed for ${routeKey} ${d}: ${awsErrorLabel(err)}`,
       );
-      return [];
+      return { status: 'error' };
     }
+  }
+
+  /**
+   * Find all cached alternate paths for a route and date using a fast DynamoDB Query.
+   */
+  async findAltPathsByRouteAndDate(
+    from: string,
+    to: string,
+    dateDdMmYyyy: string,
+    quota = 'GN',
+  ): Promise<AltPathRouteEntry[]> {
+    const res = await this.lookupAltPathsByRouteAndDate(
+      from,
+      to,
+      dateDdMmYyyy,
+      quota,
+    );
+    return res.status === 'hit' ? res.value : [];
   }
 
   /**
@@ -1196,15 +1304,19 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     const nowIso = new Date().toISOString();
 
     // Update in-memory L1 cache
-    this.trimL1Cache(this.l1BestTrainCache, 500);
-    this.l1BestTrainCache.set(l1Key, {
-      expiresAt: Date.now() + 60_000,
-      value: {
-        value: payload,
-        cachedAt: new Date(),
-        expiresAt: new Date(ttl * 1000),
+    this.setL1Cache(
+      this.l1BestTrainCache,
+      l1Key,
+      {
+        expiresAt: Date.now() + L1_HIT_TTL_MS,
+        value: {
+          value: payload,
+          cachedAt: new Date(),
+          expiresAt: new Date(ttl * 1000),
+        },
       },
-    });
+      500,
+    );
 
     if (!this.docClient) return Promise.resolve();
 
@@ -1226,17 +1338,14 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
   }
 
   /**
-   * Look up a cached best-train record by OD and date from DynamoDB (with in-memory L1 cache).
+   * Look up a cached best-train record with explicit hit/miss/error status
+   * so callers avoid cross-region Postgres fallbacks on clean misses.
    */
-  async getBestTrain(
+  async lookupBestTrain(
     from: string,
     to: string,
     dateDdMmYyyy: string,
-  ): Promise<{
-    value: Record<string, unknown>;
-    cachedAt: Date;
-    expiresAt: Date;
-  } | null> {
+  ): Promise<DynamoCacheLookup<BestTrainCacheEntry>> {
     const f = from.trim().toUpperCase();
     const t = to.trim().toUpperCase();
     const d = dateDdMmYyyy.trim();
@@ -1247,7 +1356,9 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     const l1Hit = this.l1BestTrainCache.get(l1Key);
     if (l1Hit) {
       if (l1Hit.expiresAt > now) {
-        return l1Hit.value;
+        return l1Hit.value
+          ? { status: 'hit', value: l1Hit.value }
+          : { status: 'miss' };
       }
       this.l1BestTrainCache.delete(l1Key);
     }
@@ -1255,13 +1366,16 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
     const queued = this.writeQueue.get(`${routeKey}#${d}`);
     if (queued?.item.payload && typeof queued.item.payload === 'object') {
       return {
-        value: queued.item.payload as Record<string, unknown>,
-        cachedAt: new Date(),
-        expiresAt: new Date(Date.now() + 86400000),
+        status: 'hit',
+        value: {
+          value: queued.item.payload as Record<string, unknown>,
+          cachedAt: new Date(),
+          expiresAt: new Date(now + 86400000),
+        },
       };
     }
 
-    if (!this.docClient) return null;
+    if (!this.docClient) return { status: 'disabled' };
 
     try {
       const res = await this.docClient.send(
@@ -1274,38 +1388,64 @@ export class DynamoDbSeatCacheService implements OnModuleDestroy {
         }),
       );
 
-      if (!res.Item) return null;
+      const item = res.Item as Record<string, unknown> | undefined;
       const nowSecs = Math.floor(now / 1000);
-      if (res.Item.ttl && res.Item.ttl < nowSecs) return null;
+      const itemTtl = typeof item?.ttl === 'number' ? item.ttl : null;
+      const payload =
+        item &&
+        !(itemTtl !== null && itemTtl < nowSecs) &&
+        item.payload &&
+        typeof item.payload === 'object'
+          ? (item.payload as Record<string, unknown>)
+          : null;
 
-      const payload = res.Item.payload;
-      if (!payload || typeof payload !== 'object') return null;
+      if (!payload) {
+        this.setL1Cache(
+          this.l1BestTrainCache,
+          l1Key,
+          { expiresAt: now + L1_MISS_TTL_MS, value: null },
+          500,
+        );
+        return { status: 'miss' };
+      }
 
-      const cachedAt = res.Item.cachedAt
-        ? new Date(String(res.Item.cachedAt))
+      const cachedAt = item?.cachedAt
+        ? new Date(toSafeString(item.cachedAt))
         : new Date();
-      const expiresAt = res.Item.ttl
-        ? new Date(Number(res.Item.ttl) * 1000)
-        : new Date(Date.now() + 86400000);
+      const expiresAt =
+        itemTtl !== null ? new Date(itemTtl * 1000) : new Date(now + 86400000);
 
-      const entry = {
-        value: payload as Record<string, unknown>,
+      const entry: BestTrainCacheEntry = {
+        value: payload,
         cachedAt,
         expiresAt,
       };
 
-      this.trimL1Cache(this.l1BestTrainCache, 500);
-      this.l1BestTrainCache.set(l1Key, {
-        expiresAt: now + 60_000,
-        value: entry,
-      });
+      this.setL1Cache(
+        this.l1BestTrainCache,
+        l1Key,
+        { expiresAt: now + L1_HIT_TTL_MS, value: entry },
+        500,
+      );
 
-      return entry;
+      return { status: 'hit', value: entry };
     } catch (err) {
       this.logger.warn(
         `[DynamoDB] getBestTrain failed for ${routeKey} ${d}: ${awsErrorLabel(err)}`,
       );
-      return null;
+      return { status: 'error' };
     }
+  }
+
+  /**
+   * Look up a cached best-train record by OD and date from DynamoDB (with in-memory L1 cache).
+   */
+  async getBestTrain(
+    from: string,
+    to: string,
+    dateDdMmYyyy: string,
+  ): Promise<BestTrainCacheEntry | null> {
+    const res = await this.lookupBestTrain(from, to, dateDdMmYyyy);
+    return res.status === 'hit' ? res.value : null;
   }
 }

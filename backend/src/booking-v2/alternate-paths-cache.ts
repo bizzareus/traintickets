@@ -59,7 +59,7 @@ export class AlternatePathsRouteCache extends RouteCachingTableStore<FindAlterna
     super(prisma);
   }
 
-  /** Override set to save in DynamoDB and PostgreSQL */
+  /** Override set to save in DynamoDB (primary) with non-blocking PostgreSQL backup */
   override async set(
     key: string,
     value: FindAlternatePathsResult,
@@ -67,67 +67,61 @@ export class AlternatePathsRouteCache extends RouteCachingTableStore<FindAlterna
   ): Promise<void> {
     // 1. Try DynamoDB first
     if (this.dynamoDb?.isAvailable) {
-      try {
-        const parts = key.split(':');
-        // Format: alt-paths:v3:FROM:TO:TRAINNUM:CLASSKEY:DATE:QUOTA
-        if (parts.length >= 8) {
-          const from = parts[2];
-          const to = parts[3];
-          const trainNumber = parts[4];
-          const classKey = parts[5];
-          const date = parts[6];
-          const quota = parts[7];
+      const parts = key.split(':');
+      // Format: alt-paths:v3:FROM:TO:TRAINNUM:CLASSKEY:DATE:QUOTA
+      if (parts.length >= 8) {
+        try {
           const ttlSeconds = Math.max(60, Math.floor(ttlMs / 1000));
           await this.dynamoDb.saveAltPath(
-            from,
-            to,
-            trainNumber,
-            date,
-            classKey,
-            quota,
+            parts[2],
+            parts[3],
+            parts[4],
+            parts[6],
+            parts[5],
+            parts[7],
             value as unknown as Record<string, unknown>,
             ttlSeconds,
           );
+          void super.set(key, value, ttlMs).catch((e: unknown) => {
+            this.logger.warn(
+              `Failed backing up alt path to PostgreSQL: ${e instanceof Error ? e.message : String(e)}`,
+            );
+          });
+          return;
+        } catch (e) {
+          this.logger.warn(
+            `Failed saving alt path to DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
+          );
         }
-      } catch (e) {
-        this.logger.warn(
-          `Failed saving alt path to DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
-        );
       }
     }
 
-    // 2. Also keep Postgres in sync
+    // 2. Fall back to synchronous Postgres write when DynamoDB is unavailable/failed
     await super.set(key, value, ttlMs);
   }
 
-  /** Override get to read from DynamoDB first, falling back to PostgreSQL */
+  /**
+   * Read from DynamoDB (L1 + ap-south-1) when available. Only fall back to
+   * PostgreSQL if DynamoDB is disabled or errored — never on a clean miss.
+   */
   override async get(key: string): Promise<FindAlternatePathsResult | null> {
     if (this.dynamoDb?.isAvailable) {
-      try {
-        const parts = key.split(':');
-        if (parts.length >= 8) {
-          const from = parts[2];
-          const to = parts[3];
-          const trainNumber = parts[4];
-          const classKey = parts[5];
-          const date = parts[6];
-          const quota = parts[7];
-          const item = await this.dynamoDb.getAltPath(
-            from,
-            to,
-            trainNumber,
-            date,
-            classKey,
-            quota,
-          );
-          if (item) {
-            return item as unknown as FindAlternatePathsResult;
-          }
-        }
-      } catch (e) {
-        this.logger.warn(
-          `Failed reading alt path from DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
+      const parts = key.split(':');
+      if (parts.length >= 8) {
+        const lookup = await this.dynamoDb.lookupAltPath(
+          parts[2],
+          parts[3],
+          parts[4],
+          parts[6],
+          parts[5],
+          parts[7],
         );
+        if (lookup.status === 'hit') {
+          return lookup.value as unknown as FindAlternatePathsResult;
+        }
+        if (lookup.status === 'miss') {
+          return null;
+        }
       }
     }
 
@@ -158,26 +152,23 @@ export class AlternatePathsRouteCache extends RouteCachingTableStore<FindAlterna
         .toUpperCase() || 'GN';
     if (!f || !t || !normalizedDate) return [];
 
-    // 1. Try fast DynamoDB query by route first
+    // 1. Try fast DynamoDB query by route first; only fall back to Postgres on error/disabled.
     if (this.dynamoDb?.isAvailable) {
-      try {
-        const dynamoResults = await this.dynamoDb.findAltPathsByRouteAndDate(
-          f,
-          t,
-          normalizedDate,
-          q,
-        );
-        if (dynamoResults.length > 0) {
-          return dynamoResults as Array<{
-            trainNumber: string;
-            classKey: string;
-            result: FindAlternatePathsResult;
-          }>;
-        }
-      } catch (e) {
-        this.logger.warn(
-          `findByRouteAndDate DynamoDB failed for ${f}->${t}: ${e instanceof Error ? e.message : String(e)}`,
-        );
+      const lookup = await this.dynamoDb.lookupAltPathsByRouteAndDate(
+        f,
+        t,
+        normalizedDate,
+        q,
+      );
+      if (lookup.status === 'hit') {
+        return lookup.value as Array<{
+          trainNumber: string;
+          classKey: string;
+          result: FindAlternatePathsResult;
+        }>;
+      }
+      if (lookup.status === 'miss') {
+        return [];
       }
     }
 

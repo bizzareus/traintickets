@@ -4,6 +4,9 @@ import {
   DynamoDBDocumentClient,
 } from '@aws-sdk/lib-dynamodb';
 import { DynamoDbSeatCacheService } from './dynamodb-seat-cache.service';
+import { BestTrainsRouteCache } from './best-trains-cache';
+import { AlternatePathsRouteCache } from './alternate-paths-cache';
+import type { PrismaService } from '../prisma/prisma.service';
 
 describe('DynamoDbSeatCacheService cache inventory', () => {
   afterEach(() => {
@@ -323,5 +326,143 @@ describe('DynamoDB availability freshness and route identity', () => {
     expect(await service.getTrainCachedSeats('22436', 'R', 'G')).toHaveLength(
       1,
     );
+  });
+
+  it('caches best-train and alt-path misses in L1 and invalidates on write', async () => {
+    const send = jest.spyOn(client, 'send').mockResolvedValue({} as never);
+
+    expect(await service.lookupBestTrain('NDLS', 'MMCT', '05-11-2030')).toEqual(
+      { status: 'miss' },
+    );
+    // Second lookup served from L1 negative cache without hitting DynamoDB
+    expect(await service.lookupBestTrain('NDLS', 'MMCT', '05-11-2030')).toEqual(
+      { status: 'miss' },
+    );
+    expect(send).toHaveBeenCalledTimes(1);
+
+    await service.saveBestTrain('NDLS', 'MMCT', '05-11-2030', {
+      found: true,
+      train: { trainNumber: '12952' },
+    });
+    expect(
+      await service.lookupBestTrain('NDLS', 'MMCT', '05-11-2030'),
+    ).toMatchObject({ status: 'hit', value: { value: { found: true } } });
+
+    send.mockClear();
+    expect(
+      await service.lookupAltPath('NZM', 'CSMT', '22222', '05-11-2030', 'ALL'),
+    ).toEqual({ status: 'miss' });
+    expect(
+      await service.lookupAltPath('NZM', 'CSMT', '22222', '05-11-2030', 'ALL'),
+    ).toEqual({ status: 'miss' });
+    expect(send).toHaveBeenCalledTimes(1);
+
+    await service.saveAltPath(
+      'NZM',
+      'CSMT',
+      '22222',
+      '05-11-2030',
+      'ALL',
+      'GN',
+      { legs: [] },
+    );
+    expect(
+      await service.lookupAltPath('NZM', 'CSMT', '22222', '05-11-2030', 'ALL'),
+    ).toEqual({ status: 'hit', value: { legs: [] } });
+  });
+
+  it('returns error status on DynamoDB read failure instead of caching a miss', async () => {
+    jest
+      .spyOn(client, 'send')
+      .mockRejectedValue(new Error('network timeout') as never);
+
+    expect(await service.lookupBestTrain('NDLS', 'MMCT', '05-11-2030')).toEqual(
+      { status: 'error' },
+    );
+    expect(
+      await service.lookupAltPath('NZM', 'CSMT', '22222', '05-11-2030', 'ALL'),
+    ).toEqual({ status: 'error' });
+    expect(
+      await service.lookupAltPathsByRouteAndDate('NZM', 'CSMT', '05-11-2030'),
+    ).toEqual({ status: 'error' });
+  });
+});
+
+describe('Route caches skip Postgres fallback on clean DynamoDB miss', () => {
+  const makePrismaMocks = (row: unknown = null) => {
+    const findUnique = jest.fn().mockResolvedValue(row);
+    const findMany = jest.fn().mockResolvedValue([]);
+    const upsert = jest.fn().mockResolvedValue({});
+    const prisma = {
+      routeCaching: { findUnique, findMany, upsert },
+    } as unknown as PrismaService;
+    return { prisma, findUnique, findMany };
+  };
+
+  it('BestTrainsRouteCache avoids Postgres on clean miss and falls back on DynamoDB error', async () => {
+    const { prisma, findUnique } = makePrismaMocks({
+      cacheKey: 'best-trains:v2:NDLS:MMCT:01-01-2030',
+      value: { found: false },
+      cachedAt: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const dynamo = {
+      isAvailable: true,
+      lookupBestTrain: jest
+        .fn()
+        .mockResolvedValueOnce({ status: 'miss' })
+        .mockResolvedValueOnce({ status: 'error' }),
+    } as unknown as DynamoDbSeatCacheService;
+    const cache = new BestTrainsRouteCache(prisma, dynamo);
+
+    expect(
+      await cache.getRecord('best-trains:v2:NDLS:MMCT:01-01-2030'),
+    ).toBeNull();
+    expect(findUnique).not.toHaveBeenCalled();
+
+    const fallback = await cache.getRecord(
+      'best-trains:v2:NDLS:MMCT:01-01-2030',
+    );
+    expect(fallback?.value).toEqual({ found: false });
+    expect(findUnique).toHaveBeenCalledTimes(1);
+  });
+
+  it('AlternatePathsRouteCache avoids Postgres on clean miss and falls back on DynamoDB error', async () => {
+    const { prisma, findUnique, findMany } = makePrismaMocks({
+      cacheKey: 'alt-paths:v3:NZM:CSMT:22222:ALL:01-01-2030:GN',
+      value: { legs: [] },
+      cachedAt: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const dynamo = {
+      isAvailable: true,
+      lookupAltPath: jest
+        .fn()
+        .mockResolvedValueOnce({ status: 'miss' })
+        .mockResolvedValueOnce({ status: 'error' }),
+      lookupAltPathsByRouteAndDate: jest
+        .fn()
+        .mockResolvedValueOnce({ status: 'miss' })
+        .mockResolvedValueOnce({ status: 'error' }),
+    } as unknown as DynamoDbSeatCacheService;
+    const cache = new AlternatePathsRouteCache(prisma, dynamo);
+
+    expect(
+      await cache.get('alt-paths:v3:NZM:CSMT:22222:ALL:01-01-2030:GN'),
+    ).toBeNull();
+    expect(findUnique).not.toHaveBeenCalled();
+
+    expect(
+      await cache.get('alt-paths:v3:NZM:CSMT:22222:ALL:01-01-2030:GN'),
+    ).toEqual({ legs: [] });
+    expect(findUnique).toHaveBeenCalledTimes(1);
+
+    expect(
+      await cache.findByRouteAndDate('NZM', 'CSMT', '01-01-2030', 'GN'),
+    ).toEqual([]);
+    expect(findMany).not.toHaveBeenCalled();
+
+    await cache.findByRouteAndDate('NZM', 'CSMT', '01-01-2030', 'GN');
+    expect(findMany).toHaveBeenCalledTimes(1);
   });
 });

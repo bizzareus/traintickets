@@ -7,6 +7,14 @@ export type StationRow = {
   [key: string]: unknown;
 };
 
+type IndexedStation = {
+  row: StationRow;
+  code: string;
+  nameUpper: string;
+};
+
+const MAX_QUERY_CACHE_SIZE = 500;
+
 /**
  * Dedicated high-performance cache for station autocomplete.
  *
@@ -17,8 +25,9 @@ export type StationRow = {
 @Injectable()
 export class StationCacheService implements OnModuleInit {
   private readonly logger = new Logger(StationCacheService.name);
-  private memoryCache: StationRow[] = [];
+  private memoryCache: IndexedStation[] = [];
   private codeMap = new Map<string, StationRow>();
+  private queryCache = new Map<string, StationRow[]>();
   private isWarmed = false;
   private warmingPromise: Promise<void> | null = null;
 
@@ -70,17 +79,23 @@ export class StationCacheService implements OnModuleInit {
   private setInMemoryStations(stations: StationRow[]): void {
     this.memoryCache = [];
     this.codeMap.clear();
+    this.queryCache.clear();
     for (const s of stations) {
       const code = s.stationCode?.trim().toUpperCase();
       if (!code) continue;
+      const stationName = (s.stationName || code).trim();
       const normalized: StationRow = {
         ...s,
         stationCode: code,
-        stationName: (s.stationName || code).trim(),
+        stationName,
       };
       if (!this.codeMap.has(code)) {
         this.codeMap.set(code, normalized);
-        this.memoryCache.push(normalized);
+        this.memoryCache.push({
+          row: normalized,
+          code,
+          nameUpper: stationName.toUpperCase(),
+        });
       }
     }
   }
@@ -103,14 +118,23 @@ export class StationCacheService implements OnModuleInit {
     }
 
     if (this.memoryCache.length > 0) {
+      const cachedQuery = this.queryCache.get(normalized);
+      if (cachedQuery) return cachedQuery;
+
       // Selected UI labels are not free-text searches (e.g. "WL - WARANGAL"
       // or "Warangal (WL)"). Resolve known codes before falling back upstream.
       const labelCode =
         normalized.match(/^([A-Z0-9]{1,5})\s+[-–—]\s+\S/)?.[1] ??
         normalized.match(/\(([A-Z0-9]{1,5})\)$/)?.[1];
       const station = labelCode ? this.codeMap.get(labelCode) : undefined;
-      if (station) return [station];
-      return this.searchInMemory(normalized);
+      const results = station ? [station] : this.searchInMemory(normalized);
+
+      if (this.queryCache.size >= MAX_QUERY_CACHE_SIZE) {
+        const oldest = this.queryCache.keys().next();
+        if (!oldest.done) this.queryCache.delete(oldest.value);
+      }
+      this.queryCache.set(normalized, results);
+      return results;
     }
 
     // Fallback if memory cache is empty (e.g. unseeded DB or test mocks)
@@ -124,9 +148,7 @@ export class StationCacheService implements OnModuleInit {
     const containsMatch: StationRow[] = [];
 
     for (let i = 0; i < this.memoryCache.length; i++) {
-      const row = this.memoryCache[i];
-      const code = row.stationCode;
-      const nameUpper = (row.stationName || '').toUpperCase();
+      const { row, code, nameUpper } = this.memoryCache[i];
 
       if (code === normalized) {
         exactCode.push(row);
@@ -237,48 +259,38 @@ export class StationCacheService implements OnModuleInit {
   async upsertMany(stations: StationRow[]): Promise<void> {
     if (stations.length === 0) return;
 
-    // Normalize and immediately update in-memory cache
-    const byCode = new Map<
-      string,
-      { stationCode: string; stationName: string; metadata: object }
-    >();
+    const toInsert: Array<{
+      stationCode: string;
+      stationName: string;
+      metadata: object;
+    }> = [];
+    const seen = new Set<string>();
 
     for (const s of stations) {
       const code = s.stationCode?.trim().toUpperCase();
-      if (!code) continue;
+      if (!code || seen.has(code)) continue;
+      seen.add(code);
+
+      if (this.codeMap.has(code)) continue;
+
+      const stationNameUpper = (s.stationName || code).trim().toUpperCase();
       const normalizedRow = {
         stationCode: code,
-        stationName: (s.stationName || code).trim().toUpperCase(),
+        stationName: stationNameUpper,
         metadata: (s as object) || {},
       };
-      if (!byCode.has(code)) {
-        byCode.set(code, normalizedRow);
-      }
 
-      if (!this.codeMap.has(code)) {
-        this.codeMap.set(code, normalizedRow);
-        this.memoryCache.push(normalizedRow);
-      }
-    }
-
-    if (byCode.size === 0) return;
-
-    const codes = [...byCode.keys()];
-    let known = new Set<string>();
-    try {
-      const existing = await this.prisma.stationCache.findMany({
-        where: { stationCode: { in: codes } },
-        select: { stationCode: true },
+      this.codeMap.set(code, normalizedRow);
+      this.memoryCache.push({
+        row: normalizedRow,
+        code,
+        nameUpper: stationNameUpper,
       });
-      known = new Set(existing.map((r) => r.stationCode));
-    } catch {
-      // Proceed without DB check if DB read fails
+      toInsert.push(normalizedRow);
     }
 
-    const toInsert = codes
-      .filter((c) => !known.has(c))
-      .map((c) => byCode.get(c)!);
     if (toInsert.length === 0) return;
+    this.queryCache.clear();
 
     const CHUNK_SIZE = 200;
     for (let i = 0; i < toInsert.length; i += CHUNK_SIZE) {

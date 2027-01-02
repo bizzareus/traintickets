@@ -62,40 +62,43 @@ export class BestTrainsRouteCache extends RouteCachingTableStore<CachedBestTrain
     super(prisma);
   }
 
-  /** Override set to save in DynamoDB and PostgreSQL */
+  /** Override set to save in DynamoDB (primary) with non-blocking PostgreSQL backup */
   override async set(
     key: string,
     value: CachedBestTrain,
     ttlMs: number,
   ): Promise<void> {
     if (this.dynamoDb?.isAvailable) {
-      try {
-        const parts = key.split(':');
-        // Format: best-trains:v2:FROM:TO:DATE
-        if (parts.length >= 5) {
-          const from = parts[2];
-          const to = parts[3];
-          const date = parts[4];
+      const parts = key.split(':');
+      // Format: best-trains:v2:FROM:TO:DATE
+      if (parts.length >= 5) {
+        try {
           const ttlSeconds = Math.max(60, Math.floor(ttlMs / 1000));
           await this.dynamoDb.saveBestTrain(
-            from,
-            to,
-            date,
+            parts[2],
+            parts[3],
+            parts[4],
             value as unknown as Record<string, unknown>,
             ttlSeconds,
           );
+          void super.set(key, value, ttlMs).catch((e: unknown) => {
+            this.logger.warn(
+              `Failed backing up best train to PostgreSQL: ${e instanceof Error ? e.message : String(e)}`,
+            );
+          });
+          return;
+        } catch (e) {
+          this.logger.warn(
+            `Failed saving best train to DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
+          );
         }
-      } catch (e) {
-        this.logger.warn(
-          `Failed saving best train to DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
-        );
       }
     }
 
     await super.set(key, value, ttlMs);
   }
 
-  /** Override setMany to save in DynamoDB and PostgreSQL */
+  /** Override setMany to save in DynamoDB (primary) and PostgreSQL */
   override async setMany(
     items: Array<{ key: string; value: CachedBestTrain }>,
     ttlMs: number,
@@ -106,13 +109,10 @@ export class BestTrainsRouteCache extends RouteCachingTableStore<CachedBestTrain
         try {
           const parts = item.key.split(':');
           if (parts.length >= 5) {
-            const from = parts[2];
-            const to = parts[3];
-            const date = parts[4];
             await this.dynamoDb.saveBestTrain(
-              from,
-              to,
-              date,
+              parts[2],
+              parts[3],
+              parts[4],
               item.value as unknown as Record<string, unknown>,
               ttlSeconds,
             );
@@ -126,30 +126,31 @@ export class BestTrainsRouteCache extends RouteCachingTableStore<CachedBestTrain
     await super.setMany(items, ttlMs);
   }
 
-  /** Override getRecord to read from DynamoDB first, falling back to PostgreSQL */
+  /**
+   * Read from DynamoDB (L1 + ap-south-1) when available. Only fall back to
+   * PostgreSQL if DynamoDB is disabled or errored — never on a clean miss.
+   */
   override async getRecord(
     key: string,
   ): Promise<RouteCacheRecord<CachedBestTrain> | null> {
     if (this.dynamoDb?.isAvailable) {
-      try {
-        const parts = key.split(':');
-        if (parts.length >= 5) {
-          const from = parts[2];
-          const to = parts[3];
-          const date = parts[4];
-          const record = await this.dynamoDb.getBestTrain(from, to, date);
-          if (record) {
-            return {
-              value: record.value as CachedBestTrain,
-              cachedAt: record.cachedAt,
-              expiresAt: record.expiresAt,
-            };
-          }
-        }
-      } catch (e) {
-        this.logger.warn(
-          `Failed reading best train from DynamoDB: ${e instanceof Error ? e.message : String(e)}`,
+      const parts = key.split(':');
+      if (parts.length >= 5) {
+        const lookup = await this.dynamoDb.lookupBestTrain(
+          parts[2],
+          parts[3],
+          parts[4],
         );
+        if (lookup.status === 'hit') {
+          return {
+            value: lookup.value.value as CachedBestTrain,
+            cachedAt: lookup.value.cachedAt,
+            expiresAt: lookup.value.expiresAt,
+          };
+        }
+        if (lookup.status === 'miss') {
+          return null;
+        }
       }
     }
 

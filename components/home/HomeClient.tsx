@@ -1034,6 +1034,53 @@ function BookingV2PageContent({
     setBestTrainError(null);
     setBestTrainProgress([]);
     setCachedBest(null);
+
+    // Best-effort: fetch precomputed best seat in parallel with trains/search so it
+    // never adds a sequential roundtrip or blocks the search loading spinner.
+    let cachedBestController: AbortController | null = null;
+    if (!acOnly && selectedClasses.length === 0) {
+      cachedBestController = new AbortController();
+      bestTrainRequestRef.current = cachedBestController;
+      const { signal } = cachedBestController;
+      void apiClient
+        .get<CachedBestTrainResponse>("/api/booking-v2/best-trains/cached", {
+          params: {
+            from: fromSt.stationCode,
+            to: toSt.stationCode,
+            date: journeyDate,
+          },
+          signal,
+        })
+        .then((cr) => {
+          if (signal.aborted) return;
+          if (cr.data.cached) {
+            console.info(
+              `[best-seat] cache HIT ${fromSt.stationCode}→${toSt.stationCode} ${journeyDate} · train ${cr.data.best.train.trainNumber} · cachedAt ${cr.data.cachedAt}`,
+            );
+            setCachedBest({ best: cr.data.best, cachedAt: cr.data.cachedAt });
+            trackAnalyticsEvent({
+              name: "best_available_tickets_route_cache_viewed",
+              properties: {
+                from_code: fromSt.stationCode,
+                to_code: toSt.stationCode,
+                journey_date: journeyDate,
+                train_number: cr.data.best.train.trainNumber,
+                train_name: cr.data.best.train.trainName,
+                is_complete: cr.data.best.isComplete,
+                total_fare: cr.data.best.totalFare,
+              },
+            });
+          } else {
+            console.info(
+              `[best-seat] cache MISS ${fromSt.stationCode}→${toSt.stationCode} ${journeyDate} — showing live-scan CTA`,
+            );
+          }
+        })
+        .catch(() => {
+          /* cache is best-effort; a miss/error just falls back to the CTA */
+        });
+    }
+
     try {
       const r = await apiClient.get<{ data?: { trainList?: TrainListItem[] } }>(
         "/api/booking-v2/trains/search",
@@ -1087,48 +1134,8 @@ function BookingV2PageContent({
           (prev) => new Set([...prev, ...newPartial]),
         );
       }
-
-      // Best-effort: if this popular route+date is precomputed, show the best
-      // seat instantly. The AC-only / class-filtered cache isn't precomputed (phase 1), so skip.
-      if (!acOnly && selectedClasses.length === 0) {
-        try {
-          const cr = await apiClient.get<CachedBestTrainResponse>(
-            "/api/booking-v2/best-trains/cached",
-            {
-              params: {
-                from: fromSt.stationCode,
-                to: toSt.stationCode,
-                date: journeyDate,
-              },
-            },
-          );
-          if (cr.data.cached) {
-            console.info(
-              `[best-seat] cache HIT ${fromSt.stationCode}→${toSt.stationCode} ${journeyDate} · train ${cr.data.best.train.trainNumber} · cachedAt ${cr.data.cachedAt}`,
-            );
-            setCachedBest({ best: cr.data.best, cachedAt: cr.data.cachedAt });
-            trackAnalyticsEvent({
-              name: "best_available_tickets_route_cache_viewed",
-              properties: {
-                from_code: fromSt.stationCode,
-                to_code: toSt.stationCode,
-                journey_date: journeyDate,
-                train_number: cr.data.best.train.trainNumber,
-                train_name: cr.data.best.train.trainName,
-                is_complete: cr.data.best.isComplete,
-                total_fare: cr.data.best.totalFare,
-              },
-            });
-          } else {
-            console.info(
-              `[best-seat] cache MISS ${fromSt.stationCode}→${toSt.stationCode} ${journeyDate} — showing live-scan CTA`,
-            );
-          }
-        } catch {
-          /* cache is best-effort; a miss/error just falls back to the CTA */
-        }
-      }
     } catch (e: unknown) {
+      cachedBestController?.abort();
       let msg = chrome.searchFailed;
       if (e && typeof e === "object" && "response" in e) {
         const ax = e as { response?: { data?: { message?: string } } };
