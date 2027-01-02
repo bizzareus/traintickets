@@ -24,9 +24,9 @@ tags:
 > - [New Delhi ➔ Patna Jn కన్ఫర్మ్ సీట్లు చూడండి](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) | [Delhi నుండి Patna రైళ్లు](/routes/delhi-to-patna)
 > - [Mumbai Central ➔ Danapur బెర్తులు వెతకండి](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) | [Mumbai నుండి Danapur మార్గం](/routes/mumbai-to-danapur)
 > - [New Delhi ➔ Mumbai Central సీట్లు కనుగొనండి](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) | [Delhi నుండి Mumbai రైళ్లు](/routes/delhi-to-mumbai)
-> - [Chennai Central ➔ KSR Bengaluru బెర్తులు చూడండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [Chennai నుండి Bengaluru మార్గం](/routes/chennai-to-bangalore)
+> - [Chennai Central ➔ KSR Bengaluru బెర్తులు చూడండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [Chennai నుండి Bengaluru మార్గం](/routes/chennai-to-bengaluru)
 > - [Mumbai Central ➔ Delhi రైళ్లు వెతకండి](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_wl_seat_finder) | [Mumbai నుండి Delhi రైళ్లు](/routes/mumbai-to-delhi)
-> - [Chart Vacancy](/chart-vacancy) లో కోచ్ వారీగా ఖాళీ బెర్తులను పరిశీలించండి, [Chart Times](/chart-times) లో రైలు చార్టింగ్ షెడ్యూల్‌లను ధృవీకరించండి, లేదా [Coach Journey Lookup](/seat-status) లో సింగిల్-సీట్ విభాగాలను చూడండి.
+> - [Chart Vacancy](/chart-vacancy) లో కోచ్ వారీగా ఖాళీ బెర్తులను పరిశీలించండి, [Chart Times](/chart-times) లో రైలు చార్టింగ్ షెడ్యూల్‌లను ధృవీకరించండి, లేదా [Coach Journey Lookup](/chart-vacancy) లో సింగిల్-సీట్ విభాగాలను చూడండి.
 >
 > _గమనిక: LastBerth ఒక స్వతంత్ర రైలు సీట్ల శోధన మరియు అన్వేషణ సాధనం. మేము IRCTC కాదు మరియు Indian Railways కాదు. మేము టికెట్లను జారీ చేయము లేదా చెల్లింపులను ప్రాసెస్ చేయము; ఎల్లప్పుడూ లైవ్ ఇన్వెంటరీని ధృవీకరించి, అధీకృత IRCTC పోర్టల్‌ల ద్వారానే అధికారిక బుకింగ్‌లను పూర్తి చేయండి._
 
@@ -75,7 +75,7 @@ Indian Railways రిజర్వ్‌డ్ ఇన్వెంటరీని
 ఇతర వెయిట్‌లిస్ట్ ప్రయాణికులు తీసుకోకముందే విడుదలైన సీట్లను పొందడానికి చార్టింగ్ ప్రారంభమైన వెంటనే ఈ ఖచ్చితమైన క్రమాన్ని అనుసరించండి:
 
 1. **మీ రైలు ఖచ్చితమైన చార్టింగ్ విండోను తనిఖీ చేయండి:** [Chart Times](/chart-times) లో చారిత్రక విడుదల షెడ్యూల్‌లను చూడండి. ఉదయం మరియు మధ్యాహ్నం ప్రారంభంలో **14:00 IST** లోపు బయలుదేరే రైళ్లు **ముందు రోజు సాయంత్రం సుమారు 20:00 నుండి 21:00 IST** మధ్య తమ మొదటి చార్ట్‌ను ఖరారు చేస్తాయని గుర్తుంచుకోండి.
-2. **కోచ్ వారీగా ఖాళీలను స్కాన్ చేయండి:** `SL`, `3E`, `3A`, `2A`, మరియు `1A` కోచ్‌లలో మిగిలి ఉన్న ఖాళీ బెర్తులను చూడటానికి [Chart Vacancy](/chart-vacancy) తెరవండి. పూర్తి మార్గంలో సీటు ఖాళీగా లేకపోతే, రెండు చిన్న కన్ఫర్మ్ విభాగాలను కలిపి బుక్ చేయడానికి [Coach Journey Lookup](/seat-status) లో వ్యక్తిగత బెర్త్ విభాగాలను పరిశీలించండి.
+2. **కోచ్ వారీగా ఖాళీలను స్కాన్ చేయండి:** `SL`, `3E`, `3A`, `2A`, మరియు `1A` కోచ్‌లలో మిగిలి ఉన్న ఖాళీ బెర్తులను చూడటానికి [Chart Vacancy](/chart-vacancy) తెరవండి. పూర్తి మార్గంలో సీటు ఖాళీగా లేకపోతే, రెండు చిన్న కన్ఫర్మ్ విభాగాలను కలిపి బుక్ చేయడానికి [Coach Journey Lookup](/chart-vacancy) లో వ్యక్తిగత బెర్త్ విభాగాలను పరిశీలించండి.
 3. **రాత్రి సర్వర్ బ్లాక్‌అవుట్‌ను నివారించండి:** IRCTC ప్రతిరోజూ **రాత్రి 11:45 PM నుండి 12:20 AM IST (23:45 నుండి 00:20)** వరకు బుకింగ్‌లు, రద్దులు మరియు PNR తనిఖీలను నిలిపివేస్తుంది. రాత్రిపూట `CURR_AVBL` చెల్లింపులను 23:40 లోపు పూర్తి చేయండి లేదా 00:21 వరకు వేచి ఉండండి.
 4. **రెండవ చార్ట్ మూసివేతకు ముందే బుక్ చేయండి:** బయలుదేరడానికి ఖచ్చితంగా **30 నుండి 45 నిమిషాల ముందు** రెండవ మరియు తుది చార్ట్ మూసివేయబడే వరకు కరెంట్ బుకింగ్ ఆన్‌లైన్‌లో తెరిచి ఉంటుంది.
 5. **కన్ఫర్మ్ అయిన తర్వాతే మీ పాత వెయిట్‌లిస్ట్‌ను రద్దు చేయండి:** తుది చార్టింగ్ తర్వాత కూడా కన్ఫర్మ్ కాకుండా ఉంటే వెయిట్‌లిస్ట్ ఈ-టికెట్లు ఆటోమేటిక్‌గా రీఫండ్ అవుతాయి, అయితే `CURR_AVBL` టికెట్‌కు ప్రామాణిక కన్ఫర్మ్ టికెట్ రద్దు నియమాలు వర్తిస్తాయి (12 నుండి 4 గంటల ముందు 50% ఫీజు, మరియు **4 గంటల లోపు జీరో రీఫండ్**).
@@ -106,7 +106,7 @@ Indian Railways రిజర్వ్‌డ్ ఇన్వెంటరీని
 - **Delhi ➔ Patna Junction:** [New Delhi నుండి Patna కన్ఫర్మ్ సీట్లు చూడండి](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) లేదా [Delhi నుండి Patna రైళ్లు](/routes/delhi-to-patna) బ్రౌజ్ చేయండి.
 - **Mumbai ➔ Danapur:** [Mumbai Central నుండి Danapur బెర్తులు వెతకండి](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) లేదా [Mumbai నుండి Danapur కోటాలు](/routes/mumbai-to-danapur) చూడండి.
 - **Delhi ➔ Mumbai Central:** [New Delhi నుండి Mumbai కన్ఫర్మ్ సీట్లు కనుగొనండి](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) లేదా [Delhi నుండి Mumbai రైళ్లు](/routes/delhi-to-mumbai) తనిఖీ చేయండి.
-- **Chennai ➔ Bengaluru:** [Chennai నుండి Bengaluru బెర్తులు చూడండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) లేదా [Chennai నుండి Bengaluru మార్గాలు](/routes/chennai-to-bangalore) అన్వేషించండి.
+- **Chennai ➔ Bengaluru:** [Chennai నుండి Bengaluru బెర్తులు చూడండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) లేదా [Chennai నుండి Bengaluru మార్గాలు](/routes/chennai-to-bengaluru) అన్వేషించండి.
 
 ---
 

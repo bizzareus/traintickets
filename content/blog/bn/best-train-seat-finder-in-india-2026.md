@@ -22,11 +22,11 @@ tags:
 > ডাইরেক্ট সার্চে Waitlist (`WL`) বা Regret দেখালে, LastBerth একই ট্রেনে পরপর কনফার্মড বার্থের কম্বিনেশন স্ক্যান করে এবং চার্ট তৈরির পর ফাঁকা থাকা সিটগুলো কোচ অনুযায়ী দেখায়:
 >
 > - [দিল্লি ➔ পাটনা কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) | [দিল্লি থেকে পাটনা ট্রেন](/routes/delhi-to-patna)
-> - [চেন্নাই ➔ বেঙ্গালুরু বার্থ খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bangalore)
+> - [চেন্নাই ➔ বেঙ্গালুরু বার্থ খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bengaluru)
 > - [মুম্বাই ➔ দিল্লি কনফার্মড সিট খুঁজুন](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) | [মুম্বাই থেকে দিল্লি ট্রেন](/routes/mumbai-to-delhi)
 > - [মুম্বাই ➔ আহমেদাবাদ ট্রেন খুঁজুন](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_best_seat_finder_2026)
 > - [হাওড়া ➔ পুরী এক্সপ্রেস সিট দেখুন](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_best_seat_finder_2026)
-> - চার্ট তৈরির পর ফাঁকা বার্থ দেখতে [Chart Vacancy](/chart-vacancy) ব্যবহার করুন, ট্রেনের চার্ট তৈরির সময়সূচি যাচাই করতে [Chart Times](/chart-times) দেখুন, অথবা প্রতিটি সিটের স্টেশন-ভিত্তিক লেগ পরীক্ষা করতে [Coach Journey Lookup](/seat-status) দেখুন।
+> - চার্ট তৈরির পর ফাঁকা বার্থ দেখতে [Chart Vacancy](/chart-vacancy) ব্যবহার করুন, ট্রেনের চার্ট তৈরির সময়সূচি যাচাই করতে [Chart Times](/chart-times) দেখুন, অথবা প্রতিটি সিটের স্টেশন-ভিত্তিক লেগ পরীক্ষা করতে [Coach Journey Lookup](/chart-vacancy) দেখুন।
 >
 > _দাবিত্যাগ: LastBerth একটি স্বাধীন ট্রেন সিট সার্চ এবং ডিসকভারি প্ল্যাটফর্ম। আমরা IRCTC নই এবং Indian Railways নই। আমরা টিকিট ইস্যু করি না বা পেমেন্ট প্রসেস করি না; অনুমোদিত IRCTC চ্যানেলের মাধ্যমে সর্বদা লাইভ ইনভেন্টরি যাচাই করে অফিসিয়াল বুকিং সম্পন্ন করুন।_
 
@@ -76,7 +76,7 @@ tags:
 প্রতিটি রেল যাত্রায় আলাদা ধরনের বাধা আসে। সঠিক টুল বেছে নিলে টাকা বাঁচে এবং প্ল্যাটফর্মে আতঙ্কও কমে:
 
 1. **কয়েক দিন আগেই ডাইরেক্ট রুটে `WL 30+` বা `REGRET` দেখালে:** [LastBerth Smart Seats](/)-এ সার্চ করুন। কারণ Indian Railways স্টেশন জোড়া অনুযায়ী সিট কোটা লক করে রাখে, তাই New Delhi (`NDLS`) থেকে Patna (`PNBE`) পর্যন্ত সোল্ড-আউট থাকা ট্রেনে প্রায়ই একই ট্রেনে New Delhi থেকে Prayagraj (`PRYJ`) এবং Prayagraj থেকে Patna পর্যন্ত কনফার্মড বার্থ ফাঁকা থাকে।
-2. **যাত্রা 8 থেকে 10 ঘণ্টার মধ্যে (চার্ট ইতিমধ্যেই তৈরি):** VIP এবং ডিফেন্স কোটা ভেঙে যাওয়ার পর কোন বার্থগুলো সবুজ হয়েছে তা দেখতে [Chart Vacancy](/chart-vacancy) বা `irctc.co.in/online-charts` খুলুন। যেকোনো নির্দিষ্ট সিটের স্টেশন-ভিত্তিক গ্যাপ দেখতে আপনি [Coach Journey Lookup](/seat-status)-ও যাচাই করতে পারেন।
+2. **যাত্রা 8 থেকে 10 ঘণ্টার মধ্যে (চার্ট ইতিমধ্যেই তৈরি):** VIP এবং ডিফেন্স কোটা ভেঙে যাওয়ার পর কোন বার্থগুলো সবুজ হয়েছে তা দেখতে [Chart Vacancy](/chart-vacancy) বা `irctc.co.in/online-charts` খুলুন। যেকোনো নির্দিষ্ট সিটের স্টেশন-ভিত্তিক গ্যাপ দেখতে আপনি [Coach Journey Lookup](/chart-vacancy)-ও যাচাই করতে পারেন।
 3. **ওয়েটলিস্ট ইতিমধ্যেই বুক করা এবং ক্লিয়ার হওয়ার অপেক্ষায়:** IRCTC-র ফ্রি **Vikalp** স্কিমে অপ্ট-ইন করুন (₹0 অতিরিক্ত ভাড়ায় সর্বোচ্চ 7টি বিকল্প ট্রেন) এবং [Chart Times](/chart-times)-এ ঐতিহাসিক চার্ট তৈরির সময়গুলো নজরে রাখুন।
 4. **টিকিট ইতিমধ্যেই কনফার্মড, কোচ ও বার্থের অবস্থান জানা দরকার:** স্ট্যাটিক কোচ-অর্ডার বা বার্থ-লেআউট লুকআপ (`LB`, `MB`, `UB`, `SL`, `SU`) ব্যবহার করুন যাতে বয়স্ক যাত্রী ও পরিবার ট্রেন আসার আগেই প্ল্যাটফর্মের সঠিক জায়গায় দাঁড়াতে পারেন।
 5. **স্বল্প দূরত্বের আনরিজার্ভড বা প্ল্যাটফর্ম যাত্রা:** Indian Railways **1 মার্চ, 2026** থেকে আলাদা UTS অ্যাপ বন্ধ করে দেওয়ায়, ডিজিটাল পেমেন্টে **3% ছাড়** সহ আনরিজার্ভড ও প্ল্যাটফর্ম টিকিটের জন্য ইউনিফাইড **RailOne** সুপার অ্যাপ ব্যবহার করুন।
@@ -104,7 +104,7 @@ tags:
 লাইভ স্প্লিট-সিট এবং পোস্ট-চার্ট বিকল্পগুলো পরীক্ষা করতে এই প্রি-ফিল্ড করিডোর সার্চ এবং রুট গাইডগুলো ব্যবহার করুন:
 
 - **দিল্লি থেকে পাটনা:** [নয়াদিল্লি থেকে পাটনা কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) অথবা [দিল্লি থেকে পাটনা ট্রেন সময়সূচি](/routes/delhi-to-patna) পড়ুন।
-- **চেন্নাই থেকে বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু বার্থ খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) অথবা [চেন্নাই থেকে বেঙ্গালুরু রুট গাইড](/routes/chennai-to-bangalore) দেখুন।
+- **চেন্নাই থেকে বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু বার্থ খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) অথবা [চেন্নাই থেকে বেঙ্গালুরু রুট গাইড](/routes/chennai-to-bengaluru) দেখুন।
 - **মুম্বাই থেকে দিল্লি:** [মুম্বাই থেকে দিল্লি কনফার্মড সিট দেখুন](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) অথবা [মুম্বাই থেকে দিল্লি ট্রেন](/routes/mumbai-to-delhi) খুলুন।
 - **মুম্বাই থেকে দানাপুর:** [মুম্বাই থেকে দানাপুর এক্সপ্রেস বার্থ খুঁজুন](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_best_seat_finder_2026) অথবা [মুম্বাই থেকে দানাপুর কোটা](/routes/mumbai-to-danapur) দেখুন।
 

@@ -24,9 +24,9 @@ tags:
 > - [নতুন দিল্লি ➔ পাটনা জংশন কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) | [দিল্লি থেকে পাটনা ট্রেন](/routes/delhi-to-patna)
 > - [মুম্বাই সেন্ট্রাল ➔ দানাপুর বার্থ খুঁজুন](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) | [মুম্বাই থেকে দানাপুর রুট](/routes/mumbai-to-danapur)
 > - [নতুন দিল্লি ➔ মুম্বাই সেন্ট্রাল সিট খুঁজুন](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) | [দিল্লি থেকে মুম্বাই ট্রেন](/routes/delhi-to-mumbai)
-> - [চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু বার্থ দেখুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bangalore)
+> - [চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু বার্থ দেখুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bengaluru)
 > - [মুম্বাই সেন্ট্রাল ➔ দিল্লি ট্রেন খুঁজুন](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_wl_seat_finder) | [মুম্বাই থেকে দিল্লি ট্রেন](/routes/mumbai-to-delhi)
-> - [Chart Vacancy](/chart-vacancy)-তে কোচ-অনুযায়ী খালি বার্থ দেখুন, [Chart Times](/chart-times)-এ ট্রেনের চার্টিং সময়সূচি যাচাই করুন, অথবা [Coach Journey Lookup](/seat-status)-এ সিঙ্গেল-সিট লেগ দেখুন।
+> - [Chart Vacancy](/chart-vacancy)-তে কোচ-অনুযায়ী খালি বার্থ দেখুন, [Chart Times](/chart-times)-এ ট্রেনের চার্টিং সময়সূচি যাচাই করুন, অথবা [Coach Journey Lookup](/chart-vacancy)-এ সিঙ্গেল-সিট লেগ দেখুন।
 >
 > _ডিসক্লেইমার: LastBerth একটি স্বাধীন ট্রেন সিট অনুসন্ধান ও ডিসকভারি টুল। আমরা IRCTC নই এবং ভারতীয় রেল নই। আমরা টিকিট ইস্যু করি না বা পেমেন্ট প্রক্রিয়া করি না; সর্বদা লাইভ ইনভেন্টরি যাচাই করুন এবং অনুমোদিত IRCTC পোর্টালের মাধ্যমে সরকারি বুকিং সম্পন্ন করুন।_
 
@@ -75,7 +75,7 @@ tags:
 অন্য ওয়েটলিস্টেড যাত্রীরা নিয়ে নেওয়ার আগেই রিলিজ হওয়া সিট ধরতে চার্টিং শুরু হওয়ার পর এই নির্দিষ্ট ধাপগুলো অনুসরণ করুন:
 
 1. **আপনার ট্রেনের সঠিক চার্টিং উইন্ডো পরীক্ষা করুন:** [Chart Times](/chart-times)-এ ঐতিহাসিক চার্ট রিলিজের সময়সূচি দেখে নিন। মনে রাখবেন, **14:00 IST**-এর আগে ছেড়ে যাওয়া সকাল ও দুপুরের প্রথম দিকের ট্রেনগুলো **আগের দিন সন্ধ্যা প্রায় 20:00 থেকে 21:00 IST**-এর মধ্যে প্রথম চার্ট চূড়ান্ত করে।
-2. **কোচ-অনুযায়ী ফাঁকা সিট স্ক্যান করুন:** `SL`, `3E`, `3A`, `2A` এবং `1A` কোচ জুড়ে অবশিষ্ট খালি বার্থ দেখতে [Chart Vacancy](/chart-vacancy) খুলুন। পুরো রুটের জন্য কোনো সিট ফাঁকা না থাকলে, দুটি ছোট কনফার্মড সেগমেন্ট জুড়ে দিতে [Coach Journey Lookup](/seat-status)-এ আলাদা আলাদা বার্থ লেগ দেখুন।
+2. **কোচ-অনুযায়ী ফাঁকা সিট স্ক্যান করুন:** `SL`, `3E`, `3A`, `2A` এবং `1A` কোচ জুড়ে অবশিষ্ট খালি বার্থ দেখতে [Chart Vacancy](/chart-vacancy) খুলুন। পুরো রুটের জন্য কোনো সিট ফাঁকা না থাকলে, দুটি ছোট কনফার্মড সেগমেন্ট জুড়ে দিতে [Coach Journey Lookup](/chart-vacancy)-এ আলাদা আলাদা বার্থ লেগ দেখুন।
 3. **রাতের সার্ভার ব্ল্যাকআউট এড়িয়ে চলুন:** IRCTC প্রতিদিন **রাত 11:45 PM থেকে 12:20 AM IST (23:45 থেকে 00:20)** পর্যন্ত বুকিং, ক্যান্সেলেশন ও PNR যাচাই বন্ধ রাখে। রাতের `CURR_AVBL` পেমেন্ট 23:40-এর আগে সেরে ফেলুন অথবা 00:21 পর্যন্ত অপেক্ষা করুন।
 4. **দ্বিতীয় চার্ট বন্ধ হওয়ার আগেই বুক করুন:** প্রস্থানের ঠিক **30 থেকে 45 মিনিট আগে** দ্বিতীয় ও চূড়ান্ত চার্ট বন্ধ না হওয়া পর্যন্ত কারেন্ট বুকিং অনলাইনে খোলা থাকে।
 5. **কনফার্ম হওয়ার পরেই কেবল পুরোনো ওয়েটলিস্ট বাতিল করুন:** চূড়ান্ত চার্টিংয়ের পরও ওয়েটলিস্টেড ই-টিকিট অনিশ্চিত থাকলে তা স্বয়ংক্রিয়ভাবে রিফান্ড হয়, অন্যদিকে একটি `CURR_AVBL` টিকিট সাধারণ কনফার্মড ক্যান্সেলেশন নিয়ম মেনে চলে (12 থেকে 4 ঘণ্টা আগে 50% ফি, এবং **4 ঘণ্টার কম সময়ে শূন্য রিফান্ড**)।
@@ -106,7 +106,7 @@ IRCTC-তে স্প্লিট টিকিট বা ব্যাকআপ 
 - **দিল্লি ➔ পাটনা জংশন:** [নতুন দিল্লি থেকে পাটনা কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) অথবা [দিল্লি থেকে পাটনা ট্রেন](/routes/delhi-to-patna) দেখুন।
 - **মুম্বাই ➔ দানাপুর:** [মুম্বাই সেন্ট্রাল থেকে দানাপুর বার্থ খুঁজুন](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) অথবা [মুম্বাই থেকে দানাপুর কোটা](/routes/mumbai-to-danapur) দেখুন।
 - **দিল্লি ➔ মুম্বাই সেন্ট্রাল:** [নতুন দিল্লি থেকে মুম্বাই কনফার্মড সিট খুঁজুন](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) অথবা [দিল্লি থেকে মুম্বাই ট্রেন](/routes/delhi-to-mumbai) দেখুন।
-- **চেন্নাই ➔ বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু বার্থ দেখুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) অথবা [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bangalore) দেখুন।
+- **চেন্নাই ➔ বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু বার্থ দেখুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) অথবা [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bengaluru) দেখুন।
 
 ---
 

@@ -23,7 +23,7 @@ tags:
 >
 > - [नवी दिल्ली ➔ पाटणा जं. कन्फर्म सीट्स पहा](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [दिल्ली ते पाटणा ट्रेन्स](/routes/delhi-to-patna)
 > - [मुंबई सेंट्रल ➔ नवी दिल्ली बर्थ्स शोधा](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [मुंबई ते दिल्ली मार्ग](/routes/mumbai-to-delhi)
-> - [MGR चेन्नई सेंट्रल ➔ KSR बंगळुरू सीट्स शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [चेन्नई ते बंगळुरू मार्ग](/routes/chennai-to-bangalore)
+> - [MGR चेन्नई सेंट्रल ➔ KSR बंगळुरू सीट्स शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [चेन्नई ते बंगळुरू मार्ग](/routes/chennai-to-bengaluru)
 > - [मुंबई सेंट्रल ➔ दानापूर स्प्लिट बर्थ्स तपासा](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [मुंबई ते दानापूर कोटे](/routes/mumbai-to-danapur)
 > - [हावडा ➔ पुरी एक्सप्रेस बर्थ्स शोधा](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - [Chart Vacancy](/chart-vacancy) वर डब्यानुसार रिकामे बर्थ तपासा किंवा [Chart Times](/chart-times) वर चार्ट प्रसिद्ध होण्याच्या वेळा पहा.
@@ -103,7 +103,7 @@ LastBerth मध्ये चार्टनंतरच्या प्रव�
 
 - **नवी दिल्ली ➔ पाटणा जंक्शन:** [दिल्ली ते पाटणा कन्फर्म सीट्स तपासा](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [दिल्ली ते पाटणा ट्रेन मार्गदर्शक](/routes/delhi-to-patna)
 - **मुंबई सेंट्रल ➔ नवी दिल्ली:** [मुंबई ते दिल्ली बर्थ्स शोधा](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [मुंबई ते दिल्ली ट्रेन्स](/routes/mumbai-to-delhi)
-- **MGR चेन्नई सेंट्रल ➔ KSR बंगळुरू:** [चेन्नई ते बंगळुरू सीट्स शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [चेन्नई ते बंगळुरू मार्ग](/routes/chennai-to-bangalore)
+- **MGR चेन्नई सेंट्रल ➔ KSR बंगळुरू:** [चेन्नई ते बंगळुरू सीट्स शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [चेन्नई ते बंगळुरू मार्ग](/routes/chennai-to-bengaluru)
 - **मुंबई सेंट्रल ➔ दानापूर:** [मुंबई ते दानापूर स्प्लिट बर्थ्स तपासा](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [मुंबई ते दानापूर कोटे](/routes/mumbai-to-danapur)
 
 तुमच्याकडे आधीच कन्फर्म न झालेले तिकीट असेल आणि तुम्हाला त्याच गाडीत राहायचे असेल, तर आमचे [त्याच ट्रेनमध्ये वेटिंगनंतर कन्फर्म बर्थ मार्गदर्शक](/blog/confirmed-berth-after-waitlist-same-train) पहा.

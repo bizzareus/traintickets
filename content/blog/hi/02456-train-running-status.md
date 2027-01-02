@@ -24,7 +24,7 @@ tags:
 > - [कानपुर सेंट्रल ➔ नई दिल्ली वापसी सीटें खोजें](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [कानपुर से दिल्ली रूट](/routes/kanpur-to-delhi)
 > - [नई दिल्ली ➔ अलीगढ़ जंक्शन सीटें देखें](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [अलीगढ़ जंक्शन ➔ कानपुर सेंट्रल बर्थ खोजें](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - शाम को चार्ट बनने के बाद [Chart Vacancy](/chart-vacancy) देखें, [Chart Times](/chart-times) ट्रैक करें, या [Coach Journey Lookup](/seat-status) पर अलग-अलग लेग्स की जांच करें।
+> - शाम को चार्ट बनने के बाद [Chart Vacancy](/chart-vacancy) देखें, [Chart Times](/chart-times) ट्रैक करें, या [Coach Journey Lookup](/chart-vacancy) पर अलग-अलग लेग्स की जांच करें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र ट्रेन सीट सर्च और डिस्कवरी प्लेटफॉर्म है। हम IRCTC या भारतीय रेलवे नहीं हैं। हम टिकट जारी नहीं करते या आधिकारिक बुकिंग प्रोसेस नहीं करते; हमेशा NTES पर सक्रिय स्पेशल ट्रेन अधिसूचनाओं की पुष्टि करें और अधिकृत IRCTC पोर्टल या PRS काउंटरों से ही बुक करें।_
 

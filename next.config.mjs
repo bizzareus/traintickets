@@ -119,6 +119,26 @@ export default function configFactory(phase) {
             "/irctc-train-food-menu/duronto-express-food-menu-prices",
           statusCode: 308,
         },
+        ...[
+          "chennai-to-bangalore",
+          "bangalore-to-chennai",
+          "mumbai-to-bangalore",
+          "bangalore-to-mumbai",
+          "delhi-to-bangalore",
+          "bangalore-to-delhi",
+          "hyderabad-to-bangalore",
+          "bangalore-to-hyderabad",
+          "ernakulam-to-bangalore",
+          "bangalore-to-ernakulam",
+          "coimbatore-to-bangalore",
+          "bangalore-to-coimbatore",
+          "mysuru-to-bangalore",
+          "bangalore-to-mysuru",
+        ].map((legacySlug) => ({
+          source: `/routes/${legacySlug}`,
+          destination: `/routes/${legacySlug.replace("bangalore", "bengaluru")}`,
+          statusCode: 308,
+        })),
       ];
     },
     async headers() {

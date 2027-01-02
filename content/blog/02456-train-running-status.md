@@ -24,7 +24,7 @@ tags:
 > - [Search Kanpur Central ➔ New Delhi Return Seats](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [Kanpur to Delhi Route](/routes/kanpur-to-delhi)
 > - [Check New Delhi ➔ Aligarh Jn Seats](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [Search Aligarh Jn ➔ Kanpur Central Berths](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - Inspect [Chart Vacancy](/chart-vacancy) after evening charting, track [Chart Times](/chart-times), or inspect individual legs on [Coach Journey Lookup](/seat-status).
+> - Inspect [Chart Vacancy](/chart-vacancy) after evening charting, track [Chart Times](/chart-times), or inspect individual legs on [Coach Journey Lookup](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent train seat search and discovery platform. We are not IRCTC and not Indian Railways. We do not issue tickets or process official bookings; always verify active special train notifications on NTES and book through authorized IRCTC portals or PRS counters._
 

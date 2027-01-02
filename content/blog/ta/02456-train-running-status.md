@@ -24,7 +24,7 @@ tags:
 > - [கான்பூர் சென்ட்ரல் ➔ புது தில்லி திரும்பும் இருக்கைகளைத் தேடுங்கள்](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [கான்பூர் முதல் தில்லி வழித்தடம்](/routes/kanpur-to-delhi)
 > - [புது தில்லி ➔ அலிகார் ஜங்ஷன் இருக்கைகளைச் சரிபார்க்கவும்](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [அலிகார் ஜங்ஷன் ➔ கான்பூர் சென்ட்ரல் படுக்கைகளைத் தேடுங்கள்](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - மாலை அட்டவணை தயாரிப்புக்குப் பிறகு [Chart Vacancy](/chart-vacancy) சரிபார்க்கவும், [Chart Times](/chart-times) கண்காணிக்கவும், அல்லது [Coach Journey Lookup](/seat-status) வழியாக தனித்தனி பிரிவுகளைப் பார்க்கவும்.
+> - மாலை அட்டவணை தயாரிப்புக்குப் பிறகு [Chart Vacancy](/chart-vacancy) சரிபார்க்கவும், [Chart Times](/chart-times) கண்காணிக்கவும், அல்லது [Coach Journey Lookup](/chart-vacancy) வழியாக தனித்தனி பிரிவுகளைப் பார்க்கவும்.
 >
 > _பொறுப்புத் துறப்பு: LastBerth என்பது ஒரு சுயாதீனமான ரயில் இருக்கை தேடல் மற்றும் கண்டறிதல் தளமாகும். நாங்கள் IRCTC அல்ல, இந்திய ரயில்வேயும் அல்ல. நாங்கள் டிக்கெட்டுகளை வழங்குவதில்லை அல்லது அதிகாரப்பூர்வ முன்பதிவுகளைச் செயலாக்குவதில்லை; எப்போதும் NTES-இல் சிறப்பு ரயில் அறிவிப்புகளைச் சரிபார்த்து, அங்கீகரிக்கப்பட்ட IRCTC தளங்கள் அல்லது PRS கவுண்டர்கள் மூலம் முன்பதிவு செய்யுங்கள்._
 

@@ -24,9 +24,9 @@ You can secure a **confirmed berth after a waitlist on the same train** without 
 > - [Check New Delhi ➔ Patna Jn Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_same_train_wl) | [Delhi to Patna Trains](/routes/delhi-to-patna)
 > - [Search Mumbai Central ➔ Danapur Split Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_same_train_wl) | [Mumbai to Danapur Route](/routes/mumbai-to-danapur)
 > - [Find New Delhi ➔ Mumbai Central Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_same_train_wl) | [Delhi to Mumbai Trains](/routes/delhi-to-mumbai)
-> - [Check MGR Chennai Central ➔ KSR Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_same_train_wl) | [Chennai to Bengaluru Route](/routes/chennai-to-bangalore)
+> - [Check MGR Chennai Central ➔ KSR Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_same_train_wl) | [Chennai to Bengaluru Route](/routes/chennai-to-bengaluru)
 > - [Search Howrah ➔ Puri Express Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_same_train_wl)
-> - Track exact train charting windows on [Chart Times](/chart-times) or inspect coach-by-coach vacant berths on [Chart Vacancy](/chart-vacancy) and [Seat Status](/seat-status).
+> - Track exact train charting windows on [Chart Times](/chart-times) or inspect coach-by-coach vacant berths on [Chart Vacancy](/chart-vacancy) and [Seat Status](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent train seat search and discovery tool. We are not IRCTC and not Indian Railways. We do not issue tickets or process payments; always verify live inventory and complete official bookings through authorized IRCTC portals._
 
@@ -84,7 +84,7 @@ Follow these four practical rules so your split-berth plan works smoothly on tra
 If your journey departs today or tomorrow, run this fast post-chart checklist before second charting closes:
 
 1. **Confirm Your Exact Charting Window:** Look up historical release times for your train on [Chart Times](/chart-times). Under Railway Board guidelines, first charts prepare **~8 hours prior to departure**, while trains leaving before **14:00 IST** chart the **previous evening around 20:00–21:00 IST**.
-2. **Inspect Live Vacant Berths Coach by Coach:** Open [Chart Vacancy](/chart-vacancy) right when charts drop to see remaining empty berths across `1A`, `2A`, `3A`, `3E`, and `SL`. If no single berth spans your full trip, use [Seat Status](/seat-status) to view station-to-station berth gaps and book two clean `CURR_AVBL` segments.
+2. **Inspect Live Vacant Berths Coach by Coach:** Open [Chart Vacancy](/chart-vacancy) right when charts drop to see remaining empty berths across `1A`, `2A`, `3A`, `3E`, and `SL`. If no single berth spans your full trip, use [Seat Status](/chart-vacancy) to view station-to-station berth gaps and book two clean `CURR_AVBL` segments.
 3. **Beat the Midnight IRCTC Maintenance Blackout:** IRCTC suspends all online bookings, cancellations, and PNR checks daily from **11:45 PM to 12:20 AM IST (23:45 to 00:20)**. Complete overnight `CURR_AVBL` checkouts before 23:40 or after 00:20.
 4. **Book Before Second Chart Closure:** Current booking remains live online until the second and final chart closes **30 to 45 minutes before train departure**. For complete discount and refund rules, read our [IRCTC Current Availability (`CURR_AVBL`) guide](/blog/irctc-current-availability-explained).
 

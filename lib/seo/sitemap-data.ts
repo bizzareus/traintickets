@@ -22,10 +22,11 @@ function url(pathname: string): string {
   return `${SITEMAP_BASE_URL}${p}`;
 }
 
-function parseValidDate(iso?: string): Date | undefined {
+function parseValidDate(iso?: string, now = new Date()): Date | undefined {
   if (!iso) return undefined;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? undefined : d;
+  if (Number.isNaN(d.getTime())) return undefined;
+  return d.getTime() > now.getTime() ? now : d;
 }
 
 // The "pages" bucket: homepages, tool routes, glossary, train-route pages, and
@@ -144,22 +145,26 @@ async function pagesBucket(): Promise<MetadataRoute.Sitemap> {
       l === "en" ? url(`/blog/${p.slug}`) : url(`/blog/${l}/${p.slug}`),
     );
 
+    const lastModified = parseValidDate(
+      `${(p.updated ?? p.date).slice(0, 10)}T00:00:00Z`,
+    );
     for (const l of availableLangs) {
       postRoutes.push({
         url: l === "en" ? url(`/blog/${p.slug}`) : url(`/blog/${l}/${p.slug}`),
-        lastModified: new Date(
-          `${(p.updated ?? p.date).slice(0, 10)}T00:00:00Z`,
-        ),
+        ...(lastModified ? { lastModified } : {}),
         alternates: { languages: alternates },
       });
     }
   }
 
   const sorankPosts = await listSorankArticles();
-  const sorankRoutes: MetadataRoute.Sitemap = sorankPosts.map((article) => ({
-    url: article.canonicalUrl,
-    lastModified: new Date(article.updatedAt),
-  }));
+  const sorankRoutes: MetadataRoute.Sitemap = sorankPosts.map((article) => {
+    const lastModified = parseValidDate(article.updatedAt);
+    return {
+      url: article.canonicalUrl,
+      ...(lastModified ? { lastModified } : {}),
+    };
+  });
 
   return [
     ...homeRoutes,

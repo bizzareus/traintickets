@@ -24,9 +24,9 @@ tags:
 > - [नई दिल्ली ➔ पटना जंक्शन कन्फर्म सीटें जांचें](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) | [दिल्ली से पटना ट्रेनें](/routes/delhi-to-patna)
 > - [मुंबई सेंट्रल ➔ दानापुर बर्थ खोजें](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) | [मुंबई से दानापुर रूट](/routes/mumbai-to-danapur)
 > - [नई दिल्ली ➔ मुंबई सेंट्रल सीटें खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) | [दिल्ली से मुंबई ट्रेनें](/routes/delhi-to-mumbai)
-> - [चेन्नई सेंट्रल ➔ KSR बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bangalore)
+> - [चेन्नई सेंट्रल ➔ KSR बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bengaluru)
 > - [मुंबई सेंट्रल ➔ दिल्ली ट्रेनें खोजें](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_wl_seat_finder) | [मुंबई से दिल्ली ट्रेनें](/routes/mumbai-to-delhi)
-> - [Chart Vacancy](/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें, [Chart Times](/chart-times) पर ट्रेन चार्टिंग शेड्यूल सत्यापित करें, या [Coach Journey Lookup](/seat-status) पर सिंगल-सीट लेग्स देखें।
+> - [Chart Vacancy](/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें, [Chart Times](/chart-times) पर ट्रेन चार्टिंग शेड्यूल सत्यापित करें, या [Coach Journey Lookup](/chart-vacancy) पर सिंगल-सीट लेग्स देखें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र ट्रेन सीट खोज और डिस्कवरी टूल है। हम IRCTC नहीं हैं और भारतीय रेलवे नहीं हैं। हम टिकट जारी नहीं करते या भुगतान प्रोसेस नहीं करते; हमेशा अधिकृत IRCTC पोर्टल के माध्यम से लाइव इन्वेंटरी सत्यापित करें और आधिकारिक बुकिंग पूरी करें।_
 
@@ -75,7 +75,7 @@ tags:
 चार्टिंग खुलते ही इस सटीक क्रम का पालन करें ताकि अन्य वेटलिस्टेड यात्रियों से पहले आप जारी हुई सीटें पकड़ सकें:
 
 1. **अपनी ट्रेन की सटीक चार्टिंग विंडो जांचें:** [Chart Times](/chart-times) पर ऐतिहासिक चार्ट रिलीज शेड्यूल देखें। याद रखें कि सुबह और दोपहर के शुरुआती घंटों (**14:00 IST** से पहले) में प्रस्थान करने वाली ट्रेनें अपना पहला चार्ट **पिछली शाम लगभग 20:00 से 21:00 IST** के बीच अंतिम रूप देती हैं।
-2. **कोच-दर-कोच अंतराल स्कैन करें:** `SL`, `3E`, `3A`, `2A`, और `1A` कोचों में बची हुई खाली बर्थ देखने के लिए [Chart Vacancy](/chart-vacancy) खोलें। यदि पूरे रूट की कोई सीट खाली नहीं है, तो दो छोटे कन्फर्म सेगमेंट जोड़ने के लिए [Coach Journey Lookup](/seat-status) पर व्यक्तिगत बर्थ लेग्स जांचें।
+2. **कोच-दर-कोच अंतराल स्कैन करें:** `SL`, `3E`, `3A`, `2A`, और `1A` कोचों में बची हुई खाली बर्थ देखने के लिए [Chart Vacancy](/chart-vacancy) खोलें। यदि पूरे रूट की कोई सीट खाली नहीं है, तो दो छोटे कन्फर्म सेगमेंट जोड़ने के लिए [Coach Journey Lookup](/chart-vacancy) पर व्यक्तिगत बर्थ लेग्स जांचें।
 3. **रात्रि सर्वर ब्लैकआउट से बचें:** IRCTC प्रतिदिन **11:45 PM से 12:20 AM IST (23:45 से 00:20)** तक बुकिंग, रद्दीकरण और PNR जांच बंद रखता है। रात भर की `CURR_AVBL` पेमेंट 23:40 से पहले पूरी करें या 00:21 तक प्रतीक्षा करें।
 4. **दूसरा चार्ट बंद होने से पहले बुक करें:** करंट बुकिंग ऑनलाइन तब तक खुली रहती है जब तक दूसरा और अंतिम चार्ट **प्रस्थान से ठीक 30 से 45 मिनट पहले** बंद नहीं हो जाता।
 5. **कन्फर्म होने के बाद ही पुराना वेटलिस्ट रद्द करें:** यदि अंतिम चार्टिंग के बाद भी वेटलिस्टेड ई-टिकट अनकन्फर्म रहते हैं तो वे स्वतः रिफंड हो जाते हैं, जबकि `CURR_AVBL` टिकट पर मानक कन्फर्म रद्दीकरण नियम लागू होते हैं (12 से 4 घंटे पहले 50% शुल्क, और **4 घंटे से कम समय में शून्य रिफंड**)।
@@ -106,7 +106,7 @@ IRCTC पर स्प्लिट टिकट या बैकअप सीट
 - **दिल्ली ➔ पटना जंक्शन:** [नई दिल्ली से पटना कन्फर्म सीटें जांचें](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) या [दिल्ली से पटना ट्रेनें](/routes/delhi-to-patna) ब्राउज़ करें।
 - **मुंबई ➔ दानापुर:** [मुंबई सेंट्रल से दानापुर बर्थ खोजें](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) या [मुंबई से दानापुर कोटा](/routes/mumbai-to-danapur) देखें।
 - **दिल्ली ➔ मुंबई सेंट्रल:** [नई दिल्ली से मुंबई कन्फर्म सीटें खोजें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) या [दिल्ली से मुंबई ट्रेनें](/routes/delhi-to-mumbai) जांचें।
-- **चेन्नई ➔ बेंगलुरु:** [चेन्नई से बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) या [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bangalore) एक्सप्लोर करें।
+- **चेन्नई ➔ बेंगलुरु:** [चेन्नई से बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) या [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bengaluru) एक्सप्लोर करें।
 
 ---
 

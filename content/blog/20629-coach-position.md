@@ -65,7 +65,7 @@ Follow these three quick checks before walking to your platform bay:
 
 1. **Read Overhead LED Coach Displays:** Check the digital coach indicator boards hanging from the platform roof 15 to 20 minutes before arrival. Verify the scrolling number says `20629` alongside your exact coach (`B2`, `S5`, or `A1`).
 2. **Watch Short-Halt Stations Carefully:** Halts at **Charlapalli (`CHZ`)**, **Nalgonda (`NLDA`)**, **Aluva (`AWY`)**, and **Tiruvalla (`TRVL`)** last only **1 to 2 minutes**. Being on the wrong end of a 22-coach LHB train leaves no time to sprint with bags.
-3. **Verify Live Berth Layout Before Boarding:** Use [Coach Journey Lookup](/seat-status) to inspect your seat's station-by-station leg status or confirm live vacancies on [Chart Vacancy](/chart-vacancy).
+3. **Verify Live Berth Layout Before Boarding:** Use [Coach Journey Lookup](/chart-vacancy) to inspect your seat's station-by-station leg status or confirm live vacancies on [Chart Vacancy](/chart-vacancy).
 
 > **Pro-Tip for Secunderabad & Charlapalli Travellers:** `20629` typically departs **Secunderabad Jn (`SC`)** from **Platform 8** at **14:25 IST** and makes a brief **1-minute stop at Charlapalli (`CHZ`) at 14:43 IST**. If you're boarding at Charlapalli or another 1-minute suburban halt, wait near the center foot-over-bridge (`PC` / `S1` / `B4` zone) until the platform LED indicators lock in, because a flipped rake only shifts you half a train length from the center rather than all 22 coaches.
 

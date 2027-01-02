@@ -24,7 +24,7 @@ tags:
 > - [കാൺപൂർ സെൻട്രൽ ➔ ന്യൂഡൽഹി മടക്കയാത്രാ സീറ്റുകൾ തിരയുക](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [കാൺപൂർ മുതൽ ഡൽഹി വരെയുള്ള റൂട്ട്](/routes/kanpur-to-delhi)
 > - [ന്യൂഡൽഹി ➔ അലിഗഢ് ജംഗ്ഷൻ സീറ്റുകൾ പരിശോധിക്കുക](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [അലിഗഢ് ജംഗ്ഷൻ ➔ കാൺപൂർ സെൻട്രൽ ബെർത്തുകൾ തിരയുക](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - വൈകുന്നേരത്തെ ചാർട്ടിംഗിന് ശേഷം [Chart Vacancy](/chart-vacancy) പരിശോധിക്കുക, [Chart Times](/chart-times) ട്രാക്ക് ചെയ്യുക, അല്ലെങ്കിൽ [Coach Journey Lookup](/seat-status) വഴി ഓരോ ലെഗും പരിശോധിക്കുക.
+> - വൈകുന്നേരത്തെ ചാർട്ടിംഗിന് ശേഷം [Chart Vacancy](/chart-vacancy) പരിശോധിക്കുക, [Chart Times](/chart-times) ട്രാക്ക് ചെയ്യുക, അല്ലെങ്കിൽ [Coach Journey Lookup](/chart-vacancy) വഴി ഓരോ ലെഗും പരിശോധിക്കുക.
 >
 > _നിരാകരണം: LastBerth ഒരു സ്വതന്ത്ര ട്രെയിൻ സീറ്റ് തിരയൽ, വിവര പ്ലാറ്റ്‌ഫോമാണ്. ഞങ്ങൾ IRCTC-യോ ഇന്ത്യൻ റെയിൽവേയോ അല്ല. ഞങ്ങൾ ടിക്കറ്റുകൾ നൽകുകയോ ഔദ്യോഗിക ബുക്കിംഗുകൾ പ്രോസസ്സ് ചെയ്യുകയോ ചെയ്യുന്നില്ല; സജീവമായ സ്പെഷ്യൽ ട്രെയിൻ അറിയിപ്പുകൾ എപ്പോഴും NTES-ൽ പരിശോധിച്ച് അംഗീകൃത IRCTC പോർട്ടലുകൾ വഴിയോ PRS കൗണ്ടറുകൾ വഴിയോ ബുക്ക് ചെയ്യുക._
 

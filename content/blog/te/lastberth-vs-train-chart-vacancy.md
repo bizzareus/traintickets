@@ -23,7 +23,7 @@ tags:
 >
 > - [న్యూఢిల్లీ ➔ పాట్నా జంక్షన్ కన్ఫర్మ్ సీట్లను తనిఖీ చేయండి](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [ఢిల్లీ నుండి పాట్నా రైళ్లు](/routes/delhi-to-patna)
 > - [ముంబై సెంట్రల్ ➔ న్యూఢిల్లీ బెర్త్‌లను వెతకండి](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [ముంబై నుండి ఢిల్లీ రూట్](/routes/mumbai-to-delhi)
-> - [MGR చెన్నై సెంట్రల్ ➔ KSR బెంగళూరు సీట్లను కనుగొనండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [చెన్నై నుండి బెంగళూరు రూట్](/routes/chennai-to-bangalore)
+> - [MGR చెన్నై సెంట్రల్ ➔ KSR బెంగళూరు సీట్లను కనుగొనండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [చెన్నై నుండి బెంగళూరు రూట్](/routes/chennai-to-bengaluru)
 > - [ముంబై సెంట్రల్ ➔ దానాపూర్ స్ప్లిట్ బెర్త్‌లను తనిఖీ చేయండి](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [ముంబై నుండి దానాపూర్ కోటాలు](/routes/mumbai-to-danapur)
 > - [హౌరా ➔ పూరి ఎక్స్‌ప్రెస్ బెర్త్‌లను వెతకండి](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - [Chart Vacancy](/chart-vacancy) లో కోచ్ వారీగా ఖాళీ బెర్త్‌లను పరిశీలించండి లేదా [Chart Times](/chart-times) లో విడుదల సమయాలను నిర్ధారించుకోండి.
@@ -103,7 +103,7 @@ LastBerth పోస్ట్-చార్ట్ ప్రయాణాల కో�
 
 - **న్యూఢిల్లీ ➔ పాట్నా జంక్షన్:** [ఢిల్లీ నుండి పాట్నా కన్ఫర్మ్ సీట్లను తనిఖీ చేయండి](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [ఢిల్లీ నుండి పాట్నా రైలు గైడ్](/routes/delhi-to-patna)
 - **ముంబై సెంట్రల్ ➔ న్యూఢిల్లీ:** [ముంబై నుండి ఢిల్లీ బెర్త్‌లను కనుగొనండి](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [ముంబై నుండి ఢిల్లీ రైళ్లు](/routes/mumbai-to-delhi)
-- **MGR చెన్నై సెంట్రల్ ➔ KSR బెంగళూరు:** [చెన్నై నుండి బెంగళూరు సీట్లను వెతకండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [చెన్నై నుండి బెంగళూరు రూట్](/routes/chennai-to-bangalore)
+- **MGR చెన్నై సెంట్రల్ ➔ KSR బెంగళూరు:** [చెన్నై నుండి బెంగళూరు సీట్లను వెతకండి](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [చెన్నై నుండి బెంగళూరు రూట్](/routes/chennai-to-bengaluru)
 - **ముంబై సెంట్రల్ ➔ దానాపూర్:** [ముంబై నుండి దానాపూర్ స్ప్లిట్ బెర్త్‌లను తనిఖీ చేయండి](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [ముంబై నుండి దానాపూర్ కోటాలు](/routes/mumbai-to-danapur)
 
 మీ వద్ద ఇప్పటికే కన్ఫర్మ్ కాని టికెట్ ఉండి, అదే రైలులో కొనసాగాలనుకుంటే, మా [ఒకే రైలులో వెయిట్‌లిస్ట్ తర్వాత కన్ఫర్మ్ బెర్త్ గైడ్](/blog/confirmed-berth-after-waitlist-same-train) ను చూడండి.

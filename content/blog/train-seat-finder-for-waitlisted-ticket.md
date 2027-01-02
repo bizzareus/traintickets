@@ -24,7 +24,7 @@ A **train seat finder for a waitlisted ticket** helps you replace uncertain Wait
 > - [Check New Delhi ➔ Patna Jn Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) | [Delhi to Patna Trains](/routes/delhi-to-patna)
 > - [Search Mumbai Central ➔ Danapur Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) | [Mumbai to Danapur Route](/routes/mumbai-to-danapur)
 > - [Find New Delhi ➔ Mumbai Central Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) | [Delhi to Mumbai Trains](/routes/delhi-to-mumbai)
-> - [Check Chennai Central ➔ KSR Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [Chennai to Bengaluru Route](/routes/chennai-to-bangalore)
+> - [Check Chennai Central ➔ KSR Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) | [Chennai to Bengaluru Route](/routes/chennai-to-bengaluru)
 > - [Search Mumbai Central ➔ Delhi Trains](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_wl_seat_finder) | [Mumbai to Delhi Trains](/routes/mumbai-to-delhi)
 > - Inspect coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy), verify train charting schedules on [Chart Times](/chart-times), or view single-seat legs on [Coach Journey Lookup](/chart-vacancy).
 >
@@ -106,7 +106,7 @@ Test your corridor directly using these pre-filled searches on [LastBerth Smart 
 - **Delhi ➔ Patna Junction:** [Check New Delhi to Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_wl_seat_finder) or browse [Delhi to Patna Trains](/routes/delhi-to-patna).
 - **Mumbai ➔ Danapur:** [Search Mumbai Central to Danapur Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_wl_seat_finder) or view [Mumbai to Danapur Quotas](/routes/mumbai-to-danapur).
 - **Delhi ➔ Mumbai Central:** [Find New Delhi to Mumbai Confirmed Seats](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_wl_seat_finder) or check [Delhi to Mumbai Trains](/routes/delhi-to-mumbai).
-- **Chennai ➔ Bengaluru:** [Check Chennai to Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) or explore [Chennai to Bengaluru Routes](/routes/chennai-to-bangalore).
+- **Chennai ➔ Bengaluru:** [Check Chennai to Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_wl_seat_finder) or explore [Chennai to Bengaluru Routes](/routes/chennai-to-bengaluru).
 
 ---
 

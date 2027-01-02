@@ -23,7 +23,7 @@ tags:
 >
 > - [New Delhi ➔ Patna Jn உறுதி செய்யப்பட்ட இருக்கைகளைச் சரிபாருங்கள்](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [தில்லி முதல் பாட்னா ரயில்கள்](/routes/delhi-to-patna)
 > - [Mumbai Central ➔ New Delhi படுக்கைகளைத் தேடுங்கள்](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [மும்பை முதல் தில்லி வழித்தடம்](/routes/mumbai-to-delhi)
-> - [MGR Chennai Central ➔ KSR Bengaluru இருக்கைகளைக் கண்டறியுங்கள்](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [சென்னை முதல் பெங்களூரு வழித்தடம்](/routes/chennai-to-bangalore)
+> - [MGR Chennai Central ➔ KSR Bengaluru இருக்கைகளைக் கண்டறியுங்கள்](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [சென்னை முதல் பெங்களூரு வழித்தடம்](/routes/chennai-to-bengaluru)
 > - [Mumbai Central ➔ Danapur Split படுக்கைகளைச் சரிபாருங்கள்](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [மும்பை முதல் தானாபூர் Quota-க்கள்](/routes/mumbai-to-danapur)
 > - [Howrah ➔ Puri எக்ஸ்பிரஸ் படுக்கைகளைத் தேடுங்கள்](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - [Chart Vacancy](/chart-vacancy) பக்கத்தில் பெட்டி வாரியான காலிப் படுக்கைகளைப் பாருங்கள் அல்லது [Chart Times](/chart-times) பக்கத்தில் சார்ட் வெளியீட்டு நேரங்களைச் சரிபாருங்கள்.
@@ -103,7 +103,7 @@ LastBerth சார்ட் தயாரித்த பின்பான ப�
 
 - **New Delhi ➔ Patna Junction:** [தில்லி முதல் பாட்னா உறுதி செய்யப்பட்ட இருக்கைகளைச் சரிபாருங்கள்](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [தில்லி முதல் பாட்னா ரயில் வழிகாட்டி](/routes/delhi-to-patna)
 - **Mumbai Central ➔ New Delhi:** [மும்பை முதல் தில்லி படுக்கைகளைக் கண்டறியுங்கள்](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [மும்பை முதல் தில்லி ரயில்கள்](/routes/mumbai-to-delhi)
-- **MGR Chennai Central ➔ KSR Bengaluru:** [சென்னை முதல் பெங்களூரு இருக்கைகளைத் தேடுங்கள்](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [சென்னை முதல் பெங்களூரு வழித்தடம்](/routes/chennai-to-bangalore)
+- **MGR Chennai Central ➔ KSR Bengaluru:** [சென்னை முதல் பெங்களூரு இருக்கைகளைத் தேடுங்கள்](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [சென்னை முதல் பெங்களூரு வழித்தடம்](/routes/chennai-to-bengaluru)
 - **Mumbai Central ➔ Danapur:** [மும்பை முதல் தானாபூர் Split படுக்கைகளைச் சரிபாருங்கள்](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [மும்பை முதல் தானாபூர் Quota-க்கள்](/routes/mumbai-to-danapur)
 
 நீங்கள் ஏற்கனவே உறுதி செய்யப்படாத டிக்கெட் வைத்திருந்து அதே ரயிலிலேயே இருக்க விரும்பினால், எங்கள் [அதே ரயிலில் காத்திருப்புப் பட்டியலுக்குப் பிறகு உறுதி செய்யப்பட்ட படுக்கை வழிகாட்டி](/blog/confirmed-berth-after-waitlist-same-train)-ஐப் பாருங்கள்.

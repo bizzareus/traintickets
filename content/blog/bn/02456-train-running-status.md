@@ -24,7 +24,7 @@ tags:
 > - [কানপুর সেন্ট্রাল ➔ নয়াদিল্লি ফিরতি সিট খুঁজুন](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [কানপুর থেকে দিল্লি রুট](/routes/kanpur-to-delhi)
 > - [নয়াদিল্লি ➔ আলিগড় জংশন সিট দেখুন](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [আলিগড় জংশন ➔ কানপুর সেন্ট্রাল বার্থ খুঁজুন](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - সন্ধ্যার চার্ট তৈরির পর [Chart Vacancy](/chart-vacancy) দেখুন, [Chart Times](/chart-times) ট্র্যাক করুন, অথবা [Coach Journey Lookup](/seat-status)-এ আলাদা আলাদা লেগ যাচাই করুন।
+> - সন্ধ্যার চার্ট তৈরির পর [Chart Vacancy](/chart-vacancy) দেখুন, [Chart Times](/chart-times) ট্র্যাক করুন, অথবা [Coach Journey Lookup](/chart-vacancy)-এ আলাদা আলাদা লেগ যাচাই করুন।
 >
 > _দাবিত্যাগ: LastBerth একটি স্বাধীন ট্রেন সিট অনুসন্ধান ও তথ্য প্ল্যাটফর্ম। আমরা IRCTC নই এবং ভারতীয় রেলওয়ে নই। আমরা টিকিট ইস্যু করি না বা সরকারি বুকিং প্রক্রিয়া করি না; সর্বদা NTES-এ সক্রিয় স্পেশাল ট্রেনের বিজ্ঞপ্তি যাচাই করুন এবং অনুমোদিত IRCTC পোর্টাল বা PRS কাউন্টারের মাধ্যমে বুক করুন।_
 

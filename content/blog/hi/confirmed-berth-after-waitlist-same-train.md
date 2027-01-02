@@ -24,9 +24,9 @@ tags:
 > - [नई दिल्ली ➔ पटना जं. कन्फर्म सीटें देखें](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_same_train_wl) | [दिल्ली से पटना ट्रेनें](/routes/delhi-to-patna)
 > - [मुंबई सेंट्रल ➔ दानापुर स्प्लिट बर्थ खोजें](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_same_train_wl) | [मुंबई से दानापुर रूट](/routes/mumbai-to-danapur)
 > - [नई दिल्ली ➔ मुंबई सेंट्रल सीटें ढूंढें](/?from=NDLS&to=MMCT&fromName=New%20Delhi&toName=Mumbai%20Central&src=blog_same_train_wl) | [दिल्ली से मुंबई ट्रेनें](/routes/delhi-to-mumbai)
-> - [एमजीआर चेन्नई सेंट्रल ➔ केएसआर बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_same_train_wl) | [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bangalore)
+> - [एमजीआर चेन्नई सेंट्रल ➔ केएसआर बेंगलुरु बर्थ जांचें](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_same_train_wl) | [चेन्नई से बेंगलुरु रूट](/routes/chennai-to-bengaluru)
 > - [हावड़ा ➔ पुरी एक्सप्रेस बर्थ खोजें](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_same_train_wl)
-> - [Chart Times](/chart-times) पर अपनी ट्रेन की सटीक चार्टिंग विंडो ट्रैक करें या [Chart Vacancy](/chart-vacancy) और [Seat Status](/seat-status) पर कोच-दर-कोच खाली बर्थ देखें।
+> - [Chart Times](/chart-times) पर अपनी ट्रेन की सटीक चार्टिंग विंडो ट्रैक करें या [Chart Vacancy](/chart-vacancy) और [Seat Status](/chart-vacancy) पर कोच-दर-कोच खाली बर्थ देखें।
 >
 > _अस्वीकरण: LastBerth एक स्वतंत्र ट्रेन सीट खोज और डिस्कवरी टूल है। हम IRCTC नहीं हैं और भारतीय रेलवे नहीं हैं। हम टिकट जारी नहीं करते और न ही भुगतान प्रोसेस करते हैं; हमेशा अधिकृत IRCTC पोर्टल्स के माध्यम से लाइव उपलब्धता सत्यापित करें और आधिकारिक बुकिंग पूरी करें।_
 
@@ -84,7 +84,7 @@ IRCTC पूरी ट्रेन यात्रा के लिए सीट
 यदि आपकी यात्रा आज या कल की है, तो दूसरा चार्ट बंद होने से पहले इस तेज़ पोस्ट-चार्ट चेकलिस्ट का पालन करें:
 
 1. **अपनी सटीक चार्टिंग विंडो कन्फर्म करें:** [Chart Times](/chart-times) पर अपनी ट्रेन के पिछले चार्ट जारी होने का समय देखें। रेलवे बोर्ड के दिशानिर्देशों के तहत, पहला चार्ट **प्रस्थान से ~8 घंटे पहले** तैयार होता है, जबकि **14:00 IST** से पहले प्रस्थान करने वाली ट्रेनों का चार्ट **पिछली शाम लगभग 20:00 से 21:00 IST** के बीच बनता है।
-2. **कोच-दर-कोच लाइव खाली बर्थ देखें:** चार्ट जारी होते ही `1A`, `2A`, `3A`, `3E`, और `SL` में बची हुई खाली बर्थ देखने के लिए [Chart Vacancy](/chart-vacancy) खोलें। यदि कोई एक बर्थ आपकी पूरी यात्रा को कवर नहीं करती है, तो स्टेशन-टू-स्टेशन बर्थ गैप देखने और दो साफ `CURR_AVBL` सेगमेंट बुक करने के लिए [Seat Status](/seat-status) का उपयोग करें।
+2. **कोच-दर-कोच लाइव खाली बर्थ देखें:** चार्ट जारी होते ही `1A`, `2A`, `3A`, `3E`, और `SL` में बची हुई खाली बर्थ देखने के लिए [Chart Vacancy](/chart-vacancy) खोलें। यदि कोई एक बर्थ आपकी पूरी यात्रा को कवर नहीं करती है, तो स्टेशन-टू-स्टेशन बर्थ गैप देखने और दो साफ `CURR_AVBL` सेगमेंट बुक करने के लिए [Seat Status](/chart-vacancy) का उपयोग करें।
 3. **मध्यरात्रि IRCTC मेंटेनेंस ब्लैकआउट से बचें:** IRCTC प्रतिदिन **रात 11:45 PM से 12:20 AM IST (23:45 से 00:20)** तक सभी ऑनलाइन बुकिंग, कैंसिलेशन और PNR जांच बंद रखता है। रात के `CURR_AVBL` चेकआउट 23:40 से पहले या 00:20 के बाद पूरे करें।
 4. **दूसरा चार्ट बंद होने से पहले बुक करें:** ट्रेन प्रस्थान से **30 से 45 मिनट पहले** दूसरा और अंतिम चार्ट बंद होने तक ऑनलाइन करंट बुकिंग खुली रहती है। पूरी छूट और रिफंड नियमों के लिए, हमारी [IRCTC Current Availability (`CURR_AVBL`) गाइड](/blog/irctc-current-availability-explained) पढ़ें।
 

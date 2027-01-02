@@ -22,11 +22,11 @@ The **best train seat finder in India in 2026** depends on whether your train is
 > When direct searches return Waitlist (`WL`) or Regret, LastBerth scans contiguous confirmed berth combinations on the same train and highlights open post-chart seats coach by coach:
 >
 > - [Check Delhi ➔ Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) | [Delhi to Patna Trains](/routes/delhi-to-patna)
-> - [Search Chennai ➔ Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [Chennai to Bengaluru Route](/routes/chennai-to-bangalore)
+> - [Search Chennai ➔ Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [Chennai to Bengaluru Route](/routes/chennai-to-bengaluru)
 > - [Find Mumbai ➔ Delhi Confirmed Seats](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) | [Mumbai to Delhi Trains](/routes/mumbai-to-delhi)
 > - [Search Mumbai ➔ Ahmedabad Trains](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_best_seat_finder_2026)
 > - [Check Howrah ➔ Puri Express Seats](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_best_seat_finder_2026)
-> - Inspect open post-chart berths on [Chart Vacancy](/chart-vacancy), verify train charting schedules on [Chart Times](/chart-times), or inspect individual seat legs on [Coach Journey Lookup](/seat-status).
+> - Inspect open post-chart berths on [Chart Vacancy](/chart-vacancy), verify train charting schedules on [Chart Times](/chart-times), or inspect individual seat legs on [Coach Journey Lookup](/chart-vacancy).
 >
 > _Disclaimer: LastBerth is an independent train seat search and discovery platform. We are not IRCTC and not Indian Railways. We do not issue tickets or process payments; always verify live inventory and complete official bookings through authorized IRCTC channels._
 
@@ -76,7 +76,7 @@ A prediction score of "85% chance of confirmation" is still a gamble during Diwa
 Every railway journey hits a different bottleneck. Picking the right tool saves both money and panic at the platform:
 
 1. **Direct Route Shows `WL 30+` or `REGRET` Days Ahead:** Run a search on [LastBerth Smart Seats](/). Because Indian Railways locks seat quotas by station pair, a train sold out from New Delhi (`NDLS`) to Patna (`PNBE`) often holds confirmed berths from New Delhi to Prayagraj (`PRYJ`) and Prayagraj to Patna on the same train.
-2. **Journey Is Within 8 to 10 Hours (Chart Already Prepared):** Open [Chart Vacancy](/chart-vacancy) or `irctc.co.in/online-charts` to see which berths turned green after VIP and defense quotas dissolved. You can also check [Coach Journey Lookup](/seat-status) to inspect exact station-by-station gaps on any individual seat.
+2. **Journey Is Within 8 to 10 Hours (Chart Already Prepared):** Open [Chart Vacancy](/chart-vacancy) or `irctc.co.in/online-charts` to see which berths turned green after VIP and defense quotas dissolved. You can also check [Coach Journey Lookup](/chart-vacancy) to inspect exact station-by-station gaps on any individual seat.
 3. **Waitlist Already Booked and Awaiting Clearance:** Opt into IRCTC's free **Vikalp** scheme (up to 7 alternate trains at ₹0 extra fare) and monitor historical chart preparation timings on [Chart Times](/chart-times).
 4. **Already Confirmed Ticket, Need Coach & Berth Position:** Use a static coach-order or berth-layout lookup (`LB`, `MB`, `UB`, `SL`, `SU`) so elderly passengers and families stand at the right platform bay before the train pulls in.
 5. **Short-Distance Unreserved or Platform Travel:** Since Indian Railways discontinued the standalone UTS app on **March 1, 2026**, use the unified **RailOne** super app for unreserved and platform tickets with its **3% digital payment discount**.
@@ -104,7 +104,7 @@ Follow these five safety checks before counting on any seat finder result:
 Use these pre-filled corridor searches and route guides to test live split-seat and post-chart options:
 
 - **Delhi to Patna:** [Check New Delhi to Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) or read the [Delhi to Patna Train Schedule](/routes/delhi-to-patna).
-- **Chennai to Bengaluru:** [Search Chennai to Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) or review the [Chennai to Bengaluru Route Guide](/routes/chennai-to-bangalore).
+- **Chennai to Bengaluru:** [Search Chennai to Bengaluru Berths](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) or review the [Chennai to Bengaluru Route Guide](/routes/chennai-to-bengaluru).
 - **Mumbai to Delhi:** [Check Mumbai to Delhi Confirmed Seats](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) or open [Mumbai to Delhi Trains](/routes/mumbai-to-delhi).
 - **Mumbai to Danapur:** [Search Mumbai to Danapur Express Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_best_seat_finder_2026) or explore [Mumbai to Danapur Quotas](/routes/mumbai-to-danapur).
 

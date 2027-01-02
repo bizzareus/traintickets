@@ -23,7 +23,7 @@ tags:
 >
 > - [Check New Delhi ➔ Patna Jn Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [Delhi to Patna Trains](/routes/delhi-to-patna)
 > - [Search Mumbai Central ➔ New Delhi Berths](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [Mumbai to Delhi Route](/routes/mumbai-to-delhi)
-> - [Find MGR Chennai Central ➔ KSR Bengaluru Seats](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [Chennai to Bengaluru Route](/routes/chennai-to-bangalore)
+> - [Find MGR Chennai Central ➔ KSR Bengaluru Seats](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [Chennai to Bengaluru Route](/routes/chennai-to-bengaluru)
 > - [Check Mumbai Central ➔ Danapur Split Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [Mumbai to Danapur Quotas](/routes/mumbai-to-danapur)
 > - [Search Howrah ➔ Puri Express Berths](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - Inspect coach-by-coach empty berths on [Chart Vacancy](/chart-vacancy) or verify release schedules on [Chart Times](/chart-times).
@@ -103,7 +103,7 @@ Rather than gambling on a single full-route waitlist, combine both workflows: ru
 
 - **New Delhi ➔ Patna Junction:** [Check Delhi to Patna Confirmed Seats](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [Delhi to Patna Train Guide](/routes/delhi-to-patna)
 - **Mumbai Central ➔ New Delhi:** [Find Mumbai to Delhi Berths](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [Mumbai to Delhi Trains](/routes/mumbai-to-delhi)
-- **MGR Chennai Central ➔ KSR Bengaluru:** [Search Chennai to Bengaluru Seats](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [Chennai to Bengaluru Route](/routes/chennai-to-bangalore)
+- **MGR Chennai Central ➔ KSR Bengaluru:** [Search Chennai to Bengaluru Seats](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [Chennai to Bengaluru Route](/routes/chennai-to-bengaluru)
 - **Mumbai Central ➔ Danapur:** [Check Mumbai to Danapur Split Berths](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [Mumbai to Danapur Quotas](/routes/mumbai-to-danapur)
 
 If you already hold an unconfirmed ticket and want to stay on the same rake, see our [confirmed berth after waitlist on same train guide](/blog/confirmed-berth-after-waitlist-same-train).

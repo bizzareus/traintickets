@@ -23,7 +23,7 @@ tags:
 >
 > - [ന്യൂഡൽഹി ➔ പട്ന ജംഗ്ഷൻ കൺഫേം ചെയ്ത സീറ്റുകൾ പരിശോധിക്കുക](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [ഡൽഹി മുതൽ പട്ന വരെയുള്ള ട്രെയിനുകൾ](/routes/delhi-to-patna)
 > - [മുംബൈ സെൻട്രൽ ➔ ന്യൂഡൽഹി ബെർത്തുകൾ തിരയുക](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [മുംബൈ മുതൽ ഡൽഹി വരെയുള്ള റൂട്ട്](/routes/mumbai-to-delhi)
-> - [MGR ചെന്നൈ സെൻട്രൽ ➔ KSR ബെംഗളൂരു സീറ്റുകൾ കണ്ടെത്തുക](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള റൂട്ട്](/routes/chennai-to-bangalore)
+> - [MGR ചെന്നൈ സെൻട്രൽ ➔ KSR ബെംഗളൂരു സീറ്റുകൾ കണ്ടെത്തുക](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള റൂട്ട്](/routes/chennai-to-bengaluru)
 > - [മുംബൈ സെൻട്രൽ ➔ ദാനാപൂർ സ്പ്ലിറ്റ് ബെർത്തുകൾ പരിശോധിക്കുക](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [മുംബൈ മുതൽ ദാനാപൂർ വരെയുള്ള ക്വാട്ടകൾ](/routes/mumbai-to-danapur)
 > - [ഹൗറ ➔ പുരി എക്സ്പ്രസ് ബെർത്തുകൾ തിരയുക](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - [Chart Vacancy](/chart-vacancy)-യിൽ കോച്ച് തിരിച്ചുള്ള ഒഴിഞ്ഞ ബെർത്തുകൾ പരിശോധിക്കുകയോ [Chart Times](/chart-times)-ൽ ചാർട്ട് പുറത്തുവിടുന്ന സമയം സ്ഥിരീകരിക്കുകയോ ചെയ്യുക.
@@ -103,7 +103,7 @@ tags:
 
 - **ന്യൂഡൽഹി ➔ പട്ന ജംഗ്ഷൻ:** [ഡൽഹി മുതൽ പട്ന വരെയുള്ള കൺഫേം ചെയ്ത സീറ്റുകൾ പരിശോധിക്കുക](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [ഡൽഹി മുതൽ പട്ന വരെയുള്ള ട്രെയിൻ ഗൈഡ്](/routes/delhi-to-patna)
 - **മുംബൈ സെൻട്രൽ ➔ ന്യൂഡൽഹി:** [മുംബൈ മുതൽ ഡൽഹി വരെയുള്ള ബെർത്തുകൾ കണ്ടെത്തുക](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [മുംബൈ മുതൽ ഡൽഹി വരെയുള്ള ട്രെയിനുകൾ](/routes/mumbai-to-delhi)
-- **MGR ചെന്നൈ സെൻട്രൽ ➔ KSR ബെംഗളൂരു:** [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള സീറ്റുകൾ തിരയുക](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള റൂട്ട്](/routes/chennai-to-bangalore)
+- **MGR ചെന്നൈ സെൻട്രൽ ➔ KSR ബെംഗളൂരു:** [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള സീറ്റുകൾ തിരയുക](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [ചെന്നൈ മുതൽ ബെംഗളൂരു വരെയുള്ള റൂട്ട്](/routes/chennai-to-bengaluru)
 - **മുംബൈ സെൻട്രൽ ➔ ദാനാപൂർ:** [മുംബൈ മുതൽ ദാനാപൂർ വരെയുള്ള സ്പ്ലിറ്റ് ബെർത്തുകൾ പരിശോധിക്കുക](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [മുംബൈ മുതൽ ദാനാപൂർ വരെയുള്ള ക്വാട്ടകൾ](/routes/mumbai-to-danapur)
 
 നിങ്ങളുടെ കൈവശം ഇതിനകം കൺഫേം ചെയ്യാത്ത ടിക്കറ്റ് ഉണ്ടെങ്കിൽ, അതേ ട്രെയിനിൽ തന്നെ യാത്ര തുടരാൻ ഞങ്ങളുടെ [വെയ്റ്റ്‌ലിസ്റ്റിന് ശേഷം ഒരേ ട്രെയിനിൽ കൺഫേം ചെയ്ത ബെർത്ത് നേടാനുള്ള ഗൈഡ്](/blog/confirmed-berth-after-waitlist-same-train) കാണുക.

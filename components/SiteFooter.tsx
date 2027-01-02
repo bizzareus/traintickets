@@ -22,6 +22,51 @@ const ROUTE_LINKS = [
 
 const linkClass = "hover:text-blue-600";
 
+const DIRECTORY_BADGES = [
+  {
+    href: "https://curlship.com",
+    src: "https://curlship.com/badge.svg",
+    alt: "Listed on CurlShip",
+    width: 120,
+    height: 20,
+  },
+  {
+    href: "https://findly.tools",
+    src: "https://findly.tools/badges/findly-tools-badge-light.svg",
+    alt: "Featured on Findly",
+    width: 150,
+    height: 54,
+  },
+  {
+    href: "https://neeed.directory/products/lastberth?utm_source=lastberth",
+    src: "https://neeed.directory/badges/neeed-badge-light.svg",
+    alt: "Featured on neeed.directory",
+    width: 139,
+    height: 40,
+  },
+  {
+    href: "https://smollaunch.com",
+    src: "https://smollaunch.com/badges/featured.svg",
+    alt: "LastBerth — Featured on Smol Launch",
+    width: 150,
+    height: 36,
+  },
+  {
+    href: "https://www.scrolllaunch.com/products/lastberth?ref=badge",
+    src: "https://www.scrolllaunch.com/api/badge/lastberth",
+    alt: "Featured on ScrollLaunch",
+    width: 150,
+    height: 38,
+  },
+  {
+    href: "https://uno.directory",
+    src: "https://uno.directory/uno-directory.svg",
+    alt: "Listed on Uno Directory",
+    width: 120,
+    height: 30,
+  },
+] as const;
+
 function homeLangFromPath(pathname: string): HomeLang {
   const seg = pathname.split("/").filter(Boolean)[0];
   return seg && isHomeLang(seg) ? seg : "en";
@@ -167,35 +212,26 @@ export function SiteFooter({
         </nav>
       </div>
       <div className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6 lg:px-8">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Featured on</span>
-        <a href="https://twelve.tools" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://twelve.tools/badge/badge_featured.svg" alt="Featured on Twelve Tools" width={150} height={54} loading="lazy" />
-        </a>
-        <a href="https://curlship.com" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://curlship.com/badge.svg" alt="Listed on CurlShip" width={120} height={20} loading="lazy" />
-        </a>
-        <a href="https://findly.tools" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly" width={150} height={54} loading="lazy" />
-        </a>
-        <a href="https://neeed.directory/products/lastberth?utm_source=lastberth" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://neeed.directory/badges/neeed-badge-light.svg" alt="Featured on neeed.directory" width={139} height={40} loading="lazy" />
-        </a>
-        <a href="https://smollaunch.com" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://smollaunch.com/badges/featured.svg" alt="LastBerth — Featured on Smol Launch" width={150} height={36} loading="lazy" />
-        </a>
-        <a href="https://www.scrolllaunch.com/products/lastberth?ref=badge" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://www.scrolllaunch.com/api/badge/lastberth" alt="Featured on ScrollLaunch" width={150} height={38} loading="lazy" />
-        </a>
-        <a href="https://uno.directory" target="_blank" rel="noopener">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="https://uno.directory/uno-directory.svg" alt="Listed on Uno Directory" width={120} height={30} loading="lazy" />
-        </a>
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Featured on
+        </span>
+        {DIRECTORY_BADGES.map((badge) => (
+          <a
+            key={badge.href}
+            href={badge.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={badge.src}
+              alt={badge.alt}
+              width={badge.width}
+              height={badge.height}
+              loading="lazy"
+            />
+          </a>
+        ))}
       </div>
       <div className="mx-auto mt-6 max-w-7xl px-4 text-center text-slate-500 sm:px-6 lg:px-8">
         <p>

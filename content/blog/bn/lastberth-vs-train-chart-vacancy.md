@@ -23,7 +23,7 @@ tags:
 >
 > - [নতুন দিল্লি ➔ পাটনা জং কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [দিল্লি থেকে পাটনা ট্রেন](/routes/delhi-to-patna)
 > - [মুম্বাই সেন্ট্রাল ➔ নতুন দিল্লি বার্থ খুঁজুন](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [মুম্বাই থেকে দিল্লি রুট](/routes/mumbai-to-delhi)
-> - [MGR চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু সিট খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bangalore)
+> - [MGR চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু সিট খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bengaluru)
 > - [মুম্বাই সেন্ট্রাল ➔ দানাপুর স্প্লিট বার্থ দেখুন](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [মুম্বাই থেকে দানাপুর কোটা](/routes/mumbai-to-danapur)
 > - [হাওড়া ➔ পুরী এক্সপ্রেস বার্থ খুঁজুন](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_lastberth_vs_chart_vacancy)
 > - [Chart Vacancy](/chart-vacancy)-তে কোচ-ভিত্তিক খালি বার্থ দেখুন অথবা [Chart Times](/chart-times)-এ চার্ট প্রকাশের সময়সূচি যাচাই করুন।
@@ -103,7 +103,7 @@ tags:
 
 - **নতুন দিল্লি ➔ পাটনা জংশন:** [দিল্লি থেকে পাটনা কনফার্মড সিট দেখুন](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_lastberth_vs_chart_vacancy) | [দিল্লি থেকে পাটনা ট্রেন গাইড](/routes/delhi-to-patna)
 - **মুম্বাই সেন্ট্রাল ➔ নতুন দিল্লি:** [মুম্বাই থেকে দিল্লি বার্থ খুঁজুন](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_lastberth_vs_chart_vacancy) | [মুম্বাই থেকে দিল্লি ট্রেন](/routes/mumbai-to-delhi)
-- **MGR চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু সিট খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bangalore)
+- **MGR চেন্নাই সেন্ট্রাল ➔ KSR বেঙ্গালুরু:** [চেন্নাই থেকে বেঙ্গালুরু সিট খুঁজুন](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_lastberth_vs_chart_vacancy) | [চেন্নাই থেকে বেঙ্গালুরু রুট](/routes/chennai-to-bengaluru)
 - **মুম্বাই সেন্ট্রাল ➔ দানাপুর:** [মুম্বাই থেকে দানাপুর স্প্লিট বার্থ দেখুন](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_lastberth_vs_chart_vacancy) | [মুম্বাই থেকে দানাপুর কোটা](/routes/mumbai-to-danapur)
 
 আপনার কাছে ইতিমধ্যেই আনকনফার্মড টিকিট থাকলে এবং একই রেকে থাকতে চাইলে আমাদের [একই ট্রেনে ওয়েটলিস্টের পর কনফার্মড বার্থ গাইড](/blog/confirmed-berth-after-waitlist-same-train) দেখুন।

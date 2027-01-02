@@ -24,7 +24,7 @@ tags:
 > - [కాన్పూర్ సెంట్రల్ ➔ న్యూఢిల్లీ తిరుగు ప్రయాణ సీట్లు శోధించండి](/?from=CNB&to=NDLS&fromName=Kanpur%20Central&toName=New%20Delhi&src=blog_02456_running_status) | [కాన్పూర్ నుండి ఢిల్లీ రూట్](/routes/kanpur-to-delhi)
 > - [న్యూఢిల్లీ ➔ అలీగఢ్ జంక్షన్ సీట్లు తనిఖీ చేయండి](/?from=NDLS&to=ALJN&fromName=New%20Delhi&toName=Aligarh%20Jn&src=blog_02456_running_status)
 > - [అలీగఢ్ జంక్షన్ ➔ కాన్పూర్ సెంట్రల్ బెర్త్‌లు శోధించండి](/?from=ALJN&to=CNB&fromName=Aligarh%20Jn&toName=Kanpur%20Central&src=blog_02456_running_status)
-> - సాయంత్రం చార్టింగ్ తర్వాత [Chart Vacancy](/chart-vacancy) పరిశీలించండి, [Chart Times](/chart-times) ట్రాక్ చేయండి లేదా [Coach Journey Lookup](/seat-status) లో విడివిడి లెగ్‌లను చూడండి.
+> - సాయంత్రం చార్టింగ్ తర్వాత [Chart Vacancy](/chart-vacancy) పరిశీలించండి, [Chart Times](/chart-times) ట్రాక్ చేయండి లేదా [Coach Journey Lookup](/chart-vacancy) లో విడివిడి లెగ్‌లను చూడండి.
 >
 > _గమనిక: LastBerth ఒక స్వతంత్ర రైలు సీటు శోధన మరియు డిస్కవరీ ప్లాట్‌ఫారమ్. మేము IRCTC లేదా భారతీయ రైల్వే కాము. మేము టికెట్లు జారీ చేయము లేదా అధికారిక బుకింగ్‌లు ప్రాసెస్ చేయము; ఎల్లప్పుడూ NTES లో యాక్టివ్ స్పెషల్ రైలు నోటిఫికేషన్‌లను ధృవీకరించుకుని, అధీకృత IRCTC పోర్టల్‌లు లేదా PRS కౌంటర్ల ద్వారా మాత్రమే బుక్ చేసుకోండి._
 

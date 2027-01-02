@@ -22,11 +22,11 @@ tags:
 > जेव्हा थेट शोधामध्ये Waitlist (`WL`) किंवा Regret दिसते, तेव्हा LastBerth त्याच ट्रेनमधील सलग कन्फर्म बर्थ जोड्या स्कॅन करते आणि चार्टनंतर मोकळ्या असलेल्या सीट्स कोच-निहाय दाखवते:
 >
 > - [दिल्ली ➔ पटना कन्फर्म सीट तपासा](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) | [दिल्ली ते पटना ट्रेन्स](/routes/delhi-to-patna)
-> - [चेन्नई ➔ बेंगळुरू बर्थ शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [चेन्नई ते बेंगळुरू मार्ग](/routes/chennai-to-bangalore)
+> - [चेन्नई ➔ बेंगळुरू बर्थ शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) | [चेन्नई ते बेंगळुरू मार्ग](/routes/chennai-to-bengaluru)
 > - [मुंबई ➔ दिल्ली कन्फर्म सीट शोधा](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) | [मुंबई ते दिल्ली ट्रेन्स](/routes/mumbai-to-delhi)
 > - [मुंबई ➔ अहमदाबाद ट्रेन्स शोधा](/?from=MMCT&to=ADI&fromName=Mumbai%20Central&toName=Ahmedabad%20Jn&src=blog_best_seat_finder_2026)
 > - [हावडा ➔ पुरी एक्सप्रेस सीट तपासा](/?from=HWH&to=PURI&fromName=Howrah%20Jn&toName=Puri&src=blog_best_seat_finder_2026)
-> - चार्टनंतरचे मोकळे बर्थ [Chart Vacancy](/chart-vacancy) वर तपासा, ट्रेन चार्टिंग वेळा [Chart Times](/chart-times) वर पहा, किंवा कोणत्याही सीटचे स्वतंत्र टप्पे [Coach Journey Lookup](/seat-status) वर तपासा.
+> - चार्टनंतरचे मोकळे बर्थ [Chart Vacancy](/chart-vacancy) वर तपासा, ट्रेन चार्टिंग वेळा [Chart Times](/chart-times) वर पहा, किंवा कोणत्याही सीटचे स्वतंत्र टप्पे [Coach Journey Lookup](/chart-vacancy) वर तपासा.
 >
 > _अस्वीकरण: LastBerth हे एक स्वतंत्र ट्रेन सीट शोध आणि माहिती प्लॅटफॉर्म आहे. आम्ही IRCTC नाही आणि भारतीय रेल्वेही नाही. आम्ही तिकीट जारी करत नाही किंवा पेमेंट प्रक्रिया करत नाही; नेहमी थेट उपलब्धता तपासा आणि अधिकृत IRCTC चॅनेलद्वारे बुकिंग पूर्ण करा._
 
@@ -76,7 +76,7 @@ tags:
 प्रत्येक रेल्वे प्रवासात अडचण वेगळी असते. योग्य साधन निवडल्याने पैसे वाचतात आणि प्लॅटफॉर्मवरील गोंधळ टळतो:
 
 1. **थेट मार्गावर काही दिवस आधी `WL 30+` किंवा `REGRET` दिसत असल्यास:** [LastBerth Smart Seats](/) वर शोध घ्या. भारतीय रेल्वे स्थानक जोडीनुसार सीट कोटा लॉक करत असल्याने, नवी दिल्ली (`NDLS`) ते पटना (`PNBE`) अशी पूर्ण भरलेली ट्रेन अनेकदा त्याच ट्रेनवर नवी दिल्ली ते प्रयागराज (`PRYJ`) आणि प्रयागराज ते पटना असे कन्फर्म बर्थ ठेवते.
-2. **प्रवास 8 ते 10 तासांच्या आत असल्यास (चार्ट तयार झाला असल्यास):** VIP आणि संरक्षण कोटे रद्द झाल्यानंतर कोणते बर्थ हिरवे झाले आहेत हे पाहण्यासाठी [Chart Vacancy](/chart-vacancy) किंवा `irctc.co.in/online-charts` उघडा. कोणत्याही एका सीटवरील स्थानक-निहाय अंतर तपासण्यासाठी तुम्ही [Coach Journey Lookup](/seat-status) देखील पाहू शकता.
+2. **प्रवास 8 ते 10 तासांच्या आत असल्यास (चार्ट तयार झाला असल्यास):** VIP आणि संरक्षण कोटे रद्द झाल्यानंतर कोणते बर्थ हिरवे झाले आहेत हे पाहण्यासाठी [Chart Vacancy](/chart-vacancy) किंवा `irctc.co.in/online-charts` उघडा. कोणत्याही एका सीटवरील स्थानक-निहाय अंतर तपासण्यासाठी तुम्ही [Coach Journey Lookup](/chart-vacancy) देखील पाहू शकता.
 3. **वेटलिस्ट तिकीट आधीच बुक केलेले असल्यास आणि कन्फर्मेशनची प्रतीक्षा असल्यास:** IRCTC च्या मोफत **Vikalp** योजनेत नाव नोंदवा (₹0 अतिरिक्त भाड्यात 7 पर्यंत पर्यायी ट्रेन्स) आणि [Chart Times](/chart-times) वर ऐतिहासिक चार्ट तयार होण्याच्या वेळा तपासा.
 4. **तिकीट आधीच कन्फर्म असल्यास आणि कोच व बर्थची जागा पाहायची असल्यास:** ट्रेन येण्यापूर्वी ज्येष्ठ नागरिक आणि कुटुंबाने प्लॅटफॉर्मवरील योग्य डब्याच्या जागी उभे राहावे म्हणून स्टॅटिक कोच-ऑर्डर किंवा बर्थ-लेआउट (`LB`, `MB`, `UB`, `SL`, `SU`) टूल वापरा.
 5. **लहान अंतराचा अनारक्षित किंवा प्लॅटफॉर्म प्रवास असल्यास:** भारतीय रेल्वेने **1 मार्च 2026** पासून स्वतंत्र UTS अ‍ॅप बंद केले असल्याने, अनारक्षित आणि प्लॅटफॉर्म तिकिटांसाठी **3% डिजिटल पेमेंट सवलतीसह** एकत्रित **RailOne** सुपर अ‍ॅप वापरा.
@@ -104,7 +104,7 @@ tags:
 लाइव्ह स्प्लिट-सीट आणि पोस्ट-चार्ट पर्याय तपासण्यासाठी या पूर्व-भरलेल्या कॉरिडॉर शोधांचा आणि मार्ग मार्गदर्शकांचा वापर करा:
 
 - **दिल्ली ते पटना:** [नवी दिल्ली ते पटना कन्फर्म सीट तपासा](/?from=NDLS&to=PNBE&fromName=New%20Delhi&toName=Patna%20Jn&src=blog_best_seat_finder_2026) किंवा [दिल्ली ते पटना ट्रेन वेळापत्रक](/routes/delhi-to-patna) वाचा.
-- **चेन्नई ते बेंगळुरू:** [चेन्नई ते बेंगळुरू बर्थ शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) किंवा [चेन्नई ते बेंगळुरू मार्ग मार्गदर्शक](/routes/chennai-to-bangalore) पहा.
+- **चेन्नई ते बेंगळुरू:** [चेन्नई ते बेंगळुरू बर्थ शोधा](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_best_seat_finder_2026) किंवा [चेन्नई ते बेंगळुरू मार्ग मार्गदर्शक](/routes/chennai-to-bengaluru) पहा.
 - **मुंबई ते दिल्ली:** [मुंबई ते दिल्ली कन्फर्म सीट तपासा](/?from=MMCT&to=NDLS&fromName=Mumbai%20Central&toName=New%20Delhi&src=blog_best_seat_finder_2026) किंवा [मुंबई ते दिल्ली ट्रेन्स](/routes/mumbai-to-delhi) उघडा.
 - **मुंबई ते दानापूर:** [मुंबई ते दानापूर एक्सप्रेस बर्थ शोधा](/?from=MMCT&to=DNR&fromName=Mumbai%20Central&toName=Danapur&src=blog_best_seat_finder_2026) किंवा [मुंबई ते दानापूर कोटा](/routes/mumbai-to-danapur) तपासा.
 
