@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
+import { useFeatureFlagEnabled } from "@posthog/react";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
+
+/** PostHog boolean flag. Popup stays off until this is enabled. */
+const CHART_TIMES_FIND_TICKETS_POPUP_FLAG = "chart-times-find-tickets-popup";
 
 /** Pixels scrolled before the popup appears. */
 const SCROLL_THRESHOLD_PX = 400;
@@ -33,6 +37,7 @@ function tomorrowIstYmd(): string {
  *
  * Mobile renders as a bottom sheet, desktop as a centered modal. Appears
  * once the user scrolls a bit; dismissal persists for the tab session.
+ * Shown only when PostHog flag `chart-times-find-tickets-popup` is enabled.
  */
 export default function FindTicketsBar({
   trainNumber,
@@ -52,8 +57,12 @@ export default function FindTicketsBar({
   toName: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const popupEnabled =
+    useFeatureFlagEnabled(CHART_TIMES_FIND_TICKETS_POPUP_FLAG) === true;
 
   useEffect(() => {
+    if (!popupEnabled) return;
+
     let dismissed = false;
     try {
       dismissed =
@@ -72,7 +81,7 @@ export default function FindTicketsBar({
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, [trainNumber]);
+  }, [popupEnabled, trainNumber]);
 
   const resolvedDate = useMemo(
     () => journeyDate?.trim().slice(0, 10) || tomorrowIstYmd(),
@@ -90,7 +99,7 @@ export default function FindTicketsBar({
     return `/search?${qs.toString()}`;
   }, [fromCode, toCode, fromName, toName, resolvedDate]);
 
-  if (!visible) return null;
+  if (!popupEnabled || !visible) return null;
 
   const dismiss = () => {
     try {
