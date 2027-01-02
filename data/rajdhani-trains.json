@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 28,
-  "updatedAt": "2026-09-30",
+  "count": 52,
+  "updatedAt": "2027-01-02",
   "trains": [
     {
       "trainNumber": "12301",
@@ -73,6 +73,75 @@
       "trainDetailUrl": "/trains/12305"
     },
     {
+      "trainNumber": "12306",
+      "trainName": "Kolkata Rajdhni",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "16:50",
+      "destinationStation": {
+        "code": "HWH",
+        "name": "Howrah Jn"
+      },
+      "arrivalTime": "12:15",
+      "duration": "19h 25m",
+      "distance": "1531 km",
+      "halts": 7,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12306-kolkata-rajdhni-chart-times",
+      "chartTimesUrl": "/chart-times/12306-kolkata-rajdhni-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12306-kolkata-rajdhni"
+    },
+    {
+      "trainNumber": "12309",
+      "trainName": "Rjpb Tejas Raj",
+      "originStation": {
+        "code": "RJPB",
+        "name": "Rajendranagar T"
+      },
+      "departureTime": "19:10",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "07:40",
+      "duration": "12h 30m",
+      "distance": "1003 km",
+      "halts": 5,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12309-rjpb-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/12309-rjpb-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12309-rjpb-tejas-raj"
+    },
+    {
+      "trainNumber": "12310",
+      "trainName": "Rjpb Tejas Raj",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "17:10",
+      "destinationStation": {
+        "code": "RJPB",
+        "name": "Rajendranagar T"
+      },
+      "arrivalTime": "05:15",
+      "duration": "12h 05m",
+      "distance": "1003 km",
+      "halts": 5,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12310-rjpb-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/12310-rjpb-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12310-rjpb-tejas-raj"
+    },
+    {
       "trainNumber": "12313",
       "trainName": "Rajdhani Expres",
       "originStation": {
@@ -94,6 +163,29 @@
       "foodMenuSlug": null,
       "foodMenuUrl": null,
       "trainDetailUrl": "/trains/12313"
+    },
+    {
+      "trainNumber": "12314",
+      "trainName": "Sealdah Rajdhni",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "16:30",
+      "destinationStation": {
+        "code": "SDAH",
+        "name": "Sealdah"
+      },
+      "arrivalTime": "10:10",
+      "duration": "17h 40m",
+      "distance": "1454 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12314-sealdah-rajdhni-chart-times",
+      "chartTimesUrl": "/chart-times/12314-sealdah-rajdhni-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12314-sealdah-rajdhni"
     },
     {
       "trainNumber": "12423",
@@ -326,6 +418,75 @@
       "trainDetailUrl": "/trains/12438"
     },
     {
+      "trainNumber": "12441",
+      "trainName": "Bsp Ndls Raj Ex",
+      "originStation": {
+        "code": "BSP",
+        "name": "Bilaspur Jn"
+      },
+      "departureTime": "14:00",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "10:40",
+      "duration": "20h 40m",
+      "distance": "1509 km",
+      "halts": 8,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12441-bsp-ndls-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/12441-bsp-ndls-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12441-bsp-ndls-raj-ex"
+    },
+    {
+      "trainNumber": "12442",
+      "trainName": "Bsp Rajdhni Exp",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "15:25",
+      "destinationStation": {
+        "code": "BSP",
+        "name": "Bilaspur Jn"
+      },
+      "arrivalTime": "12:00",
+      "duration": "20h 35m",
+      "distance": "1502 km",
+      "halts": 8,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12442-bsp-rajdhni-exp-chart-times",
+      "chartTimesUrl": "/chart-times/12442-bsp-rajdhni-exp-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12442-bsp-rajdhni-exp"
+    },
+    {
+      "trainNumber": "12453",
+      "trainName": "Rnc Ndls Raj Ex",
+      "originStation": {
+        "code": "RNC",
+        "name": "Ranchi"
+      },
+      "departureTime": "17:15",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "11:10",
+      "duration": "17h 55m",
+      "distance": "1246 km",
+      "halts": 10,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12453-rnc-ndls-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/12453-rnc-ndls-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12453-rnc-ndls-raj-ex"
+    },
+    {
       "trainNumber": "12454",
       "trainName": "Rnc Rajdhani",
       "originStation": {
@@ -347,6 +508,121 @@
       "foodMenuSlug": null,
       "foodMenuUrl": null,
       "trainDetailUrl": "/trains/12454"
+    },
+    {
+      "trainNumber": "12951",
+      "trainName": "Ndls Tejas Raj",
+      "originStation": {
+        "code": "MMCT",
+        "name": "Mumbai Central"
+      },
+      "departureTime": "17:00",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "08:32",
+      "duration": "15h 32m",
+      "distance": "1384 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12951-ndls-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/12951-ndls-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12951-ndls-tejas-raj"
+    },
+    {
+      "trainNumber": "12952",
+      "trainName": "MMCT TEJAS RAJ",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "16:55",
+      "destinationStation": {
+        "code": "MMCT",
+        "name": "Mumbai Central"
+      },
+      "arrivalTime": "08:35",
+      "duration": "15h 40m",
+      "distance": "1384 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12952-mmct-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/12952-mmct-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12952-mmct-tejas-raj"
+    },
+    {
+      "trainNumber": "12953",
+      "trainName": "Ak Tejas Raj Ex",
+      "originStation": {
+        "code": "MMCT",
+        "name": "Mumbai Central"
+      },
+      "departureTime": "17:10",
+      "destinationStation": {
+        "code": "NZM",
+        "name": "H Nizamuddin"
+      },
+      "arrivalTime": "09:43",
+      "duration": "16h 33m",
+      "distance": "1377 km",
+      "halts": 11,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12953-ak-tejas-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/12953-ak-tejas-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12953-ak-tejas-raj-ex"
+    },
+    {
+      "trainNumber": "12954",
+      "trainName": "Ak Tejas Raj Ex",
+      "originStation": {
+        "code": "NZM",
+        "name": "H Nizamuddin"
+      },
+      "departureTime": "17:15",
+      "destinationStation": {
+        "code": "MMCT",
+        "name": "Mumbai Central"
+      },
+      "arrivalTime": "10:05",
+      "duration": "16h 50m",
+      "distance": "1377 km",
+      "halts": 11,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12954-ak-tejas-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/12954-ak-tejas-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12954-ak-tejas-raj-ex"
+    },
+    {
+      "trainNumber": "12957",
+      "trainName": "Sbib Ndls Raj",
+      "originStation": {
+        "code": "SBIB",
+        "name": "Sabarmati Bg"
+      },
+      "departureTime": "19:20",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "07:30",
+      "duration": "12h 10m",
+      "distance": "929 km",
+      "halts": 8,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "12957-sbib-ndls-raj-chart-times",
+      "chartTimesUrl": "/chart-times/12957-sbib-ndls-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/12957-sbib-ndls-raj"
     },
     {
       "trainNumber": "12958",
@@ -372,6 +648,29 @@
       "trainDetailUrl": "/trains/12958"
     },
     {
+      "trainNumber": "20407",
+      "trainName": "Rnc Ndls Raj Ex",
+      "originStation": {
+        "code": "RNC",
+        "name": "Ranchi"
+      },
+      "departureTime": "18:25",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "11:10",
+      "duration": "16h 45m",
+      "distance": "1249 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20407-rnc-ndls-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/20407-rnc-ndls-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20407-rnc-ndls-raj-ex"
+    },
+    {
       "trainNumber": "20408",
       "trainName": "Rnc Rajdhani",
       "originStation": {
@@ -393,6 +692,52 @@
       "foodMenuSlug": null,
       "foodMenuUrl": null,
       "trainDetailUrl": "/trains/20408"
+    },
+    {
+      "trainNumber": "20501",
+      "trainName": "Tejas Express",
+      "originStation": {
+        "code": "AGTL",
+        "name": "Agartala"
+      },
+      "departureTime": "15:00",
+      "destinationStation": {
+        "code": "ANVT",
+        "name": "Anand Vihar TRM"
+      },
+      "arrivalTime": "10:50",
+      "duration": "43h 50m",
+      "distance": "2577 km",
+      "halts": 20,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20501-tejas-express-chart-times",
+      "chartTimesUrl": "/chart-times/20501-tejas-express-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20501-tejas-express"
+    },
+    {
+      "trainNumber": "20502",
+      "trainName": "Agtl Tejas Raj",
+      "originStation": {
+        "code": "ANVT",
+        "name": "Anand Vihar TRM"
+      },
+      "departureTime": "19:50",
+      "destinationStation": {
+        "code": "AGTL",
+        "name": "Agartala"
+      },
+      "arrivalTime": "16:25",
+      "duration": "44h 35m",
+      "distance": "2577 km",
+      "halts": 20,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20502-agtl-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/20502-agtl-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20502-agtl-tejas-raj"
     },
     {
       "trainNumber": "20503",
@@ -533,6 +878,98 @@
       "trainDetailUrl": "/trains/20508"
     },
     {
+      "trainNumber": "20817",
+      "trainName": "Tejas Raj Exp",
+      "originStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "departureTime": "07:15",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "09:55",
+      "duration": "26h 40m",
+      "distance": "1913 km",
+      "halts": 15,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20817-tejas-raj-exp-chart-times",
+      "chartTimesUrl": "/chart-times/20817-tejas-raj-exp-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20817-tejas-raj-exp"
+    },
+    {
+      "trainNumber": "20818",
+      "trainName": "Bbs Tejas Raj",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "17:00",
+      "destinationStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "arrivalTime": "20:10",
+      "duration": "27h 10m",
+      "distance": "1914 km",
+      "halts": 15,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20818-bbs-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/20818-bbs-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20818-bbs-tejas-raj"
+    },
+    {
+      "trainNumber": "20839",
+      "trainName": "Rnc Ndls Raj Ex",
+      "originStation": {
+        "code": "RNC",
+        "name": "Ranchi"
+      },
+      "departureTime": "18:00",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "11:10",
+      "duration": "17h 10m",
+      "distance": "1307 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20839-rnc-ndls-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/20839-rnc-ndls-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20839-rnc-ndls-raj-ex"
+    },
+    {
+      "trainNumber": "20840",
+      "trainName": "Ndls Rnc Raj Ex",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "16:10",
+      "destinationStation": {
+        "code": "RNC",
+        "name": "Ranchi"
+      },
+      "arrivalTime": "09:05",
+      "duration": "16h 55m",
+      "distance": "1307 km",
+      "halts": 6,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "20840-ndls-rnc-raj-ex-chart-times",
+      "chartTimesUrl": "/chart-times/20840-ndls-rnc-raj-ex-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/20840-ndls-rnc-raj-ex"
+    },
+    {
       "trainNumber": "22221",
       "trainName": "Nzm Rajdhani",
       "originStation": {
@@ -602,6 +1039,29 @@
       "trainDetailUrl": "/trains/22413"
     },
     {
+      "trainNumber": "22414",
+      "trainName": "Nzm Mao Rajdani",
+      "originStation": {
+        "code": "NZM",
+        "name": "H Nizamuddin"
+      },
+      "departureTime": "06:16",
+      "destinationStation": {
+        "code": "MAO",
+        "name": "Madgaon"
+      },
+      "arrivalTime": "07:35",
+      "duration": "25h 19m",
+      "distance": "2094 km",
+      "halts": 9,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "22414-nzm-mao-rajdani-chart-times",
+      "chartTimesUrl": "/chart-times/22414-nzm-mao-rajdani-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/22414-nzm-mao-rajdani"
+    },
+    {
       "trainNumber": "22691",
       "trainName": "Rajdhani Exp",
       "originStation": {
@@ -646,6 +1106,98 @@
       "foodMenuSlug": null,
       "foodMenuUrl": null,
       "trainDetailUrl": "/trains/22692"
+    },
+    {
+      "trainNumber": "22811",
+      "trainName": "Tejas Raj Exp",
+      "originStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "departureTime": "10:35",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "09:55",
+      "duration": "23h 20m",
+      "distance": "1721 km",
+      "halts": 13,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "22811-tejas-raj-exp-chart-times",
+      "chartTimesUrl": "/chart-times/22811-tejas-raj-exp-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/22811-tejas-raj-exp"
+    },
+    {
+      "trainNumber": "22812",
+      "trainName": "Bbs Tejas Raj",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "17:00",
+      "destinationStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "arrivalTime": "16:15",
+      "duration": "23h 15m",
+      "distance": "1725 km",
+      "halts": 13,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "22812-bbs-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/22812-bbs-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/22812-bbs-tejas-raj"
+    },
+    {
+      "trainNumber": "22823",
+      "trainName": "Tejas Raj Exp",
+      "originStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "departureTime": "09:30",
+      "destinationStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "arrivalTime": "09:55",
+      "duration": "24h 25m",
+      "distance": "1797 km",
+      "halts": 13,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "22823-tejas-raj-exp-chart-times",
+      "chartTimesUrl": "/chart-times/22823-tejas-raj-exp-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/22823-tejas-raj-exp"
+    },
+    {
+      "trainNumber": "22824",
+      "trainName": "Bbs Tejas Raj",
+      "originStation": {
+        "code": "NDLS",
+        "name": "New Delhi"
+      },
+      "departureTime": "17:00",
+      "destinationStation": {
+        "code": "BBS",
+        "name": "Bhubaneswar"
+      },
+      "arrivalTime": "17:30",
+      "duration": "24h 30m",
+      "distance": "1797 km",
+      "halts": 13,
+      "classes": ["1A", "2A", "3A"],
+      "slug": "22824-bbs-tejas-raj-chart-times",
+      "chartTimesUrl": "/chart-times/22824-bbs-tejas-raj-chart-times",
+      "foodMenuSlug": null,
+      "foodMenuUrl": null,
+      "trainDetailUrl": "/trains/22824-bbs-tejas-raj"
     }
   ]
 }
