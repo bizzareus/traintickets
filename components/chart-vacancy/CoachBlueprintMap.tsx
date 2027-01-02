@@ -4,26 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   ExternalLink,
-  LayoutGrid,
-  List,
   MapPin,
-  Sparkles,
   TrainFront,
-  Users,
 } from "lucide-react";
 import {
   buildCoachLayout,
   getBerthCodeMeta,
   getBerthStatus,
   getBerthTimelineSegments,
-  getBestAvailableClusters,
   getFreeSpans,
   isBerthAvailable,
-  matchesBerthFilter,
   type BerthDetail,
-  type BerthFilter,
   type BerthStatus,
   type CabinGroup,
   type CoachCompositionResponse,
@@ -39,8 +31,6 @@ type CoachBlueprintMapProps = {
   bookUrl: string;
   highlightBerthNo: number | null;
 };
-
-type ViewMode = "map" | "list";
 
 const STATUS_META: Record<
   BerthStatus,
@@ -96,7 +86,6 @@ function BerthTile({
   isSeating,
   isSelected,
   isHighlighted,
-  isDimmed,
   orientation = "top",
   onSelect,
   buttonRef,
@@ -105,7 +94,6 @@ function BerthTile({
   isSeating: boolean;
   isSelected: boolean;
   isHighlighted: boolean;
-  isDimmed: boolean;
   orientation?: "top" | "bottom" | "side";
   onSelect: (berthNo: number) => void;
   buttonRef?: (el: HTMLButtonElement | null) => void;
@@ -138,7 +126,6 @@ function BerthTile({
         isHighlighted &&
           !isSelected &&
           "border-blue-500 ring-2 ring-blue-400/70 ring-offset-1",
-        isDimmed && !isSelected && !isHighlighted && "opacity-25",
       )}
     >
       {/* Bunk / seat edge accent bar */}
@@ -191,7 +178,6 @@ function SleeperBayCard({
   tierCount,
   selectedBerthNo,
   highlightBerthNo,
-  filter,
   onSelect,
   registerRef,
 }: {
@@ -199,7 +185,6 @@ function SleeperBayCard({
   tierCount: 2 | 3;
   selectedBerthNo: number | null;
   highlightBerthNo: number | null;
-  filter: BerthFilter;
   onSelect: (berthNo: number) => void;
   registerRef: (berthNo: number, el: HTMLButtonElement | null) => void;
 }) {
@@ -227,7 +212,6 @@ function SleeperBayCard({
               orientation="top"
               isSelected={selectedBerthNo === berth.berthNo}
               isHighlighted={highlightBerthNo === berth.berthNo}
-              isDimmed={!matchesBerthFilter(berth, filter, false)}
               onSelect={onSelect}
               buttonRef={(el) => registerRef(berth.berthNo, el)}
             />
@@ -249,7 +233,6 @@ function SleeperBayCard({
                   orientation="bottom"
                   isSelected={selectedBerthNo === berth.berthNo}
                   isHighlighted={highlightBerthNo === berth.berthNo}
-                  isDimmed={!matchesBerthFilter(berth, filter, false)}
                   onSelect={onSelect}
                   buttonRef={(el) => registerRef(berth.berthNo, el)}
                 />
@@ -282,7 +265,6 @@ function SleeperBayCard({
               orientation="side"
               isSelected={selectedBerthNo === berth.berthNo}
               isHighlighted={highlightBerthNo === berth.berthNo}
-              isDimmed={!matchesBerthFilter(berth, filter, false)}
               onSelect={onSelect}
               buttonRef={(el) => registerRef(berth.berthNo, el)}
             />
@@ -311,14 +293,12 @@ function CabinCard({
   cabin,
   selectedBerthNo,
   highlightBerthNo,
-  filter,
   onSelect,
   registerRef,
 }: {
   cabin: CabinGroup;
   selectedBerthNo: number | null;
   highlightBerthNo: number | null;
-  filter: BerthFilter;
   onSelect: (berthNo: number) => void;
   registerRef: (berthNo: number, el: HTMLButtonElement | null) => void;
 }) {
@@ -357,7 +337,6 @@ function CabinCard({
               orientation="top"
               isSelected={selectedBerthNo === berth.berthNo}
               isHighlighted={highlightBerthNo === berth.berthNo}
-              isDimmed={!matchesBerthFilter(berth, filter, false)}
               onSelect={onSelect}
               buttonRef={(el) => registerRef(berth.berthNo, el)}
             />
@@ -383,7 +362,6 @@ function SeatingRowCard({
   rightCount,
   selectedBerthNo,
   highlightBerthNo,
-  filter,
   onSelect,
   registerRef,
 }: {
@@ -392,7 +370,6 @@ function SeatingRowCard({
   rightCount: number;
   selectedBerthNo: number | null;
   highlightBerthNo: number | null;
-  filter: BerthFilter;
   onSelect: (berthNo: number) => void;
   registerRef: (berthNo: number, el: HTMLButtonElement | null) => void;
 }) {
@@ -416,7 +393,6 @@ function SeatingRowCard({
             orientation="bottom"
             isSelected={selectedBerthNo === berth.berthNo}
             isHighlighted={highlightBerthNo === berth.berthNo}
-            isDimmed={!matchesBerthFilter(berth, filter, true)}
             onSelect={onSelect}
             buttonRef={(el) => registerRef(berth.berthNo, el)}
           />
@@ -443,7 +419,6 @@ function SeatingRowCard({
             orientation="bottom"
             isSelected={selectedBerthNo === berth.berthNo}
             isHighlighted={highlightBerthNo === berth.berthNo}
-            isDimmed={!matchesBerthFilter(berth, filter, true)}
             onSelect={onSelect}
             buttonRef={(el) => registerRef(berth.berthNo, el)}
           />
@@ -725,154 +700,6 @@ function BerthInspectorPanel({
 }
 
 // ---------------------------------------------------------------------------
-// CompactListView — secondary scannable list grouped by full vs part journey
-// ---------------------------------------------------------------------------
-
-function CompactListView({
-  berths,
-  berthGroupLabel,
-  isSeating,
-  stationMap,
-  bookUrl,
-  filter,
-  onInspectOnMap,
-}: {
-  berths: BerthDetail[];
-  berthGroupLabel: Record<number, string>;
-  isSeating: boolean;
-  stationMap: Record<string, string>;
-  bookUrl: string;
-  filter: BerthFilter;
-  onInspectOnMap: (berthNo: number) => void;
-}) {
-  const { fullList, partList } = useMemo(() => {
-    const full: BerthDetail[] = [];
-    const part: BerthDetail[] = [];
-    for (const b of berths) {
-      if (!matchesBerthFilter(b, filter, isSeating)) continue;
-      const status = getBerthStatus(b);
-      if (status === "vacant") full.push(b);
-      else if (status === "partial") part.push(b);
-    }
-    full.sort((a, b) => a.berthNo - b.berthNo);
-    part.sort((a, b) => a.berthNo - b.berthNo);
-    return { fullList: full, partList: part };
-  }, [berths, filter, isSeating]);
-
-  if (fullList.length === 0 && partList.length === 0) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600">
-        No available berths match the selected filter.
-      </div>
-    );
-  }
-
-  const renderGroup = (
-    title: string,
-    items: BerthDetail[],
-    tone: "vacant" | "partial",
-  ) => {
-    if (items.length === 0) return null;
-    const isGreen = tone === "vacant";
-    return (
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <span
-            className={cn(
-              "h-2.5 w-2.5 rounded-full",
-              isGreen ? "bg-emerald-500" : "bg-amber-500",
-            )}
-          />
-          <h3 className="text-sm font-bold text-slate-900">
-            {title} ({items.length})
-          </h3>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {items.map((berth) => {
-            const spans = getFreeSpans(berth);
-            const meta = getBerthCodeMeta(berth.berthCode, isSeating);
-            const bay = berthGroupLabel[berth.berthNo];
-            return (
-              <div
-                key={berth.berthNo}
-                className={cn(
-                  "flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-colors",
-                  isGreen
-                    ? "border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50"
-                    : "border-amber-200/80 bg-white hover:bg-amber-50/40",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => onInspectOnMap(berth.berthNo)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                >
-                  <div
-                    className={cn(
-                      "flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg font-extrabold tabular-nums",
-                      isGreen
-                        ? "bg-emerald-200/70 text-emerald-900"
-                        : "bg-amber-100 text-amber-900",
-                    )}
-                  >
-                    <span className="text-sm leading-none">
-                      {berth.berthNo}
-                    </span>
-                    <span className="mt-0.5 text-[9px] font-bold uppercase opacity-75">
-                      {meta.shortLabel}
-                    </span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
-                      <span>{meta.label}</span>
-                      {bay && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                          {bay}
-                        </span>
-                      )}
-                    </div>
-                    <div
-                      className="mt-0.5 truncate text-xs text-slate-600"
-                      title={
-                        spans
-                          .map(
-                            ([a, z]) =>
-                              `${formatStation(a, stationMap)} → ${formatStation(z, stationMap)}`,
-                          )
-                          .join(" · ") || undefined
-                      }
-                    >
-                      {spans.map(([a, z]) => `${a} → ${z}`).join(" · ") ||
-                        `${berth.from} → ${berth.to}`}
-                    </div>
-                  </div>
-                </button>
-
-                <a
-                  href={bookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-blue-700"
-                >
-                  Book
-                </a>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <div className="space-y-5">
-      {renderGroup("Free for whole journey", fullList, "vacant")}
-      {renderGroup("Free for part of the route", partList, "partial")}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main CoachBlueprintMap component
 // ---------------------------------------------------------------------------
 
@@ -883,15 +710,11 @@ export function CoachBlueprintMap({
   bookUrl,
   highlightBerthNo,
 }: CoachBlueprintMapProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>("map");
-  const [filter, setFilter] = useState<BerthFilter>("all");
-
   const layout = useMemo(
     () => buildCoachLayout(data.bdd, classCode),
     [data.bdd, classCode],
   );
   const isSeating = layout.kind === "seating";
-  const clusters = useMemo(() => getBestAvailableClusters(layout, 4), [layout]);
 
   const berthByNo = useMemo(() => {
     const map = new Map<number, BerthDetail>();
@@ -955,7 +778,6 @@ export function CoachBlueprintMap({
 
   const handleJumpToBerth = (berthNo: number) => {
     selectBerth(berthNo);
-    setViewMode("map");
     requestAnimationFrame(() => {
       berthRefs.current
         .get(berthNo)
@@ -964,44 +786,6 @@ export function CoachBlueprintMap({
   };
 
   const { summary } = layout;
-
-  const filterChips: { id: BerthFilter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: summary.total },
-    { id: "available", label: "Available", count: summary.available },
-    ...(summary.vacant > 0
-      ? [
-          {
-            id: "vacant" as const,
-            label: "Full journey",
-            count: summary.vacant,
-          },
-        ]
-      : []),
-    ...(!isSeating && summary.lowerAvailable > 0
-      ? [
-          {
-            id: "lower" as const,
-            label: "Lower berths",
-            count: summary.lowerAvailable,
-          },
-        ]
-      : []),
-    ...(isSeating && summary.windowAvailable > 0
-      ? [
-          {
-            id: "window" as const,
-            label: "Window seats",
-            count: summary.windowAvailable,
-          },
-        ]
-      : []),
-  ];
-
-  const activeFilter: BerthFilter = filterChips.some(
-    (chip) => chip.id === filter,
-  )
-    ? filter
-    : "all";
 
   return (
     <div className="space-y-4">
@@ -1019,243 +803,113 @@ export function CoachBlueprintMap({
         </div>
       )}
 
-      {/* Summary metrics + Map / List toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {summary.vacant > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              {summary.vacant} full journey
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Left: Authentic Train Coach Silhouette */}
+        <div className="overflow-hidden rounded-[28px] border-2 border-slate-300 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100 shadow-inner">
+          {/* Front vestibule & doors */}
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-200/70 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            <span className="rounded bg-white/80 px-2 py-0.5 text-[10px] text-slate-500">
+              Door
             </span>
-          )}
-          {summary.partial > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
-              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              {summary.partial} part journey
+            <span className="inline-flex items-center gap-1.5 text-slate-700">
+              <TrainFront className="h-3.5 w-3.5 text-blue-600" />
+              Engine Side · {data.coachName}
             </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-            {summary.occupied} occupied
-          </span>
-        </div>
-
-        {/* View switcher */}
-        <div
-          className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
-          role="tablist"
-          aria-label="Seat layout view"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === "map"}
-            onClick={() => setViewMode("map")}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all",
-              viewMode === "map"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900",
-            )}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Train Map
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === "list"}
-            onClick={() => setViewMode("list")}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all",
-              viewMode === "list"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900",
-            )}
-          >
-            <List className="h-3.5 w-3.5" />
-            List
-          </button>
-        </div>
-      </div>
-
-      {/* Filter chips + Group bay shortcuts */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-slate-100 py-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {filterChips.map((chip) => {
-            const active = activeFilter === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(chip.id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                  active
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900",
-                )}
-              >
-                <span>{chip.label}</span>
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
-                    active
-                      ? "bg-white/20 text-white"
-                      : "bg-white text-slate-500",
-                  )}
-                >
-                  {chip.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Quick bay clusters for groups/families */}
-        {clusters.length > 0 && viewMode === "map" && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-              <Users className="h-3.5 w-3.5 text-slate-400" />
-              Together:
+            <span className="rounded bg-white/80 px-2 py-0.5 text-[10px] text-slate-500">
+              Door
             </span>
-            {clusters.map((cluster) => (
-              <button
-                key={cluster.label}
-                type="button"
-                onClick={() => handleJumpToBerth(cluster.berthNos[0])}
-                className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-100"
-              >
-                {cluster.label} ({cluster.availableCount})
-              </button>
-            ))}
           </div>
-        )}
-      </div>
 
-      {/* Main content: Train Coach Graphic OR Compact List */}
-      {viewMode === "list" ? (
-        <CompactListView
-          berths={data.bdd}
-          berthGroupLabel={layout.berthGroupLabel}
+          {/* Column legend inside coach */}
+          {layout.kind === "sleeper" && (
+            <div className="flex items-center gap-2 px-4 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="flex-1 text-center">
+                Main Berths (
+                {layout.tierCount === 3 ? "LB · MB · UB" : "LB · UB"})
+              </span>
+              <span className="w-9 text-center sm:w-11">Aisle</span>
+              <span className="w-[66px] text-center sm:w-[78px]">Side</span>
+            </div>
+          )}
+
+          {layout.kind === "seating" && (
+            <div className="flex items-center gap-2 px-4 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="flex-1 text-center">Window · Left Seats</span>
+              <span className="w-8 text-center">Aisle</span>
+              <span className="flex-1 text-center">Right Seats · Window</span>
+            </div>
+          )}
+
+          {/* Coach compartments / bays / rows */}
+          <div className="space-y-2.5 p-3 sm:p-4">
+            {layout.kind === "sleeper" &&
+              layout.bays.map((bay) => (
+                <SleeperBayCard
+                  key={bay.bayIndex}
+                  bay={bay}
+                  tierCount={layout.tierCount}
+                  selectedBerthNo={selectedBerthNo}
+                  highlightBerthNo={highlightBerthNo}
+                  onSelect={selectBerth}
+                  registerRef={registerRef}
+                />
+              ))}
+
+            {layout.kind === "cabin" &&
+              layout.cabins.map((cabin) => (
+                <CabinCard
+                  key={cabin.id}
+                  cabin={cabin}
+                  selectedBerthNo={selectedBerthNo}
+                  highlightBerthNo={highlightBerthNo}
+                  onSelect={selectBerth}
+                  registerRef={registerRef}
+                />
+              ))}
+
+            {layout.kind === "seating" &&
+              layout.rows.map((row) => (
+                <SeatingRowCard
+                  key={row.rowIndex}
+                  row={row}
+                  leftCount={layout.leftCount}
+                  rightCount={layout.rightCount}
+                  selectedBerthNo={selectedBerthNo}
+                  highlightBerthNo={highlightBerthNo}
+                  onSelect={selectBerth}
+                  registerRef={registerRef}
+                />
+              ))}
+          </div>
+
+          {/* Rear vestibule */}
+          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-200/70 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="rounded bg-white/80 px-2 py-0.5">Door</span>
+            <span>Rear Vestibule · Washroom</span>
+            <span className="rounded bg-white/80 px-2 py-0.5">Door</span>
+          </div>
+        </div>
+
+        {/* Right: Sticky Seat Inspector & Route Tracker */}
+        <BerthInspectorPanel
+          berth={selectedBerth}
+          coachName={data.coachName}
+          classCode={classCode}
+          groupLabel={
+            selectedBerth
+              ? layout.berthGroupLabel[selectedBerth.berthNo]
+              : undefined
+          }
           isSeating={isSeating}
           stationMap={stationMap}
           bookUrl={bookUrl}
-          filter={activeFilter}
-          onInspectOnMap={handleJumpToBerth}
+          openBerthNos={openBerthNos}
+          onSelectBerth={handleJumpToBerth}
         />
-      ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          {/* Left: Authentic Train Coach Silhouette */}
-          <div className="overflow-hidden rounded-[28px] border-2 border-slate-300 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100 shadow-inner">
-            {/* Front vestibule & doors */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-200/70 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              <span className="rounded bg-white/80 px-2 py-0.5 text-[10px] text-slate-500">
-                Door
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700">
-                <TrainFront className="h-3.5 w-3.5 text-blue-600" />
-                Engine Side · {data.coachName}
-              </span>
-              <span className="rounded bg-white/80 px-2 py-0.5 text-[10px] text-slate-500">
-                Door
-              </span>
-            </div>
-
-            {/* Column legend inside coach */}
-            {layout.kind === "sleeper" && (
-              <div className="flex items-center gap-2 px-4 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <span className="flex-1 text-center">
-                  Main Berths (
-                  {layout.tierCount === 3 ? "LB · MB · UB" : "LB · UB"})
-                </span>
-                <span className="w-9 text-center sm:w-11">Aisle</span>
-                <span className="w-[66px] text-center sm:w-[78px]">Side</span>
-              </div>
-            )}
-
-            {layout.kind === "seating" && (
-              <div className="flex items-center gap-2 px-4 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <span className="flex-1 text-center">Window · Left Seats</span>
-                <span className="w-8 text-center">Aisle</span>
-                <span className="flex-1 text-center">Right Seats · Window</span>
-              </div>
-            )}
-
-            {/* Coach compartments / bays / rows */}
-            <div className="space-y-2.5 p-3 sm:p-4">
-              {layout.kind === "sleeper" &&
-                layout.bays.map((bay) => (
-                  <SleeperBayCard
-                    key={bay.bayIndex}
-                    bay={bay}
-                    tierCount={layout.tierCount}
-                    selectedBerthNo={selectedBerthNo}
-                    highlightBerthNo={highlightBerthNo}
-                    filter={activeFilter}
-                    onSelect={selectBerth}
-                    registerRef={registerRef}
-                  />
-                ))}
-
-              {layout.kind === "cabin" &&
-                layout.cabins.map((cabin) => (
-                  <CabinCard
-                    key={cabin.id}
-                    cabin={cabin}
-                    selectedBerthNo={selectedBerthNo}
-                    highlightBerthNo={highlightBerthNo}
-                    filter={activeFilter}
-                    onSelect={selectBerth}
-                    registerRef={registerRef}
-                  />
-                ))}
-
-              {layout.kind === "seating" &&
-                layout.rows.map((row) => (
-                  <SeatingRowCard
-                    key={row.rowIndex}
-                    row={row}
-                    leftCount={layout.leftCount}
-                    rightCount={layout.rightCount}
-                    selectedBerthNo={selectedBerthNo}
-                    highlightBerthNo={highlightBerthNo}
-                    filter={activeFilter}
-                    onSelect={selectBerth}
-                    registerRef={registerRef}
-                  />
-                ))}
-            </div>
-
-            {/* Rear vestibule */}
-            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-200/70 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              <span className="rounded bg-white/80 px-2 py-0.5">Door</span>
-              <span>Rear Vestibule · Washroom</span>
-              <span className="rounded bg-white/80 px-2 py-0.5">Door</span>
-            </div>
-          </div>
-
-          {/* Right: Sticky Seat Inspector & Route Tracker */}
-          <BerthInspectorPanel
-            berth={selectedBerth}
-            coachName={data.coachName}
-            classCode={classCode}
-            groupLabel={
-              selectedBerth
-                ? layout.berthGroupLabel[selectedBerth.berthNo]
-                : undefined
-            }
-            isSeating={isSeating}
-            stationMap={stationMap}
-            bookUrl={bookUrl}
-            openBerthNos={openBerthNos}
-            onSelectBerth={handleJumpToBerth}
-          />
-        </div>
-      )}
+      </div>
 
       {/* Mobile sticky quick-bar for the tapped berth while scrolling the coach map */}
-      {viewMode === "map" && selectedBerth && (
+      {selectedBerth && (
         <MobileSelectedBerthBar
           berth={selectedBerth}
           groupLabel={layout.berthGroupLabel[selectedBerth.berthNo]}

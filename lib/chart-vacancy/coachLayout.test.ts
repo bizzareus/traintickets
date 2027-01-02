@@ -5,9 +5,7 @@ import {
   getBerthCodeMeta,
   getBerthStatus,
   getBerthTimelineSegments,
-  getBestAvailableClusters,
   getFreeSpans,
-  matchesBerthFilter,
   normalizeBerthCode,
   sortCoachesByPosition,
   type BerthDetail,
@@ -192,34 +190,6 @@ test("buildCoachLayout builds Chair Car (CC 3+2) and Executive (EC 2+2) rows", (
   assert.equal(ecLayout.leftCount, 2);
   assert.equal(ecLayout.rightCount, 2);
   assert.equal(ecLayout.rows.length, 2);
-});
-
-test("matchesBerthFilter and getBestAvailableClusters filter and rank bays", () => {
-  const b1 = makeBerth(1, "L");
-  const b2 = makeBerth(2, "U");
-  const b3 = makeBerth(3, "L", {
-    bsd: [
-      { splitNo: 1, from: "NDLS", to: "MMCT", quota: "GN", occupancy: true },
-    ],
-  });
-  const b4 = makeBerth(4, "U", {
-    bsd: [
-      { splitNo: 1, from: "NDLS", to: "KOTA", quota: "GN", occupancy: false },
-      { splitNo: 2, from: "KOTA", to: "MMCT", quota: "GN", occupancy: true },
-    ],
-  });
-
-  assert.equal(matchesBerthFilter(b1, "lower"), true);
-  assert.equal(matchesBerthFilter(b2, "lower"), false);
-  assert.equal(matchesBerthFilter(b3, "lower"), false);
-  assert.equal(matchesBerthFilter(b4, "vacant"), false);
-  assert.equal(matchesBerthFilter(b4, "available"), true);
-
-  const layout = buildCoachLayout([b1, b2, b3, b4], "2A");
-  const clusters = getBestAvailableClusters(layout);
-  assert.equal(clusters.length, 1);
-  assert.equal(clusters[0].label, "Bay 1");
-  assert.deepEqual(clusters[0].berthNos, [1, 2, 4]);
 });
 
 test("sortCoachesByPosition orders coaches from engine to rear", () => {

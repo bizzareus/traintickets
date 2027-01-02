@@ -32,8 +32,6 @@ export type CoachCompositionResponse = {
 
 export type BerthStatus = "vacant" | "partial" | "occupied" | "disabled";
 
-export type BerthFilter = "all" | "available" | "vacant" | "lower" | "window";
-
 export type TimelineSegment = {
   from: string;
   to: string;
@@ -45,9 +43,6 @@ export type BerthCodeMeta = {
   code: string;
   label: string;
   shortLabel: string;
-  isLower: boolean;
-  isSide: boolean;
-  isWindow: boolean;
 };
 
 export type SleeperBay = {
@@ -75,14 +70,7 @@ export type SeatRowGroup = {
 };
 
 export type CoachSummary = {
-  total: number;
-  vacant: number;
-  partial: number;
-  occupied: number;
-  disabled: number;
   available: number;
-  lowerAvailable: number;
-  windowAvailable: number;
 };
 
 export type CoachLayoutModel =
@@ -108,13 +96,6 @@ export type CoachLayoutModel =
       berthGroupLabel: Record<number, string>;
     };
 
-export type BayCluster = {
-  label: string;
-  berthNos: number[];
-  vacantCount: number;
-  availableCount: number;
-};
-
 const CODE_ALIAS: Record<string, string> = {
   L: "L",
   LB: "L",
@@ -133,70 +114,14 @@ const CODE_ALIAS: Record<string, string> = {
 };
 
 const BERTH_META: Record<string, BerthCodeMeta> = {
-  L: {
-    code: "L",
-    label: "Lower",
-    shortLabel: "LB",
-    isLower: true,
-    isSide: false,
-    isWindow: false,
-  },
-  M: {
-    code: "M",
-    label: "Middle",
-    shortLabel: "MB",
-    isLower: false,
-    isSide: false,
-    isWindow: false,
-  },
-  U: {
-    code: "U",
-    label: "Upper",
-    shortLabel: "UB",
-    isLower: false,
-    isSide: false,
-    isWindow: false,
-  },
-  SL: {
-    code: "SL",
-    label: "Side Lower",
-    shortLabel: "SL",
-    isLower: true,
-    isSide: true,
-    isWindow: false,
-  },
-  SM: {
-    code: "SM",
-    label: "Side Middle",
-    shortLabel: "SM",
-    isLower: false,
-    isSide: true,
-    isWindow: false,
-  },
-  SU: {
-    code: "SU",
-    label: "Side Upper",
-    shortLabel: "SU",
-    isLower: false,
-    isSide: true,
-    isWindow: false,
-  },
-  W: {
-    code: "W",
-    label: "Window",
-    shortLabel: "W",
-    isLower: false,
-    isSide: false,
-    isWindow: true,
-  },
-  A: {
-    code: "A",
-    label: "Aisle",
-    shortLabel: "A",
-    isLower: false,
-    isSide: false,
-    isWindow: false,
-  },
+  L: { code: "L", label: "Lower", shortLabel: "LB" },
+  M: { code: "M", label: "Middle", shortLabel: "MB" },
+  U: { code: "U", label: "Upper", shortLabel: "UB" },
+  SL: { code: "SL", label: "Side Lower", shortLabel: "SL" },
+  SM: { code: "SM", label: "Side Middle", shortLabel: "SM" },
+  SU: { code: "SU", label: "Side Upper", shortLabel: "SU" },
+  W: { code: "W", label: "Window", shortLabel: "W" },
+  A: { code: "A", label: "Aisle", shortLabel: "A" },
 };
 
 const SEATING_CLASSES = new Set(["CC", "EC", "EA", "EV", "2S"]);
@@ -215,23 +140,13 @@ export function getBerthCodeMeta(
 ): BerthCodeMeta {
   const code = normalizeBerthCode(raw);
   if (isSeating && code === "M") {
-    return {
-      code: "M",
-      label: "Middle Seat",
-      shortLabel: "M",
-      isLower: false,
-      isSide: false,
-      isWindow: false,
-    };
+    return { code: "M", label: "Middle Seat", shortLabel: "M" };
   }
   return (
     BERTH_META[code] ?? {
       code: code || "S",
       label: code || "Seat",
       shortLabel: code || "S",
-      isLower: false,
-      isSide: false,
-      isWindow: false,
     }
   );
 }
@@ -313,21 +228,6 @@ export function getBerthTimelineSegments(
   return segments;
 }
 
-export function matchesBerthFilter(
-  berth: BerthDetail,
-  filter: BerthFilter,
-  isSeating = false,
-): boolean {
-  if (filter === "all") return true;
-  const status = getBerthStatus(berth);
-  if (filter === "vacant") return status === "vacant";
-  if (filter === "available") return isBerthAvailable(status);
-  const meta = getBerthCodeMeta(berth.berthCode, isSeating);
-  if (filter === "lower") return isBerthAvailable(status) && meta.isLower;
-  if (filter === "window") return isBerthAvailable(status) && meta.isWindow;
-  return true;
-}
-
 export function sortCoachesByPosition(coaches: CoachOption[]): CoachOption[] {
   return [...coaches].sort((a, b) => {
     const posDiff =
@@ -338,33 +238,11 @@ export function sortCoachesByPosition(coaches: CoachOption[]): CoachOption[] {
   });
 }
 
-function summarizeBerths(
-  berths: BerthDetail[],
-  isSeating: boolean,
-): CoachSummary {
-  const summary: CoachSummary = {
-    total: berths.length,
-    vacant: 0,
-    partial: 0,
-    occupied: 0,
-    disabled: 0,
-    available: 0,
-    lowerAvailable: 0,
-    windowAvailable: 0,
+function summarizeBerths(berths: BerthDetail[]): CoachSummary {
+  return {
+    available: berths.filter((berth) => isBerthAvailable(getBerthStatus(berth)))
+      .length,
   };
-
-  for (const berth of berths) {
-    const status = getBerthStatus(berth);
-    summary[status] += 1;
-    if (isBerthAvailable(status)) {
-      summary.available += 1;
-      const meta = getBerthCodeMeta(berth.berthCode, isSeating);
-      if (meta.isLower) summary.lowerAvailable += 1;
-      if (meta.isWindow) summary.windowAvailable += 1;
-    }
-  }
-
-  return summary;
 }
 
 function buildSeatingLayout(
@@ -532,7 +410,7 @@ export function buildCoachLayout(
 
   const isSeating =
     SEATING_CLASSES.has(cls) || (!hasSideBerths && hasSeatCodes);
-  const summary = summarizeBerths(sorted, isSeating);
+  const summary = summarizeBerths(sorted);
 
   if (isSeating) {
     return buildSeatingLayout(sorted, cls, summary);
@@ -544,38 +422,4 @@ export function buildCoachLayout(
   }
 
   return buildSleeperLayout(sorted, cls, summary);
-}
-
-export function getBestAvailableClusters(
-  layout: CoachLayoutModel,
-  limit = 4,
-): BayCluster[] {
-  const groups =
-    layout.kind === "sleeper"
-      ? layout.bays.map((bay) => ({ label: bay.label, berths: bay.all }))
-      : layout.kind === "cabin"
-        ? layout.cabins.map((c) => ({ label: c.label, berths: c.berths }))
-        : layout.rows.map((r) => ({ label: r.label, berths: r.all }));
-
-  return groups
-    .map((group) => {
-      const available = group.berths.filter((b) =>
-        isBerthAvailable(getBerthStatus(b)),
-      );
-      const vacantCount = available.filter(
-        (b) => getBerthStatus(b) === "vacant",
-      ).length;
-      return {
-        label: group.label,
-        berthNos: available.map((b) => b.berthNo),
-        vacantCount,
-        availableCount: available.length,
-      };
-    })
-    .filter((cluster) => cluster.availableCount >= 2)
-    .sort((a, b) => {
-      if (b.vacantCount !== a.vacantCount) return b.vacantCount - a.vacantCount;
-      return b.availableCount - a.availableCount;
-    })
-    .slice(0, limit);
 }
