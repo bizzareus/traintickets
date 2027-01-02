@@ -745,6 +745,7 @@ export type AnalyticsEvent =
         amount?: number;
         credits?: number;
         pricing_variant?: string | null;
+        paywall_variant?: string | null;
       };
     }
   | {
@@ -763,6 +764,7 @@ export type AnalyticsEvent =
         has_mobile: boolean;
         authenticated: boolean;
         pricing_variant?: string | null;
+        paywall_variant?: string | null;
         /** True when wallet Claim CTA skipped the pack form. */
         auto_started?: boolean;
       };

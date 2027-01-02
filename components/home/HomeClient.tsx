@@ -983,7 +983,7 @@ function BookingV2PageContent({
     });
     // Keep explicit booking rollout overrides when updating the shareable route.
     const currentParams = new URLSearchParams(window.location.search);
-    for (const key of ["assisted_booking", "split_booking"]) {
+    for (const key of ["assisted_booking", "split_booking", "paywall"]) {
       const value = currentParams.get(key);
       if (value !== null) qs.set(key, value);
     }

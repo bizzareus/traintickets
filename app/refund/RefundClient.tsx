@@ -326,9 +326,9 @@ export function RefundClient() {
           {kind === "search_credits" ? (
             <>
               <p className="mb-6 text-slate-600">
-                Need a refund for a search credits purchase? Enter the email or
-                phone number you used at checkout and our team will look up the
-                payment.
+                Not happy with a search credits purchase? Within 24 hours of
+                payment, enter the email or phone number from checkout for a
+                full refund. Unused credits from that purchase are removed.
               </p>
               <form onSubmit={handleCreditsSubmit} className="space-y-4">
                 <div>

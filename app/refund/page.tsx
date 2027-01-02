@@ -27,7 +27,7 @@ const REFUND_FAQS = [
   {
     question: "How do I request a search credits refund?",
     answer:
-      "Choose Search credits on this page and enter the email or phone number you used when you bought the credits. Our team looks up the purchase and follows up on that contact.",
+      "If you are not happy with a search credits purchase, choose Search credits on this page within 24 hours of payment and enter the email or phone number from checkout. We refund the full amount paid and remove unused credits from that purchase. Requests after 24 hours are reviewed case by case.",
   },
   {
     question: "How long does a Razorpay refund take to credit?",
@@ -141,10 +141,12 @@ export default function RefundPage() {
             Search Credits Refunds
           </h2>
           <p>
-            For a search credits purchase, switch to{" "}
+            If you are not happy with a search credits purchase, switch to{" "}
             <span className="font-medium text-slate-800">Search credits</span>{" "}
-            and share the email or phone number from checkout. Our team matches
-            that contact to the purchase and reviews the refund.
+            within 24 hours of payment and share the email or phone number from
+            checkout. We refund the full amount paid to the original payment
+            method and remove unused credits from that purchase. Requests after
+            24 hours are reviewed case by case.
           </p>
 
           <h2 className="pt-2 text-base font-bold text-slate-900">
@@ -157,12 +159,13 @@ export default function RefundPage() {
               search credits, submit the email or phone from checkout.
             </li>
             <li>
-              We check the matching LastBerth payment and whether the service
-              ran as expected.
+              For search credits requested within 24 hours, we refund the full
+              amount. Other requests are checked against the matching payment.
             </li>
             <li>
-              If approved, we send the refund to your original payment method
-              within 5–7 business days.
+              Approved refunds, including search credits requested within 24
+              hours, go back to your original payment method within 5–7 business
+              days.
             </li>
           </ol>
           <p>

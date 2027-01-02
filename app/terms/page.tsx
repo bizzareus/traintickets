@@ -10,7 +10,7 @@ import { getBaseUrl } from "@/lib/site-url";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service & Refund Rules",
   description:
-    "Read LastBerth's Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, and the 50% refund policy.",
+    "Read LastBerth's Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, search credits, and refund rules.",
   canonical: "/terms",
 });
 
@@ -25,9 +25,9 @@ export default function TermsOfServicePage() {
     url: canonicalUrl,
     name: "Terms of Service & Refund Rules",
     description:
-      "LastBerth Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, and the 50% refund policy.",
+      "LastBerth Terms of Service covering Indian Railways meta-search usage, user accounts, chart alert subscriptions, search credits, and refund rules.",
     baseUrl,
-    dateModified: "2026-11-26",
+    dateModified: "2027-01-02",
   });
 
   return (
@@ -52,7 +52,7 @@ export default function TermsOfServicePage() {
           Terms of Service
         </h1>
         <div className="prose prose-slate max-w-none text-slate-600">
-          <p>Last updated: November 26, 2026</p>
+          <p>Last updated: January 2, 2027</p>
           <p>
             Please read these terms and conditions carefully before using Our
             Service.
@@ -123,11 +123,10 @@ export default function TermsOfServicePage() {
 
           <h2>6. Cancellations &amp; Refunds</h2>
           <p>
-            This section applies to paid alert subscriptions and notification
-            monitoring services offered directly by LastBerth (such as chart
-            vacancy alerts). Because payments made to LastBerth cover automated
-            server polling, data aggregation, compute resources, and third-party
-            payment gateway processing:
+            This section applies to paid LastBerth services, including chart
+            vacancy alerts and search credits. Chart alert payments cover
+            automated server polling, data aggregation, compute resources, and
+            third-party payment gateway processing:
           </p>
           <ul>
             <li>
@@ -146,6 +145,13 @@ export default function TermsOfServicePage() {
               . Chart alert requests need the email, train number, journey date,
               and payment transaction ID. Search credits refunds only need the
               email or phone number used at checkout.
+            </li>
+            <li>
+              <strong>Search credits:</strong> If you are not happy with a
+              search credits purchase, request a full refund within 24 hours of
+              payment. We refund the amount paid to the original payment method
+              and remove unused credits from that purchase. Requests after 24
+              hours are reviewed case by case.
             </li>
             <li>
               <strong>Processing Timeline:</strong> Approved refunds are
