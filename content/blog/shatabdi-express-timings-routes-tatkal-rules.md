@@ -1,8 +1,8 @@
 ---
-title: "Shatabdi Express: Timings, Chart Time & Fares (2026)"
-description: "Shatabdi Express guide 2026: exact chart preparation time (21:00 night rule), 10 AM Tatkal window, CC vs EC fares, catering opt-out savings, and vacant seats."
+title: "Shatabdi Express: Chart Time, Tatkal & Fares (2027)"
+description: "Shatabdi Express guide 2027: ~8h / 21:00 IST chart preparation time, 10 AM AC Tatkal, CC vs EC fares, no-RAC rules, meal opt-out savings & CURR_AVBL seats."
 date: "2026-06-30"
-updated: "2026-11-17"
+updated: "2027-01-02"
 tags:
   - train booking
   - irctc
@@ -13,7 +13,7 @@ tags:
 
 ## TL;DR
 
-**Shatabdi Express trains follow a strict two-stage chart preparation schedule: the first reservation chart is prepared the previous evening at 21:00 IST for early morning trains leaving before 14:00, or 4 hours prior for afternoon return services.** A second, final chart is finalized **30 minutes before departure** to record late cancellations and Current Availability bookings. Operating exclusively with air-conditioned Chair Car (CC) and Executive Class (EC) coaches, Shatabdi trains have **no RAC category**; waitlisted e-tickets either confirm directly or are auto-cancelled with a 100% refund. Advance reservation opens 60 days ahead at 08:00 AM IST, Tatkal opens at 10:00 AM IST, and onboard catering can be opted out to reduce ticket costs.
+**Shatabdi Express trains follow a two-stage chart preparation schedule: the first reservation chart is prepared the previous evening at ~21:00 IST for morning departures before 14:00, or roughly 8 hours before departure for afternoon and evening runs.** A second, final chart closes **30 minutes before departure** to lock late cancellations and Current Availability (`CURR_AVBL`) bookings at a **10% base fare discount**. Operating exclusively with AC Chair Car (`CC`) and Executive Chair Car (`EC`) coaches, Shatabdi trains have **no RAC category**; waitlisted e-tickets either confirm directly or auto-cancel with a 100% refund. Advance reservation opens 60 days ahead at 08:00 AM IST, AC Tatkal opens at 10:00 AM IST, and onboard catering can be opted out to reduce ticket costs.
 
 > **Plan Your Shatabdi Express Journey:** Search live seats and discover confirmed split-ticket options across top intercity Shatabdi routes:
 >
@@ -21,8 +21,9 @@ tags:
 > - [Check Delhi to Lucknow Shatabdi Seats](/?from=NDLS&to=LKO&fromName=New%20Delhi&toName=Lucknow%20Nr&src=blog_shatabdi)
 > - [Check Chennai to Bengaluru Shatabdi Seats](/?from=MAS&to=SBC&fromName=MGR%20Chennai%20Central&toName=KSR%20Bengaluru&src=blog_shatabdi)
 > - [Check Delhi to Chandigarh Shatabdi Seats](/?from=NDLS&to=CDG&fromName=New%20Delhi&toName=Chandigarh&src=blog_shatabdi)
-> - [View Live Vacant Berths on Chart Vacancy](/chart-vacancy)
-> - [Track Historical Chart Preparation Times](/chart-times)
+> - [View Live Vacant Berths on Chart Vacancy](/chart-vacancy) | [Track Chart Preparation Times](/chart-times)
+>
+> _Disclaimer: LastBerth is an independent train seat search and discovery tool. We are not IRCTC and not Indian Railways. We do not issue tickets or process payments; always verify live inventory and complete official bookings through authorized IRCTC portals._
 
 ---
 
@@ -40,9 +41,9 @@ Shatabdi trains are among the most reliable options for daytime train travel in 
 
 ---
 
-## What Time Is Shatabdi Express Chart Prepared: Morning and Evening Schedules
+## What Time Is Shatabdi Express Chart Prepared?
 
-**Shatabdi Express chart preparation occurs in two stages: the first chart is prepared at 21:00 IST the previous evening for morning departures leaving before 14:00, or 4 hours prior for afternoon return services. The second chart is finalized 30 minutes before departure, permanently locking seat allocations and closing online Current Availability booking.**
+**Shatabdi Express chart preparation occurs in two stages: the first chart is prepared around 21:00 IST the previous evening for morning departures leaving before 14:00, or roughly 8 hours before departure for afternoon and evening runs. The second chart closes 30 minutes before departure, locking seat allocations and closing online `CURR_AVBL` booking.**
 
 Because virtually all Shatabdi services operate on daytime intercity corridors, understanding the exact charting schedule is critical for commuters tracking waitlists or seeking last-minute seats:
 
@@ -56,10 +57,10 @@ Because the majority of Shatabdi trains depart their origin stations early in th
 
 ### 2. Afternoon and Return Shatabdi Departures
 
-For return services departing their turnaround stations in the late afternoon or evening:
+For return services departing their turnaround stations at **14:00 IST or later**:
 
-- **First Chart Preparation:** Finalized **4 hours before departure**, typically between 11:30 AM and 13:00 IST on the day of travel.
-- **Current Reservation Opening:** Any unsold seats or unallocated quota quotas open on IRCTC and [LastBerth Chart Vacancy](/chart-vacancy) under **Current Availability (`CURR_AVBL`)** at a statutory 10% base fare discount.
+- **First Chart Preparation:** Finalized roughly **8 hours before departure** under Railway Board guidelines (check your train's exact historical release minute on [Chart Times](/chart-times)).
+- **Current Reservation Opening:** Any unsold seats or unallocated quotas open on IRCTC and [LastBerth Chart Vacancy](/chart-vacancy) under **Current Availability (`CURR_AVBL`)** at a **10% base fare discount**, outside the daily **11:45 PM to 12:20 AM IST** IRCTC server maintenance blackout.
 
 ### 3. Second and Final Chart Preparation
 
@@ -84,11 +85,11 @@ The table below outlines major Shatabdi Express services, their train numbers, s
 | **Chennai Central ↔ Mysuru**            | 12007 / 12008 | 06:00 IST (MAS)  | 13:00 IST (MYS)     | **Previous Night 21:00 IST** | [12007 Chart Times](/chart-times/12007-mys-shatabdi-chart-times)     |
 | **Mumbai Central ↔ Ahmedabad**          | 12009 / 12010 | 06:20 IST (MMCT) | 12:45 IST (ADI)     | **Previous Night 21:00 IST** | [12009 Chart Times](/chart-times/12009-adi-shatabdi-exp-chart-times) |
 | **New Delhi ↔ Ajmer**                   | 12015 / 12016 | 06:10 IST (NDLS) | 12:55 IST (AII)     | **Previous Night 21:00 IST** | [12015 Chart Times](/chart-times/12015-ajmer-shatabdi-chart-times)   |
-| **Ajmer ➔ New Delhi (Return)**          | 12016         | 15:55 IST (AII)  | 22:30 IST (NDLS)    | **Departure Day 11:55 IST**  | [12016 Chart Times](/chart-times/12016-aii-ndls-shatbi-chart-times)  |
-| **Chennai Central ↔ KSR Bengaluru**     | 12027 / 12028 | 17:30 IST (MAS)  | 22:25 IST (SBC)     | **Departure Day 13:30 IST**  | [12027 Chart Times](/chart-times/12027-mas-sbc-shatabdi-chart-times) |
+| **Ajmer ➔ New Delhi (Return)**          | 12016         | 15:55 IST (AII)  | 22:30 IST (NDLS)    | **~8h Before Departure**     | [12016 Chart Times](/chart-times/12016-aii-ndls-shatbi-chart-times)  |
+| **Chennai Central ↔ KSR Bengaluru**     | 12027 / 12028 | 17:30 IST (MAS)  | 22:25 IST (SBC)     | **~8h Before Departure**     | [12027 Chart Times](/chart-times/12027-mas-sbc-shatabdi-chart-times) |
 | **New Delhi ↔ Amritsar (Swarna)**       | 12029 / 12030 | 07:20 IST (NDLS) | 13:45 IST (ASR)     | **Previous Night 21:00 IST** | [12029 Chart Times](/chart-times/12029-swarn-shatabdi-chart-times)   |
-| **New Delhi ↔ Chandigarh**              | 12045 / 12046 | 19:15 IST (NDLS) | 22:35 IST (CDG)     | **Departure Day 15:15 IST**  | [12045 Chart Times](/chart-times/12045-cdg-shatabdi-chart-times)     |
-| **Chandigarh ➔ New Delhi (Return)**     | 12046         | 12:05 IST (CDG)  | 15:20 IST (NDLS)    | **Departure Day 08:05 IST**  | [12046 Chart Times](/chart-times/12046-ndls-shatabdi-chart-times)    |
+| **New Delhi ↔ Chandigarh**              | 12045 / 12046 | 19:15 IST (NDLS) | 22:35 IST (CDG)     | **~8h Before Departure**     | [12045 Chart Times](/chart-times/12045-cdg-shatabdi-chart-times)     |
+| **Chandigarh ➔ New Delhi (Return)**     | 12046         | 12:05 IST (CDG)  | 15:20 IST (NDLS)    | **Previous Night 21:00 IST** | [12046 Chart Times](/chart-times/12046-ndls-shatabdi-chart-times)    |
 
 ---
 
@@ -133,14 +134,14 @@ However, because Shatabdi Express trains consist exclusively of seated chair car
 
 $$\text{WL (Waiting List)} \longrightarrow \text{CNF (Confirmed Seat)}$$
 
-If your online e-ticket does not confirm after final chart preparation, IRCTC automatically cancels it and refunds 100% of the fare. Traveling with an unconfirmed e-ticket is strictly prohibited; under Section 138 of the Railways Act, passengers face a minimum **₹500 penalty plus single fare**.
+If your online e-ticket does not confirm after final chart preparation, IRCTC automatically cancels it and refunds 100% of the fare. Traveling with an unconfirmed e-ticket is strictly prohibited; under Section 138 of the Railways Act (Jan Vishwas Act 2026), passengers face a flat **₹500 penalty plus fare difference**.
 
 ### Proven Strategies for Securing a Seat
 
 If direct Shatabdi tickets are waitlisted, employ these practical alternatives:
 
 - **[Finding Smart Seats](/)**: This tool discovers contiguous confirmed seat bookings across multiple coaches or intermediate stops on the exact same train when direct end-to-end seats are sold out.
-- **[Current Availability Booking](/chart-vacancy)**: Immediately after the first chart is prepared (at 21:00 the prior night for morning trains, or 4 hours prior for afternoon runs), unsold quota seats open on IRCTC under Current Availability at a **10% base fare discount**.
+- **[Current Availability Booking](/chart-vacancy)**: Immediately after the first chart is prepared (around 21:00 IST the prior night for pre-14:00 departures, or roughly 8 hours prior for afternoon runs), unsold quota seats open on IRCTC under Current Availability at a **10% base fare discount**, outside the **11:45 PM to 12:20 AM IST** maintenance blackout.
 - **[Chart Times Tracking](/chart-times)**: Look up the exact historical chart preparation timing for your train number to know the minute vacant berths will release.
 
 ---
@@ -149,7 +150,7 @@ If direct Shatabdi tickets are waitlisted, employ these practical alternatives:
 
 ### When is Shatabdi Express chart prepared?
 
-For early morning Shatabdi departures leaving before 14:00 (such as 12002 Bhopal Shatabdi or 12004 Lucknow Shatabdi), the first reservation chart is prepared the previous evening at **21:00 IST**. For afternoon return services, the first chart is prepared 4 hours before departure (around 11:30 AM to 13:00 IST). The second chart is finalized 30 minutes before departure.
+For early morning Shatabdi departures leaving before 14:00 (such as 12002 Bhopal Shatabdi or 12004 Lucknow Shatabdi), the first reservation chart is prepared the previous evening around **21:00 IST**. For afternoon and evening departures (14:00 or later), the first chart prepares roughly **8 hours before departure**. The second chart is finalized 30 minutes before departure.
 
 ### When does Tatkal booking open for Shatabdi Express?
 
@@ -177,11 +178,11 @@ Train 12002 is the New Delhi to Rani Kamlapati (Bhopal) Shatabdi Express, depart
 
 ### What is the New Delhi to Amritsar Shatabdi train number?
 
-The New Delhi to Amritsar Swarna Shatabdi runs as **12029** (New Delhi to Amritsar, departing 07:20 AM) and **12030** (Amritsar to New Delhi, departing 16:50 PM). Train 12029 charts at 21:00 IST the night before, while Train 12030 charts at 12:50 PM on departure day.
+The New Delhi to Amritsar Swarna Shatabdi runs as **12029** (New Delhi to Amritsar, departing 07:20 AM) and **12030** (Amritsar to New Delhi, departing 16:50 PM). Train 12029 charts around 21:00 IST the night before, while Train 12030 charts roughly 8 hours before departure (check exact release windows on [Chart Times](/chart-times)).
 
 ### Which is the New Delhi to Chandigarh Shatabdi?
 
-The New Delhi to Chandigarh Shatabdi runs as **12045** (New Delhi to Chandigarh, departing 19:15 PM) and **12046** (Chandigarh to New Delhi, departing 12:05 PM). Train 12045 charts at 15:15 IST, while Train 12046 charts at 08:05 IST on departure morning.
+The New Delhi to Chandigarh Shatabdi runs as **12045** (New Delhi to Chandigarh, departing 19:15 PM) and **12046** (Chandigarh to New Delhi, departing 12:05 PM). Train 12046 charts around 21:00 IST the night before (pre-14:00 departure), while Train 12045 charts roughly 8 hours before departure.
 
 ### What happens if my Shatabdi ticket is still waitlisted after charting?
 

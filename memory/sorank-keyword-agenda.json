@@ -143,9 +143,9 @@
       "scheduled_for": "2027-01-07T08:00:00",
       "scheduled_for_display": "01/07/2027, 08:00",
       "sorank_status": "Scheduled",
-      "writer_status": "pending",
-      "slug": null,
-      "written_at": null
+      "writer_status": "done",
+      "slug": "lastberth-vs-train-chart-vacancy",
+      "written_at": "2027-01-02"
     },
     {
       "id": 12,
