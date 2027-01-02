@@ -362,7 +362,10 @@ export function SeatStatus() {
   const [selectedCoach, setSelectedCoach] = useState<CoachOption | null>(null);
   const [seatNumber, setSeatNumber] = useState("");
 
-  const [result, setResult] = useState<CoachCompositionResponse | null>(null);
+  const [result, setResult] = useState<{
+    data: CoachCompositionResponse;
+    classCode: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingCoachName, setLoadingCoachName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -496,6 +499,7 @@ export function SeatStatus() {
     async (coach: CoachOption) => {
       if (!selectedTrain || !journeyDate || !station) return;
       const reqId = ++requestIdRef.current;
+      setResult(null);
       setLoading(true);
       setLoadingCoachName(coach.coachName);
       setError(null);
@@ -530,7 +534,7 @@ export function SeatStatus() {
             },
           });
         } else {
-          setResult(data);
+          setResult({ data, classCode: coach.classCode });
           trackAnalyticsEvent({
             name: "seat_status_checked",
             properties: {
@@ -854,6 +858,17 @@ export function SeatStatus() {
         </div>
       )}
 
+      {/* Loading state when switching or checking a coach */}
+      {loading && loadingCoachName && !result && (
+        <div
+          className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-10 text-sm font-semibold text-slate-600 shadow-sm"
+          role="status"
+        >
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
+          <span>Loading berth map for coach {loadingCoachName}…</span>
+        </div>
+      )}
+
       {/* Results */}
       {result && (
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -861,13 +876,13 @@ export function SeatStatus() {
           <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-100 bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-4 text-white">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                {selectedCoach?.classCode && (
+                {result.classCode && (
                   <span className="rounded bg-blue-500 px-2 py-0.5 text-xs font-black uppercase tracking-wider">
-                    {selectedCoach.classCode}
+                    {result.classCode}
                   </span>
                 )}
                 <span className="text-lg font-black tracking-tight">
-                  {result.coachName}
+                  {result.data.coachName}
                 </span>
                 <span className="text-slate-400">—</span>
                 <span className="text-sm font-semibold text-slate-300">
@@ -915,12 +930,12 @@ export function SeatStatus() {
           {/* Interactive coach map */}
           <div className="p-4 sm:p-5">
             <CoachBlueprintMap
-              key={result.coachName}
-              data={result}
-              classCode={selectedCoach?.classCode}
+              key={`${result.data.coachName}:${result.classCode}`}
+              data={result.data}
+              classCode={result.classCode}
               stationMap={stationMap}
               highlightBerthNo={highlightBerthNo}
-              bookUrl={`https://www.irctc.co.in/nget/redirect?from=${station?.stationCode ?? ""}&to=${destination?.stationCode ?? station?.stationCode ?? ""}&trainNo=${selectedTrain?.number ?? ""}&class=${selectedCoach?.classCode ?? ""}&page=train-chart`}
+              bookUrl={`https://www.irctc.co.in/nget/redirect?from=${station?.stationCode ?? ""}&to=${destination?.stationCode ?? station?.stationCode ?? ""}&trainNo=${selectedTrain?.number ?? ""}&class=${result.classCode}&page=train-chart`}
             />
           </div>
         </div>

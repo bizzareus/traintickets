@@ -997,6 +997,12 @@ export function CoachBlueprintMap({
       : []),
   ];
 
+  const activeFilter: BerthFilter = filterChips.some(
+    (chip) => chip.id === filter,
+  )
+    ? filter
+    : "all";
+
   return (
     <div className="space-y-4">
       {/* Coach full notice (non-blocking — map stays inspectable below) */}
@@ -1076,7 +1082,7 @@ export function CoachBlueprintMap({
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-slate-100 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {filterChips.map((chip) => {
-            const active = filter === chip.id;
+            const active = activeFilter === chip.id;
             return (
               <button
                 key={chip.id}
@@ -1135,7 +1141,7 @@ export function CoachBlueprintMap({
           isSeating={isSeating}
           stationMap={stationMap}
           bookUrl={bookUrl}
-          filter={filter}
+          filter={activeFilter}
           onInspectOnMap={handleJumpToBerth}
         />
       ) : (
@@ -1186,7 +1192,7 @@ export function CoachBlueprintMap({
                     tierCount={layout.tierCount}
                     selectedBerthNo={selectedBerthNo}
                     highlightBerthNo={highlightBerthNo}
-                    filter={filter}
+                    filter={activeFilter}
                     onSelect={selectBerth}
                     registerRef={registerRef}
                   />
@@ -1199,7 +1205,7 @@ export function CoachBlueprintMap({
                     cabin={cabin}
                     selectedBerthNo={selectedBerthNo}
                     highlightBerthNo={highlightBerthNo}
-                    filter={filter}
+                    filter={activeFilter}
                     onSelect={selectBerth}
                     registerRef={registerRef}
                   />
@@ -1214,7 +1220,7 @@ export function CoachBlueprintMap({
                     rightCount={layout.rightCount}
                     selectedBerthNo={selectedBerthNo}
                     highlightBerthNo={highlightBerthNo}
-                    filter={filter}
+                    filter={activeFilter}
                     onSelect={selectBerth}
                     registerRef={registerRef}
                   />
