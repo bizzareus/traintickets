@@ -177,8 +177,8 @@ export class SearchCreditPurchasesService {
 
   /**
    * Enforce one-time exit discount per user without locking out unpaid retries,
-   * misclassifying an in-flight Muzobox request as "already used", or reusing
-   * an older pending link whose pack no longer matches the current offer.
+   * misclassifying an in-flight Muzobox request as "already used", or replacing
+   * a still-payable pending link whose pack no longer matches the current offer.
    */
   private async resolveExistingExitDiscount(
     userId: string,
@@ -221,8 +221,16 @@ export class SearchCreditPurchasesService {
       return { ...existing, payUrl: existing.payUrl };
     }
 
+    // A mismatched pack must not reuse the old link, and must not mark that
+    // still-payable row FAILED: settlement ignores non-PENDING purchases.
+    if (!samePack && !existing.muzoboxPaymentId) {
+      throw new ConflictException(
+        'Your 20% off checkout is still open. Complete that payment or try again in a moment.',
+      );
+    }
+
     const verified = existing.muzoboxPaymentId
-      ? await this.reverify(existing)
+      ? await this.reverify(existing, { strict: !samePack })
       : null;
     if (verified?.status === 'PAID') {
       throw new BadRequestException(
@@ -233,16 +241,9 @@ export class SearchCreditPurchasesService {
       return null;
     }
     if (!samePack) {
-      const superseded = await this.prisma.searchCreditPurchase.updateMany({
-        where: { id: existing.id, status: 'PENDING' },
-        data: { status: 'FAILED' },
-      });
-      if (superseded.count === 0) {
-        throw new BadRequestException(
-          'This one-time 20% off offer has already been used.',
-        );
-      }
-      return null;
+      throw new ConflictException(
+        'Your 20% off checkout is still open for a different pack. Complete that payment before starting a new one.',
+      );
     }
     return { ...existing, payUrl: existing.payUrl };
   }
@@ -588,6 +589,7 @@ export class SearchCreditPurchasesService {
 
   private async reverify(
     purchase: Awaited<ReturnType<typeof this.findPurchase>>,
+    { strict = false }: { strict?: boolean } = {},
   ) {
     let remote: MuzoboxPaymentStatus;
     try {
@@ -600,6 +602,11 @@ export class SearchCreditPurchasesService {
       this.logger.warn(
         `Muzobox status check failed for ${purchase.purchaseRef}: ${error instanceof Error ? error.message : String(error)}`,
       );
+      if (strict) {
+        throw new ServiceUnavailableException(
+          'Payment system is currently unavailable. Please try again later.',
+        );
+      }
       return this.toStatus(purchase);
     }
     if (
@@ -611,6 +618,11 @@ export class SearchCreditPurchasesService {
       this.logger.warn(
         `Muzobox payment does not match purchase ${purchase.purchaseRef}`,
       );
+      if (strict) {
+        throw new ServiceUnavailableException(
+          'Payment system is currently unavailable. Please try again later.',
+        );
+      }
       return this.toStatus(purchase);
     }
     if (remote.status === 'paid' && remote.razorpayPaymentId) {

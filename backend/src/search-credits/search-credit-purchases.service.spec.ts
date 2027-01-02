@@ -645,7 +645,8 @@ describe('SearchCreditPurchasesService', () => {
     });
     expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
 
-    // Pending exit link with a different pack -> supersedes old row and creates fresh link for current offer
+    // Pending exit link with a different pack stays payable until Muzobox
+    // confirms failure, so a still-open mismatched checkout is not replaced.
     const differentPackRow = {
       ...staleRow,
       id: 'p-old-pack',
@@ -659,9 +660,36 @@ describe('SearchCreditPurchasesService', () => {
       differentPackRow,
     );
     muzobox.get.mockResolvedValueOnce({
-      data: { referenceId: 'SC-OLD-PACK', amount: 160, status: 'pending' },
+      data: { referenceId: 'SC-OLD-PACK', amount: 160, status: 'created' },
+    });
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(prisma.searchCreditPurchase.updateMany).not.toHaveBeenCalledWith({
+      where: { id: 'p-old-pack', status: 'PENDING' },
+      data: { status: 'FAILED' },
+    });
+    expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce(
+      differentPackRow,
+    );
+    muzobox.get.mockRejectedValueOnce(new Error('timeout'));
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce(
+      differentPackRow,
+    );
+    muzobox.get.mockResolvedValueOnce({
+      data: { referenceId: 'SC-OLD-PACK', amount: 160, status: 'failed' },
     });
     prisma.searchCreditPurchase.updateMany.mockResolvedValueOnce({ count: 1 });
+    prisma.searchCreditPurchase.findUnique.mockResolvedValueOnce({
+      ...differentPackRow,
+      status: 'FAILED',
+    });
     prisma.searchCreditPurchase.create.mockResolvedValueOnce({
       id: 'p-fresh-pack',
       purchaseRef: 'SC-FRESH-PACK',
@@ -683,10 +711,6 @@ describe('SearchCreditPurchasesService', () => {
 
     const replaced = await service.createPurchase(mockReq(), {
       exitDiscount: true,
-    });
-    expect(prisma.searchCreditPurchase.updateMany).toHaveBeenCalledWith({
-      where: { id: 'p-old-pack', status: 'PENDING' },
-      data: { status: 'FAILED' },
     });
     expect(replaced).toMatchObject({
       amount: 79,
