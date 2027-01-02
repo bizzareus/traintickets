@@ -295,6 +295,98 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     await expect(exitOffer).toBeHidden();
   });
 
+  test("closing paywall while Muzobox checkout is open does not open 20% off popup", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          sub: "sms|rider-verifying",
+          phone_number: "+919876543210",
+        }),
+      }),
+    );
+    await page.route("**/auth/access-token", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ token: "mock-jwt-token" }),
+      }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: true,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+          user: {
+            id: "u-verifying",
+            phone: "+919876543210",
+            email: null,
+            name: "Rider",
+          },
+        }),
+      }),
+    );
+    await page.route("**/api/search-credits/purchases", (route) =>
+      route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-VERIFYING",
+          payUrl: "https://muzobox.test/pay/verifying",
+          amount: 99,
+          credits: 20,
+          currency: "INR",
+        }),
+      }),
+    );
+    await page.route("**/api/search-credits/purchases/SC-VERIFYING", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-VERIFYING",
+          status: "PENDING",
+          amount: 99,
+          credits: 20,
+          balance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const paywall = page.getByRole("dialog");
+    await paywall
+      .getByRole("button", { name: /Pay ₹\d+ for \d+ credits/i })
+      .click();
+    await expect(
+      paywall.locator('iframe[title="Complete payment via Muzobox"]'),
+    ).toBeVisible();
+
+    await paywall.getByRole("button", { name: "Close payment modal" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("paywall contact sign-in works without Auth0", async ({ page }) => {
     await installBookingV2Mocks(page, {
       trains: [WAITLISTED_TRAIN],

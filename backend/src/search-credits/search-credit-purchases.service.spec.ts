@@ -561,6 +561,7 @@ describe('SearchCreditPurchasesService', () => {
           amount: 119,
           creditQuantity: 30,
           bonusCredits: 10,
+          exitDiscountApplied: true,
         }),
       }),
     );
@@ -572,6 +573,7 @@ describe('SearchCreditPurchasesService', () => {
           bonusCredits: 10,
           bonusReason: 'Bonus pack',
           pricingVariant: 'mid_bonus',
+          exitDiscountApplied: true,
         }),
       }),
     );
@@ -581,6 +583,30 @@ describe('SearchCreditPurchasesService', () => {
       bonusCredits: 10,
       payUrl: 'https://muzobox.test/pay/exit',
     });
+  });
+
+  it('rejects repeated exitDiscount claims for a user or IP that already used the offer', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+    prisma.searchCreditPurchase.findFirst
+      .mockResolvedValueOnce(null) // no recent pending link to reuse
+      .mockResolvedValueOnce({ id: 'p-prior-exit' }); // prior PENDING/PAID exit discount
+
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+    expect(muzobox.post).not.toHaveBeenCalled();
+  });
+
+  it('turns concurrent exitDiscount unique-index races into BadRequestException', async () => {
+    const { prisma, service } = makeDeps();
+    prisma.searchCreditPurchase.findFirst.mockResolvedValue(null);
+    prisma.searchCreditPurchase.create.mockRejectedValueOnce({ code: 'P2002' });
+
+    await expect(
+      service.createPurchase(mockReq(), { exitDiscount: true }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('grants credits atomically once on verify and ignores duplicate callbacks', async () => {

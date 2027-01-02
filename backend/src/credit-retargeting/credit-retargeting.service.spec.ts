@@ -289,4 +289,30 @@ describe('CreditRetargetingService.runOnce', () => {
       BadRequestException,
     );
   });
+
+  it('excludes paywall exit-discount purchases from retargeting candidates and double-discounting', async () => {
+    prisma.searchCreditPurchase.findMany.mockResolvedValue([]);
+    await service.runOnce();
+    expect(prisma.searchCreditPurchase.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          exitDiscountApplied: false,
+        }),
+      }),
+    );
+
+    prisma.creditRetargeting.findMany.mockResolvedValue(
+      inProgress(
+        {
+          amount: 79,
+          exitDiscountApplied: true,
+          createdAt: minutesAgo(26 * 60),
+        },
+        { quotaExtendedAt: minutesAgo(20 * 60) },
+      ),
+    );
+    const result = await service.runOnce();
+    expect(result.sent).toBe(0);
+    expect(purchases.createDiscountedOffer).not.toHaveBeenCalled();
+  });
 });

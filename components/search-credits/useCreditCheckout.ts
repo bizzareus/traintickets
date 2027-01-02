@@ -63,6 +63,7 @@ export function useCreditCheckout({
 }: UseCreditCheckoutArgs) {
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const needsSignInRef = useRef(false);
+  const attemptIdRef = useRef(0);
 
   const [phase, setPhase] = useState<CreditCheckoutPhase>("info");
   const [payUrl, setPayUrl] = useState<string | null>(null);
@@ -76,9 +77,16 @@ export function useCreditCheckout({
     }
   }, []);
 
-  useEffect(() => () => stopPolling(), [stopPolling]);
+  useEffect(
+    () => () => {
+      attemptIdRef.current += 1;
+      stopPolling();
+    },
+    [stopPolling],
+  );
 
   const reset = useCallback(() => {
+    attemptIdRef.current += 1;
     stopPolling();
     setPhase("info");
     setPayUrl(null);
@@ -132,9 +140,11 @@ export function useCreditCheckout({
 
   const handleManualVerify = useCallback(async () => {
     if (!purchaseRef) return;
+    const attempt = attemptIdRef.current;
     setError(null);
     try {
       const status = await verifyPurchase(purchaseRef);
+      if (attemptIdRef.current !== attempt) return;
       if (status.status === "PAID") {
         finishPaidPurchase();
       } else if (status.status === "FAILED") {
@@ -143,6 +153,7 @@ export function useCreditCheckout({
         setError("Payment was not completed. Please start a new checkout.");
       }
     } catch (err) {
+      if (attemptIdRef.current !== attempt) return;
       setError(getApiErrorMessage(err, "Could not check payment status."));
     }
   }, [finishPaidPurchase, purchaseRef, stopPolling]);
@@ -161,6 +172,7 @@ export function useCreditCheckout({
         return;
       }
 
+      const attempt = ++attemptIdRef.current;
       setError(null);
       setPhase("paying");
       saveLastReturnToUrl(currentReturnTo);
@@ -194,6 +206,7 @@ export function useCreditCheckout({
           ...flagIdentity,
           ...(exitDiscount ? { exitDiscount: true } : {}),
         });
+        if (attemptIdRef.current !== attempt) return;
         if (purchase.guestToken) saveGuestCreditToken(purchase.guestToken);
         needsSignInRef.current = purchase.needsSignIn === true;
         setPurchaseRef(purchase.purchaseRef);
@@ -201,6 +214,7 @@ export function useCreditCheckout({
         setPhase("verifying");
         pollUntilPaid(purchase.purchaseRef);
       } catch (err) {
+        if (attemptIdRef.current !== attempt) return;
         setPhase("error");
         setError(getApiErrorMessage(err, "Could not start checkout."));
       }

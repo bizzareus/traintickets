@@ -102,15 +102,16 @@ export class SearchCreditPurchasesService {
         data: { contactSessionHash: hashGuestToken(guestToken) },
       });
     }
+    const originIpHash = hashIp(resolveClientIp(req));
     const browserId = input.posthogDistinctId?.trim() || '';
     const { offer: baseOffer, variant } = await this.resolveOffer(
       browserId,
       input.posthogAnonDistinctId,
     );
-    const offer: SearchCreditOffer =
-      input.exitDiscount === true
-        ? { ...baseOffer, price: discountedPrice(baseOffer.price) }
-        : baseOffer;
+    const exitDiscountApplied = input.exitDiscount === true;
+    const offer: SearchCreditOffer = exitDiscountApplied
+      ? { ...baseOffer, price: discountedPrice(baseOffer.price) }
+      : baseOffer;
     const credits = offer.credits + offer.bonus;
     // Idempotent checkout: reuse a recent pending link only when it is the
     // same pack. A different variant or exit discount must not bill the previous price.
@@ -122,6 +123,7 @@ export class SearchCreditPurchasesService {
         amount: offer.price,
         creditQuantity: credits,
         bonusCredits: offer.bonus,
+        exitDiscountApplied,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -145,14 +147,33 @@ export class SearchCreditPurchasesService {
       };
     }
 
+    // One-time exit offer: reject repeat claims per user or origin IP.
+    if (exitDiscountApplied) {
+      const priorExitDiscount =
+        await this.prisma.searchCreditPurchase.findFirst({
+          where: {
+            exitDiscountApplied: true,
+            status: { in: ['PENDING', 'PAID'] },
+            OR: [{ userId }, { originIpHash }],
+          },
+          select: { id: true },
+        });
+      if (priorExitDiscount) {
+        throw new BadRequestException(
+          'This one-time 20% off offer has already been used.',
+        );
+      }
+    }
+
     const started = await this.startCheckout({
       userId,
-      originIpHash: hashIp(resolveClientIp(req)),
+      originIpHash,
       email,
       mobile,
       offer,
       posthogDistinctId: browserId || null,
       pricingVariant: variant,
+      exitDiscountApplied,
       guestTokenHash: guestToken ? hashGuestToken(guestToken) : null,
     });
     return {
@@ -299,29 +320,41 @@ export class SearchCreditPurchasesService {
     offer: SearchCreditOffer;
     posthogDistinctId?: string | null;
     pricingVariant?: string | null;
+    exitDiscountApplied?: boolean;
     guestTokenHash?: string | null;
   }) {
     const { userId, email, mobile, offer } = input;
     const credits = offer.credits + offer.bonus;
     const purchaseRef = newPurchaseRef();
-    const purchase = await this.prisma.searchCreditPurchase.create({
-      data: {
-        purchaseRef,
-        userId,
-        originIpHash: input.originIpHash,
-        amount: offer.price,
-        creditQuantity: credits,
-        bonusCredits: offer.bonus,
-        bonusReason: offer.reason || null,
-        currency: CREDIT_PACK_CURRENCY,
-        status: 'PENDING',
-        contactEmail: email,
-        contactMobile: mobile,
-        posthogDistinctId: input.posthogDistinctId || null,
-        pricingVariant: input.pricingVariant || null,
-        guestTokenHash: input.guestTokenHash || null,
-      },
-    });
+    let purchase: { id: string };
+    try {
+      purchase = await this.prisma.searchCreditPurchase.create({
+        data: {
+          purchaseRef,
+          userId,
+          originIpHash: input.originIpHash,
+          amount: offer.price,
+          creditQuantity: credits,
+          bonusCredits: offer.bonus,
+          bonusReason: offer.reason || null,
+          currency: CREDIT_PACK_CURRENCY,
+          status: 'PENDING',
+          contactEmail: email,
+          contactMobile: mobile,
+          posthogDistinctId: input.posthogDistinctId || null,
+          pricingVariant: input.pricingVariant || null,
+          exitDiscountApplied: input.exitDiscountApplied === true,
+          guestTokenHash: input.guestTokenHash || null,
+        },
+      });
+    } catch (err) {
+      if (input.exitDiscountApplied && isPrismaUniqueViolation(err)) {
+        throw new BadRequestException(
+          'This one-time 20% off offer has already been used.',
+        );
+      }
+      throw err;
+    }
 
     try {
       const user = await this.prisma.user.findUnique({

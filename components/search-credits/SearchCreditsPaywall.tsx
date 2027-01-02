@@ -149,11 +149,13 @@ export function SearchCreditsPaywall({
     if (!open || exitOfferOpenRef.current || closingMainRef.current) return;
     const wasPaywallViewed = trackedOpenRef.current;
     trackedOpenRef.current = false;
-    const completedPayment =
-      unlockedRef.current || phase === "done" || phase === "account";
+    // Only offer the exit discount before checkout starts so closing an
+    // active/verifying payment iframe never prompts a second charge.
+    const exitedBeforeCheckout =
+      !unlockedRef.current && (phase === "info" || phase === "error");
     const shouldOfferExitDiscount =
       wasPaywallViewed &&
-      !completedPayment &&
+      exitedBeforeCheckout &&
       !hasConsumedPaywallExitOffer() &&
       exitOfferPrice < packPrice;
 

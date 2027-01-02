@@ -200,6 +200,7 @@ export class CreditRetargetingService {
         where: {
           status: 'PENDING',
           payUrl: { not: null },
+          exitDiscountApplied: false,
           createdAt: {
             gte: ago(STAGE_DELAY_MS.REMINDER + STAGE_WINDOW_MS),
             lte: ago(STAGE_DELAY_MS.REMINDER),
@@ -327,6 +328,7 @@ export class CreditRetargetingService {
     anchor: Anchor,
     email: string,
   ) {
+    if (anchor.exitDiscountApplied) return false;
     const offer = await this.findOrCreateOffer(journey, anchor);
     if (
       !offer.payUrl ||
