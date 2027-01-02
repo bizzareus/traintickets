@@ -788,7 +788,6 @@ model SearchCreditPurchase {
 
   @@index([userId, status])
   @@index([status, createdAt])
-  @@index([originIpHash, exitDiscountApplied, status])
   @@map("search_credit_purchase")
 }
 

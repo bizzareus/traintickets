@@ -64,6 +64,7 @@ export function useCreditCheckout({
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const needsSignInRef = useRef(false);
   const attemptIdRef = useRef(0);
+  const inFlightRef = useRef(false);
 
   const [phase, setPhase] = useState<CreditCheckoutPhase>("info");
   const [payUrl, setPayUrl] = useState<string | null>(null);
@@ -80,6 +81,7 @@ export function useCreditCheckout({
   useEffect(
     () => () => {
       attemptIdRef.current += 1;
+      inFlightRef.current = false;
       stopPolling();
     },
     [stopPolling],
@@ -87,6 +89,7 @@ export function useCreditCheckout({
 
   const reset = useCallback(() => {
     attemptIdRef.current += 1;
+    inFlightRef.current = false;
     stopPolling();
     setPhase("info");
     setPayUrl(null);
@@ -160,6 +163,7 @@ export function useCreditCheckout({
 
   const startPurchase = useCallback(
     async (opts?: { autoStarted?: boolean }) => {
+      if (inFlightRef.current) return;
       const signedIn = balance?.authenticated ?? false;
       if (!signedIn && !effectiveMobile) {
         setPhase("error");
@@ -173,6 +177,7 @@ export function useCreditCheckout({
       }
 
       const attempt = ++attemptIdRef.current;
+      inFlightRef.current = true;
       setError(null);
       setPhase("paying");
       saveLastReturnToUrl(currentReturnTo);
@@ -217,6 +222,10 @@ export function useCreditCheckout({
         if (attemptIdRef.current !== attempt) return;
         setPhase("error");
         setError(getApiErrorMessage(err, "Could not start checkout."));
+      } finally {
+        if (attemptIdRef.current === attempt) {
+          inFlightRef.current = false;
+        }
       }
     },
     [
