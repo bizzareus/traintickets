@@ -23,3 +23,21 @@ export function resolvePaywallCopyVariant(
 export function isCompactPaywall(variant: PaywallCopyVariant): boolean {
   return variant !== "control";
 }
+
+/**
+ * Inactive flags stay undefined after PostHog loads, so readiness follows
+ * whether flags have loaded rather than whether this flag has a value.
+ */
+export function isPaywallCopyReady(
+  posthogConfigured: boolean,
+  flagsLoaded: boolean,
+  enabled: boolean | undefined,
+  variant: string | boolean | undefined,
+): boolean {
+  return (
+    !posthogConfigured ||
+    flagsLoaded ||
+    enabled !== undefined ||
+    typeof variant === "string"
+  );
+}

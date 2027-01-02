@@ -2,6 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
   isCompactPaywall,
+  isPaywallCopyReady,
   resolvePaywallCopyVariant,
 } from "./search-credits-paywall";
 
@@ -20,5 +21,12 @@ describe("paywall copy experiment", () => {
     assert.equal(isCompactPaywall("control"), false);
     assert.equal(isCompactPaywall("simple"), true);
     assert.equal(isCompactPaywall("guarantee"), true);
+  });
+
+  test("treats loaded flags as ready even when the flag has no value", () => {
+    assert.equal(isPaywallCopyReady(false, false, undefined, undefined), true);
+    assert.equal(isPaywallCopyReady(true, false, undefined, undefined), false);
+    assert.equal(isPaywallCopyReady(true, true, undefined, undefined), true);
+    assert.equal(isPaywallCopyReady(true, false, true, "simple"), true);
   });
 });

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   useFeatureFlagEnabled,
   useFeatureFlagVariantKey,
+  usePostHog,
 } from "@posthog/react";
 import {
+  isPaywallCopyReady,
   resolvePaywallCopyVariant,
   SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY,
   type PaywallCopyVariant,
@@ -33,11 +35,17 @@ export function useSearchCreditsPaywallCopy(): {
   ready: boolean;
 } {
   const [override] = useState(readPaywallCopyOverride);
+  const client = usePostHog();
   const enabled = useFeatureFlagEnabled(SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY);
   const raw = useFeatureFlagVariantKey(SEARCH_CREDITS_PAYWALL_COPY_FLAG_KEY);
+  const flagsLoaded = useSyncExternalStore(
+    (onStoreChange) => client.onFeatureFlags(onStoreChange),
+    () => Boolean(client.featureFlags?.hasLoadedFlags),
+    () => false,
+  );
   if (override) return { variant: override, ready: true };
   return {
     variant: resolvePaywallCopyVariant(raw),
-    ready: !POSTHOG_CONFIGURED || enabled !== undefined,
+    ready: isPaywallCopyReady(POSTHOG_CONFIGURED, flagsLoaded, enabled, raw),
   };
 }

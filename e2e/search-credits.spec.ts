@@ -192,7 +192,8 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
       "Not happy? 100% refund if you ask within 24 hours.",
     );
     await dialog.getByRole("link", { name: "Request a refund" }).click();
-    await expect(page).toHaveURL(/\/refund/);
+    await expect(page).toHaveURL(/\/refund\?type=credits/);
+    await expect(page.getByLabel("Email or phone number")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Request a Refund" }),
     ).toBeVisible();

@@ -96,7 +96,7 @@ export function SearchCreditsPaywallSimple({
       {showGuarantee ? (
         <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
           {PAYWALL_REFUND_GUARANTEE}{" "}
-          <Link href="/refund" className="underline">
+          <Link href="/refund?type=credits" className="underline">
             Request a refund
           </Link>
         </p>
