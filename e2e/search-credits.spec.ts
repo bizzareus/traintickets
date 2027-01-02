@@ -809,10 +809,10 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
 
     await page.goto("/search-credits");
     await expect(
-      page.getByRole("heading", { name: "Search Credits Wallet" }),
+      page.getByRole("heading", { name: "Credits Wallet" }),
     ).toBeVisible();
     await expect(page.getByText("12952 · NDLS→MMCT")).toBeVisible();
     await page.getByRole("button", { name: "Verify payment" }).click();
-    await expect(page.getByText("PAID")).toBeVisible();
+    await expect(page.getByText("PAID", { exact: true })).toBeVisible();
   });
 });
