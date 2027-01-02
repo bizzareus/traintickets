@@ -10,7 +10,7 @@ import {
 test("getAllVandeBharatTrains - loads the complete catalog of Vande Bharat trains", () => {
   const trains = getAllVandeBharatTrains();
   assert.ok(Array.isArray(trains));
-  assert.equal(trains.length, 172);
+  assert.equal(trains.length, 178);
 
   for (const t of trains) {
     assert.ok(t.trainNumber && t.trainNumber.length > 0);
@@ -27,7 +27,7 @@ test("getAllVandeBharatTrains - loads the complete catalog of Vande Bharat train
   }
 });
 
-test("Every Vande Bharat train has an opposite-direction pair (86 pairs both ways)", () => {
+test("Every Vande Bharat train has an opposite-direction pair (89 pairs both ways)", () => {
   const trains = getAllVandeBharatTrains();
   const paired = new Set<string>();
 
@@ -53,8 +53,8 @@ test("Every Vande Bharat train has an opposite-direction pair (86 pairs both way
 
   assert.equal(
     paired.size,
-    172,
-    "All 172 trains must be paired in both directions",
+    178,
+    "All 178 trains must be paired in both directions",
   );
 });
 

@@ -10,9 +10,13 @@ import {
 } from "react";
 import { apiClient } from "@/lib/api";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
-import { ChevronRight, CircleCheck, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { JourneyDatePicker } from "@/components/booking-v2/JourneyDatePicker";
+import { CoachBlueprintMap } from "@/components/chart-vacancy/CoachBlueprintMap";
+import { TrainRakeStrip } from "@/components/chart-vacancy/TrainRakeStrip";
+import type {
+  CoachCompositionResponse,
+  CoachOption,
+} from "@/lib/chart-vacancy/coachLayout";
 
 import {
   type StationRow,
@@ -21,46 +25,10 @@ import {
 } from "@/lib/stationCacheClient";
 
 // ---------------------------------------------------------------------------
-// Types
+// Types & Helpers
 // ---------------------------------------------------------------------------
 
 type TrainOption = { number: string; label: string };
-
-type CoachOption = {
-  coachName: string;
-  classCode: string;
-  positionFromEngine: number;
-  vacantBerths: number;
-};
-
-type BerthSplit = {
-  splitNo: number;
-  from: string;
-  to: string;
-  quota: string;
-  occupancy: boolean;
-};
-
-type BerthDetail = {
-  cabinCoupe: string | null;
-  cabinCoupeNameNo: string | null;
-  berthCode: string; // L, M, U, SL, SU
-  berthNo: number;
-  from: string;
-  to: string;
-  bsd: BerthSplit[];
-  enable: boolean;
-};
-
-type CoachCompositionResponse = {
-  bdd: BerthDetail[];
-  coachName: string;
-  error: string | null;
-};
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function useDebounced<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -70,56 +38,6 @@ function useDebounced<T>(value: T, delay: number): T {
   }, [value, delay]);
   return debounced;
 }
-
-const BERTH_CODE_LABELS: Record<string, string> = {
-  L: "Lower",
-  M: "Middle",
-  U: "Upper",
-  SL: "Side Lower",
-  SU: "Side Upper",
-};
-
-function getBerthStatus(
-  berth: BerthDetail,
-): "vacant" | "partial" | "occupied" | "disabled" {
-  if (!berth.enable) return "disabled";
-  if (!berth.bsd || berth.bsd.length === 0) return "vacant";
-  const occupiedCount = berth.bsd.filter((s) => s.occupancy).length;
-  if (occupiedCount === 0) return "vacant";
-  if (occupiedCount === berth.bsd.length) return "occupied";
-  return "partial";
-}
-
-const STATUS_COLORS = {
-  vacant: {
-    bg: "bg-emerald-100 hover:bg-emerald-200",
-    border: "border-emerald-300",
-    text: "text-emerald-800",
-    dot: "bg-emerald-500",
-    label: "Vacant",
-  },
-  partial: {
-    bg: "bg-amber-100 hover:bg-amber-200",
-    border: "border-amber-300",
-    text: "text-amber-800",
-    dot: "bg-amber-500",
-    label: "Part journey",
-  },
-  occupied: {
-    bg: "bg-red-100 hover:bg-red-200",
-    border: "border-red-300",
-    text: "text-red-800",
-    dot: "bg-red-500",
-    label: "Occupied",
-  },
-  disabled: {
-    bg: "bg-gray-100",
-    border: "border-gray-200",
-    text: "text-gray-400",
-    dot: "bg-gray-300",
-    label: "N/A",
-  },
-};
 
 // ---------------------------------------------------------------------------
 // TrainAutocomplete
@@ -265,12 +183,14 @@ function StationField({
   placeholder,
   value,
   onSelect,
+  onClear,
   allowedStations,
 }: {
   label: string;
   placeholder?: string;
   value: StationRow | null;
   onSelect: (s: StationRow) => void;
+  onClear?: () => void;
   allowedStations?: StationRow[];
 }) {
   const [query, setQuery] = useState(
@@ -374,8 +294,12 @@ function StationField({
         value={query}
         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         onChange={(e) => {
-          setQuery(e.target.value);
+          const nextVal = e.target.value;
+          setQuery(nextVal);
           setOpen(true);
+          if (nextVal.trim() === "" && value && onClear) {
+            onClear();
+          }
         }}
         onFocus={() => setOpen(true)}
       />
@@ -422,213 +346,6 @@ function StationField({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Berth Availability List
-// ---------------------------------------------------------------------------
-
-function freeSpansOnLeg(b: BerthDetail): [string, string][] {
-  const spans: [string, string][] = [];
-  let currentSpan: { from: string; to: string } | null = null;
-
-  for (const split of b.bsd) {
-    if (!split.occupancy) {
-      if (!currentSpan) {
-        currentSpan = { from: split.from, to: split.to };
-      } else {
-        currentSpan.to = split.to;
-      }
-    } else {
-      if (currentSpan) {
-        spans.push([currentSpan.from, currentSpan.to]);
-        currentSpan = null;
-      }
-    }
-  }
-  if (currentSpan) {
-    spans.push([currentSpan.from, currentSpan.to]);
-  }
-  return spans;
-}
-
-function BerthAvailabilityList({
-  data,
-  stationMap,
-  bookUrl,
-}: {
-  data: CoachCompositionResponse;
-  stationMap: Record<string, string>;
-  bookUrl: string;
-}) {
-  const [expanded, setExpanded] = useState(false);
-
-  const { fullList, partList } = useMemo(() => {
-    const full: BerthDetail[] = [];
-    const part: BerthDetail[] = [];
-
-    for (const b of data.bdd) {
-      if (!b.enable) continue;
-
-      const occupiedSplits = b.bsd.filter((s) => s.occupancy);
-      if (occupiedSplits.length === 0) {
-        full.push(b);
-      } else if (occupiedSplits.length < b.bsd.length) {
-        part.push(b);
-      }
-    }
-
-    full.sort((a, b) => a.berthNo - b.berthNo);
-    part.sort((a, b) => a.berthNo - b.berthNo);
-
-    return { fullList: full, partList: part };
-  }, [data.bdd]);
-
-  const visibleFull = expanded ? fullList : fullList.slice(0, 4);
-  const hiddenCount = fullList.length - visibleFull.length;
-
-  return (
-    <div className="w-full">
-      {fullList.length > 0 ? (
-        <>
-          <div className="mb-2.5 mt-2 flex items-center gap-2 px-0.5">
-            <CircleCheck className="h-5 w-5 text-emerald-600" />
-            <div className="text-base font-medium text-slate-900">
-              {fullList.length} {fullList.length === 1 ? "seat" : "seats"} free
-              your whole journey
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {visibleFull.map((b) => (
-              <SeatRow
-                key={b.berthNo}
-                berth={b}
-                tone="green"
-                stationMap={stationMap}
-                bookUrl={bookUrl}
-              />
-            ))}
-
-            {hiddenCount > 0 && (
-              <button
-                onClick={() => setExpanded(true)}
-                className="py-1.5 text-center text-sm font-medium text-slate-500 hover:text-slate-700"
-              >
-                + {hiddenCount} more
-              </button>
-            )}
-          </div>
-        </>
-      ) : partList.length === 0 ? (
-        <div className="mt-2 rounded-2xl bg-rose-50 p-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-rose-600">
-            <X className="h-8 w-8 text-white" />
-          </div>
-          <div className="text-lg font-medium text-rose-900">
-            This coach is full
-          </div>
-          <div className="mt-1 text-sm text-rose-700">
-            There are no seats available for your journey in this coach.
-          </div>
-        </div>
-      ) : null}
-
-      {partList.length > 0 && (
-        <>
-          <div className="flex flex-col gap-2">
-            {partList.map((b) => (
-              <SeatRow
-                key={b.berthNo}
-                berth={b}
-                tone="amber"
-                stationMap={stationMap}
-                bookUrl={bookUrl}
-              />
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function SeatRow({
-  berth,
-  tone,
-  stationMap,
-  bookUrl,
-}: {
-  berth: BerthDetail;
-  tone: "green" | "amber";
-  stationMap: Record<string, string>;
-  bookUrl: string;
-}) {
-  const spans = freeSpansOnLeg(berth);
-
-  const c =
-    tone === "green"
-      ? {
-          bg: "bg-emerald-50 hover:bg-emerald-100",
-          num: "text-emerald-800",
-          numBg: "bg-emerald-200/60",
-          label: "text-emerald-900",
-          span: "text-emerald-700",
-          chev: "text-emerald-300",
-        }
-      : {
-          bg: "bg-white border border-gray-100 hover:bg-gray-50",
-          num: "text-amber-900",
-          numBg: "bg-amber-100/80",
-          label: "text-gray-800",
-          span: "text-gray-500",
-          chev: "text-gray-300",
-        };
-
-  return (
-    <div
-      className={`flex w-full items-center gap-3 rounded-xl ${c.bg} px-3.5 py-3 text-left`}
-    >
-      <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] ${c.numBg} shadow-sm`}
-      >
-        <span className={`text-[17px] font-bold ${c.num}`}>
-          {berth.berthNo}
-        </span>
-      </div>
-      <div className="flex-1">
-        <div
-          className={`text-[15px] font-medium ${c.label} flex flex-col gap-1`}
-        >
-          {spans.map(([a, z], i) => {
-            const aName = stationMap[a] ? ` (${stationMap[a]})` : "";
-            const zName = stationMap[z] ? ` (${stationMap[z]})` : "";
-            return (
-              <div key={i} className="flex items-center gap-1.5">
-                <div
-                  className={`h-2 w-2 shrink-0 rounded-full ${tone === "green" ? "bg-emerald-500" : "bg-amber-500"}`}
-                />
-                {a}
-                {aName} to {z}
-                {zName}
-              </div>
-            );
-          })}
-        </div>
-        <div className={`mt-0.5 text-[13px] ${c.span}`}>
-          {BERTH_CODE_LABELS[berth.berthCode] ?? berth.berthCode}
-        </div>
-      </div>
-      <a
-        href={bookUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-blue-700"
-      >
-        Book this seat
-      </a>
-    </div>
-  );
-}
-
 export function SeatStatus() {
   const [selectedTrain, setSelectedTrain] = useState<TrainOption | null>(null);
   const [journeyDate, setJourneyDate] = useState<string | null>(null);
@@ -645,13 +362,18 @@ export function SeatStatus() {
   const [selectedCoach, setSelectedCoach] = useState<CoachOption | null>(null);
   const [seatNumber, setSeatNumber] = useState("");
 
-  const [result, setResult] = useState<CoachCompositionResponse | null>(null);
+  const [result, setResult] = useState<{
+    data: CoachCompositionResponse;
+    classCode: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingCoachName, setLoadingCoachName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // "connection" => IRCTC/Akamai was flaky (503 / network) and it's worth just
   // retrying the same request; "other" => a real problem (bad input, chart not
   // prepared) where retrying won't help.
   const [errorKind, setErrorKind] = useState<"connection" | "other">("other");
+  const requestIdRef = useRef(0);
 
   const [trainStations, setTrainStations] = useState<StationRow[] | null>(null);
 
@@ -766,9 +488,99 @@ export function SeatStatus() {
   }, [selectedTrain, journeyDate, station, coachReloadKey]);
 
   const resetResult = useCallback(() => {
+    requestIdRef.current += 1;
     setResult(null);
     setError(null);
+    setLoading(false);
+    setLoadingCoachName(null);
   }, []);
+
+  const fetchCoach = useCallback(
+    async (coach: CoachOption) => {
+      if (!selectedTrain || !journeyDate || !station) return;
+      const reqId = ++requestIdRef.current;
+      setResult(null);
+      setLoading(true);
+      setLoadingCoachName(coach.coachName);
+      setError(null);
+      try {
+        const res = await apiClient.post<CoachCompositionResponse>(
+          "/api/irctc/coach-composition",
+          {
+            trainNo: selectedTrain.number,
+            boardingStation: station.stationCode,
+            remoteStation: destination
+              ? destination.stationCode
+              : station.stationCode,
+            trainSourceStation: station.stationCode,
+            jDate: journeyDate,
+            coach: coach.coachName,
+            cls: coach.classCode,
+          },
+        );
+        if (requestIdRef.current !== reqId) return;
+        const data = res.data;
+        if (data.error) {
+          setResult(null);
+          setErrorKind("other");
+          setError(data.error);
+          trackAnalyticsEvent({
+            name: "seat_status_checked",
+            properties: {
+              success: false,
+              train_number: selectedTrain.number,
+              coach: coach.coachName,
+              error: data.error,
+            },
+          });
+        } else {
+          setResult({ data, classCode: coach.classCode });
+          trackAnalyticsEvent({
+            name: "seat_status_checked",
+            properties: {
+              success: true,
+              train_number: selectedTrain.number,
+              coach: coach.coachName,
+            },
+          });
+        }
+      } catch (e) {
+        if (requestIdRef.current !== reqId) return;
+        setResult(null);
+        const status = (e as { response?: { status?: number } })?.response
+          ?.status;
+        // 503 (IRCTC unreachable after backend retries) or a bare network error
+        // (no response) => transient, offer a retry. 4xx => a real client error.
+        const isConnection = status == null || status >= 500;
+        setErrorKind(isConnection ? "connection" : "other");
+        const msg =
+          (
+            e as {
+              response?: { data?: { message?: string } };
+              message?: string;
+            }
+          )?.response?.data?.message ??
+          (e as { message?: string })?.message ??
+          "Failed to fetch seat status.";
+        setError(String(msg));
+        trackAnalyticsEvent({
+          name: "seat_status_checked",
+          properties: {
+            success: false,
+            train_number: selectedTrain?.number,
+            coach: coach.coachName,
+            error: String(msg),
+          },
+        });
+      } finally {
+        if (requestIdRef.current === reqId) {
+          setLoading(false);
+          setLoadingCoachName(null);
+        }
+      }
+    },
+    [selectedTrain, journeyDate, station, destination],
+  );
 
   const canSubmit =
     !!selectedTrain &&
@@ -777,90 +589,18 @@ export function SeatStatus() {
     !!selectedCoach &&
     !loading;
 
-  const handleCheck = useCallback(async () => {
-    if (
-      !canSubmit ||
-      !selectedTrain ||
-      !journeyDate ||
-      !station ||
-      !selectedCoach
-    )
-      return;
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      const res = await apiClient.post<CoachCompositionResponse>(
-        "/api/irctc/coach-composition",
-        {
-          trainNo: selectedTrain.number,
-          boardingStation: station.stationCode,
-          remoteStation: destination
-            ? destination.stationCode
-            : station.stationCode,
-          trainSourceStation: station.stationCode,
-          jDate: journeyDate,
-          coach: selectedCoach.coachName,
-          cls: selectedCoach.classCode,
-        },
-      );
-      const data = res.data;
-      if (data.error) {
-        setErrorKind("other");
-        setError(data.error);
-        trackAnalyticsEvent({
-          name: "seat_status_checked",
-          properties: {
-            success: false,
-            train_number: selectedTrain.number,
-            coach: selectedCoach.coachName,
-            error: data.error,
-          },
-        });
-      } else {
-        setResult(data);
-        trackAnalyticsEvent({
-          name: "seat_status_checked",
-          properties: {
-            success: true,
-            train_number: selectedTrain.number,
-            coach: selectedCoach.coachName,
-          },
-        });
-      }
-    } catch (e) {
-      const status = (e as { response?: { status?: number } })?.response
-        ?.status;
-      // 503 (IRCTC unreachable after backend retries) or a bare network error
-      // (no response) => transient, offer a retry. 4xx => a real client error.
-      const isConnection = status == null || status >= 500;
-      setErrorKind(isConnection ? "connection" : "other");
-      const msg =
-        (e as { response?: { data?: { message?: string } }; message?: string })
-          ?.response?.data?.message ??
-        (e as { message?: string })?.message ??
-        "Failed to fetch seat status.";
-      setError(String(msg));
-      trackAnalyticsEvent({
-        name: "seat_status_checked",
-        properties: {
-          success: false,
-          train_number: selectedTrain?.number,
-          coach: selectedCoach?.coachName,
-          error: String(msg),
-        },
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    canSubmit,
-    selectedTrain,
-    journeyDate,
-    station,
-    destination,
-    selectedCoach,
-  ]);
+  const handleCheck = useCallback(() => {
+    if (!canSubmit || !selectedCoach) return;
+    void fetchCoach(selectedCoach);
+  }, [canSubmit, selectedCoach, fetchCoach]);
+
+  const handleRakeCoachSelect = useCallback(
+    (coach: CoachOption) => {
+      setSelectedCoach(coach);
+      void fetchCoach(coach);
+    },
+    [fetchCoach],
+  );
 
   const highlightBerthNo = useMemo(() => {
     const n = parseInt(seatNumber, 10);
@@ -868,7 +608,7 @@ export function SeatStatus() {
   }, [seatNumber]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Form card */}
       <div className="overflow-visible rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="grid gap-0 divide-y divide-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
@@ -922,6 +662,10 @@ export function SeatStatus() {
               allowedStations={destinationStations ?? undefined}
               onSelect={(s) => {
                 setDestination(s);
+                resetResult();
+              }}
+              onClear={() => {
+                setDestination(null);
                 resetResult();
               }}
             />
@@ -1026,7 +770,7 @@ export function SeatStatus() {
           <button
             type="button"
             id="seatStatusCheckBtn"
-            onClick={() => void handleCheck()}
+            onClick={handleCheck}
             disabled={!canSubmit}
             className="inline-flex w-full touch-manipulation items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white shadow-sm transition-all hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
@@ -1041,6 +785,16 @@ export function SeatStatus() {
           </button>
         </div>
       </div>
+
+      {/* Interactive miniature train rake strip */}
+      {coaches.length > 0 && (
+        <TrainRakeStrip
+          coaches={coaches}
+          selectedCoachName={selectedCoach?.coachName ?? null}
+          loadingCoachName={loadingCoachName}
+          onSelectCoach={handleRakeCoachSelect}
+        />
+      )}
 
       {/* Connection trouble — worth just retrying the same request */}
       {error && errorKind === "connection" && (
@@ -1063,7 +817,7 @@ export function SeatStatus() {
             </p>
             <button
               type="button"
-              onClick={() => void handleCheck()}
+              onClick={handleCheck}
               disabled={loading}
               className="mt-2.5 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-500/30 disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -1104,18 +858,31 @@ export function SeatStatus() {
         </div>
       )}
 
+      {/* Loading state when switching or checking a coach */}
+      {loading && loadingCoachName && !result && (
+        <div
+          className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-10 text-sm font-semibold text-slate-600 shadow-sm"
+          role="status"
+        >
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
+          <span>Loading berth map for coach {loadingCoachName}…</span>
+        </div>
+      )}
+
       {/* Results */}
       {result && (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-4 text-white">
+          <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-100 bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-4 text-white">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-blue-500 px-2 py-0.5 text-xs font-black uppercase tracking-wider">
-                  {selectedCoach?.classCode}
-                </span>
+                {result.classCode && (
+                  <span className="rounded bg-blue-500 px-2 py-0.5 text-xs font-black uppercase tracking-wider">
+                    {result.classCode}
+                  </span>
+                )}
                 <span className="text-lg font-black tracking-tight">
-                  {result.coachName}
+                  {result.data.coachName}
                 </span>
                 <span className="text-slate-400">—</span>
                 <span className="text-sm font-semibold text-slate-300">
@@ -1123,7 +890,10 @@ export function SeatStatus() {
                 </span>
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                <span>{station?.stationCode}</span>
+                <span>
+                  {station?.stationCode}
+                  {destination ? ` → ${destination.stationCode}` : ""}
+                </span>
                 <span>·</span>
                 <span>
                   {journeyDate
@@ -1157,12 +927,15 @@ export function SeatStatus() {
             </button>
           </div>
 
-          {/* Coach map */}
-          <div className="p-5">
-            <BerthAvailabilityList
-              data={result}
+          {/* Interactive coach map */}
+          <div className="p-4 sm:p-5">
+            <CoachBlueprintMap
+              key={`${result.data.coachName}:${result.classCode}`}
+              data={result.data}
+              classCode={result.classCode}
               stationMap={stationMap}
-              bookUrl={`https://www.irctc.co.in/nget/redirect?from=${station?.stationCode ?? ""}&to=${destination?.stationCode ?? station?.stationCode ?? ""}&trainNo=${selectedTrain?.number ?? ""}&class=${selectedCoach?.classCode ?? ""}&page=train-chart`}
+              highlightBerthNo={highlightBerthNo}
+              bookUrl={`https://www.irctc.co.in/nget/redirect?from=${station?.stationCode ?? ""}&to=${destination?.stationCode ?? station?.stationCode ?? ""}&trainNo=${selectedTrain?.number ?? ""}&class=${result.classCode}&page=train-chart`}
             />
           </div>
         </div>

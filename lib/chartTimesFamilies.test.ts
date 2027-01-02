@@ -23,7 +23,26 @@ test("chart-times families - rajdhani hub resolves and lists rows", () => {
 test("getChartTimesFamilyForTrain - maps known Rajdhani numbers", () => {
   const family = getChartTimesFamilyForTrain("22692");
   assert.equal(family?.slug, "rajdhani-express");
+  assert.equal(getChartTimesFamilyForTrain("12952")?.slug, "rajdhani-express");
   assert.equal(getChartTimesFamilyForTrain("999999"), null);
+});
+
+test("chart-times families - include newly added Rajdhani and Vande Bharat trains", () => {
+  const rajdhani = getChartTimesFamilyBySlug("rajdhani-express");
+  const vande = getChartTimesFamilyBySlug("vande-bharat");
+  assert.ok(rajdhani && vande);
+  const rajNumbers = new Set(
+    listChartTimesFamilyRows(rajdhani!).map((r) => r.train.trainNumber),
+  );
+  const vbNumbers = new Set(
+    listChartTimesFamilyRows(vande!).map((r) => r.train.trainNumber),
+  );
+  for (const n of ["12309", "12951", "20817", "22823"]) {
+    assert.ok(rajNumbers.has(n), `missing Rajdhani ${n}`);
+  }
+  for (const n of ["26407", "26655", "26903"]) {
+    assert.ok(vbNumbers.has(n), `missing Vande Bharat ${n}`);
+  }
 });
 
 test("listRelatedChartTimesTrains - excludes self and stays within family", () => {
