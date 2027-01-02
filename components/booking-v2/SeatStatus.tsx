@@ -214,7 +214,7 @@ function StationField({
   const debounced = useDebounced(query, 700);
 
   useEffect(() => {
-    if (value) setQuery(`${value.stationCode} - ${value.stationName}`);
+    setQuery(value ? `${value.stationCode} - ${value.stationName}` : "");
   }, [value]);
 
   useEffect(() => {
@@ -496,6 +496,7 @@ export function SeatStatus() {
       setCoaches([]);
       setCoachChoice(undefined);
       setCoachesError(null);
+      setCoachesLoading(false);
       return;
     }
     let cancelled = false;
