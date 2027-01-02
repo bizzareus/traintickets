@@ -3,37 +3,38 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { readPosthogFlagIdentity } from "@/lib/analytics/posthog-client";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { CreditSignInHelp } from "@/components/search-credits/CreditSignInHelp";
 import { ContactSignInDialog } from "@/components/search-credits/ContactSignInDialog";
 import { CreditBonusOffer } from "@/components/search-credits/CreditBonusOffer";
-import { MuzoboxPaymentFrame } from "@/components/payments/MuzoboxPaymentFrame";
+import {
+  CreditCheckoutContactFields,
+  CreditCheckoutFrame,
+  CreditPaymentReceivedNotice,
+} from "@/components/search-credits/CreditCheckoutParts";
+import { SearchCreditsExitOfferDialog } from "@/components/search-credits/SearchCreditsExitOfferDialog";
+import {
+  useCreditCheckout,
+  useDialogBackdropDismiss,
+} from "@/components/search-credits/useCreditCheckout";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
-import { getApiErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
 import {
   FREE_SEARCHES_PER_IP,
   describeFreeReset,
+  discountedCreditPackPrice,
   freeSearchRefreshOffer,
-  createCreditPurchase,
-  fetchPurchaseStatus,
+  hasConsumedPaywallExitOffer,
+  markPaywallExitOfferConsumed,
   notifySearchCreditsUpdated,
-  saveGuestCreditToken,
   saveLastReturnToUrl,
   savePendingCreditResume,
-  verifyPurchase,
   type CreditBalance,
   type ExhaustionInfo,
   type PendingCreditResumeInput,
 } from "@/lib/search-credits";
-import { isValidEmail, normalizeEmailInput } from "@/lib/validation";
-
-type Phase = "info" | "paying" | "verifying" | "done" | "account" | "error";
-
-const POLL_INTERVAL_MS = 3000;
-const POLL_TIMEOUT_MS = 120_000;
+import { normalizeEmailInput } from "@/lib/validation";
 
 export type SearchCreditsPaywallProps = {
   open: boolean;
@@ -65,35 +66,42 @@ export function SearchCreditsPaywall({
 }: SearchCreditsPaywallProps) {
   const pathname = usePathname();
   const titleId = useId();
-  const mobileId = useId();
-  const emailId = useId();
   const errorId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const needsSignInRef = useRef(false);
   const trackedOpenRef = useRef(false);
   const autoStartAttemptedRef = useRef(false);
+  const closingMainRef = useRef(false);
+  const exitOfferOpenRef = useRef(false);
+  const unlockedRef = useRef(false);
 
-  const [phase, setPhase] = useState<Phase>("info");
-  useLockBodyScroll(open);
-  const [payUrl, setPayUrl] = useState<string | null>(null);
-  const [purchaseRef, setPurchaseRef] = useState<string | null>(null);
   const [emailDraft, setEmailDraft] = useState<string | null>(null);
   const [mobileDraft, setMobileDraft] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [exitOfferOpen, setExitOfferOpen] = useState(false);
   const [currentReturnTo, setCurrentReturnTo] = useState(
     returnToOverride ?? pathname ?? "/",
   );
+
+  useLockBodyScroll(open || exitOfferOpen);
 
   const storedEmail = balance?.user?.email
     ? normalizeEmailInput(balance.user.email)
     : "";
   const email = emailDraft ?? storedEmail;
   const mobile = mobileDraft ?? balance?.user?.phone ?? "";
+  const effectiveMobile = mobile.trim() || balance?.user?.phone || "";
+  const effectiveEmail = normalizeEmailInput(
+    email.trim() || storedEmail,
+  ).toLowerCase();
+  const hasSavedContact = Boolean(balance?.user?.phone || storedEmail);
+  // Signed-in wallets already own an account; guests need a mobile for Muzobox.
+  const canStartCheckout =
+    (balance?.authenticated ?? false) || Boolean(effectiveMobile);
+
   const creditOffer = useSearchCreditBonus();
   const packCredits = creditOffer.credits + creditOffer.bonus;
   const packPrice = creditOffer.price;
+  const exitOfferPrice = discountedCreditPackPrice(packPrice);
   const resetsAt = exhaustion?.freeResetsAt ?? balance?.freeResetsAt;
   const freeLeft = exhaustion?.freeRemaining ?? balance?.freeRemaining ?? 0;
   const refreshNote =
@@ -101,26 +109,84 @@ export function SearchCreditsPaywall({
       ? freeSearchRefreshOffer(resetsAt)
       : describeFreeReset(resetsAt);
 
-  const stopPolling = useCallback(() => {
-    if (pollTimer.current) {
-      clearInterval(pollTimer.current);
-      pollTimer.current = null;
-    }
-  }, []);
-
-  useEffect(() => () => stopPolling(), [stopPolling]);
-
-  const resetFormState = useCallback(() => {
-    stopPolling();
-    setPhase("info");
-    setPayUrl(null);
-    setPurchaseRef(null);
-    setError(null);
+  const handleUnlocked = useCallback(() => {
+    unlockedRef.current = true;
+    exitOfferOpenRef.current = false;
+    setExitOfferOpen(false);
     setEmailDraft(null);
     setMobileDraft(null);
-  }, [stopPolling]);
+    onUnlocked();
+  }, [onUnlocked]);
+
+  const {
+    phase,
+    payUrl,
+    error,
+    startPurchase,
+    handleManualVerify,
+    reset: resetCheckout,
+  } = useCreditCheckout({
+    balance,
+    pendingResume,
+    currentReturnTo,
+    effectiveEmail,
+    effectiveMobile,
+    packPrice,
+    packCredits,
+    pricingVariant: creditOffer.variant,
+    onUnlocked: handleUnlocked,
+  });
+
+  useDialogBackdropDismiss(dialogRef);
+
+  const resetFormState = useCallback(() => {
+    resetCheckout();
+    setEmailDraft(null);
+    setMobileDraft(null);
+  }, [resetCheckout]);
 
   const handleClose = useCallback(() => {
+    if (!open || exitOfferOpenRef.current || closingMainRef.current) return;
+    const wasPaywallViewed = trackedOpenRef.current;
+    trackedOpenRef.current = false;
+    const completedPayment =
+      unlockedRef.current || phase === "done" || phase === "account";
+    const shouldOfferExitDiscount =
+      wasPaywallViewed &&
+      !completedPayment &&
+      !hasConsumedPaywallExitOffer() &&
+      exitOfferPrice < packPrice;
+
+    if (shouldOfferExitDiscount) {
+      markPaywallExitOfferConsumed();
+      exitOfferOpenRef.current = true;
+      resetCheckout();
+      if (dialogRef.current?.open) {
+        dialogRef.current.close();
+      }
+      setExitOfferOpen(true);
+      return;
+    }
+
+    closingMainRef.current = true;
+    resetFormState();
+    if (dialogRef.current?.open) {
+      dialogRef.current.close();
+    }
+    onClose();
+  }, [
+    exitOfferPrice,
+    onClose,
+    open,
+    packPrice,
+    phase,
+    resetCheckout,
+    resetFormState,
+  ]);
+
+  const handleExitOfferDismiss = useCallback(() => {
+    exitOfferOpenRef.current = false;
+    setExitOfferOpen(false);
     resetFormState();
     onClose();
   }, [onClose, resetFormState]);
@@ -130,7 +196,9 @@ export function SearchCreditsPaywall({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open) {
+    if (open && !exitOfferOpen) {
+      closingMainRef.current = false;
+      unlockedRef.current = false;
       let active = true;
       void Promise.resolve().then(() => {
         if (!active || typeof window === "undefined") return;
@@ -172,14 +240,25 @@ export function SearchCreditsPaywall({
       };
     }
 
+    if (open && exitOfferOpen) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+
     trackedOpenRef.current = false;
+    closingMainRef.current = false;
+    exitOfferOpenRef.current = false;
     if (dialog.open) {
       dialog.close();
     }
-    const timer = setTimeout(() => resetFormState(), 0);
+    const timer = setTimeout(() => {
+      setExitOfferOpen(false);
+      resetFormState();
+    }, 0);
     return () => clearTimeout(timer);
   }, [
     open,
+    exitOfferOpen,
     returnToOverride,
     source,
     pendingResume,
@@ -196,173 +275,6 @@ export function SearchCreditsPaywall({
     resetFormState,
   ]);
 
-  // Progressive enhancement fallback for Safari where <dialog closedby="any"> is unsupported.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
-
-    const isOutside = (e: PointerEvent) => {
-      const rect = dialog.getBoundingClientRect();
-      return (
-        e.clientX < rect.left ||
-        e.clientX > rect.right ||
-        e.clientY < rect.top ||
-        e.clientY > rect.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const onPointerDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) {
-        dialog.close();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener("pointerdown", onPointerDown);
-    dialog.addEventListener("pointerup", onPointerUp);
-    return () => {
-      dialog.removeEventListener("pointerdown", onPointerDown);
-      dialog.removeEventListener("pointerup", onPointerUp);
-    };
-  }, []);
-
-  const finishPaidPurchase = useCallback(() => {
-    stopPolling();
-    // Conversion/revenue are captured server-side on grant so webhook-only
-    // payments still attribute to the browser PostHog person in experiments.
-    notifySearchCreditsUpdated();
-    if (needsSignInRef.current) {
-      setPhase("account");
-      return;
-    }
-    setPhase("done");
-    onUnlocked();
-  }, [onUnlocked, stopPolling]);
-
-  const pollUntilPaid = useCallback(
-    (ref: string) => {
-      const startedAt = Date.now();
-      stopPolling();
-      pollTimer.current = setInterval(() => {
-        if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
-          stopPolling();
-          setPhase("error");
-          setError(
-            "Timed out waiting for payment confirmation. Tap Pay again after completing payment.",
-          );
-          return;
-        }
-        void fetchPurchaseStatus(ref)
-          .then((status) => {
-            if (status.status === "PAID") {
-              finishPaidPurchase();
-            } else if (status.status === "FAILED") {
-              stopPolling();
-              setPhase("error");
-              setError("Payment was not completed. Please try again.");
-            }
-          })
-          .catch(() => {
-            /* ignore transient poll error */
-          });
-      }, POLL_INTERVAL_MS);
-    },
-    [finishPaidPurchase, stopPolling],
-  );
-
-  const handleManualVerify = useCallback(async () => {
-    if (!purchaseRef) return;
-    setError(null);
-    try {
-      const status = await verifyPurchase(purchaseRef);
-      if (status.status === "PAID") {
-        finishPaidPurchase();
-      } else if (status.status === "FAILED") {
-        stopPolling();
-        setPhase("error");
-        setError("Payment was not completed. Please start a new checkout.");
-      }
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Could not check payment status."));
-    }
-  }, [finishPaidPurchase, purchaseRef, stopPolling]);
-
-  const effectiveMobile = mobile.trim() || balance?.user?.phone || "";
-  const effectiveEmail = normalizeEmailInput(
-    email.trim() || storedEmail,
-  ).toLowerCase();
-  const hasSavedContact = Boolean(balance?.user?.phone || storedEmail);
-  // Signed-in wallets already own an account; guests need a mobile for Muzobox.
-  const canStartCheckout =
-    (balance?.authenticated ?? false) || Boolean(effectiveMobile);
-
-  const startPurchase = useCallback(
-    async (opts?: { autoStarted?: boolean }) => {
-      const signedIn = balance?.authenticated ?? false;
-      if (!signedIn && !effectiveMobile) {
-        setPhase("error");
-        setError("Enter a mobile number to pay.");
-        return;
-      }
-      if (effectiveEmail && !isValidEmail(effectiveEmail)) {
-        setPhase("error");
-        setError("Enter a valid receipt email address.");
-        return;
-      }
-
-      setError(null);
-      setPhase("paying");
-      saveLastReturnToUrl(currentReturnTo);
-      if (pendingResume) savePendingCreditResume(pendingResume);
-
-      trackAnalyticsEvent({
-        name: "search_credits_checkout_started",
-        properties: {
-          amount: packPrice,
-          credits: packCredits,
-          has_email: Boolean(effectiveEmail),
-          has_mobile: Boolean(effectiveMobile),
-          authenticated: balance?.authenticated ?? false,
-          pricing_variant: creditOffer.variant,
-          auto_started: opts?.autoStarted === true,
-        },
-      });
-
-      try {
-        const flagIdentity = readPosthogFlagIdentity();
-        const purchase = await createCreditPurchase({
-          ...(effectiveEmail ? { contactEmail: effectiveEmail } : {}),
-          ...(effectiveMobile ? { contactMobile: effectiveMobile } : {}),
-          ...flagIdentity,
-        });
-        if (purchase.guestToken) saveGuestCreditToken(purchase.guestToken);
-        needsSignInRef.current = purchase.needsSignIn === true;
-        setPurchaseRef(purchase.purchaseRef);
-        setPayUrl(purchase.payUrl);
-        setPhase("verifying");
-        pollUntilPaid(purchase.purchaseRef);
-      } catch (err) {
-        setPhase("error");
-        setError(getApiErrorMessage(err, "Could not start checkout."));
-      }
-    },
-    [
-      balance?.authenticated,
-      creditOffer.variant,
-      currentReturnTo,
-      effectiveEmail,
-      effectiveMobile,
-      packCredits,
-      packPrice,
-      pendingResume,
-      pollUntilPaid,
-    ],
-  );
-
   // Wallet "Claim credits" CTA: jump straight into the Muzobox iframe when
   // checkout can start immediately. Guests without a mobile still see the form.
   useEffect(() => {
@@ -372,6 +284,7 @@ export function SearchCreditsPaywall({
     }
     if (
       !autoStartCheckout ||
+      exitOfferOpen ||
       autoStartAttemptedRef.current ||
       phase !== "info"
     ) {
@@ -385,10 +298,18 @@ export function SearchCreditsPaywall({
       void startPurchase({ autoStarted: true });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [autoStartCheckout, canStartCheckout, open, phase, startPurchase]);
+  }, [
+    autoStartCheckout,
+    canStartCheckout,
+    exitOfferOpen,
+    open,
+    phase,
+    startPurchase,
+  ]);
 
   const paidBalance = exhaustion?.paidBalance ?? balance?.paidBalance ?? 0;
   const authenticated = balance?.authenticated ?? false;
+  const mainDialogVisible = open && !exitOfferOpen;
   const checkoutOpen = phase === "verifying" && Boolean(payUrl);
   const startingCheckout = phase === "paying";
 
@@ -414,25 +335,15 @@ export function SearchCreditsPaywall({
         )}
       >
         {/* Omit copy while closed so crawlers do not treat paywall text as page content. */}
-        {!open ? null : checkoutOpen && payUrl ? (
-          <div className="relative">
-            <h2 id={titleId} className="sr-only">
-              Pay ₹{packPrice} for {packCredits} credits
-            </h2>
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label="Close payment modal"
-              className="absolute right-2 top-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-sm font-medium text-slate-600 shadow-sm hover:bg-white hover:text-slate-800"
-            >
-              ✕
-            </button>
-            <MuzoboxPaymentFrame
-              payUrl={payUrl}
-              onPaymentComplete={() => void handleManualVerify()}
-              fillPopup
-            />
-          </div>
+        {!mainDialogVisible ? null : checkoutOpen && payUrl ? (
+          <CreditCheckoutFrame
+            titleId={titleId}
+            title={`Pay ₹${packPrice} for ${packCredits} credits`}
+            closeLabel="Close payment modal"
+            payUrl={payUrl}
+            onClose={handleClose}
+            onPaymentComplete={() => void handleManualVerify()}
+          />
         ) : startingCheckout && autoStartCheckout ? (
           <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 p-8 text-center">
             <h2 id={titleId} className="text-lg font-bold text-slate-900">
@@ -511,78 +422,30 @@ export function SearchCreditsPaywall({
             </div>
 
             {phase === "account" ? (
-              <div className="mt-5 space-y-3">
-                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-                  Payment received. These credits are on the account for{" "}
-                  <span className="font-semibold">
-                    {effectiveMobile || effectiveEmail}
-                  </span>
-                  . Sign in with that mobile or email to use them on any device.
-                </p>
-                <button
-                  type="button"
-                  onClick={openSignIn}
-                  className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                >
-                  Sign in with mobile or email
-                </button>
-                <CreditSignInHelp className="text-center" />
-              </div>
+              <CreditPaymentReceivedNotice
+                contactLabel={effectiveMobile || effectiveEmail}
+                onOpenSignIn={openSignIn}
+              />
             ) : (
               <div className="mt-5 space-y-4">
                 {authenticated && <CreditSignInHelp />}
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor={mobileId}
-                      className="block text-xs font-medium text-slate-700"
-                    >
-                      Mobile number
-                      {authenticated || hasSavedContact ? " (optional)" : ""}
-                    </label>
-                    <input
-                      id={mobileId}
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      value={mobile}
-                      onChange={(e) => setMobileDraft(e.target.value)}
-                      placeholder="9876543210"
-                      aria-invalid={
-                        Boolean(error) && !effectiveMobile && !effectiveEmail
-                      }
-                      aria-describedby={error ? errorId : undefined}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor={emailId}
-                      className="block text-xs font-medium text-slate-700"
-                    >
-                      Receipt email{hasSavedContact ? " (optional)" : ""}
-                    </label>
-                    <input
-                      id={emailId}
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmailDraft(e.target.value)}
-                      placeholder="you@example.com"
-                      aria-invalid={
-                        Boolean(error) && !effectiveMobile && !effectiveEmail
-                      }
-                      aria-describedby={error ? errorId : undefined}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                    />
-                  </div>
-                </div>
+                <CreditCheckoutContactFields
+                  mobile={mobile}
+                  email={email}
+                  onMobileChange={setMobileDraft}
+                  onEmailChange={setEmailDraft}
+                  authenticated={authenticated}
+                  hasSavedContact={hasSavedContact}
+                  hasError={Boolean(error)}
+                  missingContact={!effectiveMobile && !effectiveEmail}
+                  errorId={errorId}
+                />
 
                 {paidBalance > 0 && exhaustion === null && (
                   <button
                     type="button"
-                    onClick={onUnlocked}
+                    onClick={handleUnlocked}
                     className="w-full rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
                   >
                     Continue with existing {paidBalance} credits
@@ -640,13 +503,34 @@ export function SearchCreditsPaywall({
           </div>
         )}
       </dialog>
+      <SearchCreditsExitOfferDialog
+        open={open && exitOfferOpen}
+        balance={balance}
+        pendingResume={pendingResume}
+        source={source}
+        currentReturnTo={currentReturnTo}
+        originalPrice={packPrice}
+        discountedPrice={exitOfferPrice}
+        packCredits={packCredits}
+        pricingVariant={creditOffer.variant}
+        mobile={mobile}
+        email={email}
+        effectiveMobile={effectiveMobile}
+        effectiveEmail={effectiveEmail}
+        hasSavedContact={hasSavedContact}
+        onMobileChange={setMobileDraft}
+        onEmailChange={setEmailDraft}
+        onOpenSignIn={openSignIn}
+        onDismiss={handleExitOfferDismiss}
+        onUnlocked={handleUnlocked}
+      />
       <ContactSignInDialog
         open={signInOpen}
         onClose={() => setSignInOpen(false)}
         source={source ?? "paywall"}
         onSignedIn={() => {
           notifySearchCreditsUpdated();
-          onUnlocked();
+          handleUnlocked();
         }}
       />
     </>
