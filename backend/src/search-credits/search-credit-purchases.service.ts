@@ -176,9 +176,10 @@ export class SearchCreditPurchasesService {
   }
 
   /**
-   * Enforce one-time exit discount per user without locking out unpaid retries,
-   * misclassifying an in-flight Muzobox request as "already used", or replacing
-   * a still-payable pending link whose pack no longer matches the current offer.
+   * Enforce one-time exit discount per user without locking out unpaid retries
+   * or misclassifying an in-flight Muzobox request as "already used".
+   * A live unpaid checkout is resumed as stored so its Muzobox link stays
+   * payable; the unique index allows only one PENDING/PAID exit-discount row.
    */
   private async resolveExistingExitDiscount(
     userId: string,
@@ -216,21 +217,13 @@ export class SearchCreditPurchasesService {
     const samePack =
       existing.amount === offer.price &&
       existing.creditQuantity === offer.credits + offer.bonus &&
-      existing.bonusCredits === offer.bonus;
+      (existing.bonusCredits ?? 0) === offer.bonus;
     if (samePack && ageMs < 15 * 60_000) {
       return { ...existing, payUrl: existing.payUrl };
     }
 
-    // A mismatched pack must not reuse the old link, and must not mark that
-    // still-payable row FAILED: settlement ignores non-PENDING purchases.
-    if (!samePack && !existing.muzoboxPaymentId) {
-      throw new ConflictException(
-        'Your 20% off checkout is still open. Complete that payment or try again in a moment.',
-      );
-    }
-
     const verified = existing.muzoboxPaymentId
-      ? await this.reverify(existing, { strict: !samePack })
+      ? await this.reverify(existing)
       : null;
     if (verified?.status === 'PAID') {
       throw new BadRequestException(
@@ -240,11 +233,9 @@ export class SearchCreditPurchasesService {
     if (verified?.status === 'FAILED') {
       return null;
     }
-    if (!samePack) {
-      throw new ConflictException(
-        'Your 20% off checkout is still open for a different pack. Complete that payment before starting a new one.',
-      );
-    }
+    // Keep the live Muzobox link payable. The unique index allows only one
+    // PENDING/PAID exit-discount row, so a pack change cannot mint a second
+    // checkout. Callers must bill the returned amount and credits.
     return { ...existing, payUrl: existing.payUrl };
   }
 
@@ -589,7 +580,6 @@ export class SearchCreditPurchasesService {
 
   private async reverify(
     purchase: Awaited<ReturnType<typeof this.findPurchase>>,
-    { strict = false }: { strict?: boolean } = {},
   ) {
     let remote: MuzoboxPaymentStatus;
     try {
@@ -602,11 +592,6 @@ export class SearchCreditPurchasesService {
       this.logger.warn(
         `Muzobox status check failed for ${purchase.purchaseRef}: ${error instanceof Error ? error.message : String(error)}`,
       );
-      if (strict) {
-        throw new ServiceUnavailableException(
-          'Payment system is currently unavailable. Please try again later.',
-        );
-      }
       return this.toStatus(purchase);
     }
     if (
@@ -618,11 +603,6 @@ export class SearchCreditPurchasesService {
       this.logger.warn(
         `Muzobox payment does not match purchase ${purchase.purchaseRef}`,
       );
-      if (strict) {
-        throw new ServiceUnavailableException(
-          'Payment system is currently unavailable. Please try again later.',
-        );
-      }
       return this.toStatus(purchase);
     }
     if (remote.status === 'paid' && remote.razorpayPaymentId) {

@@ -69,6 +69,8 @@ export function useCreditCheckout({
   const [phase, setPhase] = useState<CreditCheckoutPhase>("info");
   const [payUrl, setPayUrl] = useState<string | null>(null);
   const [purchaseRef, setPurchaseRef] = useState<string | null>(null);
+  const [chargedAmount, setChargedAmount] = useState<number | null>(null);
+  const [chargedCredits, setChargedCredits] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const stopPolling = useCallback(() => {
@@ -94,6 +96,8 @@ export function useCreditCheckout({
     setPhase("info");
     setPayUrl(null);
     setPurchaseRef(null);
+    setChargedAmount(null);
+    setChargedCredits(null);
     setError(null);
   }, [stopPolling]);
 
@@ -216,6 +220,8 @@ export function useCreditCheckout({
         needsSignInRef.current = purchase.needsSignIn === true;
         setPurchaseRef(purchase.purchaseRef);
         setPayUrl(purchase.payUrl);
+        setChargedAmount(purchase.amount);
+        setChargedCredits(purchase.credits);
         setPhase("verifying");
         pollUntilPaid(purchase.purchaseRef);
       } catch (err) {
@@ -246,6 +252,8 @@ export function useCreditCheckout({
   return {
     phase,
     payUrl,
+    chargedAmount,
+    chargedCredits,
     error,
     startPurchase,
     handleManualVerify,

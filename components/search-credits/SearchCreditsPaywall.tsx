@@ -121,6 +121,8 @@ export function SearchCreditsPaywall({
   const {
     phase,
     payUrl,
+    chargedAmount,
+    chargedCredits,
     error,
     startPurchase,
     handleManualVerify,
@@ -340,7 +342,7 @@ export function SearchCreditsPaywall({
         {!mainDialogVisible ? null : checkoutOpen && payUrl ? (
           <CreditCheckoutFrame
             titleId={titleId}
-            title={`Pay ₹${packPrice} for ${packCredits} credits`}
+            title={`Pay ₹${chargedAmount ?? packPrice} for ${chargedCredits ?? packCredits} credits`}
             closeLabel="Close payment modal"
             payUrl={payUrl}
             onClose={handleClose}
