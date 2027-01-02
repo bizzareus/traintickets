@@ -40,6 +40,7 @@ export type UseCreditCheckoutArgs = {
   originalPrice?: number;
   packCredits: number;
   pricingVariant: string | null;
+  paywallVariant?: string | null;
   exitDiscount?: boolean;
   onUnlocked: () => void;
 };
@@ -58,6 +59,7 @@ export function useCreditCheckout({
   originalPrice,
   packCredits,
   pricingVariant,
+  paywallVariant,
   exitDiscount = false,
   onUnlocked,
 }: UseCreditCheckoutArgs) {
@@ -196,6 +198,7 @@ export function useCreditCheckout({
           has_mobile: Boolean(effectiveMobile),
           authenticated: signedIn,
           pricing_variant: pricingVariant,
+          paywall_variant: paywallVariant,
           auto_started: opts?.autoStarted === true,
           ...(exitDiscount
             ? {
@@ -243,6 +246,7 @@ export function useCreditCheckout({
       originalPrice,
       packCredits,
       packPrice,
+      paywallVariant,
       pendingResume,
       pollUntilPaid,
       pricingVariant,

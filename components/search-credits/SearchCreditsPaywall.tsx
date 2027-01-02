@@ -13,10 +13,16 @@ import {
   CreditPaymentReceivedNotice,
 } from "@/components/search-credits/CreditCheckoutParts";
 import { SearchCreditsExitOfferDialog } from "@/components/search-credits/SearchCreditsExitOfferDialog";
+import { PaywallCopyFlagSync } from "@/components/search-credits/PaywallCopyFlagSync";
+import { SearchCreditsPaywallSimple } from "@/components/search-credits/SearchCreditsPaywallSimple";
 import {
   useCreditCheckout,
   useDialogBackdropDismiss,
 } from "@/components/search-credits/useCreditCheckout";
+import {
+  isCompactPaywall,
+  type PaywallCopyVariant,
+} from "@/lib/search-credits-paywall";
 import { useSearchCreditBonus } from "@/lib/hooks/useSearchCreditBonus";
 import { cn } from "@/lib/utils";
 import { useLockBodyScroll } from "@/lib/hooks/useLockBodyScroll";
@@ -66,6 +72,8 @@ export function SearchCreditsPaywall({
 }: SearchCreditsPaywallProps) {
   const pathname = usePathname();
   const titleId = useId();
+  const mobileId = useId();
+  const emailId = useId();
   const errorId = useId();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const trackedOpenRef = useRef(false);
@@ -73,11 +81,24 @@ export function SearchCreditsPaywall({
   const closingMainRef = useRef(false);
   const exitOfferOpenRef = useRef(false);
   const unlockedRef = useRef(false);
+  const copyLockedRef = useRef(false);
 
   const [emailDraft, setEmailDraft] = useState<string | null>(null);
   const [mobileDraft, setMobileDraft] = useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [exitOfferOpen, setExitOfferOpen] = useState(false);
+  const [copyVariant, setCopyVariant] = useState<PaywallCopyVariant>("control");
+  const [copyReady, setCopyReady] = useState(false);
+  const onCopyChange = useCallback(
+    (next: { variant: PaywallCopyVariant; ready: boolean }) => {
+      if (copyLockedRef.current || !next.ready) return;
+      copyLockedRef.current = true;
+      setCopyVariant(next.variant);
+      setCopyReady(true);
+    },
+    [],
+  );
   const [currentReturnTo, setCurrentReturnTo] = useState(
     returnToOverride ?? pathname ?? "/",
   );
@@ -136,6 +157,7 @@ export function SearchCreditsPaywall({
     packPrice,
     packCredits,
     pricingVariant: creditOffer.variant,
+    paywallVariant: copyVariant,
     onUnlocked: handleUnlocked,
   });
 
@@ -145,6 +167,10 @@ export function SearchCreditsPaywall({
     resetCheckout();
     setEmailDraft(null);
     setMobileDraft(null);
+    setEmailOpen(false);
+    setCopyVariant("control");
+    setCopyReady(false);
+    copyLockedRef.current = false;
   }, [resetCheckout]);
 
   const handleClose = useCallback(() => {
@@ -195,6 +221,16 @@ export function SearchCreditsPaywall({
     onClose();
   }, [onClose, resetFormState]);
 
+  // If flags never settle, still record the paywall view as the control copy.
+  useEffect(() => {
+    if (!open || copyReady) return;
+    const timer = window.setTimeout(() => {
+      copyLockedRef.current = true;
+      setCopyReady(true);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [open, copyReady]);
+
   // Sync open prop to native top-layer <dialog> without manual Esc/body locks.
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -218,7 +254,7 @@ export function SearchCreditsPaywall({
           /* ignore if unmounted or test DOM stub lacks showModal */
         }
       }
-      if (!trackedOpenRef.current) {
+      if (!trackedOpenRef.current && copyReady) {
         trackedOpenRef.current = true;
         trackAnalyticsEvent({
           name: "search_credits_paywall_viewed",
@@ -236,6 +272,7 @@ export function SearchCreditsPaywall({
             amount: creditOffer.price,
             credits: creditOffer.credits + creditOffer.bonus,
             pricing_variant: creditOffer.variant,
+            paywall_variant: copyVariant,
           },
         });
       }
@@ -276,6 +313,8 @@ export function SearchCreditsPaywall({
     creditOffer.credits,
     creditOffer.bonus,
     creditOffer.variant,
+    copyReady,
+    copyVariant,
     resetFormState,
   ]);
 
@@ -288,6 +327,7 @@ export function SearchCreditsPaywall({
     }
     if (
       !autoStartCheckout ||
+      !copyReady ||
       exitOfferOpen ||
       autoStartAttemptedRef.current ||
       phase !== "info"
@@ -305,6 +345,7 @@ export function SearchCreditsPaywall({
   }, [
     autoStartCheckout,
     canStartCheckout,
+    copyReady,
     exitOfferOpen,
     open,
     phase,
@@ -323,8 +364,19 @@ export function SearchCreditsPaywall({
     setSignInOpen(true);
   };
 
+  const compact = isCompactPaywall(copyVariant) && phase !== "account";
+  const compactTitle = authenticated
+    ? `Unlock ${packCredits} searches`
+    : "Keep searching for a confirmed seat";
+  const compactSubtitle = authenticated
+    ? paidBalance > 0
+      ? `You have ${paidBalance} credit${paidBalance === 1 ? "" : "s"} left.`
+      : "Add credits to keep checking alternate dates and stations."
+    : `Your ${FREE_SEARCHES_PER_IP} free searches are used.`;
+
   return (
     <>
+      {open ? <PaywallCopyFlagSync onChange={onCopyChange} /> : null}
       <dialog
         ref={dialogRef}
         // Native light-dismiss where supported; pointerdown/up fallback handles Safari.
@@ -339,7 +391,23 @@ export function SearchCreditsPaywall({
         )}
       >
         {/* Omit copy while closed so crawlers do not treat paywall text as page content. */}
-        {!mainDialogVisible ? null : checkoutOpen && payUrl ? (
+        {!mainDialogVisible ? null : !copyReady &&
+          !checkoutOpen &&
+          !startingCheckout ? (
+          <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 p-8 text-center">
+            <h2 id={titleId} className="text-lg font-bold text-slate-900">
+              Loading credits…
+            </h2>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close payment modal"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : checkoutOpen && payUrl ? (
           <CreditCheckoutFrame
             titleId={titleId}
             title={`Pay ₹${chargedAmount ?? packPrice} for ${chargedCredits ?? packCredits} credits`}
@@ -365,6 +433,36 @@ export function SearchCreditsPaywall({
               Cancel
             </button>
           </div>
+        ) : compact ? (
+          <SearchCreditsPaywallSimple
+            titleId={titleId}
+            mobileId={mobileId}
+            emailId={emailId}
+            errorId={errorId}
+            title={compactTitle}
+            subtitle={compactSubtitle}
+            refreshNote={refreshNote}
+            packPrice={packPrice}
+            packCredits={packCredits}
+            bonusCredits={creditOffer.bonus}
+            showGuarantee={copyVariant === "guarantee"}
+            authenticated={authenticated}
+            showMobile={!authenticated && !balance?.user?.phone}
+            showEmail={emailOpen || Boolean(email)}
+            mobile={mobile}
+            email={email}
+            error={error}
+            paying={phase === "paying"}
+            paidBalance={paidBalance}
+            showContinue={paidBalance > 0 && exhaustion === null}
+            onClose={handleClose}
+            onMobileChange={setMobileDraft}
+            onEmailChange={setEmailDraft}
+            onRevealEmail={() => setEmailOpen(true)}
+            onPay={() => void startPurchase()}
+            onSignIn={openSignIn}
+            onContinue={handleUnlocked}
+          />
         ) : (
           <div className="p-6">
             <div className="flex items-start justify-between gap-4">
@@ -517,6 +615,7 @@ export function SearchCreditsPaywall({
         discountedPrice={exitOfferPrice}
         packCredits={packCredits}
         pricingVariant={creditOffer.variant}
+        paywallVariant={copyVariant}
         mobile={mobile}
         email={email}
         effectiveMobile={effectiveMobile}

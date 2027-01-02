@@ -124,6 +124,100 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("simple paywall override keeps price, mobile, and pay without the guarantee", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({ status: 204, headers: { "Cache-Control": "no-store" } }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: false,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/?paywall=simple");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Keep searching for a confirmed seat");
+    await expect(dialog.getByLabel("Mobile number")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /^Pay ₹/ })).toBeVisible();
+    await expect(dialog).not.toContainText("100% refund");
+    await dialog.getByRole("button", { name: "Not now" }).click();
+    const exitOffer = page.getByRole("dialog");
+    await expect(exitOffer).toContainText("20% off");
+    await exitOffer
+      .getByRole("button", { name: /No thanks, lose this 20% off offer/i })
+      .click();
+    await expect(exitOffer).toBeHidden();
+  });
+
+  test("guarantee paywall override shows the 24 hour refund and opens the refund page", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({ status: 204, headers: { "Cache-Control": "no-store" } }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: false,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+        }),
+      }),
+    );
+
+    await page.goto("/?paywall=guarantee");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(
+      "Not happy? 100% refund if you ask within 24 hours.",
+    );
+    await dialog.getByRole("link", { name: "Request a refund" }).click();
+    await expect(page).toHaveURL(/\/refund\?type=credits/);
+    await expect(page.getByLabel("Email or phone number")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Request a Refund" }),
+    ).toBeVisible();
+  });
+
   test("closing paywall after viewing triggers 20% off exit offer checkout that unlocks scan", async ({
     page,
   }) => {
@@ -820,10 +914,10 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
 
     await page.goto("/search-credits");
     await expect(
-      page.getByRole("heading", { name: "Search Credits Wallet" }),
+      page.getByRole("heading", { name: "Credits Wallet" }),
     ).toBeVisible();
     await expect(page.getByText("12952 · NDLS→MMCT")).toBeVisible();
     await page.getByRole("button", { name: "Verify payment" }).click();
-    await expect(page.getByText("PAID")).toBeVisible();
+    await expect(page.getByText("PAID", { exact: true })).toBeVisible();
   });
 });

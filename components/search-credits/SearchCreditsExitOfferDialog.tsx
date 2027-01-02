@@ -28,6 +28,7 @@ export type SearchCreditsExitOfferDialogProps = {
   discountedPrice: number;
   packCredits: number;
   pricingVariant: string | null;
+  paywallVariant?: string | null;
   mobile: string;
   email: string;
   effectiveMobile: string;
@@ -55,6 +56,7 @@ export function SearchCreditsExitOfferDialog({
   discountedPrice,
   packCredits,
   pricingVariant,
+  paywallVariant,
   mobile,
   email,
   effectiveMobile,
@@ -97,6 +99,7 @@ export function SearchCreditsExitOfferDialog({
     originalPrice,
     packCredits,
     pricingVariant,
+    paywallVariant,
     exitDiscount: true,
     onUnlocked: handleUnlocked,
   });
