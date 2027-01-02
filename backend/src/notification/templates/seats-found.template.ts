@@ -94,6 +94,7 @@ export interface EmailCardRowParams {
   unsubscribeUrl?: string;
   refundInfo?: RefundInfo | null;
   phoneCallNotice?: string;
+  chartVacancyUrl?: string;
 }
 
 export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
@@ -108,6 +109,7 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
     unsubscribeUrl,
     refundInfo,
     phoneCallNotice,
+    chartVacancyUrl,
   } = params;
 
   const totalRow =
@@ -156,6 +158,18 @@ export function renderSeatsFoundEmailHtml(params: EmailCardRowParams): string {
                 ${cardRowsHtml}
               </table>
               ${totalRow}
+              ${
+                chartVacancyUrl
+                  ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;">
+                <tr>
+                  <td style="text-align:center;">
+                    <a href="${escapeHtml(chartVacancyUrl)}" style="display:inline-block; padding:12px 24px; border-radius:12px; background:#2563eb; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none;">View train layout</a>
+                    <p style="margin:8px 0 0 0; font-size:12px; color:#64748b;">Opens the coach map with this train, date, and boarding station filled in.</p>
+                  </td>
+                </tr>
+              </table>`
+                  : ''
+              }
             </td>
           </tr>
         </table>
@@ -187,6 +201,7 @@ export function renderFollowUpLegEmailHtml(params: {
   trainNumber: string;
   chartPreparationText?: string;
   unsubscribeUrl?: string;
+  chartVacancyUrl?: string;
 }): string {
   const {
     trainLabel,
@@ -198,6 +213,7 @@ export function renderFollowUpLegEmailHtml(params: {
     trainNumber,
     chartPreparationText,
     unsubscribeUrl,
+    chartVacancyUrl,
   } = params;
 
   const cardsHtml = plan
@@ -236,5 +252,6 @@ export function renderFollowUpLegEmailHtml(params: {
     journeyDateReadable,
     chartPreparationText,
     unsubscribeUrl,
+    chartVacancyUrl,
   });
 }

@@ -5,6 +5,7 @@ export function renderChartPreparedNoDestinationEmailHtml(params: {
   trainName?: string | null;
   formattedDateTime: string;
   checkTicketsUrl: string;
+  chartVacancyUrl?: string;
   unsubscribeUrl?: string;
 }): string {
   const {
@@ -12,6 +13,7 @@ export function renderChartPreparedNoDestinationEmailHtml(params: {
     trainName,
     formattedDateTime,
     checkTicketsUrl,
+    chartVacancyUrl,
     unsubscribeUrl,
   } = params;
   const safeUrl = escapeHtml(checkTicketsUrl);
@@ -40,6 +42,12 @@ export function renderChartPreparedNoDestinationEmailHtml(params: {
             <td style="padding:0 24px 24px;">
               <p style="margin:0 0 12px 0; font-size:14px; color:#334155;">Check for available tickets on <a href="${safeUrl}" style="color:#2563eb; text-decoration:underline;">${safeUrl}</a></p>
               <a href="${safeUrl}" style="display:inline-block; padding:12px 24px; border-radius:12px; background:#2563eb; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none;">Check for available tickets</a>
+              ${
+                chartVacancyUrl
+                  ? `<p style="margin:16px 0 0 0;"><a href="${escapeHtml(chartVacancyUrl)}" style="display:inline-block; padding:12px 24px; border-radius:12px; background:#0f172a; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none;">View train layout</a></p>
+              <p style="margin:8px 0 0 0; font-size:12px; color:#64748b;">Opens the coach map with this train, date, and boarding station filled in.</p>`
+                  : ''
+              }
             </td>
           </tr>
         </table>

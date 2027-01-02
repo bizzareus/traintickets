@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { SeatStatus } from "@/components/booking-v2/SeatStatus";
@@ -79,7 +80,9 @@ export function ChartVacancyLanding({ copy }: { copy: ChartVacancyCopy }) {
         </header>
 
         <section aria-label="Chart Vacancy Finder">
-          <SeatStatus />
+          <Suspense fallback={null}>
+            <SeatStatus />
+          </Suspense>
         </section>
 
         <article className="prose prose-slate mx-auto mt-16 text-gray-600">

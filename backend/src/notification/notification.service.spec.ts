@@ -251,6 +251,10 @@ describe('NotificationService', () => {
     expect(html).not.toContain('Arr BCT:');
     expect(html).not.toContain('Departure:');
     expect(html.indexOf('>Book</a>')).toBeLessThan(html.indexOf('₹1,200'));
+    expect(html).toContain('View train layout');
+    expect(html).toContain(
+      'https://lastberth.com/chart-vacancy?trainNo=12951&amp;date=2026-04-03&amp;from=NDLS&amp;to=BCT',
+    );
   });
 
   it('correctly extracts journey leg coverage for partial journeys', () => {
@@ -1290,6 +1294,7 @@ describe('NotificationService', () => {
       trainName: 'RJPB TEJAS RAJ',
       journeyDate: new Date('2026-09-05T00:00:00.000Z'),
       chartPreparationText: 'Chart for 12310 was prepared at 16:30 IST.',
+      fromStationCode: 'NDLS',
     };
 
     it('sends the chart-prepared email with a check-tickets shortlink', async () => {
@@ -1324,6 +1329,10 @@ describe('NotificationService', () => {
       );
       expect(html).toContain('Check for available tickets on');
       expect(html).toContain('https://lastberth.com/s/abc123');
+      expect(html).toContain('View train layout');
+      expect(html).toContain(
+        'https://lastberth.com/chart-vacancy?trainNo=12310&amp;date=2026-09-05&amp;from=NDLS',
+      );
     });
 
     it('returns emailSent false when no contact is provided', async () => {
