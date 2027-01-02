@@ -644,6 +644,146 @@ describe('SearchCreditPurchasesService', () => {
       amount: 79,
     });
     expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+
+    // Pending exit link with a different pack -> resume the stored checkout
+    const differentPackRow = {
+      ...staleRow,
+      id: 'p-old-pack',
+      purchaseRef: 'SC-OLD-PACK',
+      payUrl: 'https://muzobox.test/pay/old-pack',
+      muzoboxPaymentId: 'mz-old-pack',
+      amount: 160,
+      creditQuantity: 50,
+      bonusCredits: 25,
+      createdAt: new Date(),
+    };
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce(
+      differentPackRow,
+    );
+    muzobox.get.mockResolvedValueOnce({
+      data: { referenceId: 'SC-OLD-PACK', amount: 160, status: 'created' },
+    });
+
+    const resumedMismatch = await service.createPurchase(mockReq(), {
+      exitDiscount: true,
+    });
+    expect(muzobox.get).toHaveBeenCalled();
+    expect(prisma.searchCreditPurchase.updateMany).not.toHaveBeenCalledWith({
+      where: { id: 'p-old-pack', status: 'PENDING' },
+      data: { status: 'FAILED' },
+    });
+    expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+    expect(resumedMismatch).toMatchObject({
+      purchaseRef: 'SC-OLD-PACK',
+      amount: 160,
+      credits: 50,
+      payUrl: 'https://muzobox.test/pay/old-pack',
+    });
+  });
+
+  it('resumes a mismatched exit checkout when Muzobox status cannot be confirmed', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce({
+      id: 'p-unconfirmed-exit',
+      purchaseRef: 'SC-UNCONFIRMED-EXIT',
+      userId: 'u1',
+      status: 'PENDING',
+      payUrl: 'https://muzobox.test/pay/unconfirmed',
+      muzoboxPaymentId: 'mz-unconfirmed',
+      amount: 119,
+      creditQuantity: 30,
+      bonusCredits: 10,
+      bonusReason: 'Bonus pack',
+      createdAt: new Date(),
+    });
+    prisma.searchCreditWallet.findUnique.mockResolvedValue({
+      balance: 0,
+      totalPurchased: 0,
+    });
+    muzobox.get.mockRejectedValueOnce(new Error('Muzobox timeout'));
+
+    const resumed = await service.createPurchase(mockReq(), {
+      exitDiscount: true,
+    });
+    expect(resumed).toMatchObject({
+      purchaseRef: 'SC-UNCONFIRMED-EXIT',
+      payUrl: 'https://muzobox.test/pay/unconfirmed',
+      amount: 119,
+      credits: 30,
+    });
+    expect(prisma.searchCreditPurchase.updateMany).not.toHaveBeenCalled();
+    expect(prisma.searchCreditPurchase.create).not.toHaveBeenCalled();
+  });
+
+  it('opens a new exit checkout at the current pack after a mismatched link fails', async () => {
+    const { prisma, service, muzobox } = makeDeps();
+    const failedRow = {
+      id: 'p-failed-exit',
+      purchaseRef: 'SC-FAILED-EXIT',
+      userId: 'u1',
+      status: 'FAILED',
+      payUrl: 'https://muzobox.test/pay/failed-pack',
+      muzoboxPaymentId: 'mz-failed-pack',
+      amount: 119,
+      creditQuantity: 30,
+      bonusCredits: 10,
+      bonusReason: 'Bonus pack',
+      createdAt: new Date(),
+    };
+    prisma.searchCreditPurchase.findFirst.mockResolvedValueOnce({
+      ...failedRow,
+      status: 'PENDING',
+    });
+    prisma.searchCreditPurchase.findUnique.mockResolvedValue(failedRow);
+    prisma.searchCreditPurchase.updateMany.mockResolvedValue({ count: 1 });
+    prisma.searchCreditWallet.findUnique.mockResolvedValue({
+      balance: 0,
+      totalPurchased: 0,
+    });
+    prisma.searchCreditPurchase.create.mockResolvedValue({
+      id: 'p-new-exit',
+      purchaseRef: 'SC-NEW-EXIT',
+      amount: 79,
+    });
+    prisma.searchCreditPurchase.update.mockResolvedValue({});
+    prisma.user.findUnique.mockResolvedValue(null);
+    muzobox.get.mockResolvedValueOnce({
+      data: {
+        referenceId: 'SC-FAILED-EXIT',
+        amount: 119,
+        status: 'failed',
+      },
+    });
+    muzobox.post.mockImplementation(
+      (_url: string, body: { amount: number; referenceId: string }) =>
+        Promise.resolve({
+          data: {
+            id: 'mz-new-exit',
+            payUrl: 'https://muzobox.test/pay/new-exit',
+            amount: body.amount,
+            referenceId: body.referenceId,
+          },
+        }),
+    );
+
+    const created = await service.createPurchase(mockReq(), {
+      exitDiscount: true,
+    });
+    expect(created).toMatchObject({
+      amount: 79,
+      credits: 20,
+      payUrl: 'https://muzobox.test/pay/new-exit',
+    });
+    expect(prisma.searchCreditPurchase.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          amount: 79,
+          creditQuantity: 20,
+          bonusCredits: 5,
+          exitDiscountApplied: true,
+        }),
+      }),
+    );
   });
 
   it('turns concurrent exitDiscount unique-index races into ConflictException', async () => {

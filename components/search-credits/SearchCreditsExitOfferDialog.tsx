@@ -81,6 +81,8 @@ export function SearchCreditsExitOfferDialog({
   const {
     phase,
     payUrl,
+    chargedAmount,
+    chargedCredits,
     error,
     startPurchase,
     handleManualVerify,
@@ -211,7 +213,7 @@ export function SearchCreditsExitOfferDialog({
       {!open ? null : checkoutOpen && payUrl ? (
         <CreditCheckoutFrame
           titleId={titleId}
-          title={`Pay ₹${discountedPrice} for ${packCredits} credits (${CREDIT_PACK_DISCOUNT_PERCENT}% off)`}
+          title={`Pay ₹${chargedAmount ?? discountedPrice} for ${chargedCredits ?? packCredits} credits (${CREDIT_PACK_DISCOUNT_PERCENT}% off)`}
           closeLabel="Close 20% off offer modal"
           payUrl={payUrl}
           onClose={handleDismiss}

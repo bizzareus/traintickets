@@ -249,6 +249,111 @@ test.describe("Search Credits & Paywall (mocked API)", () => {
     expect(purchaseBody).toMatchObject({ exitDiscount: true });
   });
 
+  test("resumed exit checkout shows the stored pack amount and credits", async ({
+    page,
+  }) => {
+    await installBookingV2Mocks(page, {
+      trains: [WAITLISTED_TRAIN],
+      alternatePathsError: {
+        status: 402,
+        body: {
+          code: "SEARCH_CREDITS_EXHAUSTED",
+          freeRemaining: 0,
+          paidBalance: 0,
+        },
+      },
+    });
+    await page.route("**/auth/profile", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          sub: "sms|rider-resume",
+          phone_number: "+919876543210",
+        }),
+      }),
+    );
+    await page.route("**/auth/access-token", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ token: "mock-jwt-token" }),
+      }),
+    );
+    await page.route("**/api/search-credits/balance", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: true,
+          freeUsed: 3,
+          freeRemaining: 0,
+          paidBalance: 0,
+          totalPurchased: 0,
+          enforced: true,
+          adminBypass: false,
+          user: {
+            id: "u-resume",
+            phone: "+919876543210",
+            email: null,
+            name: "Rider",
+          },
+        }),
+      }),
+    );
+    await page.route("**/api/search-credits/purchases", (route) =>
+      route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          purchaseRef: "SC-RESUME-PACK",
+          payUrl: "https://muzobox.test/pay/resume-pack",
+          amount: 160,
+          credits: 50,
+          currency: "INR",
+        }),
+      }),
+    );
+    await page.route(
+      "**/api/search-credits/purchases/SC-RESUME-PACK",
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            purchaseRef: "SC-RESUME-PACK",
+            status: "PENDING",
+            amount: 160,
+            credits: 50,
+            balance: 0,
+          }),
+        }),
+    );
+
+    await page.goto("/");
+    await searchDefaultRoute(page);
+    await page.getByRole("button", { name: "Find Tickets" }).click();
+
+    const paywall = page.getByRole("dialog");
+    await expect(paywall).toBeVisible();
+    await paywall.getByRole("button", { name: "Close payment modal" }).click();
+
+    const exitOffer = page.getByRole("dialog");
+    await expect(exitOffer).toContainText("₹79");
+    await exitOffer
+      .getByRole("button", { name: /Pay ₹79 now & save 20%/i })
+      .click();
+
+    await expect(
+      exitOffer.getByRole("heading", {
+        name: "Pay ₹160 for 50 credits (20% off)",
+      }),
+    ).toBeAttached();
+    await expect(
+      exitOffer.locator('iframe[title="Complete payment via Muzobox"]'),
+    ).toBeVisible();
+  });
+
   test("pressing Escape on paywall triggers 20% off exit offer and Escape closes it", async ({
     page,
   }) => {

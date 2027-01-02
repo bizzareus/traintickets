@@ -136,7 +136,7 @@ export class SearchCreditPurchasesService {
     };
 
     if (exitDiscountApplied) {
-      const existing = await this.resolveExistingExitDiscount(userId);
+      const existing = await this.resolveExistingExitDiscount(userId, offer);
       if (existing) return reusePending(existing);
     } else {
       // Idempotent checkout: reuse a recent pending link only when it is the
@@ -178,8 +178,13 @@ export class SearchCreditPurchasesService {
   /**
    * Enforce one-time exit discount per user without locking out unpaid retries
    * or misclassifying an in-flight Muzobox request as "already used".
+   * A live unpaid checkout is resumed as stored so its Muzobox link stays
+   * payable; the unique index allows only one PENDING/PAID exit-discount row.
    */
-  private async resolveExistingExitDiscount(userId: string) {
+  private async resolveExistingExitDiscount(
+    userId: string,
+    offer: SearchCreditOffer,
+  ) {
     const existing = await this.prisma.searchCreditPurchase.findFirst({
       where: {
         userId,
@@ -209,7 +214,11 @@ export class SearchCreditPurchasesService {
       return null;
     }
 
-    if (ageMs < 15 * 60_000) {
+    const samePack =
+      existing.amount === offer.price &&
+      existing.creditQuantity === offer.credits + offer.bonus &&
+      (existing.bonusCredits ?? 0) === offer.bonus;
+    if (samePack && ageMs < 15 * 60_000) {
       return { ...existing, payUrl: existing.payUrl };
     }
 
@@ -224,6 +233,9 @@ export class SearchCreditPurchasesService {
     if (verified?.status === 'FAILED') {
       return null;
     }
+    // Keep the live Muzobox link payable. The unique index allows only one
+    // PENDING/PAID exit-discount row, so a pack change cannot mint a second
+    // checkout. Callers must bill the returned amount and credits.
     return { ...existing, payUrl: existing.payUrl };
   }
 
