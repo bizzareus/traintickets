@@ -42,6 +42,21 @@ describe('Notification Templates & Helpers', () => {
       expect(html).not.toContain('Book quickly — seats can sell out fast.');
     });
 
+    it('renders the train layout link when provided', () => {
+      const html = renderSeatsFoundEmailHtml({
+        cardRowsHtml: '<tr><td>Ticket 1</td></tr>',
+        trainLabel: '12015 AJMER SHATABDI',
+        routeDisplay: 'NDLS → AII',
+        journeyDateReadable: 'Sun, 3rd January',
+        chartVacancyUrl:
+          'https://lastberth.com/chart-vacancy?trainNo=12015&date=2027-01-03&from=NDLS',
+      });
+      expect(html).toContain('View train layout');
+      expect(html).toContain(
+        'https://lastberth.com/chart-vacancy?trainNo=12015&amp;date=2027-01-03&amp;from=NDLS',
+      );
+    });
+
     it('renders partial journey notice when provided', () => {
       const notice =
         'You can purchase multiple tickets and for journey ticket not available you can buy it on board from TTE based on realtime availability in the train';
@@ -112,12 +127,18 @@ describe('Notification Templates & Helpers', () => {
         trainName: 'RJPB TEJAS RAJ',
         formattedDateTime: '5th Sep, 04:30 PM',
         checkTicketsUrl: 'https://lastberth.com/s/abc123',
+        chartVacancyUrl:
+          'https://lastberth.com/chart-vacancy?trainNo=12310&date=2026-09-05&from=NDLS',
       });
       expect(html).toContain(
         'The chart has been prepared for train 12310 RJPB TEJAS RAJ at 5th Sep, 04:30 PM',
       );
       expect(html).toContain('Check for available tickets on');
       expect(html).toContain('https://lastberth.com/s/abc123');
+      expect(html).toContain('View train layout');
+      expect(html).toContain(
+        'https://lastberth.com/chart-vacancy?trainNo=12310&amp;date=2026-09-05&amp;from=NDLS',
+      );
       expect(html).not.toContain('Unsubscribe');
     });
 

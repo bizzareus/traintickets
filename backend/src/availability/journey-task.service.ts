@@ -2227,6 +2227,7 @@ export class JourneyTaskService {
         trainNumber: task.trainNumber,
         trainName: task.trainName,
         journeyDate: task.journeyDate,
+        fromStationCode: task.fromStationCode || task.stationCode,
         journeyRequestId: task.journeyRequestId,
         chartAt: task.chartAt,
         chartPreparationText: `${ordinalEnglish(chart.day)} ${chart.toFormat('MMM, hh:mm a')}`,

@@ -8,6 +8,27 @@ import {
 import type { ScheduleStation } from '../irctc/irctc.service';
 import { irctcBookingRedirect } from '../common/irctc-booking-redirect';
 
+export function buildChartVacancyUrl(params: {
+  trainNumber: string;
+  journeyDate: string;
+  fromStationCode: string;
+  toStationCode?: string | null;
+  baseUrl?: string;
+}): string {
+  const baseUrl = (params.baseUrl || 'https://lastberth.com').replace(
+    /\/$/,
+    '',
+  );
+  const query = new URLSearchParams({
+    trainNo: params.trainNumber.trim(),
+    date: params.journeyDate.trim().slice(0, 10),
+    from: params.fromStationCode.trim().toUpperCase(),
+  });
+  const to = params.toStationCode?.trim().toUpperCase();
+  if (to) query.set('to', to);
+  return `${baseUrl}/chart-vacancy?${query.toString()}`;
+}
+
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

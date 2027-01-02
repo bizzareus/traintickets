@@ -1,5 +1,6 @@
 import type { ScheduleStation } from '../irctc/irctc.service';
 import {
+  buildChartVacancyUrl,
   buildRefundRequestUrl,
   departureTimeAtStation,
   formatJourneyDateReadable,
@@ -124,6 +125,22 @@ describe('notification.helpers', () => {
         }),
       ).toBe(
         'https://lastberth.com/refund?train=11014&date=2026-12-27&email=a%40example.com&txn=pay_123',
+      );
+    });
+  });
+
+  describe('buildChartVacancyUrl', () => {
+    it('builds a chart vacancy link with train, date, and boarding station', () => {
+      expect(
+        buildChartVacancyUrl({
+          trainNumber: '12015',
+          journeyDate: '2027-01-03',
+          fromStationCode: 'ndls',
+          toStationCode: 'AII',
+          baseUrl: 'https://lastberth.com/',
+        }),
+      ).toBe(
+        'https://lastberth.com/chart-vacancy?trainNo=12015&date=2027-01-03&from=NDLS&to=AII',
       );
     });
   });

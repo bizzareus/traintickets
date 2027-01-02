@@ -24,6 +24,7 @@ import {
   hasBookablePlanForNotification,
   normalizeE164Mobile,
   formatJourneyDateReadable,
+  buildChartVacancyUrl,
   buildSegmentBookUrl,
   formatSegmentRoute,
   formatEndpointRoute,
@@ -668,6 +669,44 @@ export class NotificationService {
   }
 
   /**
+   * Build a tracked short link to the chart vacancy layout, prefilled with
+   * train number, journey date, and boarding station.
+   */
+  private async createChartVacancyShortLink(params: {
+    trainNumber: string;
+    journeyDateStr: string;
+    fromStationCode: string;
+    toStationCode?: string | null;
+    channel: 'email';
+    recipient?: string;
+  }): Promise<string> {
+    const url = buildChartVacancyUrl({
+      trainNumber: params.trainNumber,
+      journeyDate: params.journeyDateStr,
+      fromStationCode: params.fromStationCode,
+      toStationCode: params.toStationCode,
+      baseUrl: process.env.FRONTEND_URL || 'https://lastberth.com',
+    });
+    if (!this.shortLinkService) return url;
+    try {
+      return await this.shortLinkService.findOrCreateShortLink({
+        url,
+        payload: {
+          type: 'chart_vacancy_layout',
+          trainNumber: params.trainNumber,
+          journeyDate: params.journeyDateStr,
+          fromStationCode: params.fromStationCode,
+          toStationCode: params.toStationCode ?? undefined,
+          channel: params.channel,
+          recipient: params.recipient,
+        },
+      });
+    } catch {
+      return url;
+    }
+  }
+
+  /**
    * Build a tracked short-link to the search page pre-filled with the train + journey date.
    */
   private async createCheckTicketsShortLink(params: {
@@ -705,6 +744,7 @@ export class NotificationService {
     journeyRequestId?: string | null;
     isPaid?: boolean;
     chartAt?: Date;
+    fromStationCode?: string | null;
   }): Promise<NotificationResult> {
     const { email, mobile, trainNumber, trainName, journeyDate } = params;
     const out: NotificationResult = { emailSent: false };
@@ -756,11 +796,23 @@ export class NotificationService {
         return out;
       }
 
+      const fromStationCode = params.fromStationCode?.trim();
+      const chartVacancyUrl = fromStationCode
+        ? await this.createChartVacancyShortLink({
+            trainNumber: trainNumber.trim(),
+            journeyDateStr,
+            fromStationCode,
+            channel: 'email',
+            recipient: email.trim(),
+          })
+        : undefined;
+
       const html = renderChartPreparedNoDestinationEmailHtml({
         trainNumber,
         trainName,
         formattedDateTime: params.chartPreparationText,
         checkTicketsUrl,
+        chartVacancyUrl,
         unsubscribeUrl: emailUnsubUrl,
       });
       out.emailSent = await this.sendEmail(email.trim(), subject, html, {
@@ -1304,6 +1356,15 @@ export class NotificationService {
             }
           }
 
+          const chartVacancyUrl = await this.createChartVacancyShortLink({
+            trainNumber: task.trainNumber,
+            journeyDateStr,
+            fromStationCode: task.fromStationCode,
+            toStationCode: task.toStationCode,
+            channel: 'email',
+            recipient: email.trim(),
+          });
+
           let html: string;
           if (isFollowUpLeg && hasTickets) {
             html = renderFollowUpLegEmailHtml({
@@ -1316,6 +1377,7 @@ export class NotificationService {
               trainNumber: task.trainNumber,
               chartPreparationText,
               unsubscribeUrl: emailFooterUrl,
+              chartVacancyUrl,
             });
           } else if (hasTickets) {
             const baseUrl = process.env.FRONTEND_URL || 'https://lastberth.com';
@@ -1440,6 +1502,7 @@ export class NotificationService {
                 journeyRequestId: task.journeyRequestId,
                 chartAt: task.chartAt,
               }),
+              chartVacancyUrl,
             });
           } else {
             html = renderNoSeatsEmailHtml({

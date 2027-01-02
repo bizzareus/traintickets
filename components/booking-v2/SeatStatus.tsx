@@ -8,7 +8,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
+import {
+  canAutoLoadChartVacancy,
+  parseChartVacancyQuery,
+} from "@/lib/chart-vacancy/chartVacancyQuery";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { JourneyDatePicker } from "@/components/booking-v2/JourneyDatePicker";
 import { CoachBlueprintMap } from "@/components/chart-vacancy/CoachBlueprintMap";
@@ -347,10 +352,23 @@ function StationField({
 }
 
 export function SeatStatus() {
+  const searchParams = useSearchParams();
+  const deepLink = useMemo(
+    () => parseChartVacancyQuery(searchParams),
+    [searchParams],
+  );
+  const autoLoadLayout = canAutoLoadChartVacancy(deepLink);
+  const deepLinkKey = `${deepLink.trainNo ?? ""}:${deepLink.date ?? ""}:${deepLink.from ?? ""}:${deepLink.to ?? ""}`;
+  const autoLoadedRef = useRef<string | null>(null);
+
   const [selectedTrain, setSelectedTrain] = useState<TrainOption | null>(null);
-  const [journeyDate, setJourneyDate] = useState<string | null>(null);
-  const [station, setStation] = useState<StationRow | null>(null);
-  const [destination, setDestination] = useState<StationRow | null>(null);
+  const [journeyDate, setJourneyDate] = useState<string | null>(deepLink.date);
+  const [stationChoice, setStationChoice] = useState<
+    StationRow | null | undefined
+  >(undefined);
+  const [destinationChoice, setDestinationChoice] = useState<
+    StationRow | null | undefined
+  >(undefined);
   const [coaches, setCoaches] = useState<CoachOption[]>([]);
   const [coachesLoading, setCoachesLoading] = useState(false);
   const [coachesError, setCoachesError] = useState<string | null>(null);
@@ -359,7 +377,9 @@ export function SeatStatus() {
   >("other");
   // Bumping this re-runs the coach-list loader effect (used by "Try again").
   const [coachReloadKey, setCoachReloadKey] = useState(0);
-  const [selectedCoach, setSelectedCoach] = useState<CoachOption | null>(null);
+  const [coachChoice, setCoachChoice] = useState<
+    CoachOption | null | undefined
+  >(undefined);
   const [seatNumber, setSeatNumber] = useState("");
 
   const [result, setResult] = useState<{
@@ -412,6 +432,18 @@ export function SeatStatus() {
     };
   }, [selectedTrain]);
 
+  const deepLinkStation = useMemo(() => {
+    if (!trainStations || !deepLink.from) return null;
+    return trainStations.find((s) => s.stationCode === deepLink.from) ?? null;
+  }, [trainStations, deepLink.from]);
+  const deepLinkDestination = useMemo(() => {
+    if (!trainStations || !deepLink.to) return null;
+    return trainStations.find((s) => s.stationCode === deepLink.to) ?? null;
+  }, [trainStations, deepLink.to]);
+  const station = stationChoice !== undefined ? stationChoice : deepLinkStation;
+  const destination =
+    destinationChoice !== undefined ? destinationChoice : deepLinkDestination;
+
   const destinationStations = useMemo(() => {
     if (!trainStations || !station) return trainStations ?? undefined;
     const idx = trainStations.findIndex(
@@ -422,16 +454,38 @@ export function SeatStatus() {
   }, [trainStations, station]);
 
   useEffect(() => {
+    if (deepLink.date) return;
     const today = new Date();
     const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     setJourneyDate(ymd);
-  }, []);
+  }, [deepLink.date]);
+
+  useEffect(() => {
+    const trainNo = deepLink.trainNo;
+    if (!trainNo) return;
+    let cancelled = false;
+    apiClient
+      .get<TrainOption[]>("/api/irctc/trains", { params: { q: trainNo } })
+      .then((r) => {
+        if (cancelled) return;
+        const trains = r.data ?? [];
+        const match =
+          trains.find((train) => train.number === trainNo) ?? trains[0] ?? null;
+        if (match) setSelectedTrain(match);
+      })
+      .catch(() => {
+        if (!cancelled) setSelectedTrain({ number: trainNo, label: trainNo });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [deepLink.trainNo]);
 
   // Fetch coach list from trainComposition when train+date+station ready
   useEffect(() => {
     if (!selectedTrain || !journeyDate || !station) {
       setCoaches([]);
-      setSelectedCoach(null);
+      setCoachChoice(undefined);
       setCoachesError(null);
       return;
     }
@@ -439,7 +493,7 @@ export function SeatStatus() {
     setCoachesLoading(true);
     setCoachesError(null);
     setCoaches([]);
-    setSelectedCoach(null);
+    setCoachChoice(undefined);
 
     apiClient
       .post<{
@@ -582,6 +636,19 @@ export function SeatStatus() {
     [selectedTrain, journeyDate, station, destination],
   );
 
+  const selectedCoach = useMemo(() => {
+    if (coachChoice !== undefined) return coachChoice;
+    if (!autoLoadLayout || coaches.length === 0) return null;
+    return coaches.find((item) => (item.vacantBerths ?? 0) > 0) ?? coaches[0];
+  }, [coachChoice, autoLoadLayout, coaches]);
+
+  useEffect(() => {
+    if (!autoLoadLayout || !selectedCoach || coachesLoading) return;
+    if (autoLoadedRef.current === deepLinkKey) return;
+    autoLoadedRef.current = deepLinkKey;
+    void fetchCoach(selectedCoach);
+  }, [autoLoadLayout, selectedCoach, coachesLoading, deepLinkKey, fetchCoach]);
+
   const canSubmit =
     !!selectedTrain &&
     !!journeyDate &&
@@ -596,7 +663,7 @@ export function SeatStatus() {
 
   const handleRakeCoachSelect = useCallback(
     (coach: CoachOption) => {
-      setSelectedCoach(coach);
+      setCoachChoice(coach);
       void fetchCoach(coach);
     },
     [fetchCoach],
@@ -649,7 +716,7 @@ export function SeatStatus() {
               value={station}
               allowedStations={trainStations ?? undefined}
               onSelect={(s) => {
-                setStation(s);
+                setStationChoice(s);
                 resetResult();
               }}
             />
@@ -661,11 +728,11 @@ export function SeatStatus() {
               value={destination}
               allowedStations={destinationStations ?? undefined}
               onSelect={(s) => {
-                setDestination(s);
+                setDestinationChoice(s);
                 resetResult();
               }}
               onClear={() => {
-                setDestination(null);
+                setDestinationChoice(null);
                 resetResult();
               }}
             />
@@ -727,7 +794,7 @@ export function SeatStatus() {
                   const c = coaches.find(
                     (co) => co.coachName === e.target.value,
                   );
-                  setSelectedCoach(c ?? null);
+                  setCoachChoice(c ?? null);
                   resetResult();
                 }}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
