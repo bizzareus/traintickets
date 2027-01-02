@@ -108,7 +108,13 @@ describe('NotificationService', () => {
   const successWithTickets: Service2CheckResult = {
     status: 'success',
     vacantBerth: { vbd: [], error: null },
-    bookingPlan: [{ instruction: 'NDLS - BCT - 3A', approx_price: 1200 }],
+    bookingPlan: [
+      {
+        instruction: 'NDLS - BCT - 3A',
+        approx_price: 1200,
+        availability: 'AVL 4',
+      },
+    ],
     trainSchedule: {
       trainNumber: '12951',
       trainName: 'Test Express',
@@ -1456,7 +1462,8 @@ describe('NotificationService', () => {
           destination_station: 'Mumbai Central',
           travel_class: '3A',
           chart_label: 'chart',
-          berth_count: expect.any(String),
+          berth_count: '4',
+          available_seats: '4',
         }),
       });
       expect(dedup.recordNotificationSent).toHaveBeenCalledWith(

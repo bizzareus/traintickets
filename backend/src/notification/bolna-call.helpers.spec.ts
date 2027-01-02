@@ -54,7 +54,7 @@ describe('bolna call helpers', () => {
           availability: 'CURR_AVL 3',
         },
       ]),
-    ).toBe('3 Seats');
+    ).toBe('3');
   });
 
   it('keeps a real name and drops emails or the old there fallback', () => {
@@ -133,7 +133,7 @@ describe('bolna call helpers', () => {
       }),
     ).toEqual({
       user_name: 'Asha',
-      available_seats: '4 Seats',
+      available_seats: '4',
       train_name: 'Rajdhani',
       train_number: '12301',
       journey_date: 'Thu, 24th December',
@@ -142,28 +142,30 @@ describe('bolna call helpers', () => {
       travel_class: '3A',
       chart_label: 'second chart',
       coach_details: 'B1 berth 21',
-      berth_count: '4 Seats',
+      berth_count: '4',
     });
   });
 
   it('requires the core spoken fields before a call is placed', () => {
+    const complete = {
+      train_name: 'Rajdhani',
+      train_number: '12301',
+      journey_date: 'Thu, 24th December',
+      boarding_station: 'New Delhi',
+      destination_station: 'Howrah',
+      travel_class: '3A',
+      chart_label: 'first chart',
+      available_seats: '4',
+    };
+    expect(hasRequiredCallDetails(complete)).toBe(true);
+    expect(hasRequiredCallDetails({ ...complete, boarding_station: '' })).toBe(
+      false,
+    );
     expect(
-      hasRequiredCallDetails({
-        train_number: '12301',
-        journey_date: 'Thu, 24th December',
-        boarding_station: 'New Delhi',
-        travel_class: '3A',
-        available_seats: '4 Seats',
-      }),
-    ).toBe(true);
+      hasRequiredCallDetails({ ...complete, destination_station: '' }),
+    ).toBe(false);
     expect(
-      hasRequiredCallDetails({
-        train_number: '12301',
-        journey_date: 'Thu, 24th December',
-        boarding_station: '',
-        travel_class: '3A',
-        available_seats: '4 Seats',
-      }),
+      hasRequiredCallDetails({ ...complete, available_seats: 'available' }),
     ).toBe(false);
   });
 });

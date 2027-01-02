@@ -8,7 +8,7 @@ import {
 describe('BolnaCallService', () => {
   const userData = {
     user_name: 'Asha',
-    available_seats: '4 Seats',
+    available_seats: '4',
     train_name: 'Rajdhani',
     train_number: '12301',
     journey_date: 'Thu, 24th December',
@@ -17,7 +17,7 @@ describe('BolnaCallService', () => {
     travel_class: '3A',
     chart_label: 'first chart',
     coach_details: 'B1 berth 21 lower',
-    berth_count: '4 Seats',
+    berth_count: '4',
   };
 
   const mockPost = jest.fn<

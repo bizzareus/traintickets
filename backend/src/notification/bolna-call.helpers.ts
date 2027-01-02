@@ -6,7 +6,6 @@ import {
 } from '../service2/service2.service';
 import {
   firstPlannedClassCode,
-  formatAvailabilitySeats,
   formatJourneyDateReadable,
   normalizeE164Mobile,
   parseAvailabilitySeatCount,
@@ -78,20 +77,27 @@ export function chartLabel(chartNumber?: number | null): string {
 export function hasRequiredCallDetails(
   data: Pick<
     BolnaCallUserData,
+    | 'train_name'
     | 'train_number'
     | 'journey_date'
     | 'boarding_station'
+    | 'destination_station'
     | 'travel_class'
+    | 'chart_label'
     | 'available_seats'
   >,
 ): boolean {
-  return [
+  const filled = [
+    data.train_name,
     data.train_number,
     data.journey_date,
     data.boarding_station,
+    data.destination_station,
     data.travel_class,
+    data.chart_label,
     data.available_seats,
   ].every((value) => value.trim().length > 0);
+  return filled && /\d/.test(data.available_seats);
 }
 
 export function toBolnaE164(mobile: string): string {
@@ -106,11 +112,7 @@ export function minAvailableSeatsLabel(
   const counts = filled
     .map((item) => parseAvailabilitySeatCount(item.availability))
     .filter((count): count is number => count != null);
-  if (counts.length > 0) {
-    const min = Math.min(...counts);
-    return `${min} ${min === 1 ? 'Seat' : 'Seats'}`;
-  }
-  return formatAvailabilitySeats(filled[0]?.availability) || 'available';
+  return counts.length > 0 ? String(Math.min(...counts)) : '';
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

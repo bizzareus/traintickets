@@ -8,3 +8,4 @@
 - [Blog fact-audit log](blog-fact-audit-log.md) — rotation state + verdicts for the daily fact-audit agent; dedup which slugs already audited; ALWAYS re-verify a proposed correction before editing
 - [Weekly SEO routine](lastberth-seo-weekly-routine.md) — `lastberth-seo-weekly` scheduled task (Mon 8am): GSC via Claude-in-Chrome (no MCP/Ahrefs), quick-wins/tech-debt/internal-links/movement → report + capped safe fixes
 - [PostHog conversion tracking](lastberth-posthog-conversion.md) — PostHog MCP (project 359354) now in the daily-blog routine; real tool/conversion event names + the blog→tool funnel to measure; blog's 2nd objective = convert readers to ticket-search users
+- [Kavya call review](kavya-call-review.md) — every-2-days Kavya transcript review, unanswered customer questions, and agent-update procedure; no customer PII
